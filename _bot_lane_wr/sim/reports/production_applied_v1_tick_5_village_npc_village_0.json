@@ -1,0 +1,1 @@
+{"after":{"clay":1909,"food":851,"iron":1909,"wood":1946},"before":{"clay":1894,"food":851,"iron":1894,"wood":1911},"schema":"production_applied_v1","snapshot":{"caps":{"clay":1950,"food":900,"iron":1950,"wood":1950},"per_tick":{"clay":15,"food":0,"iron":15,"wood":35},"schema":"production_snapshot_v1"},"tick":5,"village_id":"npc_village_0"}

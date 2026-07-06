@@ -1,0 +1,1 @@
+{"items":[{"class":"warrior","fatigue":0,"hero_id":"hero_tg_1","inventory":[],"level":1,"owner_id":"tg_1","stats":{"dex":1,"int":1,"str":2},"xp":0},{"class":"rogue","fatigue":0,"hero_id":"hero_tg_2","inventory":[],"level":1,"owner_id":"tg_2","stats":{"dex":1,"int":1,"str":2},"xp":0}],"schema":"heroes_v1","schema_version":1}

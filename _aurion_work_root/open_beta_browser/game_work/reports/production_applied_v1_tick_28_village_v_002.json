@@ -1,0 +1,1 @@
+{"after":{"clay":380,"food":205,"iron":400,"wood":305},"before":{"clay":380,"food":200,"iron":400,"wood":300},"schema":"production_applied_v1","snapshot":{"caps":{"clay":1200,"food":900,"iron":1200,"wood":1200},"per_tick":{"clay":0,"food":5,"iron":0,"wood":5},"schema":"production_snapshot_v1"},"tick":28,"village_id":"v_002"}

@@ -1,0 +1,1 @@
+{"offers":{"m_000001":{"created_tick":2,"creator_id":"npc_trader","expires_tick":202,"get":{"wood":50},"give":{"clay":30},"listing_fee":{},"status":"OPEN"}},"schema":"market_v1","schema_version":1,"seq":2,"tx_results":{"npc_trader":{}}}

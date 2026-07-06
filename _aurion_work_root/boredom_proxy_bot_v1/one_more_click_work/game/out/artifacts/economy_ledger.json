@@ -1,0 +1,1 @@
+{"accounts":[{"balances":{"FOOD":500,"GOLD":1000},"id":"treasury"},{"balances":{"FOOD":100,"GOLD":100},"id":"npc_bank"}],"schema":"game_economy_ledger_artifact_v1","schema_version":1,"seed":1}

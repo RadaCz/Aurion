@@ -1,0 +1,3 @@
+AURION_GAME_MINIMAP_V1
+seed=1
+sig=43fd8e3f9aa58065c450e4de6af6a949cff79bf48164d14f673afd72bcab69ba

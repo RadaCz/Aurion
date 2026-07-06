@@ -1,0 +1,6 @@
+{"execute_tick": 0, "id": "event_8a1736b6b637", "payload": {"tick": 0}, "schema": "event_v0", "type": "RESOURCE_TICK"}
+{"execute_tick": 1, "id": "event_904bdeb1aaf3", "payload": {"code": "GUARDIAN_ALERT"}, "schema": "event_v0", "type": "OPS_ERROR"}
+{"execute_tick": 1, "id": "event_51c20371706b", "payload": {"tick": 1}, "schema": "event_v0", "type": "RESOURCE_TICK"}
+{"execute_tick": 2, "id": "event_768849ff2ec2", "payload": {"tick": 2}, "schema": "event_v0", "type": "RESOURCE_TICK"}
+{"execute_tick": 3, "id": "event_009fdf122ba3", "payload": {"tick": 3}, "schema": "event_v0", "type": "RESOURCE_TICK"}
+{"execute_tick": 4, "id": "event_2ed5797c02f2", "payload": {"tick": 4}, "schema": "event_v0", "type": "RESOURCE_TICK"}

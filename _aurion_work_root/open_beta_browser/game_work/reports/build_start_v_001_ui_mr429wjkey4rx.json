@@ -1,0 +1,1 @@
+{"building":"crop_field","cost":{"clay":2,"food":2,"iron":2,"wood":2},"duration_ticks":4,"event":"BUILD_START","finish_tick":28,"job_id":"build_job_17ab7994b6e3","level_to":1,"ok":true,"owner_id":"guest_00001","queued":false,"schema":"build_start_report_v1","tick":24,"tx_id":"ui_mr429wjkey4rx","village_id":"v_001"}

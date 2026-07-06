@@ -1,0 +1,5 @@
+{"client_request_id":"beta_start_guest_00001","id":"612c40bb99b55755","payload":{"nickname":"guest_00001","reserved_village_id":"v_001","starter_pack":{"clay":300,"crop":200,"iron":200,"wood":300},"starter_troops":{"militia":2},"village_name":"guest_00001_village","x":0,"y":0},"player_id":"guest_00001","schema":"command_v0","tick":0,"type":"REGISTER"}
+{"client_request_id":"beta_scan_guest_00001","id":"108a8b046066f109","payload":{"radius":4,"x":0,"y":0},"player_id":"guest_00001","schema":"command_v0","tick":1,"type":"SCAN_AREA"}
+{"client_request_id":"progression_build_farm_001","id":"bc6cd016352f4f22","payload":{"building":"farm","village_id":"v_001"},"player_id":"guest_00001","schema":"command_v0","tick":2,"type":"VILLAGE_BUILD_START"}
+{"client_request_id":"progression_travel_001","id":"a1c27c092925d322","payload":{"to_x":1,"to_y":0},"player_id":"guest_00001","schema":"command_v0","tick":10,"type":"TRAVEL_START"}
+{"client_request_id":"progression_build_warehouse_001","id":"087e967936260905","payload":{"building":"warehouse","village_id":"v_001"},"player_id":"guest_00001","schema":"command_v0","tick":14,"type":"VILLAGE_BUILD_START"}
