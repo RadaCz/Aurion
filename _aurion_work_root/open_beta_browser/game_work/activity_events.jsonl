@@ -1,3 +1,0 @@
-{"payload":{"spawn":{"x":0,"y":0}},"player_id":"guest_00001","tick":4,"type":"player_started"}
-{"payload":{"offer_id":"m_000001"},"player_id":"npc_trader","tick":4,"type":"market_offer_created"}
-{"payload":{"spawn":{"x":1,"y":0}},"player_id":"guest_00002","tick":29,"type":"player_started"}

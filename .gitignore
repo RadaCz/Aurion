@@ -1,0 +1,23 @@
+# --- Secrets & runtime state: NEVER commit ---------------------------------
+# Owner work root: webhook secrets, n8n volume backups, bot/pilot workdirs.
+_aurion_work_root/
+_bot_lane_wr/
+
+# Agent session notebooks (persistent scratch, not product source).
+Aurion/.agents/
+
+# Owner stash / staging leftovers and editor backups.
+Aurion/.c8*_owner_stash/
+Aurion/.c83_stage_*.js
+Aurion/.d1*_*.bak
+Aurion/*.bak
+Aurion/.tmp_*/
+
+# Test/tool caches.
+Aurion/.pytest_cache/
+__pycache__/
+*.pyc
+
+# Session-scoped preview/launch config (contains machine-local temp paths).
+.claude/launch.json
+Aurion/.claude/launch.json

@@ -1,9 +1,0 @@
-{"execute_tick": 0, "id": "event_3b27a982b7e0", "payload": {"nickname": "guest_00001", "player_id": "guest_00001"}, "schema": "event_v0", "type": "PLAYER_REGISTERED"}
-{"execute_tick": 0, "id": "event_c2abbe0eba49", "payload": {"player_id": "guest_00001", "tile_resources": {"clay": 3, "food": 5, "iron": 5, "wood": 3}, "village_id": "v_001", "village_name": "guest_00001_village", "x": 1, "y": 0}, "schema": "event_v0", "type": "VILLAGE_SPAWNED"}
-{"execute_tick": 0, "id": "event_93e70f9ff1b2", "payload": {"tick": 0}, "schema": "event_v0", "type": "RESOURCE_TICK"}
-{"execute_tick": 1, "id": "event_1d705f224ad2", "payload": {"code": "GUARDIAN_ALERT"}, "schema": "event_v0", "type": "OPS_ERROR"}
-{"execute_tick": 1, "id": "event_03c76cc74b2f", "payload": {"cost": {"food": 1, "wood": 1}, "new_tiles": 0, "player_id": "guest_00001", "radius": 3, "village_id": "v_001", "x": 1, "y": 0}, "schema": "event_v0", "type": "AREA_SCANNED"}
-{"execute_tick": 1, "id": "event_25acac357907", "payload": {"tick": 1}, "schema": "event_v0", "type": "RESOURCE_TICK"}
-{"execute_tick": 2, "id": "event_04852002b380", "payload": {"command_id": "2464122b1da7d2ba", "command_type": "SALVAGE_ITEM", "detail": "hero not found", "human_hint": "hero_not_found", "player_id": "guest_00001", "reason": "hero_not_found"}, "schema": "event_v0", "type": "COMMAND_REJECTED"}
-{"execute_tick": 2, "id": "event_14e8c2d7f354", "payload": {"command_id": "a081b14eec8c05ac", "command_type": "ALCHEMY_COMBINE", "detail": "player not on village tile", "human_hint": "{'detail': 'Travel to your village tile to use alchemy.', 'title': 'Alchemy is only available while you are on your village tile.', 'ui': {'severity': 'warn'}}", "player_id": "guest_00001", "reason": "alchemy_not_on_tile"}, "schema": "event_v0", "type": "COMMAND_REJECTED"}
-{"execute_tick": 2, "id": "event_e9369935b974", "payload": {"tick": 2}, "schema": "event_v0", "type": "RESOURCE_TICK"}

@@ -1,4 +1,0 @@
-{"client_request_id":"beta_start_guest_00001","id":"d0d161e375bc4279","payload":{"nickname":"guest_00001","reserved_village_id":"v_001","starter_pack":{"clay":300,"crop":200,"iron":200,"wood":300},"starter_troops":{"militia":2},"village_name":"guest_00001_village","x":1,"y":0},"player_id":"guest_00001","schema":"command_v0","tick":0,"type":"REGISTER"}
-{"client_request_id":"beta_scan_guest_00001","id":"49a400ad50218d24","payload":{"radius":3,"x":1,"y":0},"player_id":"guest_00001","schema":"command_v0","tick":1,"type":"SCAN_AREA"}
-{"client_request_id":"cl_714_salvage","id":"2464122b1da7d2ba","payload":{"hero_id":"h1","item_id":"nonexistent"},"player_id":"guest_00001","schema":"command_v0","tick":2,"type":"SALVAGE_ITEM"}
-{"client_request_id":"cl_714_combine","id":"a081b14eec8c05ac","payload":{"qty":1,"recipe_id":"iron_shard_3","village_id":"v_001"},"player_id":"guest_00001","schema":"command_v0","tick":2,"type":"ALCHEMY_COMBINE"}

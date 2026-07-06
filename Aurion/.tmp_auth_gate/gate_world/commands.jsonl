@@ -1,2 +1,0 @@
-{"client_request_id":"gate_reg_p1","id":"238a583f32568576","payload":{"nickname":"gate_p1","village_name":"V_gate_p1","x":0,"y":0},"player_id":"gate_p1","schema":"command_v0","tick":0,"type":"REGISTER"}
-{"client_request_id":"gate_hero_p1","id":"1b1b9c61baf9e2f0","payload":{},"player_id":"gate_p1","schema":"command_v0","tick":0,"type":"HERO_CREATE"}

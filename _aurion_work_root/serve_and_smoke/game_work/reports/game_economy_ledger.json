@@ -1,1 +1,0 @@
-{"generated_by":"tools/game_economy_ledger_export.py","inputs_hash":"","ok":true,"payload_path":"artifacts/economy_ledger.json","payload_sha256":"15a369b0b4c4121de4843b551a95d5523f8e3e5a3ee4e801ca0be88d04e92de0","schema":"game_economy_ledger_v1","schema_version":1,"seed":1,"total_accounts":2,"total_supply_by_token":{"FOOD":600,"GOLD":1100}}

@@ -1,1 +1,0 @@
-{'ok': True, 'problems': [], 'ticks': 120, 'seed': 1, 'report_path': 'D:\\A.U.R.I.O.N\\Aurion_601\\Aurion (9)\\AurionZ_v36\\_bot_lane_wr\\sim\\reports\\long_run_sim.json'}
