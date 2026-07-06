@@ -1,0 +1,2 @@
+v565
+- regenerate tests/TEST_MANIFEST.json to match tools/tests_manifest

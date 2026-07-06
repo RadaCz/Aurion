@@ -1,0 +1,11 @@
+Aurion build: V142
+
+Focus: "First WOW" onboarding experience.
+- Onboarding flow updated (data-driven) with an explicit early choice step.
+- Game UI surfaces onboarding as a first-class card (always visible once village exists).
+- Added player-facing helpers: choose a vibe (eco/war) + safe auto-complete for ACTION steps.
+
+Files of interest:
+- game/mvp/flows/onboarding_v1.json
+- clients/game_api/web_ui/index.html
+- clients/game_api/web_ui/ui/ui_core_impl.js

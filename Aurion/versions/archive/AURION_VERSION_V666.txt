@@ -1,0 +1,32 @@
+AURION V666 — Open Alpha Phases A→G Complete
+
+Build: v666 · Status: Open Alpha candidate
+
+## Phases automated complete
+
+A rebaseline · C first session · D second loop · E loot loop · F GDD gap · G route extraction  
+B human playtest — packet ready (`reports/playtests/HUMAN_PLAYTEST_5P_V666.md`), awaiting testers
+
+## Phase G routes (service.py shrink)
+
+- market_read_route — GET offers/locks
+- market_api_route — GET create_offer/list_offers/accept_offer
+- market_session_route — POST create/accept
+- quick_actions_route — quick/* + market/dungeon/salvage/craft
+- player_flow_route — GET player_flow
+
+## Gates
+
+```powershell
+python -m pytest -n auto -q
+python -m tools.release_candidate_gate_v1
+python -m tools.play_html_golden_loop_gate_v1
+```
+
+Verdict: **OPEN_ALPHA_PHASES_AUTOMATED_COMPLETE**
+
+## Docs & CMD (v666 hygiene)
+
+- **Start:** `docs/START_HERE.md` · **CMD map:** `docs/COMMANDS_HUMAN.md` · **All docs:** `docs/INDEX.md`
+- **One entrypoint:** `AURION.cmd` (verify tiers: `verify` / `verify rc` / `verify full`)
+- Version snapshots: `VERSION.txt` + `AURION_VERSION_V666.txt` (older → `versions/archive/`)

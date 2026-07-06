@@ -1,0 +1,6 @@
+Aurion v168
+
+Changes:
+- Map: threat hotspot response card in sidebar (Patrol / Safe raid)
+- Village: projected building effects now show per-tick production deltas
+- Updated living snapshot: AURION_STATUS.md

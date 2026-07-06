@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "phases": [
+    { "id": "approach", "order": 1 },
+    { "id": "clash", "order": 2 },
+    { "id": "morale", "order": 3 }
+  ]
+}
+

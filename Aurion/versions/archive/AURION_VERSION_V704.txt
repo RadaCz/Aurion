@@ -1,0 +1,11 @@
+AURION v704 — Doklepat roadmap (scene + VS1 + art)
+
+Phases shipped in this cut:
+- v700: CSS/scene authority — illustrated field ring default, play-scene.css, no emoji card-only path
+- v701: Village art vertical slice — upgraded core building SVG silhouettes
+- v702: Vertical Slice 1.0 — VS mode at beta/start, spawn during onboard, late-game chrome hidden
+- v703: Combat signature loop — auto replay prompt, loot toast → salvage/craft CTAs
+- v704: Travian parity slice — villagers/worker alloc enabled in VS, sieges key fix, canonical browser gates
+
+Gates: VILLAGE_SCENE_AUTHORITY_PASS, TRAVIAN_CORE_WIRING_PASS
+Next: public deploy when owner ready; Studio auth (Phase 5.3) after VS1 ship

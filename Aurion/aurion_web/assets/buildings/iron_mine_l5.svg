@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <ellipse cx="32" cy="56" rx="26" ry="7" fill="rgba(0,0,0,.32)"/>
+  <polygon points="16,57 32,65 48,57 32,49" fill="#5c6578" stroke="#2a1810" stroke-width="1.2"/>
+  <polygon points="22,44 42,44 42,-10 22,-10" fill="#7a8499" stroke="#2a1810" stroke-width="1.2"/>
+  <polygon points="22,-10 42,-10 48,-34 26,-34" fill="#9aa6bf" stroke="#2a1810" stroke-width="1"/>
+  <polygon points="24,-34 32,-46 40,-34" fill="#9aa6bf" stroke="#2a1810" stroke-width="1.2"/>
+  <rect x="29" y="17" width="6" height="27" fill="#5c6578" opacity="0.85"/>
+  <text x="32" y="14" text-anchor="middle" font-size="8" fill="#f8f0dc" font-family="sans-serif">IRO</text>
+</svg>

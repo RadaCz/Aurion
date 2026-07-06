@@ -1,0 +1,3 @@
+Aurion v360
+
+Map Guidance SSOT (v1): deterministic recommended target on map (NO-LEAK).

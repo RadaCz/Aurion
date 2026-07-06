@@ -1,0 +1,68 @@
+/* Aurion premium — juice animations and micro-interactions only (layout in aurion-shell.css) */
+body.game-play{
+  font-family:"Source Sans 3",-apple-system,BlinkMacSystemFont,sans-serif;
+}
+
+body.game-play .res.res-pulse .v{animation:resPulse .6s ease}
+body.game-play .res.res-gain .v{color:#3a7830}
+body.game-play .res.res-gain .ic{filter:drop-shadow(0 0 6px rgba(86,217,138,.55))}
+@keyframes resPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08);color:#3a7830}}
+
+body.game-play .isoBld.build-complete-flash{animation:buildFlash .8s ease}
+@keyframes buildFlash{0%{box-shadow:0 0 0 0 rgba(232,192,96,.8)}100%{box-shadow:0 0 24px 8px rgba(232,192,96,0)}}
+
+body.game-play .key-fly-badge{
+  position:fixed;z-index:9999;font-size:28px;pointer-events:none;
+  animation:keyFly 1.2s ease forwards;
+}
+@keyframes keyFly{
+  0%{opacity:1;transform:translate(0,0) scale(1)}
+  100%{opacity:0;transform:translate(120px,-80px) scale(.4)}
+}
+
+.replay-token-shake{animation:replayTokenShake .4s ease}
+@keyframes replayTokenShake{
+  0%,100%{transform:translate(-50%,-50%)}
+  25%{transform:translate(calc(-50% - 4px),-50%)}
+  75%{transform:translate(calc(-50% + 4px),-50%)}
+}
+
+body.game-play .hero-portrait-hud.hero-portrait-pulse{
+  animation:heroPortraitPulse 2s ease-in-out infinite;
+}
+@keyframes heroPortraitPulse{
+  0%,100%{box-shadow:0 0 8px rgba(255,206,92,.25)}
+  50%{box-shadow:0 0 20px rgba(255,206,92,.55)}
+}
+
+body.game-play .next-action-chip-pulse{animation:nextActionPulse 2s ease-in-out infinite}
+@keyframes nextActionPulse{
+  0%,100%{box-shadow:0 8px 28px rgba(0,0,0,.45),0 0 12px rgba(255,206,92,.12)}
+  50%{box-shadow:0 8px 28px rgba(0,0,0,.45),0 0 28px rgba(255,206,92,.35)}
+}
+
+body.game-play .village-slot.slot-build-hint .slot-ring{
+  animation:slotBuildHint 1.8s ease-in-out infinite;
+}
+@keyframes slotBuildHint{
+  0%,100%{border-color:rgba(255,206,92,.35)}
+  50%{border-color:rgba(255,206,92,.95)}
+}
+
+body.game-play .prod-floater{animation:prodFloatUp 2.4s ease-out forwards}
+@keyframes prodFloatUp{
+  0%{opacity:0;transform:translateX(-50%) translateY(0) scale(.85)}
+  15%{opacity:1;transform:translateX(-50%) translateY(-8px) scale(1)}
+  100%{opacity:0;transform:translateX(-50%) translateY(-48px) scale(1.05)}
+}
+
+body.game-play .map-scene-full .tile-recommended{animation:tileRecommendPulse 1.6s ease-in-out infinite}
+body.game-play .map-march-lines .march-line-dot{animation:marchDotPulse 1.2s ease-in-out infinite}
+@keyframes marchDotPulse{
+  0%,100%{opacity:.55}
+  50%{opacity:1}
+}
+
+body.game-play .tactic-counter-hint{font-size:11px;color:#6ec878;margin-top:6px}
+
+/* terrain textures (defined in aurion-shell.css): terrain_plains.svg terrain_forest.svg terrain_hills.svg terrain_lake.svg terrain_mountains.svg terrain_desert.svg */

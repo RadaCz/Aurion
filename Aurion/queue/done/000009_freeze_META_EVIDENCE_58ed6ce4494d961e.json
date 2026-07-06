@@ -1,0 +1,72 @@
+{
+  "constraints": {
+    "no_nondeterminism": true
+  },
+  "goal": "Improve evidence quality to enable executable candidates",
+  "id": "META_EVIDENCE_58ed6ce4494d961e",
+  "max_iterations": 1,
+  "meta_payload": {
+    "ctx1_requests": [
+      {
+        "base_request_id": "oracle_000003_factory_f73a8cbf689139a2_86da45913da1",
+        "context_request": {
+          "files": [
+            {
+              "lines": "1:40",
+              "path": "game/__init__.py"
+            }
+          ],
+          "reason": "Need more context to propose a correct patch. Provide referenced code windows."
+        },
+        "gate_decisions": [
+          {
+            "decision": "NEED_MORE",
+            "reasons": [
+              "empty_patch_bundle"
+            ]
+          }
+        ],
+        "request_id": "oracle_000003_factory_f73a8cbf689139a2_86da45913da1_ctx1"
+      },
+      {
+        "base_request_id": "oracle_000004_factory_6e224bca5e96e7a2_d1808b03fd9b",
+        "context_request": {
+          "files": [
+            {
+              "lines": "1:40",
+              "path": "aurion/tools/__init__.py"
+            }
+          ],
+          "reason": "Need more context to propose a correct patch. Provide referenced code windows."
+        },
+        "gate_decisions": [
+          {
+            "decision": "NEED_MORE",
+            "reasons": [
+              "empty_patch_bundle"
+            ]
+          }
+        ],
+        "request_id": "oracle_000004_factory_6e224bca5e96e7a2_d1808b03fd9b_ctx1"
+      }
+    ],
+    "observed_problem": "All oracle candidates rejected or need_more after ctx1"
+  },
+  "observed_problem": "All oracle candidates rejected or need_more after ctx1",
+  "priority": 999999,
+  "required_tests": [],
+  "risk_level": "LOW",
+  "scope": [
+    "aurion/evidence",
+    "aurion/tools/oracle_*",
+    "README_RUN_WINDOWS.md"
+  ],
+  "source": "evidence_reasoner_v2",
+  "suggested_actions": [
+    "Add stronger invariants",
+    "Add explicit expected outputs",
+    "Add golden examples",
+    "Clarify scope boundaries"
+  ],
+  "type": "META_EVIDENCE_IMPROVEMENT"
+}

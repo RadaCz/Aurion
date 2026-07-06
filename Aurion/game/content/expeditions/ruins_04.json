@@ -1,0 +1,139 @@
+{
+  "key": "ruins_04",
+  "rewards": {
+    "fail": {
+      "fatigue": 10,
+      "injury_ticks": 0,
+      "loot": [
+        {
+          "loot": {
+            "stone": 6
+          },
+          "weight": 2
+        },
+        {
+          "loot": {
+            "iron": 4
+          },
+          "weight": 1
+        }
+      ],
+      "xp": 3
+    },
+    "success": {
+      "drops": [
+        {
+          "items": {
+            "book/basic": 1
+          },
+          "weight": 10000
+        }
+      ],
+      "key_drop_table": "tier_1",
+      "loot": [
+        {
+          "loot": {
+            "stone": 16
+          },
+          "weight": 3
+        },
+        {
+          "loot": {
+            "iron": 10
+          },
+          "weight": 2
+        },
+        {
+          "loot": {
+            "wood": 12
+          },
+          "weight": 1
+        }
+      ],
+      "xp": 10
+    }
+  },
+  "schema": "expedition_template_v1",
+  "steps": [
+    {
+      "choices": [
+        {
+          "dc": 4,
+          "id": "read",
+          "label": "Read the faded inscription",
+          "next_step_id": "s1",
+          "stat": "int"
+        },
+        {
+          "dc": 4,
+          "id": "search",
+          "label": "Search behind the altar",
+          "next_step_id": "s2",
+          "stat": "dex"
+        }
+      ],
+      "id": "s0",
+      "text": "A silent shrine stands half-buried. Broken offerings lie scattered on the tiles."
+    },
+    {
+      "choices": [
+        {
+          "dc": 5,
+          "id": "brace",
+          "label": "Brace and lift the stone",
+          "next_step_id": "s3_end",
+          "stat": "str"
+        },
+        {
+          "dc": 5,
+          "id": "bypass",
+          "label": "Bypass the mechanism",
+          "next_step_id": "s3_end",
+          "stat": "int"
+        }
+      ],
+      "id": "s1",
+      "text": "The inscription warns of 'the weight of hands'. A loose stone looks like a trigger."
+    },
+    {
+      "choices": [
+        {
+          "dc": 5,
+          "id": "reach",
+          "label": "Reach in carefully",
+          "next_step_id": "s3_end",
+          "stat": "dex"
+        },
+        {
+          "dc": 5,
+          "id": "probe",
+          "label": "Probe with a tool first",
+          "next_step_id": "s3_end",
+          "stat": "int"
+        }
+      ],
+      "id": "s2",
+      "text": "Behind the altar you find a narrow slot with soot marks. Something slid in and out."
+    },
+    {
+      "choices": [
+        {
+          "dc": 3,
+          "id": "take",
+          "label": "Take the relic",
+          "stat": "int"
+        },
+        {
+          "dc": 3,
+          "id": "wrap",
+          "label": "Wrap it for safe travel",
+          "stat": "dex"
+        }
+      ],
+      "id": "s3_end",
+      "is_end": true,
+      "text": "You leave the shrine with dust on your palms and a hard-earned find."
+    }
+  ],
+  "travel_ticks": 3
+}

@@ -1,0 +1,632 @@
+{
+  "baseline_id": "baseline_v4",
+  "combined_hash": "99698771ce2f2baa48b34f05d2fb2ccda7f72f710ba431a1a389ef4f7a165a3b",
+  "contract": {
+    "hash": "9dffaee88d21ccb5fc1138a05f3c7420e9b411a0205f7a1f8255864e84ca6a11",
+    "path": "game/contracts/game_contract_v0.json"
+  },
+  "meta": {
+    "content_hash": "0464605c016834efd86726b6e3148a587e04e5480ea5bf09d9e896ff326912d0",
+    "content_snapshot": {
+      "game/config": {
+        "combined_hash": "10a057e2198b6b61e87e6ee417c55721f69b3c6c7c6808a40c31967d00b9bf6e",
+        "files": [
+          {
+            "hash": "5263836066436daf9163df1889938f8f82da1dd44bd1dc97d07710d1ea6b5b72",
+            "path": "game/config/balance_v2.json"
+          },
+          {
+            "hash": "9593246c7c412d279579cd6776c724709166e2af226937965ca3506dfcc4278e",
+            "path": "game/config/blueprint_balancing_v1.json"
+          },
+          {
+            "hash": "75a77855c73c6873a0dd79dda2bf8df62942343044ce7e1fcdd007e81d374a2d",
+            "path": "game/config/buildings_v1.json"
+          },
+          {
+            "hash": "acb628c895545f996d3b12c3e1e0d4152acbbf02ebf420bfd9456b5f0f1d2d74",
+            "path": "game/config/factions_v1.json"
+          },
+          {
+            "hash": "73ed9fe3a841ef36f250831531f5842c8a888f3975ed567ac20fa37cfdca426b",
+            "path": "game/config/factions_vertical_slice_v1.json"
+          },
+          {
+            "hash": "ad803aaade7b524e94fd52c449fdb54e4a956e60816fa41bea6aa314073116c6",
+            "path": "game/config/game_law_registry_v1.json"
+          },
+          {
+            "hash": "c15cc8c187eb55ad6f1ced9fa7b5dcf492a190a3f521b7a2b60cc4994d7cb797",
+            "path": "game/config/item_registry_v1.json"
+          },
+          {
+            "hash": "b2d85cd3f6d578ae056da12de96ac430b38090c9ce3cadc06f61e474f8c933c7",
+            "path": "game/config/mvp_balance.json"
+          },
+          {
+            "hash": "c38f1cd395e449cc49df1edd54c5402b4f9bb4fbe79389b532f9733390d7f6eb",
+            "path": "game/config/research_modifiers_ssot.json"
+          },
+          {
+            "hash": "18c5d4533c8581732a2329495f962385a2c4b9d43a58844c8624704a92861951",
+            "path": "game/config/research_tree_v1.json"
+          },
+          {
+            "hash": "950a3e768989b52f1ad3ca46ce982ce3e91e401b61e0aa997d129063ec5a3aac",
+            "path": "game/config/world_profiles/main_world.json"
+          }
+        ]
+      },
+      "game/content": {
+        "combined_hash": "d9a6edaf9bcd83bc1c731844d089e353ab18c3c82af8efdea070a5886154d898",
+        "files": [
+          {
+            "hash": "05ef73d91eeebde63d710c95b1048e98f38eb30e16e92931b4ad2415ad23e666",
+            "path": "game/content/balance_first_hour_v1.json"
+          },
+          {
+            "hash": "a789525b197e5087ec9394a6a9be22f12b90d80039817b3cb23806a0a3fe2f30",
+            "path": "game/content/battle/battle_spells_v1.json"
+          },
+          {
+            "hash": "f8b57390cc7431adebfb6298b4186a6829846ea761c085e2a38e631ac7790364",
+            "path": "game/content/battle/phases_v1.json"
+          },
+          {
+            "hash": "96173ec6bc9d66badce07aad904449ed42e3f05dd70ca166755573513cae0145",
+            "path": "game/content/battle/tactics_v1.json"
+          },
+          {
+            "hash": "468640d4c06e6de2b7edce7a18fb9f38eaf7baa4cc2d44f9947748f1fdcf0965",
+            "path": "game/content/content_pack_v1.json"
+          },
+          {
+            "hash": "7ba9401d646c6c4434b9e9de1a00c75ec29f90bbf3962938ead43467cf5b4594",
+            "path": "game/content/crafting/recipes_v1.json"
+          },
+          {
+            "hash": "4b28942b69b039453a240deb053daa7786802d220c770e2eed7ce4dde6a5989f",
+            "path": "game/content/crafting/unitgear_recipes_v1.json"
+          },
+          {
+            "hash": "a3ade8c729cfbf562049726bc5bbe568107d003250e1779f73fd8c62c5d6fba7",
+            "path": "game/content/dungeon_rooms_v1.json"
+          },
+          {
+            "hash": "bb6ede56d15100ecd653c98ee00e4c1f119a1b5a3c2617cbef60d4505f163430",
+            "path": "game/content/dungeons/dungeon_bandit_camp_01.json"
+          },
+          {
+            "hash": "49974e82c35fb6f3d36d2349bec815e97121f016f627a775437cfd5f44edfbb7",
+            "path": "game/content/dungeons/dungeon_cave_01.json"
+          },
+          {
+            "hash": "35f566d82ac5c671256e6e21aa296d8e8a915e441327f297cf7639ba0702be8f",
+            "path": "game/content/dungeons/dungeon_ruins_01.json"
+          },
+          {
+            "hash": "3ff735e7b8e3e77f3c2266d189f452da4afcae03e290986e18dc820addcc72b7",
+            "path": "game/content/dungeons/dungeon_ruins_02.json"
+          },
+          {
+            "hash": "646b5e2ad7e95315f196088c03c6740aea3c97f4f974d3f52e0515e7436c2c25",
+            "path": "game/content/dungeons/dungeon_shrine_01.json"
+          },
+          {
+            "hash": "690563d20ebf270d2566a6b7b11963da6daa1ef6d1c1c9ae12b67a49bfe9e315",
+            "path": "game/content/dungeons/index.json"
+          },
+          {
+            "hash": "82db9945ed22bbb34325a4caf99fae5ac6bee142f1c41dfcef9b2f2fd12a5a2c",
+            "path": "game/content/expedition_scenes_v1.json"
+          },
+          {
+            "hash": "ffd6630cb1fdd3760282218806d6ba15f3a27df42733364f30425c89c1db6fb5",
+            "path": "game/content/expeditions/dd_expeditions_v1.json"
+          },
+          {
+            "hash": "6c20b1a16240687bec38eda5c58eb41e97669046ecd6eb96e356229845fd53aa",
+            "path": "game/content/expeditions/expedition_nodes_v1.json"
+          },
+          {
+            "hash": "905f89cfda5649fe3316d64d6c96b376a8c56900e46a5fb108a69fa9b9a2f985",
+            "path": "game/content/expeditions/expeditions_v1.json"
+          },
+          {
+            "hash": "cbac3d5d811eb043c83e42c2dc635084f12f9c96ab659cdaa6c73247666533d5",
+            "path": "game/content/expeditions/index.json"
+          },
+          {
+            "hash": "fa1d032faaccb9a30251f26774eeed36f1aa83d3f2eca48f32bad8e04970a155",
+            "path": "game/content/expeditions/ruins_01.json"
+          },
+          {
+            "hash": "1ff2cc53cfe9e681ddc33f0eb78c4d7cae138237c05e75ed126c842ac3358ff6",
+            "path": "game/content/expeditions/ruins_02.json"
+          },
+          {
+            "hash": "2b924a9915f61bf87d17b7cbecc477a941433df9d84eb9cd7f8ed56b3c7a56b7",
+            "path": "game/content/expeditions/ruins_03.json"
+          },
+          {
+            "hash": "10bbeaec0a1c7955c1cc5cb5c13e8a03757b7f2393527ce324b3ddace3d107c6",
+            "path": "game/content/expeditions/ruins_04.json"
+          },
+          {
+            "hash": "97c3c0ed9bad80c27be46e0f6f0c8b7a208fcf824891c78f731e17c96522d687",
+            "path": "game/content/expeditions/ruins_05.json"
+          },
+          {
+            "hash": "23dac0bd16b65885e44e9da074b97bc106082ca94a4e8bb70aa72d363e848073",
+            "path": "game/content/expeditions/ruins_06.json"
+          },
+          {
+            "hash": "b83afe821273b7d4d8b94dcf389eab05b9e6f3e2ed3a9e84e19763b36b9360d5",
+            "path": "game/content/expeditions/ruins_07.json"
+          },
+          {
+            "hash": "e7f2d9db76bc616d1c5793ee82f06e970a943acbd690abe26b0cb686145a445f",
+            "path": "game/content/expeditions/ruins_08.json"
+          },
+          {
+            "hash": "4e25d6a46c2d20588e58c5914b8960adf607af63abc583ab31b501fb7e156ddb",
+            "path": "game/content/expeditions/tutorial_keyrun.json"
+          },
+          {
+            "hash": "6bda3c7ddaf7ad0cc043417f65c48b1ce8e3857529e715a302824682f32ecc86",
+            "path": "game/content/expeditions/woods_01.json"
+          },
+          {
+            "hash": "6e2961590b75a412d65294c91a14332fdb333cf122f050f89256a8e8137881d7",
+            "path": "game/content/expeditions/woods_02.json"
+          },
+          {
+            "hash": "d214f04ff573843c5d1741fc6cac0fd20a0cd65a5748b661eace418504e36dcb",
+            "path": "game/content/expeditions/woods_03.json"
+          },
+          {
+            "hash": "c06fbeff9b703a812e8e12e3641a24c208af0ed5c9c3e40e99a3b583b6d0c3d1",
+            "path": "game/content/expeditions/woods_04.json"
+          },
+          {
+            "hash": "1d4b1e469f04ce46addcb9a888b10e4fbe254cc883e1dab61bb0c2a704061492",
+            "path": "game/content/expeditions/woods_05.json"
+          },
+          {
+            "hash": "bcd8a3459e105369ab92131ee12547d6f079e591b27c77b8cc12760b476dd359",
+            "path": "game/content/expeditions/woods_06.json"
+          },
+          {
+            "hash": "7e21b6dbd86c0df769b69aa4d02a6a66affde3dcd089f45a1b8cc32fa1158bc9",
+            "path": "game/content/factions/factions_v1.json"
+          },
+          {
+            "hash": "91429a5c01e95f225fce00a636e093c913bd56f625c4e6e4d61dbe33f43406a8",
+            "path": "game/content/faucets/dungeon_key_drops_v1.json"
+          },
+          {
+            "hash": "0a6f5be1cb15cd50a5eded50e5b21ecd1f57dc11be28eaa6b16147720894755f",
+            "path": "game/content/faucets/expedition_key_drops_v1.json"
+          },
+          {
+            "hash": "c09d525f9df9508b2df77aedea1d7f311d0cfa1c83d7cde21927af6f31969912",
+            "path": "game/content/gear/gear_roles_v1.json"
+          },
+          {
+            "hash": "80e8c75cd93522737d7c9e631d88c796f8314552429a89f500d5a0835b536830",
+            "path": "game/content/gear_drop_tables_v1.json"
+          },
+          {
+            "hash": "ed6447a7bcbff4f23f9ea244e148e3313be9ed0fcc5401e3a8112b714b4bc59e",
+            "path": "game/content/gear_v1.json"
+          },
+          {
+            "hash": "df7038c68a5b5651701fcfde2f527d283e4ab985c413e209d233ccad994b3575",
+            "path": "game/content/heroes/perks_v1.json"
+          },
+          {
+            "hash": "04cbd0ae7d6553e3e94662f4152b49ca3129b18ba948e34a625adf0c968b5541",
+            "path": "game/content/items/enchant_v1.json"
+          },
+          {
+            "hash": "10bf3c709709be3ee4f1a568b8b3f0b56684b0f78693f8a97ad9c9cf8416add7",
+            "path": "game/content/items/gear_v1.json"
+          },
+          {
+            "hash": "c798d9b8e650e7b8be10aafacc039026b666df337998352ecf43d0af37d5f663",
+            "path": "game/content/loot_tables_v1.json"
+          },
+          {
+            "hash": "50ab94eed8add21b108fd5ffece4df62b4366ea16394d196b0dfc3e191fc2b51",
+            "path": "game/content/magic/alchemy_v1.json"
+          },
+          {
+            "hash": "e477a3ca79374c3b821611c268f25868240d8373817e49a0bb49ecf2e8cb5fd2",
+            "path": "game/content/magic/spells_v1.json"
+          },
+          {
+            "hash": "a9e697540dc60d774cf0718f211e4d20554791bc4ad895eb09c320c891f91a55",
+            "path": "game/content/npc/npc_camps_v1.json"
+          },
+          {
+            "hash": "cf5559015f86e7b596e00a846d910d4067be0dad27756185397c23c64ffa0ba5",
+            "path": "game/content/pain_messages_v1.json"
+          },
+          {
+            "hash": "e14fcf58398844609322682a3fbac871139484e40c99d1ee58dafe02c417b6ad",
+            "path": "game/content/quests/open_beta_quests_v1.json"
+          },
+          {
+            "hash": "fed569c537690f073c98be37bcec6e59447e8eeccbe8aa346c035915466dccef",
+            "path": "game/content/quests/tutorial_questline_v2.json"
+          },
+          {
+            "hash": "11a0bd6af306a29f03deb4dae990df56c552eb8ee791dcaabfd128547e2f07ac",
+            "path": "game/content/quests/tutorial_questline_vs1.json"
+          },
+          {
+            "hash": "6e6fa652053953116ef547079dd4cbd7afb2a5b5d55d65516ead2f9fd3e02cf2",
+            "path": "game/content/research/research_tree_enhanced_v1.json"
+          },
+          {
+            "hash": "612d11e52f6d7d000fdb445174f6e5dcfb1dc184108d0d92ef7dcda653f65f97",
+            "path": "game/content/research/tech_v1.json"
+          },
+          {
+            "hash": "5d8bfe767770f6e3e81e1b679c558f02bf19deaa58570a978be44a831f1d8b40",
+            "path": "game/content/season/content_pack_v1.json"
+          },
+          {
+            "hash": "c01895d63555088525e971cb2b85bc0dcb34156489269f23aa9948577513b100",
+            "path": "game/content/season/questline_v1.json"
+          },
+          {
+            "hash": "f790b21e00eb17f59ff52804ce91a275b1d838ef2121d97c1383f83f1c2c4bd5",
+            "path": "game/content/shop/catalog_v1.json"
+          },
+          {
+            "hash": "9e1f7550b899eb5739a850100e2b20af6ff1b7d81355408233b663ae6a33e880",
+            "path": "game/content/ui/reasons_v1.json"
+          },
+          {
+            "hash": "ea7622057ce169956a2ab72b3f512601034af39bc103bd455e01d5d6f475ef2d",
+            "path": "game/content/units/counters_v1.json"
+          },
+          {
+            "hash": "50e3e70e7427cb5244b13ad3c1f4d4f3a7912639174fedb2c3bf034de32946cf",
+            "path": "game/content/units/units_v1.json"
+          },
+          {
+            "hash": "4a91d014405d198eb93e25bc0276ebb5ddc2db2073d6d0915835102824e38dd5",
+            "path": "game/content/ux/objectives_rewards_v1.json"
+          },
+          {
+            "hash": "0f134368eaa906f5421f9984ccd437b5b673390c1b28e0f29b42327fd0b059bf",
+            "path": "game/content/ux/objectives_v1.json"
+          },
+          {
+            "hash": "39b0c331e049218dd70bb56a72250984a8a9819c01350ee0c3ffadc0482cd5dc",
+            "path": "game/content/ux/onboarding_rewards_v1.json"
+          },
+          {
+            "hash": "033cbddd3eedd502fa79460b1275f97c931fe8d9c58e043923657c5fe4185cfe",
+            "path": "game/content/ux/onboarding_v1.json"
+          },
+          {
+            "hash": "e9ccb1ac3cc098da92e8e3d01e48b94a829ee26c26926e69205a10c50786f112",
+            "path": "game/content/ux/season_rewards_v1.json"
+          },
+          {
+            "hash": "676c2a54e2d5e441f780312ac53d438258d27f0976c0b0aa9e37b60f1f8e77db",
+            "path": "game/content/villager_names_v1.json"
+          },
+          {
+            "hash": "49d7a1b055483be446d0676c54148d2d580b4c1326433d163edd701edb2ca4e2",
+            "path": "game/content/villages/alchemy_recipes_v1.json"
+          },
+          {
+            "hash": "d054fcd460a30bffece67aa827dca54dee4d458ae2849d6c66cca4636a353605",
+            "path": "game/content/villages/buildings_v1.json"
+          }
+        ]
+      }
+    },
+    "engine_semver": "1.0",
+    "ruleset_hash": "4696cf7d573a51206c774e640eefaf4b4f21d7bb4f160b3d6036db9d3a2763eb",
+    "ruleset_snapshot": {
+      "params": {
+        "attack_cooldown_ticks": 0,
+        "loot_percent": 0.3,
+        "max_loot_percent": 1.0,
+        "morale_damage_multiplier": 1.5,
+        "newbie_shield_ticks": 0,
+        "resource_cap": 1500,
+        "resource_rate_per_tick": 5,
+        "tick_interval_seconds": 0,
+        "travel_time_ticks": 3
+      },
+      "season": {
+        "day": 30,
+        "length_days": 30,
+        "length_ticks": 30,
+        "phase": "ENDGAME",
+        "season_id": "S2",
+        "start_tick": 30
+      }
+    }
+  },
+  "optional": {
+    "replays": {
+      "combined_hash": "",
+      "files": []
+    },
+    "reports": {
+      "combined_hash": "deb417dfa180032fafabf4c68d51cc608e449cc7d5b82f026bd2f52d7a31d5db",
+      "files": [
+        {
+          "hash": "4cf74e8aa57a73fb7009234fff981d56a752031fe4ee1235a21c9e213d506ab9",
+          "path": "epoch_report_S1_E1.json"
+        },
+        {
+          "hash": "e60425d81e4777ddd12a0ff7c32a72dff36e83a4290557442764e8b3861fef5c",
+          "path": "epoch_report_S2_E1.json"
+        },
+        {
+          "hash": "cb234237090b5ee48e4394cbc21cae954dcd2f61a0f44f3ca402267320c4488a",
+          "path": "production_applied_v1_tick_0_village_npc_village_0.json"
+        },
+        {
+          "hash": "0e55959c15d8435bea86f1dec4468b97ba0e918f0646b191e9e9a4e454a17d7a",
+          "path": "production_applied_v1_tick_10_village_npc_village_0.json"
+        },
+        {
+          "hash": "5ef552974d3086a3667f5da869a3b1c53551cfaedeaa5f78eda8a5de80fe619f",
+          "path": "production_applied_v1_tick_11_village_npc_village_0.json"
+        },
+        {
+          "hash": "b61eeb2cef5ba84cc20598720259d710a3404d96113cbe7d9f4c822050e4fb6e",
+          "path": "production_applied_v1_tick_12_village_npc_village_0.json"
+        },
+        {
+          "hash": "a53578f63737cd31c094714e4802846942383d01e573c153336de876c9a26b73",
+          "path": "production_applied_v1_tick_13_village_npc_village_0.json"
+        },
+        {
+          "hash": "526bf02437eb857277818ca39fd4759df2b05b77a5a88352460973d3a6146925",
+          "path": "production_applied_v1_tick_14_village_npc_village_0.json"
+        },
+        {
+          "hash": "81029519f69406b7a617cd70fd97f1ebb14810edf9156f1d465f00749df9d45c",
+          "path": "production_applied_v1_tick_15_village_npc_village_0.json"
+        },
+        {
+          "hash": "5db219196d3c1b1b93047e3babaaafb7d0a04cbae7fd7e4415e4f8a8923622b8",
+          "path": "production_applied_v1_tick_16_village_npc_village_0.json"
+        },
+        {
+          "hash": "59bd6c2e4d2e9eca265e57c79d54a6c1931ac4fefcc9ba03abab1d6f6fb47348",
+          "path": "production_applied_v1_tick_17_village_npc_village_0.json"
+        },
+        {
+          "hash": "e591119656f6cc59fa280744b672863a1c5c1522b8fda695da24175241bea5e3",
+          "path": "production_applied_v1_tick_18_village_npc_village_0.json"
+        },
+        {
+          "hash": "daa4d22bc4a84349f1b13fa5512e990615a3851c63ba886e584c0cdaa6ef0b6e",
+          "path": "production_applied_v1_tick_19_village_npc_village_0.json"
+        },
+        {
+          "hash": "87cc041895c45cfa2e69a1664af7e3f77c4ca058a8581245b7facbce267a451e",
+          "path": "production_applied_v1_tick_20_village_npc_village_0.json"
+        },
+        {
+          "hash": "60483f6e7621daaa33766da30d2a7fb7866676f19ecf9206ae480a3202fdc865",
+          "path": "production_applied_v1_tick_21_village_npc_village_0.json"
+        },
+        {
+          "hash": "e352910b8cdbc1e7f1a3f9d826919af6504293c91916447c2f5bd7984295d739",
+          "path": "production_applied_v1_tick_22_village_npc_village_0.json"
+        },
+        {
+          "hash": "bb7ba7ce825ceb2869d82b94ee925940e337db4acbd5bf419090c4f8da24dc5c",
+          "path": "production_applied_v1_tick_23_village_npc_village_0.json"
+        },
+        {
+          "hash": "4e474279232685bc7d109a4702c2198dc698b2ddc81cdaa1c0bf213ed905fbc5",
+          "path": "production_applied_v1_tick_24_village_npc_village_0.json"
+        },
+        {
+          "hash": "41ccbc2854ed956d6fe448a5d50bd3c140c4173756964047ea32b46e45a33c69",
+          "path": "production_applied_v1_tick_25_village_npc_village_0.json"
+        },
+        {
+          "hash": "16521ad57173eaf2f0bd3446de497d1922310b79daf04f3a20d608bde4f66163",
+          "path": "production_applied_v1_tick_26_village_npc_village_0.json"
+        },
+        {
+          "hash": "9d6a53822b5d2f9b84524d22ca8377085f8db2646705de935c853d186974fb71",
+          "path": "production_applied_v1_tick_27_village_npc_village_0.json"
+        },
+        {
+          "hash": "7df2cab492eb2b61a5f9fa042a1817a210f133acc56e62ec18995052fb8dc211",
+          "path": "production_applied_v1_tick_28_village_npc_village_0.json"
+        },
+        {
+          "hash": "24ef39ea08af8eb1e55c44b91c7d08b126041ef802b3d07d0aa300e84494042b",
+          "path": "production_applied_v1_tick_29_village_npc_village_0.json"
+        },
+        {
+          "hash": "9a37cb0e3fb9bf1c1742460955fc1aa48047611d2184e500b6c33a4471428f78",
+          "path": "production_applied_v1_tick_2_village_npc_village_0.json"
+        },
+        {
+          "hash": "898ecb041b2dc374a789a9cd16b9334123871249dc184d1958dd90fe585ce3b1",
+          "path": "production_applied_v1_tick_30_village_npc_village_0.json"
+        },
+        {
+          "hash": "40589792805d62f289dda401021408cb51ddc24cf0664a04d8f646dbe8dc4cc9",
+          "path": "production_applied_v1_tick_31_village_npc_village_0.json"
+        },
+        {
+          "hash": "829521cc928f752fb7bb0ae4eb3c9923fd8639d8b28f8f103016a74525ea97e6",
+          "path": "production_applied_v1_tick_32_village_npc_village_0.json"
+        },
+        {
+          "hash": "aba81e6372455c7a897599975ad724ca75011ba60618af6518144415a72af4a3",
+          "path": "production_applied_v1_tick_33_village_npc_village_0.json"
+        },
+        {
+          "hash": "590216f176a575f9598eb15b7b103b6b5ff698394ecd9df9b43014734e2a7cd3",
+          "path": "production_applied_v1_tick_34_village_npc_village_0.json"
+        },
+        {
+          "hash": "48ca716247c7c27d06d07ac1d56f21624646084c59e662a4e2b37e9cc4723150",
+          "path": "production_applied_v1_tick_35_village_npc_village_0.json"
+        },
+        {
+          "hash": "a3f9ef4920e46542c97d1daa3f4ccc8618b9bdbe0bef155e768bae0775e50055",
+          "path": "production_applied_v1_tick_36_village_npc_village_0.json"
+        },
+        {
+          "hash": "ef470bd49bc9c43cd4423fd71fa1f09356288fbf53cb7da6f7bcbaad05d9d6d4",
+          "path": "production_applied_v1_tick_37_village_npc_village_0.json"
+        },
+        {
+          "hash": "52433bd38ab7402ed7aa76abc1124f4c0afd91100eb1f2a675f5cc0f616b3732",
+          "path": "production_applied_v1_tick_38_village_npc_village_0.json"
+        },
+        {
+          "hash": "15d8bec3e3a5c65ac46e424a0adfe4a165ff8feecfcd85f2e58b372bb73f12d5",
+          "path": "production_applied_v1_tick_39_village_npc_village_0.json"
+        },
+        {
+          "hash": "19d45a7dffc87bccdca925b1fd303ad707e467a00b4e79d33424960c2fc3873d",
+          "path": "production_applied_v1_tick_3_village_npc_village_0.json"
+        },
+        {
+          "hash": "4562169dd11c91b14368f4732533f7c40dccfb675cc22758381e4263b2762b9a",
+          "path": "production_applied_v1_tick_40_village_npc_village_0.json"
+        },
+        {
+          "hash": "3d691e0edfb5e1e5bf5eab302cc591e0b7010a67885caf46e2ed8761ad933726",
+          "path": "production_applied_v1_tick_41_village_npc_village_0.json"
+        },
+        {
+          "hash": "2447e1406c64ff8dcdefc8570aeeb7b861ed28f0fd415d0d75d3287b407e8692",
+          "path": "production_applied_v1_tick_42_village_npc_village_0.json"
+        },
+        {
+          "hash": "bf98125ce92cc37466c16354b40c8771722aebdcae0d94afba3f53cb8636853e",
+          "path": "production_applied_v1_tick_43_village_npc_village_0.json"
+        },
+        {
+          "hash": "b6b5e1ae55fc4fc45111b9eddc051411a06f6004423c4dc2ace2cb782d8bad0f",
+          "path": "production_applied_v1_tick_44_village_npc_village_0.json"
+        },
+        {
+          "hash": "37d27571d81383b726dfba59162b1067d0f9a7d5f3746466b644c621a01889ce",
+          "path": "production_applied_v1_tick_45_village_npc_village_0.json"
+        },
+        {
+          "hash": "78ee0be0c293b388ea676ae5485e1d57e1328b96de09865dd1955353620c270c",
+          "path": "production_applied_v1_tick_46_village_npc_village_0.json"
+        },
+        {
+          "hash": "ce2610a485ed62b47e24f3be5e7b867cce63c81a4a70cbfd8d96961b78150ed6",
+          "path": "production_applied_v1_tick_47_village_npc_village_0.json"
+        },
+        {
+          "hash": "8957fcb4e64273e8069db30c1cc5873bfc8834f6ecf000a42df2c131fa221da3",
+          "path": "production_applied_v1_tick_48_village_npc_village_0.json"
+        },
+        {
+          "hash": "22cb04a8ad78ba75325f8b26d9132fa5f2d4f10b918fd2e0463dbeb3493eee79",
+          "path": "production_applied_v1_tick_49_village_npc_village_0.json"
+        },
+        {
+          "hash": "03fd6e05ca175df07b62d26b40fd9b5e6a77450746170a58472c761574eb816e",
+          "path": "production_applied_v1_tick_4_village_npc_village_0.json"
+        },
+        {
+          "hash": "a8284cef469bd339f58376e287a5fb36fe92d4ea2ab631249236822d1392112e",
+          "path": "production_applied_v1_tick_50_village_npc_village_0.json"
+        },
+        {
+          "hash": "00003d6f7c87de69c9a71365bac834cf136f7b8942ec3b978f16481f3056a20b",
+          "path": "production_applied_v1_tick_51_village_npc_village_0.json"
+        },
+        {
+          "hash": "0d27a3dc1ee71967715014bee6b03d72f244754ed5b0471810371176288890bf",
+          "path": "production_applied_v1_tick_52_village_npc_village_0.json"
+        },
+        {
+          "hash": "04a488fc6687d826a43108384d014c436eaf75eeb56c3631740b86c47ee4425a",
+          "path": "production_applied_v1_tick_53_village_npc_village_0.json"
+        },
+        {
+          "hash": "1f6161c762189b38598fc0fc149ac414dafedef5f93db2bfc35e1469196f893b",
+          "path": "production_applied_v1_tick_54_village_npc_village_0.json"
+        },
+        {
+          "hash": "91c1a7e6d45a16268e43bdf04a70a7788f5f2e771cac93b9b051b1553402dc70",
+          "path": "production_applied_v1_tick_55_village_npc_village_0.json"
+        },
+        {
+          "hash": "0b306758cb861f48e594561ba7d96b20f86703927a6d443fc6e84bed9879b191",
+          "path": "production_applied_v1_tick_56_village_npc_village_0.json"
+        },
+        {
+          "hash": "746157bb1d776fbea87ad474d19510b6a0c6f3ba1df6af991711645bccf694d6",
+          "path": "production_applied_v1_tick_57_village_npc_village_0.json"
+        },
+        {
+          "hash": "750c9fd0a18bd241fe4a8b751b2c3ccfdea150c1b583959a6e9963d730302b63",
+          "path": "production_applied_v1_tick_58_village_npc_village_0.json"
+        },
+        {
+          "hash": "2579dd8d20da9269a28663931d585d5e63be4d3cae9ae17b3afa4a19ac5f8bda",
+          "path": "production_applied_v1_tick_59_village_npc_village_0.json"
+        },
+        {
+          "hash": "c60c77463bf4c5500dabc2afc390421ad516abbece9fb0ea3901f1a860a34c7e",
+          "path": "production_applied_v1_tick_5_village_npc_village_0.json"
+        },
+        {
+          "hash": "110d3f35ab533e84d4fd2fc68adbc8a77eb4924f2a04613809c872392a443239",
+          "path": "production_applied_v1_tick_6_village_npc_village_0.json"
+        },
+        {
+          "hash": "b7fe205d730d97bd6b60fc6c2036e4725e92fa9178a84570e435cd89b06ebd5c",
+          "path": "production_applied_v1_tick_7_village_npc_village_0.json"
+        },
+        {
+          "hash": "70696a89af80e8fd2dd5d231b0ecc10f05f9fb94c852d1fbee97599590df8dda",
+          "path": "production_applied_v1_tick_8_village_npc_village_0.json"
+        },
+        {
+          "hash": "a5331e162ee585dc4dc471db3ad33e27d44d6add85a1bd513d07623f8f593d7d",
+          "path": "production_applied_v1_tick_9_village_npc_village_0.json"
+        },
+        {
+          "hash": "990f2c0024d4d76265250dacbbde3b34c5dbd366d89ab1b6bbdde6942c945040",
+          "path": "region_control_v1.json"
+        },
+        {
+          "hash": "2000e38e56c25795660faa55f69cf8bafbb6b98cbb3aff276aacc02185c3e487",
+          "path": "season_end_S1.json"
+        },
+        {
+          "hash": "e23ceedfdb737939cb3a54ea9c8b8f8786ca04c455bf8bf03ee0edcf7d97ecfa",
+          "path": "season_end_S2.json"
+        }
+      ]
+    }
+  },
+  "seed": 1,
+  "state": {
+    "players.json": "19b912ab461c663db87a43f31f9c83eb4ca0e70cfb55822328956704c9b1a5d1",
+    "villages.json": "a549ffbff2650cceae356dfead10338153c4eb8237b5d29321c8f64933eb91cc",
+    "world.json": "5f949a05adca7aaeda2ba8e808c02bba5a15b3a228c97a696f5768265f198b8f"
+  },
+  "ticks": 60
+}

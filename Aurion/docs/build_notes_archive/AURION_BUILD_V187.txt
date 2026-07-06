@@ -1,0 +1,11 @@
+AURION BUILD NOTE — V187
+
+Theme: Amazing abundance (balanced)
+
+Changes
+- Game UI Proof strip (map sidebar): added Highlights line for rare/bulk outcomes
+- Proof strip reads full report details (already UI-only) and now surfaces compact highlight tags
+- Belief test updated to lock Proof strip highlights anchors against regression
+
+Notes
+- UI-only change; no impact on deterministic truth scope.

@@ -1,0 +1,271 @@
+/* v705 — UIX presentation layer (tokens + polished surfaces) */
+body.game-play{
+  --uix-title: clamp(15px, 2vw, 18px);
+  --uix-body: 13px;
+  --uix-meta: 11px;
+  --panel-bg: linear-gradient(180deg, rgba(255, 248, 228, 0.97), rgba(228, 204, 152, 0.94));
+  --panel-border: rgba(126, 92, 33, 0.45);
+  --panel-radius: 16px;
+  --panel-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+}
+
+body.game-play .reportitem,
+body.game-play .report-feed-card{
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--panel-radius);
+  box-shadow: var(--panel-shadow);
+  padding: 12px 14px;
+  margin-bottom: 10px;
+}
+body.game-play .report-feed-card .report-headline{
+  font-size: var(--uix-title);
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--aurion-ink);
+}
+body.game-play .report-feed-card .report-detail{
+  font-size: var(--uix-body);
+  color: #4f4124;
+  margin-top: 6px;
+  line-height: 1.4;
+}
+body.game-play .report-feed-card .report-actions{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+body.game-play .report-feed-card .report-meta{
+  font-size: var(--uix-meta);
+  color: var(--aurion-ink-soft);
+  margin-top: 6px;
+}
+body.game-play .report-feed-card .loot-chips{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+body.game-play .report-feed-card .loot-chip-inline{
+  background: rgba(17, 23, 43, 0.88);
+  color: #ffd66c;
+  border-radius: 8px;
+  padding: 3px 8px;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+/* ==== Phase 4 — Reports result-first ==== */
+body.game-play .report-result-card{
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  border-left-width: 5px;
+  border-radius: var(--panel-radius);
+  box-shadow: var(--panel-shadow);
+  padding: 14px 16px;
+  margin: 0 0 14px;
+}
+body.game-play .report-result-card.outcome-victory,
+body.game-play .report-result-card.outcome-gain{ border-left-color: var(--good, #3fae6b); }
+body.game-play .report-result-card.outcome-defeat,
+body.game-play .report-result-card.outcome-rejected{ border-left-color: var(--bad, #d05a5a); }
+body.game-play .report-result-card.outcome-intel{ border-left-color: var(--blue, #5aa0e6); }
+body.game-play .report-result-card.outcome-completion{ border-left-color: var(--aurion-gold, #e8c060); }
+body.game-play .report-result-head{ display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+body.game-play .report-result-icon{ font-size: 22px; line-height: 1; }
+body.game-play .report-result-verdict{ font-size: 18px; font-weight: 900; color: var(--aurion-ink, #2a2010); }
+body.game-play .report-result-coords{ font-size: 12px; font-weight: 700; color: var(--aurion-ink-soft, #6a5a3a); }
+body.game-play .report-result-target-line{ margin-top: 2px; font-weight: 700; color: var(--aurion-ink, #2a2010); }
+body.game-play .report-result-summary{ margin-top: 6px; font-size: 14px; line-height: 1.45; color: #4f4124; }
+body.game-play .report-result-chips{ display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+body.game-play .report-chip{ border-radius: 8px; padding: 3px 9px; font-size: 12px; font-weight: 800; }
+body.game-play .report-chip-gain{ background: rgba(35,120,70,.16); color: #1f7a46; border: 1px solid rgba(35,120,70,.35); }
+body.game-play .report-chip-loss{ background: rgba(180,60,60,.14); color: #b23c3c; border: 1px solid rgba(180,60,60,.35); }
+body.game-play .report-result-cta{ margin-top: 12px; }
+body.game-play .report-result-cta .btn.gold{ width: 100%; }
+body.game-play .report-proof{ margin-top: 10px; font-size: 12px; }
+body.game-play .report-proof > summary{ cursor: pointer; font-weight: 700; color: var(--aurion-ink-soft, #6a5a3a); }
+body.game-play .report-proof-body{ margin-top: 6px; font-family: ui-monospace, monospace; font-size: 11px; color: var(--aurion-ink-soft, #6a5a3a); word-break: break-word; }
+body.game-play .report-timeline-head{ margin: 6px 0; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: var(--aurion-ink-soft, #6a5a3a); }
+body.game-play .report-timeline{ display: flex; flex-direction: column; gap: 8px; }
+body.game-play .report-timeline-item{ display: flex; align-items: flex-start; gap: 8px; flex-wrap: wrap; background: var(--panel-bg); border: 1px solid var(--panel-border); border-left-width: 4px; border-radius: 10px; padding: 8px 10px; }
+body.game-play .report-timeline-item.outcome-victory,
+body.game-play .report-timeline-item.outcome-gain{ border-left-color: var(--good, #3fae6b); }
+body.game-play .report-timeline-item.outcome-defeat,
+body.game-play .report-timeline-item.outcome-rejected{ border-left-color: var(--bad, #d05a5a); }
+body.game-play .report-timeline-item.outcome-intel{ border-left-color: var(--blue, #5aa0e6); }
+body.game-play .report-timeline-item.outcome-completion{ border-left-color: var(--aurion-gold, #e8c060); }
+body.game-play .report-timeline-icon{ font-size: 16px; line-height: 1.3; }
+body.game-play .report-timeline-text{ flex: 1; min-width: 0; font-size: 13px; color: var(--aurion-ink, #2a2010); }
+body.game-play .report-timeline-mini{ font-size: 12px; color: var(--aurion-ink-soft, #6a5a3a); }
+body.game-play .report-timeline-detail{ flex-basis: 100%; font-size: 12px; margin-top: 2px; }
+body.game-play .report-timeline-detail > summary{ cursor: pointer; color: var(--aurion-ink-soft, #6a5a3a); }
+body.game-play .report-timeline-detail > div{ margin-top: 4px; color: #4f4124; }
+body.game-play .report-show-older{ align-self: flex-start; margin-top: 2px; }
+/* C7.2 KROK A — production EN|CS locale switch in the topbar */
+.locale-switch{ display: inline-flex; gap: 2px; padding: 2px; align-items: center; }
+.locale-switch button{ border: 1px solid var(--panel-border, rgba(126,92,33,.4)); background: transparent;
+  color: inherit; font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 6px; cursor: pointer; line-height: 1.2; }
+.locale-switch button.on{ background: var(--aurion-gold, #e8c060); color: #241a02; border-color: var(--aurion-gold, #e8c060); }
+/* R5: replay is a secondary action inside the result card — keep it ghost, not a 2nd gold CTA */
+body.game-play .report-result-card .reports-scene-replay-slot{ margin-top: 8px; }
+body.game-play .report-result-card .reports-scene-replay-slot .btn.gold{
+  background: transparent; color: var(--aurion-ink, #2a2010);
+  border: 1px solid var(--panel-border); box-shadow: none; width: auto;
+}
+@media (max-width: 720px){
+  body.game-play .report-result-card{ padding: 12px 12px; }
+  body.game-play .report-result-cta .btn.gold{ min-height: 44px; }
+  body.game-play .report-result-verdict{ font-size: 17px; }
+}
+
+body.game-play .replay-step{
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(126, 92, 33, 0.25);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+}
+body.game-play .replay-step-head{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+body.game-play .replay-phase-badge{
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(17, 23, 43, 0.12);
+  color: #574420;
+}
+body.game-play .replay-event{
+  font-size: 12px;
+  line-height: 1.35;
+  padding: 2px 0 2px 12px;
+  position: relative;
+}
+body.game-play .replay-event::before{
+  content: "•";
+  position: absolute;
+  left: 0;
+  color: var(--aurion-gold);
+  font-weight: 900;
+}
+body.game-play .replay-modal-footer{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(126, 92, 33, 0.2);
+}
+
+body.game-play .map-mission-banner{
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 206, 92, 0.35);
+  backdrop-filter: blur(6px);
+}
+body.game-play .map-tile.recommended,
+body.game-play .map-tile.map-tile-deck{
+  box-shadow: inset 0 0 0 2px rgba(255, 206, 92, 0.75), 0 0 16px rgba(255, 206, 92, 0.25);
+}
+body.game-play .map-tile.tile-elevate{
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.15), 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+body.game-play .village-view-toggle{
+  font-size: 13px;
+  font-weight: 800;
+  gap: 8px;
+}
+body.game-play .village-view-toggle .hint-sub{
+  display: block;
+  font-size: 10px;
+  font-weight: 600;
+  opacity: 0.85;
+}
+body.game-play .field-node-quest-target,
+body.game-play .village-slot.slot-quest-target{
+  box-shadow: 0 0 0 3px rgba(255, 206, 92, 0.85), 0 14px 28px rgba(0, 0, 0, 0.32);
+  animation: slotBuildHint 1.8s ease-in-out infinite;
+}
+
+body.game-play .combat-modal.panel,
+body.game-play .attack-modal.panel{
+  border-radius: 18px;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.45);
+}
+body.game-play .tactic-card{
+  min-height: 88px;
+  border-radius: 14px;
+}
+body.game-play .tactic-card.selected{
+  box-shadow: 0 0 0 2px rgba(255, 206, 92, 0.9);
+}
+body.game-play .unit-stepper{
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(0, 0, 0, 0.08);
+  border-radius: 10px;
+  padding: 4px 8px;
+}
+body.game-play .unit-stepper button{
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: none;
+  font-weight: 900;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.7);
+}
+
+body.game-play .victory-card{
+  border-radius: 20px;
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.5);
+  padding: 20px;
+}
+body.game-play .victory-loot{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0;
+}
+body.game-play .victory-loot .loot-chip{
+  background: rgba(17, 23, 43, 0.88);
+  color: #ffd66c;
+  border-radius: 8px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+body.game-play .dungeon-empty-state{
+  text-align: center;
+  padding: 16px 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.45);
+  border: 1px dashed rgba(126, 92, 33, 0.35);
+}
+body.game-play .dungeon-empty-state .empty-art{
+  font-size: 42px;
+  line-height: 1;
+  margin-bottom: 8px;
+}
+
+body.game-play #rBadge,
+body.game-play #qBadge{
+  min-width: 18px;
+  height: 18px;
+  font-size: 10px;
+  font-weight: 900;
+  border-radius: 999px;
+  padding: 0 5px;
+  line-height: 18px;
+}

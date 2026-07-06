@@ -1,0 +1,12 @@
+{
+  "buildings": {
+    "lumberyard": "C:/A1111/outputs/lumberyard.png",
+    "clay_pit": "C:/A1111/outputs/clay_pit.png"
+  },
+  "tiles": {
+    "forest": "C:/A1111/outputs/forest.png"
+  },
+  "events": {
+    "spawn": "C:/A1111/outputs/spawn.png"
+  }
+}

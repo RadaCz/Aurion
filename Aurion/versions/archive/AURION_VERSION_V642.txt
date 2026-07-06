@@ -1,0 +1,26 @@
+AURION V642 — Studio→Game Layer Boundary via Revenue Outbox (P1.1)
+
+No engine/truth path changed. tick_runner.py + service.py untouched
+(golden baseline + freeze verify unaffected).
+
+The last cross-layer import is gone. studio/http_api.py no longer imports game.mvp.reward_pool
+(removed from BOTH the /pay handler and the crypto payment_notify handler). The dependency is
+inverted: Studio writes data, Game reads it.
+
+- studio/revenue_outbox.py (NEW, Studio-owned): emit_studio_revenue(workdir, order_id, amount_usd)
+  appends a StudioRevenueEvent to <workdir>/reward_pool/studio_revenue_outbox.jsonl. No Game import.
+- game/mvp/reward_pool.py (NEW reader): ingest_studio_revenue_outbox(workdir) applies each NEW
+  order_id at most once (tracked in pool state's applied_revenue_order_ids) and get_pool_balance()
+  ingests lazily before reading — so a payment still contributes its pool share, behavior preserved.
+- studio/http_api.py: /pay and crypto payment_notify now call emit_studio_revenue (no game import).
+- tests/test_layer_separation_contract_v1.py: _WHITELIST is now EMPTY (the single tracked legacy
+  Studio->Game exception is resolved). New violations still fail the contract.
+
+Tests: tests/test_studio_revenue_outbox_v1.py (emit -> lazy ingest -> balance; idempotent per
+order_id; multi-order). Ruff (E9+F) clean on all touched files; forbidden-patterns clean
+(no except...pass/continue).
+
+Open next: Studio UI AI-mode badge (data already available via ai_mode.json in each custom_ai
+deliverable); monolith cuts P1.2 (service.py ~14.5k / tick_runner.py ~14.3k); real Stripe production
+proof + public HTTPS deploy P1.3 (needs the owner's host/domain/secrets); deeper game depth
+(economy-pressure panel, scout intel, raid troop-choice, quest rail, unified player_flow endpoint).

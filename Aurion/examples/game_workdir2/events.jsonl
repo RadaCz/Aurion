@@ -1,0 +1,2 @@
+{"execute_tick": 0, "id": "event_8a1736b6b637", "payload": {"tick": 0}, "schema": "event_v0", "type": "RESOURCE_TICK"}
+{"execute_tick": 1, "id": "event_904bdeb1aaf3", "payload": {"code": "GUARDIAN_ALERT"}, "schema": "event_v0", "type": "OPS_ERROR"}

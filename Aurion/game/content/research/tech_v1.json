@@ -1,0 +1,95 @@
+{
+  "schema": "research_tech_v1",
+  "tech": {
+    "economy_craft_artisan": {
+      "desc": "Crafting jobs finish 1 tick faster (min 1).",
+      "duration_ticks": 6,
+      "effects": {
+        "craft_duration_delta": -1
+      },
+      "name": "Artisan Methods"
+    },
+    "economy_craft_logistics": {
+      "desc": "Travel jobs finish 1 tick faster (min 1).",
+      "duration_ticks": 6,
+      "effects": {
+        "travel_duration_delta": -1
+      },
+      "name": "Logistics Planning"
+    },
+    "industry_1": {
+      "desc": "Build jobs finish 1 tick faster (min 1).",
+      "duration_ticks": 6,
+      "effects": {
+        "build_duration_delta": -1
+      },
+      "name": "Industry I"
+    },
+    "industry_2": {
+      "cost": {
+        "clay": 10,
+        "food": 0,
+        "iron": 10,
+        "wood": 10
+      },
+      "duration_ticks": 2,
+      "prereqs": [
+        "industry_1"
+      ]
+    },
+    "intel_logistics_scouts": {
+      "desc": "Scan cooldown reduced by 1 tick (min 1).",
+      "duration_ticks": 6,
+      "effects": {
+        "scan_cooldown_delta": -1
+      },
+      "name": "Scouts"
+    },
+    "intel_logistics_signals": {
+      "desc": "Scan radius +1.",
+      "duration_ticks": 6,
+      "effects": {
+        "scan_radius_delta": 1
+      },
+      "name": "Signals"
+    },
+    "logistics_1": {
+      "desc": "Scout travel -1 tick (min 1).",
+      "duration_ticks": 6,
+      "effects": {
+        "scout_travel_delta": -1
+      },
+      "name": "Logistics I",
+      "prereqs": [
+        "industry_1"
+      ]
+    },
+    "pve_mastery_delver": {
+      "desc": "Dungeon cooldown reduced by 1 tick (min 1).",
+      "duration_ticks": 6,
+      "effects": {
+        "dungeon_cooldown_delta": -1
+      },
+      "name": "Delver"
+    },
+    "pve_mastery_scavenger": {
+      "desc": "+1 gold from expedition GIVE_GOLD effects.",
+      "duration_ticks": 6,
+      "effects": {
+        "expedition_gold_bonus": 1
+      },
+      "name": "Scavenger"
+    },
+    "warfare_1": {
+      "desc": "+1 militia attack in MVP combat model.",
+      "duration_ticks": 6,
+      "effects": {
+        "militia_attack_delta": 1
+      },
+      "name": "Warfare I",
+      "prereqs": [
+        "industry_1"
+      ]
+    }
+  }
+}

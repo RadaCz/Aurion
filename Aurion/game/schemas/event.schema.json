@@ -1,0 +1,9 @@
+{
+  "fields": {
+    "execute_tick": "int",
+    "id": "string",
+    "payload": "object",
+    "type": "string"
+  },
+  "schema": "event_v0"
+}

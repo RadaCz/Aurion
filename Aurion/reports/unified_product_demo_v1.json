@@ -1,0 +1,1 @@
+{"failed_checks":[],"ok":true,"schema":"unified_product_demo_v1","sections":[{"failed":[],"ok":true,"player_id":"guest_00001","section":"game"},{"failed":[],"ok":true,"order_id":"studio_629_first_order","order_stage":"PAYMENT_REQUIRED","section":"studio"},{"failed":[],"ok":true,"section":"portal"}],"verdict":"AURION_PRODUCT_DEMO_PASS"}

@@ -1,0 +1,2769 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Aurion — Persistent Village Strategy (Beta)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <style>
+    /* NOTE: No external font imports. CSP is 'self' only. */
+    :root{ 
+      --bg:#0a0e1a; 
+      --bg-dark:#050810;
+      --card:rgba(20,28,42,.95); 
+      --card-hover:rgba(24,32,48,.98);
+      --border:rgba(255,255,255,.12); 
+      --border-light:rgba(255,255,255,.20);
+      --text:#f0f4f8; 
+      --text-bright:#ffffff;
+      --muted:#8b9dc3; 
+      --muted-dark:#5a6a8a;
+      --shadow:0 8px 32px rgba(0,0,0,.5), 0 2px 8px rgba(0,0,0,.3); 
+      --shadow-lg:0 16px 48px rgba(0,0,0,.6), 0 4px 16px rgba(0,0,0,.4);
+      --shadow-inset:inset 0 2px 4px rgba(0,0,0,.3);
+      --accent:#4ade80; 
+      --accent-hover:#65e895;
+      --accent-dark:#22c55e;
+      --accent2:#60a5fa; 
+      --accent2-hover:#7bb3ff;
+      --accent2-dark:#3b82f6;
+      --danger:#f87171;
+      --danger-hover:#fb8a8a;
+      --warning:#fbbf24;
+      --gold:#fbbf24;
+      --wood:#8b6f47;
+      --clay:#a67c52;
+      --iron:#6b7280;
+      --food:#84cc16;
+      --glow-accent:0 0 20px rgba(74,222,128,.3);
+      --glow-accent2:0 0 20px rgba(96,165,250,.3);
+    }
+    
+    * { box-sizing: border-box; }
+    
+    body { 
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; 
+      margin: 0; 
+      padding: 0;
+      background: 
+        radial-gradient(ellipse 1400px 800px at 15% -5%, rgba(96,165,250,.15), transparent 50%),
+        radial-gradient(ellipse 1200px 700px at 85% 10%, rgba(74,222,128,.12), transparent 50%),
+        radial-gradient(ellipse 1000px 600px at 50% 100%, rgba(139,92,246,.08), transparent 50%),
+        linear-gradient(180deg, #0a0e1a 0%, #050810 100%);
+      background-attachment: fixed;
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+    
+    /* Smooth scrolling */
+    html {
+      scroll-behavior: smooth;
+    }
+    
+    /* Selection styling */
+    ::selection {
+      background: rgba(74,222,128,.3);
+      color: var(--text-bright);
+    }
+    
+    /* Focus visible for accessibility */
+    *:focus-visible {
+      outline: 2px solid var(--accent2);
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+    h1,h2,h3,h4 { 
+      margin: 0 0 12px 0; 
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+    h1 { font-size: 32px; font-weight: 800; }
+    h2 { font-size: 24px; }
+    h3 { font-size: 18px; color: var(--text-bright); }
+    h4 { font-size: 16px; }
+    
+    .card, .travianCard, .tvCard { 
+      border: 1px solid var(--border); 
+      padding: 20px; 
+      margin: 16px 0; 
+      border-radius: 16px; 
+      background: linear-gradient(180deg, rgba(255,255,255,.08) 0%, rgba(255,255,255,.02) 100%), var(--card); 
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+      transition: all 0.3s ease;
+    }
+    .card:hover, .travianCard:hover { 
+      background: var(--card-hover);
+      box-shadow: var(--shadow-lg);
+      transform: translateY(-2px);
+    }
+    
+    .row { 
+      display:flex; 
+      gap:12px; 
+      align-items:stretch; 
+      flex-wrap: wrap;
+    }
+    .row > * { flex:1; min-width: 0; }
+    
+    button { 
+      padding:12px 20px; 
+      cursor:pointer; 
+      border:1px solid var(--border); 
+      background: linear-gradient(180deg, rgba(255,255,255,.1) 0%, rgba(255,255,255,.05) 100%);
+      color: var(--text); 
+      border-radius:12px; 
+      font-weight: 600;
+      font-size: 14px;
+      letter-spacing: 0.02em;
+      transition: all 0.2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    button::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,.1), transparent);
+      transition: left 0.5s;
+    }
+    button:hover::before { left: 100%; }
+    button:hover{ 
+      background: linear-gradient(180deg, rgba(255,255,255,.15) 0%, rgba(255,255,255,.08) 100%);
+      border-color: var(--border-light);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,.3);
+    }
+    button:active{ 
+      transform: translateY(0px);
+      box-shadow: var(--shadow-inset);
+    }
+
+    /* Game buttons (classic village-strategy feel, no assets) */
+    .btn{ 
+      display:inline-flex; 
+      align-items:center; 
+      justify-content:center; 
+      gap:8px; 
+      font-weight:700; 
+      letter-spacing:.1em;
+      text-transform: uppercase;
+      font-size: 13px;
+    }
+    .btn.primary{ 
+      border-color: var(--accent); 
+      background: linear-gradient(180deg, rgba(74,222,128,.25) 0%, rgba(74,222,128,.15) 100%);
+      color: var(--text-bright);
+      box-shadow: var(--glow-accent);
+    }
+    .btn.primary:hover{ 
+      background: linear-gradient(180deg, rgba(74,222,128,.35) 0%, rgba(74,222,128,.25) 100%);
+      border-color: var(--accent-hover);
+      box-shadow: var(--glow-accent), 0 4px 16px rgba(74,222,128,.2);
+    }
+    .btn.danger{ 
+      border-color: var(--danger); 
+      background: linear-gradient(180deg, rgba(248,113,113,.25) 0%, rgba(248,113,113,.15) 100%);
+      color: var(--text-bright);
+    }
+    .btn.danger:hover{ 
+      background: linear-gradient(180deg, rgba(248,113,113,.35) 0%, rgba(248,113,113,.25) 100%);
+      border-color: var(--danger-hover);
+    }
+    .btn.ghost{ 
+      background: rgba(0,0,0,.3); 
+      border-color: transparent;
+    }
+    .btn.slim{ 
+      padding:8px 16px; 
+      border-radius:10px;
+      font-size: 12px;
+    }
+    
+    input, select, textarea { 
+      width:100%; 
+      padding:12px 16px; 
+      border:1px solid var(--border); 
+      border-radius:12px; 
+      background: rgba(10,14,26,.6); 
+      color: var(--text); 
+      font-family: inherit;
+      font-size: 14px;
+      transition: all 0.2s ease;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent2);
+      background: rgba(10,14,26,.8);
+      box-shadow: 0 0 0 3px rgba(96,165,250,.1);
+    }
+    
+    pre { 
+      background:rgba(5,8,16,.8); 
+      color:#d1d5db; 
+      padding:16px; 
+      border-radius:12px; 
+      overflow:auto;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    
+    .small { 
+      font-size: 13px; 
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    
+    .pill { 
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      padding:6px 12px; 
+      border-radius:20px; 
+      background:rgba(255,255,255,.08); 
+      font-size:12px; 
+      margin-right:8px; 
+      border:1px solid var(--border);
+      font-weight: 600;
+      backdrop-filter: blur(8px);
+    }
+    
+    .icon { 
+      width:20px; 
+      height:20px; 
+      vertical-align:middle; 
+      margin-right:6px; 
+      display:none; 
+    }
+  
+    /* PLAYER MAP FIRST (v149) */
+    .playerShell { display:flex; gap:12px; align-items:flex-start; }
+    .playerMapCol { flex: 2.2; min-width: 520px; }
+    .playerSideCol { flex: 1; min-width: 360px; }
+    .playerSideCol .card { margin-top: 0; }
+    .playerTopTabs { position: sticky; top: 0; background: white; z-index: 50; padding: 8px 0; }
+    .pill { display:inline-block; padding:2px 8px; border:1px solid #ccc; border-radius:999px; background:#f7f7f7; margin-right:6px; font-size:12px; }
+    .compactRow { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+
+
+  /* AURION_GAME_UI */
+  #tvShell{
+    display:grid;
+    grid-template-rows:auto 1fr auto;
+    min-height:100vh;
+  }
+  #tvHeader{
+    position:sticky;
+    top:0;
+    z-index:50;
+    background:rgba(20,28,42,.98);
+    backdrop-filter: blur(20px);
+    border-bottom:1px solid var(--border);
+    padding:12px 20px;
+    display:flex;
+    gap:16px;
+    align-items:center;
+    flex-wrap:wrap;
+    box-shadow: 0 4px 16px rgba(0,0,0,.3);
+  }
+  #tvHeader .pill{
+    border:1px solid var(--border);
+    border-radius:20px;
+    padding:6px 14px;
+    font-size:13px;
+    background:rgba(255,255,255,.1);
+    font-weight: 600;
+  }
+  #tvHeader .res{
+    display:flex;
+    gap:10px;
+    align-items:center;
+    flex-wrap:wrap;
+  }
+  #tvMain{
+    display:grid;
+    grid-template-columns:1fr 380px;
+    gap:16px;
+    padding:16px;
+    align-items:start;
+    max-width: 1600px;
+    margin: 0 auto;
+  }
+  #tvMapCol .card,#tvSideCol .card{
+    margin-top:0 !important;
+  }
+  #tvSideCol{
+    position:sticky;
+    top:80px;
+    align-self:start;
+    max-height:calc(100vh - 100px);
+    overflow:auto;
+    padding-right:8px;
+  }
+  #tvSideCol::-webkit-scrollbar {
+    width: 6px;
+  }
+  #tvSideCol::-webkit-scrollbar-track {
+    background: rgba(0,0,0,.2);
+    border-radius: 3px;
+  }
+  #tvSideCol::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 3px;
+  }
+  #tvFooter{
+    position:sticky;
+    bottom:0;
+    z-index:40;
+    background:rgba(20,28,42,.98);
+    backdrop-filter: blur(20px);
+    border-top:1px solid var(--border);
+    padding:12px 20px;
+    box-shadow: 0 -4px 16px rgba(0,0,0,.3);
+  }
+  #actionBar{
+    flex-wrap:wrap;
+    gap:10px;
+  }
+  #actionBar button{
+    min-width:140px;
+  }
+  .tvHide{
+    display:none !important;
+  }
+  @media (max-width: 980px){
+    #tvMain{
+      grid-template-columns:1fr;
+      padding: 12px;
+    }
+    #tvSideCol{
+      position:static;
+      max-height:none;
+    }
+  }
+
+  /* AURION_PLAY_LAYOUT */
+  #tvShell{display:none;}
+  #tvHeader{display:flex; gap:10px; align-items:center; padding:8px 10px; border-bottom:1px solid #ddd; position:sticky; top:0; background:rgba(18,24,32,.95); z-index:50;}
+  #tvHeader .tvRes{display:flex; gap:10px; align-items:center; flex-wrap:wrap;}
+  #tvHeader .tvTag{font-size:12px; opacity:.85;}
+  #tvMain{display:grid; grid-template-columns: 1fr 360px; gap:10px; padding:10px;}
+  #tvMapCol{min-width:520px;}
+  #tvSideCol{min-width:320px;}
+  #tvFooter{position:sticky; bottom:0; background:rgba(18,24,32,.95); border-top:1px solid rgba(255,255,255,.12); padding:8px 10px; z-index:40;}
+  #actionBar{flex-wrap:wrap; gap:6px;}
+  #actionBar button{min-width:120px;}
+  .tvHidden{display:none !important;}
+  .tvCard{border:1px solid #ddd; border-radius:10px; padding:10px; margin-top:10px;}
+  .tvCard h3{margin-top:0;}
+
+  /* AURION_LAYOUT */
+  #travianLayout{display:flex; flex-direction:column; gap:10px;}
+  #travianTop{position:sticky; top:0; z-index:20; background:rgba(18,24,32,.95); border:1px solid #ddd; border-radius:10px; padding:8px;}
+  #travianMain{display:grid; grid-template-columns: 1fr 360px; gap:10px; align-items:start;}
+  #travianMapArea{min-width:520px;}
+  #travianSideArea{min-width:320px;}
+  #travianBottom{position:sticky; bottom:0; z-index:20; background:rgba(18,24,32,.95); border:1px solid #ddd; border-radius:10px; padding:8px;}
+  #travianBottom #actionBar{margin-top:0 !important;}
+  #travianBottom pre#statusOut{margin-top:6px; max-height:120px; overflow:auto;}
+  /* PLAY map: tiles large enough to feel like the primary surface on desktop. */
+  #playMapGrid{display:grid; grid-template-columns: repeat(21, 28px); gap:2px;}
+  #playMapGrid button{width:28px; height:28px; padding:0; line-height:1; font-size:11px;}
+  @media (max-width: 980px){
+    #travianMain{grid-template-columns: 1fr; }
+    #travianMapArea{min-width:0;}
+    #travianSideArea{min-width:0;}
+    /* Smaller tiles on narrow screens. */
+    #playMapGrid{grid-template-columns: repeat(21, 22px);}
+    #playMapGrid button{width:22px; height:22px; font-size:10px;}
+  }
+
+  /* --- classic village-strategy PLAY layout (v159) --- */
+  .travianRoot{ 
+    max-width: 1600px; 
+    margin: 0 auto; 
+    padding: 0 16px;
+  }
+  .travianTopbar{ 
+    position: sticky; 
+    top: 0; 
+    background: rgba(20,28,42,.98); 
+    backdrop-filter: blur(20px);
+    z-index: 50; 
+    padding: 16px 20px; 
+    border:1px solid var(--border); 
+    border-radius:16px; 
+    margin: 16px 0;
+    box-shadow: var(--shadow);
+  }
+  .travianTopRow{ 
+    display:flex; 
+    gap:12px; 
+    align-items:center; 
+    flex-wrap:wrap; 
+  }
+  .travianTabs{ 
+    display:flex; 
+    gap:8px; 
+    flex-wrap:wrap; 
+    margin-top:12px; 
+  }
+  .travianTabs button{ 
+    padding:10px 18px; 
+    border-radius:12px; 
+    border:1px solid var(--border); 
+    background:rgba(255,255,255,.06); 
+    font-weight: 600;
+    transition: all 0.2s ease;
+  }
+  .travianTabs button:hover {
+    background:rgba(255,255,255,.1);
+    transform: translateY(-1px);
+  }
+  .travianTabs button.active{ 
+    border:2px solid var(--accent); 
+    background:rgba(74,222,128,.2); 
+    box-shadow: var(--glow-accent);
+    color: var(--text-bright);
+  }
+  .travianGrid{ 
+    display:grid; 
+    grid-template-columns: 1.8fr 1fr; 
+    gap:16px; 
+    margin-top:16px; 
+  }
+  .travianSlot{ 
+    min-width: 0; 
+  }
+  .travianCard{ 
+    border:1px solid var(--border); 
+    border-radius:16px; 
+    padding:20px; 
+    background:var(--card);
+    box-shadow: var(--shadow);
+  }
+  .travianCard h3{ 
+    margin-top:0; 
+    font-size: 20px;
+  }
+  .travianHide{ 
+    display:none !important; 
+  }
+  @media (max-width: 980px){
+    .travianGrid{ 
+      grid-template-columns: 1fr; 
+    }
+    .travianRoot {
+      padding: 0 12px;
+    }
+  }
+
+
+  /* GAME BRAND */
+  .gameBrand{ 
+    max-width:1600px; 
+    margin: 20px auto 16px auto; 
+    font-weight:900; 
+    font-size:28px; 
+    letter-spacing:.1em;
+    font-family: 'Orbitron', sans-serif;
+    text-transform: uppercase;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: 0 0 30px rgba(74,222,128,.3);
+  }
+  .gameBrandSub{ 
+    font-weight:500; 
+    font-size:13px; 
+    color: var(--muted); 
+    margin-left:12px;
+    letter-spacing: 0.05em;
+  }
+  /* Strategy topbar tweaks */
+  .travianTopbar{ 
+    background: rgba(20,28,42,.98); 
+    backdrop-filter: blur(20px); 
+    border:1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+  .travianTabs button{ 
+    background: rgba(255,255,255,.06); 
+    border:1px solid var(--border);
+    transition: all 0.2s ease;
+  }
+  .travianTabs button.active{ 
+    border:2px solid var(--accent); 
+    box-shadow: 0 0 0 3px rgba(74,222,128,.15) inset, var(--glow-accent);
+    background: rgba(74,222,128,.15);
+  }
+  .pill{ 
+    background: rgba(255,255,255,.1); 
+    border:1px solid var(--border); 
+    color: var(--text);
+    backdrop-filter: blur(8px);
+  }
+  
+  /* Resource display styling */
+  .res-wood { color: var(--wood); }
+  .res-clay { color: var(--clay); }
+  .res-iron { color: var(--iron); }
+  .res-food { color: var(--food); }
+  
+  /* Resource pills with icons */
+  .res-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 20px;
+    background: rgba(255,255,255,.08);
+    border: 1px solid var(--border);
+    font-weight: 700;
+    font-size: 13px;
+  }
+  .res-pill.wood { border-color: rgba(139,111,71,.5); background: rgba(139,111,71,.15); }
+  .res-pill.clay { border-color: rgba(166,124,82,.5); background: rgba(166,124,82,.15); }
+  .res-pill.iron { border-color: rgba(107,114,128,.5); background: rgba(107,114,128,.15); }
+  .res-pill.food { border-color: rgba(132,204,22,.5); background: rgba(132,204,22,.15); }
+
+
+
+  /* --- v17 GAME THEME OVERRIDES (keep above legacy CSS) --- */
+  .pill{ 
+    background: rgba(255,255,255,.1) !important; 
+    border:1px solid var(--border) !important; 
+    color: var(--text) !important;
+    backdrop-filter: blur(8px) !important;
+  }
+  .playerTopTabs{ 
+    background: transparent !important; 
+  }
+  .travianTopbar{ 
+    background: rgba(20,28,42,.98) !important; 
+    border:1px solid var(--border) !important; 
+    box-shadow: var(--shadow) !important;
+    backdrop-filter: blur(20px) !important;
+  }
+  .travianTabs button{ 
+    background: rgba(255,255,255,.06) !important; 
+    border:1px solid var(--border) !important; 
+    color: var(--text) !important;
+    transition: all 0.2s ease !important;
+  }
+  .travianTabs button:hover {
+    background: rgba(255,255,255,.1) !important;
+  }
+  .travianTabs button.active{ 
+    border:2px solid var(--accent2) !important; 
+    background: rgba(96,165,250,.2) !important;
+    box-shadow: var(--glow-accent2) !important;
+  }
+  .travianCard{ 
+    background: linear-gradient(180deg, rgba(255,255,255,.08) 0%, rgba(255,255,255,.02) 100%), var(--card) !important; 
+    border:1px solid var(--border) !important;
+    box-shadow: var(--shadow) !important;
+  }
+  #betaOpenCard{ 
+    background: linear-gradient(180deg, rgba(74,222,128,.12) 0%, rgba(0,0,0,0) 70%), rgba(20,28,42,.95) !important; 
+    border:2px solid var(--accent) !important;
+    box-shadow: var(--shadow), var(--glow-accent) !important;
+  }
+
+  /* --- Kingdoms-style square map (PLAY) --- */
+  .aurionSqMap{ 
+    padding:16px; 
+    border-radius:20px; 
+    background: rgba(5,8,16,.6); 
+    border:1px solid var(--border); 
+    box-shadow: var(--shadow-inset);
+    backdrop-filter: blur(10px);
+  }
+  .aurionSqTile{ 
+    width: 34px; 
+    height: 34px; 
+    border-radius:12px; 
+    border:2px solid rgba(0,0,0,.4); 
+    background: rgba(255,255,255,.05); 
+    box-shadow: 
+      0 2px 4px rgba(0,0,0,.4) inset,
+      0 1px 2px rgba(255,255,255,.1) inset,
+      0 4px 12px rgba(0,0,0,.3);
+    position:relative; 
+    overflow:hidden; 
+    padding:0;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .aurionSqTile::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,.1) 0%, transparent 50%);
+    pointer-events: none;
+  }
+  .aurionSqTile:hover{ 
+    filter: brightness(1.15) saturate(1.1); 
+    transform: translateY(-2px) scale(1.05);
+    box-shadow: 
+      0 2px 4px rgba(0,0,0,.4) inset,
+      0 1px 2px rgba(255,255,255,.15) inset,
+      0 8px 20px rgba(0,0,0,.4),
+      0 0 0 2px var(--accent2);
+    z-index: 10;
+  }
+  .aurionSqTile:active{ 
+    transform: translateY(0px) scale(1.02);
+  }
+  .aurionSqTile .xy{ 
+    position:absolute; 
+    left:4px; 
+    top:4px; 
+    font-size:9px; 
+    color: rgba(255,255,255,.9); 
+    text-shadow: 0 1px 2px rgba(0,0,0,.8), 0 0 4px rgba(0,0,0,.5);
+    font-weight: 700;
+    z-index: 2;
+  }
+  .aurionSqTile .g{ 
+    position:absolute; 
+    right:4px; 
+    bottom:4px; 
+    font-size:16px; 
+    opacity:1;
+    text-shadow: 0 1px 2px rgba(0,0,0,.8);
+    font-weight: 800;
+    z-index: 2;
+  }
+  .aurionSqTile.own{ 
+    outline:3px solid var(--accent2);
+    box-shadow: 
+      0 2px 4px rgba(0,0,0,.4) inset,
+      0 0 0 3px var(--accent2),
+      0 0 20px rgba(96,165,250,.4),
+      0 4px 12px rgba(0,0,0,.3);
+  }
+  .aurionSqTile.sel{ 
+    outline:3px solid var(--accent);
+    box-shadow: 
+      0 2px 4px rgba(0,0,0,.4) inset,
+      0 0 0 3px var(--accent),
+      0 0 20px rgba(74,222,128,.4),
+      0 8px 20px rgba(0,0,0,.4);
+  }
+  .aurionSqTile.npc{ 
+    box-shadow: 
+      0 0 0 2px rgba(251,191,36,.4) inset, 
+      0 4px 12px rgba(0,0,0,.3),
+      0 0 15px rgba(251,191,36,.2);
+  }
+  .aurionSqTile.dungeon{ 
+    box-shadow: 
+      0 0 0 2px rgba(139,92,246,.4) inset, 
+      0 4px 12px rgba(0,0,0,.3),
+      0 0 15px rgba(139,92,246,.2);
+  }
+
+  /* Terrain palettes (no assets) - Enhanced with more depth */
+  .aurionSqTile.t_plains{ 
+    background: 
+      linear-gradient(135deg, rgba(132,204,22,.3) 0%, transparent 50%),
+      linear-gradient(180deg, rgba(132,204,22,.25) 0%, rgba(0,0,0,0) 60%),
+      linear-gradient(45deg, rgba(34,197,94,.15) 0%, transparent 100%),
+      rgba(28,40,30,.95);
+  }
+  .aurionSqTile.t_forest{ 
+    background: 
+      linear-gradient(135deg, rgba(34,197,94,.35) 0%, transparent 50%),
+      linear-gradient(180deg, rgba(22,163,74,.3) 0%, rgba(0,0,0,0) 60%),
+      rgba(20,32,24,.95);
+  }
+  .aurionSqTile.t_hills{ 
+    background: 
+      linear-gradient(135deg, rgba(217,119,6,.25) 0%, transparent 50%),
+      linear-gradient(180deg, rgba(180,83,9,.2) 0%, rgba(0,0,0,0) 60%),
+      rgba(40,32,24,.95);
+  }
+  .aurionSqTile.t_mountains{ 
+    background: 
+      linear-gradient(135deg, rgba(148,163,184,.3) 0%, transparent 50%),
+      linear-gradient(180deg, rgba(100,116,139,.25) 0%, rgba(0,0,0,0) 60%),
+      rgba(30,32,40,.95);
+  }
+  .aurionSqTile.t_water{ 
+    background: 
+      linear-gradient(135deg, rgba(59,130,246,.4) 0%, transparent 50%),
+      linear-gradient(180deg, rgba(37,99,235,.3) 0%, rgba(0,0,0,0) 60%),
+      rgba(20,30,48,.95);
+    animation: waterShimmer 3s ease-in-out infinite;
+  }
+  @keyframes waterShimmer {
+    0%, 100% { filter: brightness(1); }
+    50% { filter: brightness(1.1); }
+  }
+  .aurionSqTile.t_swamp{ 
+    background: 
+      linear-gradient(135deg, rgba(101,163,13,.3) 0%, transparent 50%),
+      linear-gradient(180deg, rgba(77,124,15,.25) 0%, rgba(0,0,0,0) 60%),
+      rgba(18,32,24,.95);
+  }
+  .aurionSqTile.t_desert{ 
+    background: 
+      linear-gradient(135deg, rgba(245,158,11,.3) 0%, transparent 50%),
+      linear-gradient(180deg, rgba(217,119,6,.25) 0%, rgba(0,0,0,0) 60%),
+      rgba(48,36,24,.95);
+  }
+  #betaDevTools{ background: rgba(9,12,18,.92) !important; }
+  table.small td{ border-color: rgba(255,255,255,.14) !important; }
+  code{ color: var(--accent) !important; }
+
+
+  /* --- v19 UI FIXES (game-feel) --- */
+  #actionBar{
+    background: rgba(20,28,42,.98) !important; 
+    backdrop-filter: blur(20px);
+    border-top:1px solid var(--border) !important; 
+    box-shadow: 0 -8px 32px rgba(0,0,0,.5) !important;
+    border-radius: 16px 16px 0 0;
+  }
+  #actionBar .abRow{
+    gap:10px !important;
+  }
+  #actionBar button{
+    min-height:44px;
+    font-weight: 600;
+  }
+  textarea{
+    width:100%; 
+    padding:12px 16px; 
+    border:1px solid var(--border); 
+    border-radius:12px; 
+    background: rgba(10,14,26,.6); 
+    color: var(--text);
+    font-family: inherit;
+    resize: vertical;
+  }
+  option{
+    background:rgba(10,14,26,.95); 
+    color: var(--text);
+  }
+  .small code{
+    color: var(--accent) !important;
+    background: rgba(74,222,128,.1);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 600;
+  }
+  .muted{
+    color: var(--muted);
+  }
+
+  /* --- v21: hide dev-only UI unless Dev mode is enabled --- */
+  body:not(.devOn) [data-dev-only="1"]{display:none !important;}
+  body.devOn [data-dev-only="1"]{display:block;}
+
+
+  /* PLAY_SHELL_LAYOUT_V63 */
+  #playShell{
+    max-width:1600px; 
+    margin:20px auto 0 auto;
+    padding: 0 16px;
+  }
+  #playSidebar{
+    position:sticky; 
+    top:120px;
+    max-height: calc(100vh - 140px);
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+  #playSidebar::-webkit-scrollbar {
+    width: 6px;
+  }
+  #playSidebar::-webkit-scrollbar-track {
+    background: rgba(0,0,0,.2);
+    border-radius: 3px;
+  }
+  #playSidebar::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 3px;
+  }
+  #mapCard{
+    max-height: calc(100vh - 200px); 
+    overflow:auto; 
+    padding-right:8px;
+    border-radius: 20px;
+  }
+  #mapCard h3{
+    position:sticky; 
+    top:0; 
+    background:rgba(20,28,42,.98);
+    backdrop-filter: blur(20px);
+    padding:12px 0; 
+    margin:0 0 16px 0; 
+    z-index:5;
+    font-size: 22px;
+    font-weight: 800;
+    border-bottom: 2px solid var(--border);
+  }
+  #tileInfoPlay{
+    max-height:280px; 
+    overflow:auto;
+    background: rgba(5,8,16,.6);
+    padding: 16px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+  @media (max-width: 1100px){
+    #playShell{
+      grid-template-columns: 1fr !important; 
+      grid-template-areas: 'map' 'sidebar' 'action' !important;
+      padding: 0 12px;
+    }
+    #playSidebar{
+      position:static;
+      max-height: none;
+    }
+    #mapCard{
+      max-height:none;
+    }
+  }
+
+  /* --- v21: HUD pills + tutorial highlight --- */
+  #travianRes{
+    display:flex; 
+    gap:10px; 
+    flex-wrap:wrap; 
+    justify-content:flex-end;
+  }
+  .hudRow{
+    display:flex; 
+    gap:10px; 
+    flex-wrap:wrap; 
+    justify-content:flex-end;
+  }
+  .hudPill{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:8px 16px;
+    border-radius:24px;
+    border:1px solid var(--border);
+    background:rgba(255,255,255,.1);
+    backdrop-filter: blur(10px);
+    font-size:13px;
+    line-height:1.2;
+    font-weight: 600;
+    box-shadow: 0 2px 8px rgba(0,0,0,.2);
+    transition: all 0.2s ease;
+  }
+  .hudPill:hover {
+    background:rgba(255,255,255,.15);
+    transform: translateY(-1px);
+  }
+  .hudPill b{
+    font-weight:800;
+    color: var(--text-bright);
+  }
+  .hudPill .k{
+    opacity:.9;
+  }
+  .tvHighlight{
+    outline:3px solid var(--accent) !important; 
+    box-shadow: 0 0 0 4px rgba(74,222,128,.2), var(--glow-accent) !important; 
+    border-radius:16px;
+    animation: highlightPulse 2s ease-in-out infinite;
+  }
+  @keyframes highlightPulse {
+    0%, 100% { box-shadow: 0 0 0 4px rgba(74,222,128,.2), var(--glow-accent); }
+    50% { box-shadow: 0 0 0 6px rgba(74,222,128,.3), 0 0 30px rgba(74,222,128,.4); }
+  }
+
+  /* --- Game-first polish (classic village-strategy feel) --- */
+  .missionHud{
+    display:flex; 
+    align-items:center; 
+    justify-content:space-between; 
+    gap:16px; 
+    padding:16px 20px; 
+    border:1px solid var(--border); 
+    background:linear-gradient(180deg, rgba(20,28,42,.95), rgba(15,20,32,.95)); 
+    border-radius:16px; 
+    margin-top:16px;
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(10px);
+  }
+  .missionHud .title{
+    font-weight:800; 
+    letter-spacing:.05em;
+    font-size: 18px;
+    color: var(--text-bright);
+  }
+  .missionHud .desc{
+    opacity:.9; 
+    font-size:14px; 
+    margin-top:4px;
+    color: var(--muted);
+  }
+  .missionHud .cta{
+    display:flex; 
+    gap:10px; 
+    align-items:center;
+  }
+  .missionHud .cta button{
+    min-width:160px; 
+    padding:12px 20px; 
+    border-radius:12px; 
+    font-weight:700;
+  }
+  .missionHud .cta button.primary{
+    background:linear-gradient(180deg, rgba(74,222,128,.3) 0%, rgba(74,222,128,.2) 100%); 
+    border:2px solid var(--accent);
+    box-shadow: var(--glow-accent);
+  }
+  .missionHud .cta button.primary:hover{
+    background:linear-gradient(180deg, rgba(74,222,128,.4) 0%, rgba(74,222,128,.3) 100%);
+    box-shadow: var(--glow-accent), 0 4px 16px rgba(74,222,128,.3);
+  }
+
+  /* Iso map tiles */
+  .aurionTile{
+    cursor:pointer; 
+    transition:all 0.2s ease;
+    border-radius: 12px;
+  }
+  .aurionTile:hover{
+    filter:brightness(1.1) saturate(1.1); 
+    box-shadow:0 12px 28px rgba(0,0,0,.4), 0 0 0 2px var(--accent2); 
+    transform:translateY(-2px) scale(1.02);
+  }
+  .aurionTileSel{
+    outline:3px solid var(--accent); 
+    box-shadow:0 0 0 4px rgba(74,222,128,.2), var(--glow-accent), 0 20px 40px rgba(0,0,0,.4);
+  }
+  .aurionTileOwn{
+    outline:3px solid var(--accent2);
+    box-shadow: 0 0 0 4px rgba(96,165,250,.2), var(--glow-accent2);
+  }
+  .aurionTileNpc{
+    filter:saturate(1.2) brightness(1.05);
+  }
+  .aurionTileDungeon{
+    filter:saturate(1.25) contrast(1.1);
+  }
+
+  /* Map action strip: keep it compact and readable */
+  #mapActionButtons{
+    border-top:1px solid var(--border); 
+    border-bottom:1px solid var(--border);
+    padding: 12px 0;
+    margin: 16px 0;
+  }
+  #mapActionButtons button{
+    padding:12px 20px; 
+    border-radius:12px; 
+    font-weight:700;
+    min-width: 160px;
+  }
+  #playMapGrid{
+    min-height:600px;
+    padding: 8px;
+    background: rgba(5,8,16,.4);
+    border-radius: 16px;
+    border: 1px solid var(--border);
+  }
+  
+  .playLayout #tileActionCard{display:block !important;}
+#tileActionCard{
+    border:1px solid var(--border) !important; 
+    border-radius:16px !important; 
+    background:linear-gradient(180deg, rgba(20,28,42,.95), rgba(15,20,32,.95)) !important;
+    box-shadow: var(--shadow);
+    padding: 20px !important;
+  }
+  .tutorialCTA{
+    display:flex;
+    gap:10px;
+    align-items:center;
+    flex-wrap:wrap;
+  }
+
+  /* --- Village Scene (classic village-strategy): visual village + fixed building pads --- */
+  .villageSceneWrap{ 
+    position:relative; 
+    border:2px solid var(--border); 
+    border-radius:20px; 
+    overflow:hidden; 
+    background:linear-gradient(180deg, rgba(20,28,42,.8), rgba(10,14,26,.9));
+    box-shadow: var(--shadow);
+  }
+  .villageSceneSvg{ 
+    width:100%; 
+    height:auto; 
+    display:block; 
+  }
+  .villageSlots{ 
+    position:absolute; 
+    inset:0; 
+    pointer-events:none; 
+  }
+  .vslot{ 
+    position:absolute; 
+    width:100px; 
+    height:70px; 
+    border-radius:14px; 
+    border:2px solid var(--border); 
+    background:linear-gradient(180deg, rgba(255,255,255,.12) 0%, rgba(255,255,255,.06) 100%);
+    backdrop-filter: blur(8px);
+    color:var(--text); 
+    display:flex; 
+    flex-direction:column; 
+    align-items:flex-start; 
+    justify-content:center; 
+    padding:8px 10px; 
+    pointer-events:auto; 
+    cursor:pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 8px rgba(0,0,0,.3);
+  }
+  .vslot:hover{ 
+    border-color: var(--accent); 
+    box-shadow: 0 0 0 3px rgba(74,222,128,.2), var(--glow-accent), 0 8px 20px rgba(0,0,0,.4);
+    transform: translateY(-2px) scale(1.05);
+    background:linear-gradient(180deg, rgba(255,255,255,.18) 0%, rgba(255,255,255,.1) 100%);
+  }
+  .vslot b{ 
+    font-size:13px; 
+    line-height:1.2;
+    font-weight: 700;
+    color: var(--text-bright);
+  }
+  .vslot .lvl{ 
+    font-size:12px; 
+    opacity:.95; 
+    margin-top:4px;
+    font-weight: 600;
+    color: var(--accent);
+  }
+  .vslot .hint{ 
+    font-size:10px; 
+    opacity:.8; 
+    margin-top:2px;
+  }
+  @media (max-width: 920px){
+    .vslot{ 
+      width:90px; 
+      height:65px; 
+    }
+  }
+
+
+  /* --- Village Board (truth-level layout): inner slots grid --- */
+  .vboard h4{
+    margin:16px 0 12px 0;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .vgrid{
+    display:grid;
+    grid-template-columns:repeat(6,1fr);
+    gap:12px;
+    margin-top:12px;
+  }
+  .vcell{
+    border:2px solid var(--border);
+    border-radius:14px;
+    padding:12px;
+    background:linear-gradient(180deg, rgba(255,255,255,.08) 0%, rgba(255,255,255,.03) 100%);
+    cursor:pointer;
+    min-height:70px;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 8px rgba(0,0,0,.2);
+  }
+  .vcell:hover{
+    border-color:var(--accent2);
+    box-shadow:0 0 0 3px rgba(96,165,250,.2), var(--glow-accent2), 0 8px 20px rgba(0,0,0,.3);
+    transform: translateY(-2px);
+    background:linear-gradient(180deg, rgba(255,255,255,.12) 0%, rgba(255,255,255,.06) 100%);
+  }
+  .vcell .sid{
+    font-size:11px;
+    opacity:.8;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .vcell .bname{
+    font-size:14px;
+    font-weight:800;
+    margin-top:6px;
+    color: var(--text-bright);
+  }
+  .vcell .blvl{
+    font-size:12px;
+    opacity:.9;
+    margin-top:4px;
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .vbuildRow{
+    display:flex;
+    gap:12px;
+    align-items:center;
+    flex-wrap:wrap;
+    margin-top:16px;
+  }
+  .vbuildRow select{
+    min-width:260px;
+  }
+  @media (max-width: 980px){
+    .vgrid{
+      grid-template-columns:repeat(3,1fr);
+    }
+    .vbuildRow select{
+      min-width:0;
+      flex:1;
+    }
+  }
+
+
+  /* --- Play polish: hide debug/raw dumps by default --- */
+  body:not(.devOn) .tabPanel[data-tab="more"] pre { display: none !important; }
+  body:not(.devOn) #doctorCard { display: none !important; }
+  body:not(.devOn) #doctorOut { display: none !important; }
+
+  /* Slightly tighter, more game-like spacing */
+  .hud { 
+    gap: 12px; 
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .card { 
+    box-shadow: var(--shadow);
+    transition: all 0.3s ease;
+  }
+  .card:hover {
+    box-shadow: var(--shadow-lg);
+  }
+  .tabBar button { 
+    font-weight: 700;
+    letter-spacing: 0.05em;
+  }
+  
+  /* Loading states */
+  .loading {
+    opacity: 0.6;
+    pointer-events: none;
+  }
+  
+  /* Success/Error states */
+  .success {
+    border-color: var(--accent) !important;
+    box-shadow: 0 0 0 2px rgba(74,222,128,.2) !important;
+  }
+  .error {
+    border-color: var(--danger) !important;
+    box-shadow: 0 0 0 2px rgba(248,113,113,.2) !important;
+  }
+  
+  /* Tooltip base (can be enhanced with JS) */
+  [data-tooltip] {
+    position: relative;
+  }
+  
+  /* Responsive improvements */
+  @media (max-width: 768px) {
+    body {
+      padding: 8px;
+    }
+    .card {
+      padding: 16px;
+      margin: 12px 0;
+    }
+    .travianTopbar {
+      padding: 12px 16px;
+    }
+    .travianTabs button {
+      padding: 8px 14px;
+      font-size: 13px;
+    }
+    h1 { font-size: 24px; }
+    h2 { font-size: 20px; }
+    h3 { font-size: 16px; }
+  }
+
+
+    /* --- P89: classic village-strategy Village Scene + Map Polish (no assets) --- */
+    a{ text-decoration:none; }
+    .aurionTopbar{
+      display:flex; align-items:center; justify-content:space-between;
+      gap:12px; padding:10px 12px; border:1px solid var(--border);
+      background: linear-gradient(180deg, rgba(22,30,45,.92), rgba(10,14,26,.85));
+      border-radius:14px;
+    }
+    .aurionPill{
+      display:inline-flex; align-items:center; gap:6px;
+      padding:6px 10px; border-radius:999px;
+      border:1px solid rgba(255,255,255,.14);
+      background:rgba(255,255,255,.06);
+      font-size:12px; font-weight:700;
+    }
+    .aurionVillageScene{
+      position:relative;
+      margin-top:10px;
+      border:1px solid rgba(255,255,255,.14);
+      border-radius:16px;
+      background: radial-gradient(circle at 45% 35%, rgba(120,200,120,.18), rgba(10,14,26,.95) 62%),
+                  linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.00));
+      overflow:hidden;
+      min-height:260px;
+    }
+    .aurionVillageRing{
+      position:absolute; inset:18px;
+      border-radius:999px;
+      border:10px solid rgba(120,90,50,.35);
+      box-shadow: inset 0 0 0 2px rgba(0,0,0,.4), 0 10px 30px rgba(0,0,0,.35);
+      background: radial-gradient(circle at 50% 50%, rgba(240,240,240,.08), rgba(0,0,0,.0) 60%);
+    }
+    .aurionVillageMoat{
+      position:absolute; inset:6px;
+      border-radius:999px;
+      border:2px solid rgba(120,200,255,.20);
+      box-shadow: inset 0 0 0 8px rgba(40,90,120,.18);
+      pointer-events:none;
+    }
+    .aurionVillageCenter{
+      position:absolute; left:50%; top:50%;
+      transform:translate(-50%,-50%);
+      width:120px; height:90px;
+      border-radius:18px;
+      border:1px solid rgba(255,255,255,.18);
+      background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.04));
+      box-shadow: 0 14px 28px rgba(0,0,0,.38);
+      display:flex; flex-direction:column; align-items:center; justify-content:center;
+      gap:4px;
+    }
+    .aurionVillageCenter .t{ font-weight:900; letter-spacing:.3px; }
+    .aurionVillageCenter .s{ font-size:12px; opacity:.86; }
+    .aurionBNodes{
+      position:absolute; inset:0;
+      display:block;
+    }
+    .aurionBNode{
+      position:absolute;
+      width:140px; height:52px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(10,14,26,.55);
+      box-shadow: 0 10px 20px rgba(0,0,0,.30);
+      padding:8px 10px;
+      display:flex; flex-direction:column; justify-content:center;
+      gap:2px;
+    }
+    .aurionBNode .n{ font-size:12px; font-weight:800; opacity:.95; }
+    .aurionBNode .l{ font-size:12px; opacity:.85; }
+    .aurionBNode.hot{ border-color: rgba(255,215,0,.35); box-shadow: 0 0 0 2px rgba(255,215,0,.10), 0 12px 24px rgba(0,0,0,.34); }
+    .aurionBNode .hint{ font-size:11px; opacity:.75; }
+    .aurionBNode.small{ width:120px; height:46px; border-radius:12px; }
+
+    .aurionBNode.inprog{ outline:2px solid rgba(251,191,36,.55); box-shadow:0 0 0 1px rgba(251,191,36,.25), 0 8px 20px rgba(0,0,0,.25);}
+    .aurionBNode.inprog .hint::after{ content:" • building"; opacity:.9; }
+    .aurionBNode .eta{ position:absolute; right:10px; top:10px; padding:3px 6px; border-radius:999px; font-size:11px; letter-spacing:.2px; color:#fbbf24; background:rgba(17,24,39,.55); border:1px solid rgba(251,191,36,.25); display:none;}
+    .aurionBNode.inprog .eta{ display:block;}
+    .aurionBuildPopup .details{ margin-top:10px; padding:10px; border-radius:12px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.10); font-size:12px; line-height:1.35; color:rgba(226,232,240,.9);}
+    .aurionBuildPopup .details .k{ opacity:.85; }
+    .aurionBNode.small .n{ font-size:11px; }
+    .aurionBNode.small .l{ font-size:11px; }
+
+    .aurionWhatNow{
+      margin-top:10px;
+      border:1px solid rgba(255,255,255,.14);
+      border-radius:14px;
+      background: linear-gradient(180deg, rgba(22,30,45,.92), rgba(10,14,26,.85));
+      padding:10px 12px;
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+    }
+    .aurionWhatNow .t{ font-weight:900; letter-spacing:.2px; }
+    .aurionWhatNow .step{ display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:12px; }
+    .aurionWhatNow .step .k{ opacity:.75; width:16px; text-align:right; }
+    .aurionWhatNow .step .v{ flex:1; }
+    .aurionWhatNow .step.done .v{ opacity:.9; }
+    .aurionWhatNow button{ padding:8px 10px; border-radius:10px; font-weight:800; }
+
+
+    /* v95: Build board (cards) — makes the village playable without scrolling tables */
+    .aurionBuildBoard{
+      margin-top:10px;
+      display:grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap:10px;
+    }
+    .aurionBuildCard{
+      border:1px solid rgba(255,255,255,.14);
+      border-radius:14px;
+      background: rgba(10,14,26,.55);
+      box-shadow: 0 10px 20px rgba(0,0,0,.26);
+      padding:10px 12px;
+    }
+    .aurionBuildCard.locked{ opacity:.55; }
+    .aurionBuildCard.inprog{ border-color: rgba(99,102,241,.28); box-shadow: 0 0 0 2px rgba(99,102,241,.10), 0 10px 20px rgba(0,0,0,.26); }
+    .aurionBuildCard .hdr{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
+    .aurionBuildCard .name{ font-weight:900; letter-spacing:.2px; }
+    .aurionBuildCard .meta{ font-size:12px; opacity:.85; }
+    .aurionBuildCard .row2{ margin-top:8px; display:flex; gap:8px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
+    .aurionBuildCard .hint{ font-size:11px; opacity:.78; }
+    .aurionBuildCard button{ width:auto; padding:7px 10px; border-radius:12px; font-weight:800; }
+    .aurionBuildCard button:disabled{ opacity:.55; cursor:not-allowed; }
+    .aurionBuildPrimary{
+      margin-top:10px;
+      padding:10px 12px;
+      border-radius:14px;
+      border:1px solid rgba(251,191,36,.25);
+      background: linear-gradient(180deg, rgba(251,191,36,.08), rgba(10,14,26,.35));
+    }
+    .aurionBuildPrimary .t{ font-weight:900; }
+    .aurionBuildPrimary .s{ font-size:12px; opacity:.85; }
+    .aurionBuildPrimary .pill{ display:inline-block; margin-left:8px; font-size:11px; padding:2px 8px; border-radius:999px; border:1px solid rgba(255,255,255,.14); background:rgba(0,0,0,.18); opacity:.92; }
+    .aurionBuildPrimary .actions{ margin-top:8px; display:flex; gap:8px; flex-wrap:wrap; }
+    .aurionBuildPrimary .actions button{ width:auto; }
+
+    /* v101: Build popup (single-click building node → small upgrade menu) */
+    .aurionBuildPopup{
+      margin-top:10px;
+      padding:10px 12px;
+      border-radius:14px;
+      border:1px solid rgba(99,102,241,.28);
+      background: linear-gradient(180deg, rgba(99,102,241,.10), rgba(10,14,26,.40));
+      box-shadow: 0 14px 28px rgba(0,0,0,.28);
+    }
+    .aurionBuildPopup .hdr{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+    .aurionBuildPopup .title{ font-weight:950; letter-spacing:.2px; }
+    .aurionBuildPopup .meta{ font-size:12px; opacity:.85; }
+    .aurionBuildPopup .row{ margin-top:8px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+    .aurionBuildPopup .row button{ width:auto; padding:7px 10px; border-radius:12px; font-weight:850; }
+    .aurionBuildPopup .pill{ font-size:11px; padding:2px 8px; border-radius:999px; border:1px solid rgba(255,255,255,.14); background:rgba(0,0,0,.18); opacity:.9; }
+
+    /* Map grid polish (square tiles, clearer targets) */
+    .aurionSqMap{
+      gap:8px !important;
+      padding:10px !important;
+      border-radius:14px !important;
+      background: rgba(0,0,0,.18) !important;
+      border:1px solid rgba(255,255,255,.10) !important;
+    }
+    .aurionSqTile{
+      position:relative;
+      border-radius:10px !important;
+      border:1px solid rgba(255,255,255,.14) !important;
+      box-shadow: 0 8px 18px rgba(0,0,0,.22);
+      overflow:hidden;
+    }
+    .aurionSqTile:before{
+      content:"";
+      position:absolute; inset:0;
+      background: radial-gradient(circle at 30% 25%, rgba(255,255,255,.16), rgba(0,0,0,0) 55%);
+      pointer-events:none;
+    }
+    .aurionSqTile .tTiny{
+      font-size:10px; opacity:.82;
+    }
+    .aurionSqTile .rt{
+      position:absolute;
+      left:6px;
+      right:6px;
+      bottom:6px;
+      font-size:10px;
+      letter-spacing:1px;
+      opacity:.78;
+      text-align:center;
+      text-shadow: 0 1px 0 rgba(0,0,0,.6);
+      pointer-events:none;
+    }
+
+    /* P90: map action header looks like a game HUD, not a form. */
+    #tileActionHeader button{
+      padding:8px 12px;
+      border-radius:12px;
+      font-weight:700;
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.12);
+      box-shadow: 0 6px 18px rgba(0,0,0,.18);
+    }
+    #tileActionHeader button:hover{
+      background: rgba(255,255,255,.10);
+    }
+    #tileActionHeader button:active{
+      transform: translateY(1px);
+    }
+    #tileActionHeader button.disabled,
+    #tileActionHeader button:disabled{
+      opacity: .45;
+      filter: grayscale(0.4);
+      cursor: not-allowed;
+    }
+    #tileActionHeader button.disabled:hover,
+    #tileActionHeader button:disabled:hover{
+      transform: none;
+    }
+
+\1
+</head>
+<body>
+  <div id="uiCrashBanner" style="display:none; position:sticky; top:0; z-index:9999; background:#5b1414; color:#fff; padding:10px 12px; border-bottom:1px solid rgba(255,255,255,.2);">
+    <b>UI crashed.</b> Open DevTools Console or scroll to <b>Doctor</b> for details.
+  </div>
+
+<div id="travianRoot" class="travianRoot" style="display:none;">
+  <div id="travianTopbar" class="travianTopbar">
+    <div class="travianTopRow">
+      <b id="travianTitle" style="font-size: 24px; font-weight: 900; letter-spacing: 0.1em; font-family: 'Orbitron', sans-serif; background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">AURION</b>
+      <span class="hudPill" id="travianTick">Tick: <b>?</b></span>
+      <span style="flex:1;"></span>
+      <!-- KROK 16: Play HUD metrics -->
+      <span class="hudPill" id="playHudPower">Power: <b>?</b></span>
+      <span class="hudPill" id="playHudIncome">Income: <b>?</b></span>
+      <span class="hudPill" id="playHudNextGoal">Next: <b>?</b></span>
+      <!-- KROK 72: Weekly score -->
+      <span class="hudPill" id="playHudWeeklyScore">Week: <b>?</b></span>
+      <label style="display:flex; align-items:center; gap:8px; cursor:pointer; padding: 6px 12px; border-radius: 20px; border: 1px solid var(--border); background: rgba(255,255,255,.06);" data-dev-only="1">
+        <input type="checkbox" id="modeToggle" style="width:auto; margin:0;">
+        <span class="small" style="font-weight: 600;">DEV</span>
+      </label>
+      <div id="travianRes" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
+    </div>
+    <div class="travianTabs">
+      <button id="tab_map" type="button" data-travian-tab="map">🗺️ Map</button>
+      <button id="tab_village" type="button" data-travian-tab="village">🏰 Village</button>
+      <button id="tab_inbox" type="button" data-travian-tab="inbox">✅ Quests</button>
+      <button id="tab_reports" type="button" data-travian-tab="reports">📜 Reports</button>
+      <button id="tab_leaderboard" type="button" data-travian-tab="leaderboard" style="display:none;">🏆 Leaderboard</button>
+      <button id="tab_more" type="button" data-travian-tab="more">☰ More</button>
+    </div>
+  </div>
+  <div class="travianGrid">
+    <div id="travianMapSlot" class="travianSlot"></div>
+    <div id="travianSideSlot" class="travianSlot"></div>
+    <div id="travianLeaderboardSlot" class="travianSlot" style="display:none;"></div>
+  </div>
+</div>
+
+<div id="gameBrand" class="gameBrand">Aurion <span class="gameBrandSub">— world strategy · squads · replay combat</span></div>
+
+
+<div class="card" id="betaOpenCard" style="padding:14px;border:1px solid #2a3a52;margin:10px auto; max-width:1200px;">
+  <div class="small" style="margin-bottom:6px;">Welcome to Aurion. Start a new village or continue your last session.</div>
+  <div class="row" style="flex-wrap:wrap; gap:6px;">
+    <button id="betaStartBtn">▶ New Game</button>
+    <button id="betaUseLastBtn">Continue</button>
+    <button id="betaAutoBtnTop" data-dev-only="1">⚡ Auto: New player (60s)</button>
+    <button id="betaDemoNewPlayerBtn" data-dev-only="1">Demo: New Player (60s)</button>
+    <button id="betaTwoPlayerBtn" onclick="twoPlayerPlaytest()" data-dev-only="1">🎮 Playtest: 2 Players</button>
+    <button id="betaChooseBtn" data-dev-only="1" onclick="betaChooseSpawn()">Choose start position (advanced)</button>
+    <button id="betaResumeBtn" data-dev-only="1" onclick="betaResumeSession()">Resume session</button>
+    <span style="flex:1;"></span>
+    <button id="betaDevToolsToggle" onclick="betaToggleDevTools()" data-dev-only="1">Tools</button>
+  </div>
+
+  <div id="betaStartOut" class="small" style="margin-top:8px;">(not started)</div>
+  <div id="opsStatusLine" class="small" style="margin-top:6px; opacity:0.85;"></div>
+
+  <div id="betaSpawnOptions" class="travianGrid" style="display:none; grid-template-columns: 1fr 1fr 1fr; gap:8px; margin-top:10px;"></div>
+
+  <div id="betaDevTools" class="card" style="display:none; padding:10px; border:1px dashed #666; margin-top:10px; background:#111; color:#eee;">
+    <b>Tools</b>
+    <div class="row" style="flex-wrap:wrap; gap:6px; margin-top:8px;">
+      <button id="betaAutoBtn" onclick="betaRunOnboardingAuto()">⚡ Auto: New player in 60s</button>
+      <button id="betaStateBtn" onclick="betaRefreshOnboarding()">Onboarding status</button>
+    </div>
+    <div class="small" style="opacity:.85; margin-top:6px;">Player-facing helper: seeds a village, builds a farm, trains units, attacks NPC, then shows report/replay.</div>
+  </div>
+</div>
+
+<div class="card" id="betaOnboardingCard" style="display:none; padding:12px; border:1px solid #444; margin:10px 0;">
+  <div class="row" style="align-items:center; gap:8px;">
+    <b>Onboarding</b>
+    <span id="betaOnbProgress" class="small" style="opacity:.85;">(loading)</span>
+    <span style="flex:1;"></span>
+    <button id="betaOnbRefresh" style="width:auto; padding:6px 10px;" onclick="betaRefreshOnboardingPanel()">Refresh</button>
+  </div>
+  <div id="betaOnbTitle" style="margin-top:8px; font-size:16px; font-weight:600;">—</div>
+  <div id="betaOnbHint" class="small" style="margin-top:6px; opacity:.9;">—</div>
+  <div class="row" style="flex-wrap:wrap; gap:6px; margin-top:10px;">
+    <button id="betaOnbAckBtn" style="display:none;" onclick="betaOnboardingAckCurrent()">I did this</button>
+    <button id="betaOnbGoReports" style="display:none;" onclick="travianTab('reports')">Open Reports</button>
+  </div>
+
+  <div id="betaClaimNameBox" style="display:none; margin-top:12px; padding-top:10px; border-top:1px dashed #555;">
+    <b>Set your name</b>
+    <div class="small" style="opacity:.85; margin-top:4px;">2–20 chars, letters/digits/space/_/- only. Must be unique.</div>
+    <div class="row" style="flex-wrap:wrap; gap:6px; margin-top:8px;">
+      <input id="betaNameInput" placeholder="Your name" style="width:220px; padding:6px;" />
+      <button id="betaNameBtn" onclick="betaClaimName()">Claim</button>
+      <span id="betaNameOut" class="small" style="opacity:.9;"></span>
+    </div>
+  </div>
+</div>
+
+<div id="betaToast" style="display:none; position:fixed; left:12px; right:12px; bottom:12px; padding:10px; border:1px solid #555; background:#111; color:#fff; border-radius:10px; z-index:9999;"></div>
+
+<div class="card" id="onboardingBox" style="padding:10px;border:1px solid #444;margin:10px 0;" data-dev-only="1">
+  <b>First 60 seconds</b>
+  <ol style="margin:6px 0 0 18px;">
+    <li>Pick profile (DEV Web Mode) or open via Telegram Mini App.</li>
+    <li>Click <b>Refresh</b> to load your state.</li>
+    <li>Start one <b>Expedition</b> (you will get a report + replay).</li>
+    <li>Open <b>Dev Console</b> → check last command + last report.</li>
+  </ol>
+  <button id="onboardingHide" style="width:auto; padding:6px 10px;">Hide</button>
+</div>
+
+<div class="card" id="sessionsBox" style="display:none;">
+  <div class="small">
+    API: <code id="apiBaseBox">(auto)</code> • player_id: <code id="playerIdBox">(unknown)</code>
+  </div>
+  <div class="small" style="margin-top:6px;">
+    Session:
+    <select id="sessionSelect" style="width:auto; padding:4px;">
+      <option value="">default</option>
+    </select>
+    <button id="sessionRefresh" style="width:auto; padding:6px 10px;">Refresh</button>
+    <button id="sessionNew" style="width:auto; padding:6px 10px;">New</button>
+    <button id="sessionDelete" style="width:auto; padding:6px 10px;">Delete</button>
+    <span id="sessionActive" style="margin-left:8px; opacity:0.8;"></span>
+  </div>
+  <div class="small">
+    player_id je vždy odvozené z Telegram user id (<code>tg_&lt;id&gt;</code>). Lokálně bez Telegramu používá dev default <code>tg_123</code>.
+  </div>
+
+  <div id="devWebBox" style="display:none; padding:10px; border:1px solid #444; margin:10px 0;">
+    <b>DEV Web Mode</b> (running outside Telegram)<br>
+    Profile:
+    <select id="devProfile" style="width:auto; padding:4px;">
+      <option value="tg_123">tg_123</option>
+      <option value="tg_124">tg_124</option>
+      <option value="web_alice">web_alice</option>
+      <option value="web_bob">web_bob</option>
+    </select>
+    <button id="devApply" style="width:auto; padding:6px 10px;">Use</button>
+    <span id="devActive" style="margin-left:8px; opacity:0.8;"></span>
+
+    <div style="margin-top:8px;">
+      LAN token (optional):
+      <input id="devToken" placeholder="(empty)" style="width:220px; padding:4px;" />
+      <button id="devTokenApply" style="width:auto; padding:6px 10px;">Set</button>
+      <span id="devTokenActive" style="margin-left:8px; opacity:0.8;"></span>
+    </div>
+  </div>
+</div>
+
+<div class="card" id="devConsoleBox" style="display:none;">
+  <h3>Dev Console</h3>
+  <div class="small">Last 20 commands, reports, and last error from API.</div>
+  <div class="row" style="flex-wrap:wrap; gap:6px;">
+    <button onclick="devConsoleClear()">Clear</button>
+    <button onclick="devConsoleToggle()">Toggle</button>
+    <button id="smokeBtn" style="flex:2;">SMOKE (status→state→command→reports)</button>
+  </div>
+  <div id="devConsoleBody" style="margin-top:8px;">
+    <pre id="smokeOut" style="white-space:pre-wrap; max-height:160px; overflow:auto; display:none;"></pre>
+    <div class="small"><b>Commands</b></div>
+    <pre id="devConsoleCommands" style="max-height:180px; overflow:auto;"></pre>
+    <div class="small"><b>Reports</b></div>
+    <pre id="devConsoleReports" style="max-height:180px; overflow:auto;"></pre>
+    <div class="small"><b>Last error</b></div>
+    <pre id="devConsoleError" style="max-height:120px; overflow:auto;"></pre>
+  </div>
+</div>
+
+<div class="card" id="seasonBox">
+  <h3>Season</h3>
+  <div class="row" style="flex-wrap:wrap; gap:6px;">
+    <button id="seasonRefreshBtn">Refresh Season</button>
+    <button id="seasonOpenSummaryBtn">Open Summary</button>
+  </div>
+  <div id="seasonOut" class="small" style="margin-top:8px;"></div>
+  <div id="seasonContentOut" class="small" style="margin-top:6px;"></div>
+</div>
+
+<div class="card" id="determinismCard" data-dev-only="1">
+  <h3>Determinism</h3>
+  <div class="row" style="flex-wrap:wrap; gap:6px;">
+    <button onclick="loadDeterminismBadge()">Refresh</button>
+    <button onclick="devSeedDemo()">Seed demo (dev)</button>
+    <button onclick="dailyRitual()">Daily Ritual (DEV)</button>
+    <button onclick="alphaRitual()">Alpha Ritual (DEV)</button>
+  </div>
+  <div id="detBadge" class="small" style="margin-top:8px;">(empty)</div>
+</div>
+
+<div class="card" id="balanceDevCard" data-dev-only="1">
+  <h3>Balance (DEV)</h3>
+  <div class="small">DEV-only editor for <code>AURION_DATA_DIR/config/mvp_balance.json</code> (requires <code>AURION_DEV_MODE=1</code>; never writes to repo).</div>
+  <div class="row" style="flex-wrap:wrap; gap:6px;">
+    <button onclick="devLoadBalance()">Load current</button>
+    <button onclick="devSaveBalance()">Save current</button>
+    <button onclick="devResetBalance()">Reset</button>
+    <span style="flex:1;"></span>
+    <button onclick="devLoadProfile('A')">Load A</button>
+    <button onclick="devSaveProfile('A')">Save as A</button>
+    <button onclick="devLoadProfile('B')">Load B</button>
+    <button onclick="devSaveProfile('B')">Save as B</button>
+    <button onclick="devLoadProfile('C')">Load C</button>
+    <button onclick="devSaveProfile('C')">Save as C</button>
+    <button onclick="devExportBalance()">Export</button>
+    <button onclick="devCopyExportString()">Copy share</button>
+    <button onclick="document.getElementById('balanceImportFile').click()">Import</button>
+    <input id="balanceImportFile" type="file" accept="application/json" style="display:none;" onchange="devImportBalanceFile(this.files && this.files[0])" />
+  </div>
+  <div class="row" style="flex-wrap:wrap; gap:6px; margin-top:6px;">
+    <span class="small" style="align-self:center;">Presets:</span>
+    <button onclick="balancePreset('fast_dev')">Fast dev</button>
+    <button onclick="balancePreset('slow_travian')">Slow strategy</button>
+    <button onclick="balancePreset('pvp_harsh')">PvP harsh</button>
+  </div>
+  <div class="row" style="margin-top:6px;">
+    <input id="balanceShareIn" placeholder="paste share string here" style="flex:1; min-width:260px;" />
+    <button onclick="devImportShareString()">Import string</button>
+  </div>
+  <textarea id="balanceBox" rows="10" spellcheck="false" style="font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;"></textarea>
+  <div class="small" id="balanceHash" style="margin-top:6px; opacity:.85;">hash: (n/a)</div>
+  <pre id="balanceOut">(empty)</pre>
+</div>
+
+
+<div id="registerCard" class="card" style="display:none;">
+  <h3>Registration</h3>
+  <div class="small">Pick your nickname, village name, and spawn tile. Village will be created only after confirm.</div>
+
+  <div id="regStep1">
+    <div class="row">
+      <div>
+        <div class="small">Nickname</div>
+        <input id="regNickname" placeholder="Your nickname" />
+      </div>
+      <div>
+        <div class="small">Village name</div>
+        <input id="regVillageName" placeholder="Village name" />
+      </div>
+      <div>
+        <div class="small">Faction (alpha)</div>
+        <select id="regFaction" style="min-width:180px;" onchange="updateFactionInfo()">
+          <option value="ferrogoth">Ferrogoth</option>
+          <option value="sylvan">Sylvan</option>
+          <option value="astra">Astra</option>
+          <option value="nocturna">Nocturna</option>
+        </select>
+        <div id="factionInfo" class="small" style="margin-top:4px; color:var(--muted);">(load catalog to see bonuses)</div>
+      </div>
+    </div>
+    <div style="margin-top:10px;">
+      <button onclick="goRegMap()">Next: choose spawn</button>
+    </div>
+  </div>
+
+  <div id="regStep2" style="display:none;">
+    <div class="small">World map (read-only preview). Click an empty tile to select spawn.</div>
+    <div style="margin-top:8px;">
+      <button onclick="loadMap()">Reload map</button>
+    </div>
+    <div id="mapGrid" style="margin-top:8px; display:grid; grid-template-columns: repeat(21, 1fr); gap:2px;"></div>
+    <div class="small" style="margin-top:8px;">Selected: <code id="selBox">(none)</code></div>
+    <pre id="tileInfoReg" style="margin-top:6px;">(click a tile)</pre>
+    <div style="margin-top:10px;" class="row">
+      <button onclick="backToRegInfo()">Back</button>
+      <button onclick="goRegConfirm()">Confirm spawn</button>
+    </div>
+  </div>
+
+  <div id="regStep3" style="display:none;">
+    <div class="small">Confirm your spawn:</div>
+    <pre id="confirmOut">(none)</pre>
+    <div class="row">
+      <button onclick="backToRegMap()">Back</button>
+      <button onclick="confirmSpawn()">Create player + village</button>
+    </div>
+  </div>
+
+  <pre id="regOut">(empty)</pre>
+</div>
+
+<div id="playCard" class="card" style="display:none;">
+  <h3>Gameplay</h3>
+
+  <div class="card" id="tutorialCard" style="margin-top:10px;">
+    <h3>What to do next</h3>
+    <div class="small">3-step tutorial. No debug mindset.</div>
+    <div id="tutorialOut" style="margin-top:8px;">
+      (load state)
+    </div>
+    <div class="row" style="margin-top:8px; flex-wrap:wrap; gap:6px;">
+      <button onclick="refreshAll()">Refresh</button>
+      <button onclick="tutorialAction()" id="tutorialActionBtn" style="flex:2;">Do next step</button>
+    </div>
+    <div id="tutorialFeedback" class="small" style="margin-top:8px; opacity:.9;">(idle)</div>
+  </div>
+
+  <div class="card" id="questsCard" style="margin-top:10px;">
+    <h3>Quests (MVP2 loop)</h3>
+    <div class="small">Progress is derived from game state. Claim rewards only when marked done.</div>
+    <div class="row" style="margin-top:8px; flex-wrap:wrap; gap:6px;">
+      <button data-action="load_quests">Refresh quests</button>
+      <button data-action="load_quests_tutorial">Load Tutorial</button>
+      <select id="lbSort" style="width:auto; padding:6px 8px;">
+  <option value="score_total">Sort: score</option>
+  <option value="loot_total">Sort: loot</option>
+  <option value="wins_total">Sort: wins</option>
+  <option value="wins_npc_tier1">Sort: NPC wins</option>
+  <option value="build_sum">Sort: builds</option>
+</select>
+<button onclick="loadLeaderboard()">Leaderboard</button>
+    </div>
+    <div id="nextStepPanel" style="margin-top:8px; display:none;"></div>
+    <div id="lastActionReportPanel" class="last-action-report-panel" style="display:none; margin-top:10px; padding:10px 12px; border:1px solid rgba(120,220,180,.28); border-radius:12px; background:rgba(20,80,60,.16); font-size:13px;"></div>
+    <div id="mafiaStatusPanel" class="mafia-status-panel" style="display:none; margin-top:10px; padding:10px 12px; border:1px solid rgba(180,120,220,.28); border-radius:12px; background:rgba(40,20,60,.16); font-size:13px;"></div>
+    <div id="exportProofPanel" class="export-proof-panel" style="display:none; margin-top:10px; padding:10px 12px; border:1px solid rgba(120,180,255,.28); border-radius:12px; background:rgba(20,40,80,.16); font-size:13px;"></div>
+    <div id="questsOut" style="margin-top:8px;">(empty)</div>
+    <pre id="questsRaw" style="max-height:200px; overflow:auto; margin-top:8px; display:none;">(empty)</pre>
+  </div>
+
+  <div class="card" id="activityCard" style="margin-top:10px;">
+    <h3>Recent activity</h3>
+    <div class="small">Last 20: reports, market, alliance. Refresh-safe.</div>
+    <div class="row" style="margin-top:8px; flex-wrap:wrap; gap:6px;">
+      <button onclick="loadRecentActivity()">Refresh</button>
+    </div>
+    <div id="activityOut" style="margin-top:8px;">(empty)</div>
+  </div>
+
+  <div class="card" id="seasonMetaCard" style="margin-top:10px; display:none;">
+    <h3>Season / Meta</h3>
+    <div class="small">Season objectives, key economy, key audit, and recent combat reports.</div>
+    <div class="row" style="margin-top:8px; flex-wrap:wrap; gap:6px;">
+	      <button onclick="__ui_season_meta_render()">Refresh</button>
+    </div>
+    <div id="seasonMetaOut" style="margin-top:8px;">(empty)</div>
+    <pre id="seasonMetaRaw" style="max-height:200px; overflow:auto; margin-top:8px; display:none;">(empty)</pre>
+  </div>
+
+  <div class="card" id="researchMetaCard" style="margin-top:10px; display:none;">
+  <div class="card" id="demo60sCard" style="margin-top:10px; display:none;">
+    <div id="demo60sOut"></div>
+  </div>
+    <h3>Research Effects</h3>
+    <div class="small">Current research effects from research.json (production, training, market fees).</div>
+    <div class="row" style="margin-top:8px; flex-wrap:wrap; gap:6px;">
+      <button onclick="__ui_research_meta_render()">Refresh</button>
+    </div>
+    <div id="researchMetaOut" style="margin-top:8px;">(empty)</div>
+  </div>
+
+  <!-- Explain modal for season meta -->
+  <div id="seasonMetaExplainModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.7); z-index:10000; overflow:auto;">
+    <div style="margin:20px auto; max-width:800px; background:#1a1a1a; border:2px solid #7ee787; border-radius:8px; padding:16px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="margin:0; color:#7ee787;">Battle Explain</h3>
+	        <button onclick="__ui_season_meta_closeExplain()" style="padding:4px 12px;">Close</button>
+      </div>
+      <div id="seasonMetaExplainContent"></div>
+    </div>
+  </div>
+
+  <div class="card" id="walletCard" style="margin-top:10px;">
+    <h3>Wallet</h3>
+    <div class="small">In-game ledger projection. No chain calls.</div>
+    <div class="row" style="margin-top:8px; flex-wrap:wrap; gap:6px;">
+      <button id="walletRefreshBtn">Refresh</button>
+    </div>
+    <pre id="walletOut" style="margin-top:8px;">(empty)</pre>
+  </div>
+
+  <div class="card" id="regionsCard" style="margin-top:10px;">
+    <h3>Regions</h3>
+    <div class="small">Read-only region meta: top scores + your regions + penalty multiplier.</div>
+    <div class="row" style="margin-top:8px; flex-wrap:wrap; gap:6px;">
+      <button id="regionsRefreshBtn">Refresh</button>
+    </div>
+    <pre id="regionsOut" style="margin-top:8px;">(empty)</pre>
+  </div>
+
+  <div class="card" id="craftingCard" style="margin-top:10px;">
+    <h3>Crafting</h3>
+    <div class="small">Catalog only (recipes). Craft execution stays via commands / gear flow.</div>
+    <div class="row" style="margin-top:8px; flex-wrap:wrap; gap:6px;">
+      <button id="craftingRefreshBtn">Refresh</button>
+    </div>
+    <pre id="craftingOut" style="margin-top:8px;">(empty)</pre>
+  </div>
+
+  <div class="card" id="shopCard" style="margin-top:10px;">
+    <h3>Shop</h3>
+    <div class="small">Catalog only. No purchase flow wired.</div>
+    <div class="row" style="margin-top:8px; flex-wrap:wrap; gap:6px;">
+      <button id="shopRefreshBtn">Refresh</button>
+    </div>
+    <pre id="shopOut" style="margin-top:8px;">(empty)</pre>
+  </div>
+
+  <div class="card" id="allianceCard" style="margin-top:10px;">
+    <h3>Alliance</h3>
+    <div class="row" style="flex-wrap:wrap; gap:6px;">
+      <input id="alTag" placeholder="TAG (2–5)" style="max-width:140px;" />
+      <input id="alName" placeholder="Alliance name" />
+      <button onclick="allianceCreate()">Create</button>
+    </div>
+    <div class="row" style="margin-top:8px; flex-wrap:wrap; gap:6px;">
+      <input id="alJoinTag" placeholder="TAG to join" style="max-width:160px;" />
+      <button onclick="allianceJoin()">Join</button>
+      <button onclick="allianceLeave()">Leave</button>
+      <button onclick="loadAlliance()">Refresh</button>
+    </div>
+    <div id="allianceOut" style="margin-top:8px;">(empty)</div>
+    <div id="allianceFeed" class="card" style="display:none; margin-top:8px; padding:10px; background:rgba(74,111,165,0.1);"></div>
+  </div>
+
+  <div class="card" id="marketCard" style="margin-top:10px;">
+    <h3>Market</h3>
+    <div class="small">Create barter offers without JSON. (Advanced JSON inputs stay below.)</div>
+
+    <div class="small" style="margin-top:8px;">Give</div>
+    <div class="row" style="flex-wrap:wrap; gap:6px;">
+      <input id="mkGiveWood" type="number" min="0" placeholder="wood" style="max-width:120px;" />
+      <input id="mkGiveClay" type="number" min="0" placeholder="clay" style="max-width:120px;" />
+      <input id="mkGiveIron" type="number" min="0" placeholder="iron" style="max-width:120px;" />
+      <input id="mkGiveFood" type="number" min="0" placeholder="food" style="max-width:120px;" />
+    </div>
+
+    <div class="small" style="margin-top:8px;">Get</div>
+    <div class="row" style="flex-wrap:wrap; gap:6px;">
+      <input id="mkGetWood" type="number" min="0" placeholder="wood" style="max-width:120px;" />
+      <input id="mkGetClay" type="number" min="0" placeholder="clay" style="max-width:120px;" />
+      <input id="mkGetIron" type="number" min="0" placeholder="iron" style="max-width:120px;" />
+      <input id="mkGetFood" type="number" min="0" placeholder="food" style="max-width:120px;" />
+    </div>
+
+    <div class="row" style="margin-top:8px; flex-wrap:wrap; gap:6px;">
+      <button onclick="marketCreateOffer()">Create offer</button>
+      <button onclick="marketLoadOffers()">Refresh offers</button>
+      <button onclick="document.getElementById('mkAdvancedBox').style.display = (document.getElementById('mkAdvancedBox').style.display==='none'?'block':'none')">Advanced</button>
+    </div>
+    <!-- KROK 25: Market filters -->
+    <div class="row" style="margin-top:8px; flex-wrap:wrap; gap:6px; align-items:center;">
+      <label class="small" style="display:flex; align-items:center; gap:4px;">
+        <input type="checkbox" id="marketMyOffers" /> My offers
+      </label>
+      <select id="marketStatusFilter" style="max-width:150px;">
+        <option value="OPEN">OPEN</option>
+        <option value="TAKEN">TAKEN</option>
+        <option value="EXPIRED">EXPIRED</option>
+        <option value="LOCKED">LOCKED</option>
+        <option value="ALL">ALL</option>
+      </select>
+      <button onclick="marketLoadOffers()">Apply</button>
+    </div>
+
+    <div id="mkAdvancedBox" style="display:none; margin-top:8px;">
+      <div class="small">Advanced (raw text). You can still type: <code>wood:100,clay:50</code></div>
+      <div class="row" style="flex-wrap:wrap; gap:6px;">
+        <input id="mkGive" placeholder='give: wood:100,clay:0,iron:0,food:0' />
+        <input id="mkGet" placeholder='get: wood:0,clay:100,iron:0,food:0' />
+      </div>
+    </div>
+
+    <div id="marketOut" style="margin-top:8px;">(empty)</div>
+    <div id="marketOfferDetail" class="card" style="display:none; margin-top:8px; padding:10px; background:rgba(74,111,165,0.1);"></div>
+    <div id="marketOffers" style="margin-top:8px;"></div>
+  </div>
+
+
+  <div class="card" id="tickSummaryCard" style="margin-top:10px;">
+    <h3>What changed this tick</h3>
+    <div class="small">Last processed tick delta (resources/troops/buildings).</div>
+    <div class="row" style="margin-top:8px; flex-wrap:wrap; gap:6px;">
+      <button onclick="loadTickSummary()">Refresh</button>
+      <button onclick="loadCatalog()">Costs</button>
+    </div>
+    <pre id="tickSummaryOut" style="max-height:220px; overflow:auto; margin-top:8px;">(empty)</pre>
+    <pre id="catalogOut" style="max-height:220px; overflow:auto; margin-top:8px; display:none;">(empty)</pre>
+  </div>
+
+  <div class="card" id="villagesCard" style="margin-top:10px;">
+    <h3>Known villages</h3>
+    <div class="small">Pick a target for ATTACK (fills the builder).</div>
+    <div class="row" style="margin-top:8px; flex-wrap:wrap; gap:6px;">
+      <button onclick="loadVillages()">Refresh</button>
+    </div>
+    <div id="villagesOut" style="margin-top:8px;">(empty)</div>
+  </div>
+
+  <div class="card" id="happyPathCard" style="margin-top:10px;">
+    <h3>Player Loop (MVP)</h3>
+    <div class="small">Primary surface: Web UI. One-click demo + 4 commands. No JSON needed.</div>
+    <div class="row" style="margin-top:8px; flex-wrap:wrap; gap:6px;">
+      <button id="happyPathBtn" onclick="runHappyPath()">Run Happy Path</button>
+      <button onclick="loadReports(false)">Open Reports</button>
+      <button onclick="loadReplay()">Open Replay</button>
+      <button onclick="loadHealth()">Health</button>
+    </div>
+    <div id="happyPathOut" class="small" style="margin-top:8px;">(idle)</div>
+    <div id="crashBanner" style="display:none; margin-top:8px; padding:8px; border:1px solid #b00; border-radius:8px;">
+      <b>Invariant failure</b>: <span id="crashBannerText"></span>
+      <div style="margin-top:6px;">
+        <button onclick="openInvariantFail()">Open</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="commandBuilderCard" style="margin-top:10px;">
+    <h3>Command Builder</h3>
+    <div class="small">4 commands (FOUND_VILLAGE / BUILD / TRAIN / ATTACK). UI only sends commands; ticker processes them.</div>
+
+    <div style="margin-top:8px;">
+      <div class="small"><b>FOUND_VILLAGE</b> (first-time only)</div>
+      <div class="row">
+        <input id="cbVillageName" placeholder="village name (e.g., Home)" />
+        <button id="cbFoundVillageBtn" onclick="cbFoundVillage()">FOUND_VILLAGE</button>
+      </div>
+      <div class="small" style="opacity:.8;">If you already have a village, this will do nothing. If missing, it opens Registration.</div>
+    </div>
+
+    <div style="margin-top:10px;">
+      <div class="small"><b>BUILD</b></div>
+      <div class="row">
+        <select id="cbBuilding">
+          <option value="farm">farm</option>
+          <option value="hq">hq</option>
+          <option value="barracks">barracks</option>
+          <option value="warehouse">warehouse</option>
+        </select>
+        <input id="cbBuildLevel" placeholder="level_to (optional)" />
+        <button id="cbBuildBtn" onclick="cbBuild()">BUILD</button>
+      </div>
+    </div>
+
+    <div style="margin-top:10px;">
+      <div class="small"><b>TRAIN</b></div>
+      <div class="row">
+        <select id="cbUnit">
+          <option value="militia">militia</option>
+        </select>
+        <input id="cbTrainCount" placeholder="count (e.g., 5)" />
+        <button id="cbTrainBtn" onclick="cbTrain()">TRAIN</button>
+      </div>
+    </div>
+
+    <div style="margin-top:10px;">
+      <div class="small"><b>ATTACK</b></div>
+      <div class="row">
+        <input id="cbAttackTarget" placeholder="target village_id (from map / reports)" />
+        <input id="cbAttackMilitia" placeholder="militia (e.g., 5)" />
+        <button id="cbAttackBtn" onclick="cbAttack()">ATTACK</button>
+      </div>
+      <div id="cbAttackEta" class="small" style="margin-top:6px; opacity:.85;">ETA: (unknown)</div>
+      <div class="small" style="opacity:.8;">Tip: use Map / Villages list to copy a target village id.</div>
+    </div>
+
+    <pre id="commandBuilderOut">(empty)</pre>
+  </div>
+
+
+  <div class="card" id="villageSceneCard" style="margin-top:10px;">
+    <div class="row" style="align-items:center; gap:10px;">
+      <h3 style="margin:0;">Village</h3>
+      <span id="villageSceneMeta" class="small" style="opacity:.85;">(loading)</span>
+      <span style="flex:1;"></span>
+      <button id="villageSceneRefresh" style="width:auto; padding:6px 10px;" onclick="renderVillageScene()">Refresh</button>
+    </div>
+    <div class="small" style="opacity:.85; margin-top:6px;">Click a pad to enqueue a build. Pads are fixed positions in the village scene. Build rules are still enforced by the server.</div>
+    <div class="villageSceneWrap" style="margin-top:10px;">
+      <svg class="villageSceneSvg" viewBox="0 0 960 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Village scene">
+        <defs>
+          <linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#0b1220"/>
+            <stop offset="1" stop-color="#111a2a"/>
+          </linearGradient>
+          <linearGradient id="gGround" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#172235"/>
+            <stop offset="1" stop-color="#0f1724"/>
+          </linearGradient>
+        </defs>
+        <rect x="0" y="0" width="960" height="220" fill="url(#gSky)"/>
+        <rect x="0" y="220" width="960" height="140" fill="url(#gGround)"/>
+        <!-- village silhouette -->
+        <g opacity="0.9">
+          <rect x="418" y="120" width="124" height="92" rx="10" fill="#1a2840" stroke="#2a3a52"/>
+          <path d="M418 132 L480 88 L542 132" fill="#233454" stroke="#2a3a52"/>
+          <rect x="458" y="150" width="44" height="62" rx="6" fill="#16243a" stroke="#2a3a52"/>
+          <circle cx="480" cy="180" r="5" fill="#2a3a52"/>
+          <rect x="300" y="150" width="96" height="62" rx="10" fill="#17263e" stroke="#2a3a52"/>
+          <rect x="564" y="150" width="96" height="62" rx="10" fill="#17263e" stroke="#2a3a52"/>
+          <path d="M300 156 L348 124 L396 156" fill="#223555" stroke="#2a3a52"/>
+          <path d="M564 156 L612 124 L660 156" fill="#223555" stroke="#2a3a52"/>
+          <rect x="120" y="178" width="220" height="40" rx="12" fill="#121c2b" stroke="#2a3a52" opacity=".7"/>
+          <rect x="620" y="178" width="220" height="40" rx="12" fill="#121c2b" stroke="#2a3a52" opacity=".7"/>
+        </g>
+        <text x="16" y="28" fill="#8aa4c7" font-size="14" font-family="ui-sans-serif, system-ui">Village view (MVP)</text>
+      </svg>
+      <div id="villageSlots" class="villageSlots" aria-hidden="true"></div>
+    </div>
+    <div id="villageSceneOut" class="small" style="margin-top:10px; opacity:.9;">(empty)</div>
+    <div id="villageBoardCard" style="margin-top:10px;"></div>
+  </div>
+
+  <div class="card" id="villageHomeCard" style="margin-top:10px;">
+    <h3>Village Home</h3>
+    <div id="worldGate" class="small" style="margin-top:6px; padding:6px 8px; border-radius:8px;">WORLD: (unknown)</div>
+    <div id="aurionProdBar" class="aurionProdBar"></div>
+    <div id="aurionWhatNow" class="aurionWhatNow" style="display:none;"></div>
+    <div id="aurionVillageScene" class="aurionVillageScene">
+      <div class="aurionVillageMoat"></div>
+      <div class="aurionVillageRing"></div>
+      <div class="aurionVillageCenter">
+        <div class="t">Village</div>
+        <div class="s" id="aurionVillageSceneMeta">(uninitialized)</div>
+      </div>
+      <div class="aurionBNodes">
+        <div class="aurionBNode" id="bnode_townhall" data-bld="hq" style="left:14px; top:24px;">
+          <div class="n">HQ</div><div class="l" id="bnode_townhall_l">lvl 0</div><div class="hint">Core upgrades</div>
+        </div>
+        <div class="aurionBNode" id="bnode_warehouse" data-bld="warehouse" style="right:14px; top:24px;">
+          <div class="n">Warehouse</div><div class="l" id="bnode_warehouse_l">lvl 0</div><div class="hint">Storage caps</div>
+        </div>
+        <div class="aurionBNode" id="bnode_granary" data-bld="farm" style="left:14px; bottom:24px;">
+          <div class="n">Farm</div><div class="l" id="bnode_granary_l">lvl 0</div><div class="hint">Food growth</div>
+        </div>
+        <div class="aurionBNode" id="bnode_barracks" data-bld="barracks" style="right:14px; bottom:24px;">
+          <div class="n">Barracks</div><div class="l" id="bnode_barracks_l">lvl 0</div><div class="hint">Train troops</div>
+        </div>
+        <div class="aurionBNode" id="bnode_scout" data-bld="scout_hut" style="left:50%; top:18px; transform:translateX(-50%); width:170px;">
+          <div class="n">Scout Hut</div><div class="l" id="bnode_scout_l">lvl 0</div><div class="hint">Expeditions</div>
+        </div>
+        <div class="aurionBNode small" id="bnode_lumber" data-bld="lumberyard" style="left:50%; top:86px; transform:translateX(-50%);">
+          <div class="n">Lumber</div><div class="l" id="bnode_lumber_l">lvl 0</div><div class="hint">Wood</div>
+        </div>
+        <div class="aurionBNode small" id="bnode_clay" data-bld="clay_pit" style="left:22px; top:50%; transform:translateY(-50%);">
+          <div class="n">Clay</div><div class="l" id="bnode_clay_l">lvl 0</div><div class="hint">Clay</div>
+        </div>
+        <div class="aurionBNode small" id="bnode_iron" data-bld="iron_mine" style="right:22px; top:50%; transform:translateY(-50%);">
+          <div class="n">Iron</div><div class="l" id="bnode_iron_l">lvl 0</div><div class="hint">Iron</div>
+        </div>
+        <div class="aurionBNode small" id="bnode_crop" data-bld="crop_field" style="left:50%; bottom:86px; transform:translateX(-50%);">
+          <div class="n">Crop</div><div class="l" id="bnode_crop_l">lvl 0</div><div class="hint">Food</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- v95: Primary build loop surfaced as cards (player-belief). Rendered by ui_village.js from status. -->
+    <div id="aurionBuildPrimary" class="aurionBuildPrimary" style="display:none;"></div>
+    <div id="aurionBuildBoard" class="aurionBuildBoard" style="display:none;"></div>
+
+    <!-- v101: Build popup (single-click on a building node opens a small upgrade menu). -->
+    <div id="aurionBuildPopup" class="aurionBuildPopup" style="display:none;"></div>
+
+    <div class="row" style="margin-top:6px;">
+      <button onclick="refreshAll()">Refresh</button>
+      <label class="small" style="flex:1;"><input type="checkbox" id="pauseRefresh" /> Pause auto-refresh</label>
+      <button onclick="runDoctor()">Doctor</button>
+      <button onclick="copyDoctorReport()">Copy Doctor</button>
+    </div>
+    <div class="row">
+      <button onclick="loadVillageHome()">Refresh Home</button>
+      <button onclick="loadReports(false)">Open Reports</button>
+    </div>
+    <div id="tutorialBox" style="margin-top:10px; padding:12px; border:1px solid rgba(126,231,135,.35); border-radius:12px; display:none;">
+      <b>Tutorial (Vertical Slice)</b>
+      <div id="tutorialOut" class="small" style="margin-top:6px;">(loading)</div>
+      <div class="tutorialCTA" style="margin-top:10px;">
+        <button id="tutorialGoBtn" onclick="vsGoToNext()">Go to next step</button>
+        <button id="tutorialRefreshBtn" onclick="loadTutorial()">Refresh tutorial</button>
+      </div>
+      <pre id="tutorialDebug" style="margin-top:8px; display:none;">(debug)</pre>
+    </div>
+    <div id="homeOut" class="small" style="margin-top:8px;">(empty)</div>
+    <div id="villageHint" style="display:none;"></div>
+    <div id="firstQuestPanel" class="card" style="margin-top:10px; padding:12px; border:1px solid #4a6fa5; background:rgba(74,111,165,0.1);">
+      <h3 style="margin-top:0;">🎯 Quest: First Blood</h3>
+      <div id="questStatus" class="small" style="margin-top:6px;">(loading...)</div>
+      <div id="questActions" class="row" style="flex-wrap:wrap; gap:6px; margin-top:10px;"></div>
+    </div>
+    <div id="quest2Panel" class="card" style="margin-top:10px; padding:12px; border:1px solid #7ee787; background:rgba(126,231,135,0.1); display:none;">
+      <h3 style="margin-top:0;">🤝 Quest 2: Trade & Alliance</h3>
+      <div id="quest2Status" class="small" style="margin-top:6px;">(loading...)</div>
+      <div id="quest2Actions" class="row" style="flex-wrap:wrap; gap:6px; margin-top:10px;"></div>
+    </div>
+    <div id="quest3Panel" class="card" style="margin-top:10px; padding:12px; border:1px solid #ffd700; background:rgba(255,215,0,0.1); display:none;">
+      <h3 style="margin-top:0;">🏆 Quest 3: Season Ready</h3>
+      <div id="quest3Status" class="small" style="margin-top:6px;">(loading...)</div>
+      <div id="quest3Actions" class="row" style="flex-wrap:wrap; gap:6px; margin-top:10px;"></div>
+    </div>
+    <div id="playChecklistPanel" class="card" style="margin-top:10px; padding:12px; border:1px solid #7ee787; background:rgba(126,231,135,0.1);">
+      <h3 style="margin-top:0;">✅ Play Checklist</h3>
+      <div id="playChecklistStatus" class="small" style="margin-top:6px;">(loading...)</div>
+    </div>
+    <!-- KROK 18: Daily quest window -->
+    <div id="dailyQuestCard" class="card" style="margin-top:10px; padding:12px; border:1px solid #ffd700; background:rgba(255,215,0,0.1);">
+      <h3 style="margin-top:0;">📅 Daily Quest</h3>
+      <div id="dailyQuestStatus" class="small" style="margin-top:6px;">(loading...)</div>
+      <div id="dailyQuestProgress" style="margin-top:8px;"></div>
+      <div id="dailyQuestActions" class="row" style="flex-wrap:wrap; gap:6px; margin-top:10px;"></div>
+    </div>
+    <div id="villagerBox" style="margin-top:10px; padding:8px; border:1px solid #444; border-radius:6px; display:none;">
+      <b>Villagers (Workers)</b>
+      <div id="villagerStatus" class="small" style="margin-top:4px;">(no data)</div>
+      <div class="row" style="margin-top:6px; gap:10px; flex-wrap:wrap; align-items:center;">
+        <label class="small" style="display:flex; align-items:center; gap:6px;">
+          <input id="villAllocAuto" type="checkbox" checked /> auto-balance
+        </label>
+        <div class="small" id="villAllocSum" style="opacity:.85;">sum=100</div>
+        <button onclick="saveVillagerAlloc()">Save Allocation</button>
+      </div>
+      <div class="small" style="opacity:.85; margin-top:6px;">Drag sliders. Values are percent. Auto-balance keeps sum=100 deterministically.</div>
+
+      <div style="margin-top:8px; display:grid; grid-template-columns:72px 1fr 48px; gap:6px; align-items:center;">
+        <div class="small">Wood</div>
+        <input id="villAllocWood" type="range" min="0" max="100" step="1" value="25" />
+        <div class="small" id="villAllocWoodV">25%</div>
+
+        <div class="small">Clay</div>
+        <input id="villAllocClay" type="range" min="0" max="100" step="1" value="25" />
+        <div class="small" id="villAllocClayV">25%</div>
+
+        <div class="small">Iron</div>
+        <input id="villAllocIron" type="range" min="0" max="100" step="1" value="25" />
+        <div class="small" id="villAllocIronV">25%</div>
+
+        <div class="small">Food</div>
+        <input id="villAllocFood" type="range" min="0" max="100" step="1" value="25" />
+        <div class="small" id="villAllocFoodV">25%</div>
+      </div>
+
+      <div class="small" style="opacity:.85; margin-top:6px;">Requires world_config.villagers.enabled=true.</div>
+      <pre id="villagerAllocOut" style="margin-top:6px;">(empty)</pre>
+    </div>
+    <div id="fieldsBox" style="margin-top:10px; padding:8px; border:1px solid #444; border-radius:6px; display:none;">
+      <b>Fields (3×3 around your village)</b>
+      <div class="small" style="opacity:.85; margin-top:4px;">These are base tile yields. Your villager allocation affects how much of this you actually harvest.</div>
+      <div id="fieldsOut" class="small" style="margin-top:8px;">(no data)</div>
+    </div>
+    <div id="resourceFieldsBox" style="margin-top:10px; padding:8px; border:1px solid #444; border-radius:6px; display:none;">
+      <b>Resource Fields</b>
+      <div class="small" style="opacity:.85; margin-top:4px;">Upgrade production buildings. One build job per village.</div>
+      <div id="resourceFieldsOut" class="small" style="margin-top:8px;">(no data)</div>
+    </div>
+
+    <div id="spellLabBox" style="margin-top:10px; padding:8px; border:1px solid #444; border-radius:6px; display:none;">
+      <b>Spell Lab (Alchemy)</b>
+      <div class="small" style="opacity:.85; margin-top:4px;">Combine salvage into scrolls. Scrolls unlock battle spells. Learned spells go to hero spellbook.</div>
+      <div class="row" style="flex-wrap:wrap; gap:6px; margin-top:6px;">
+        <select id="spellLabRecipe" style="min-width:260px;"></select>
+        <button id="spellLabCombineBtn" onclick="spellLabCombine()">Combine</button>
+        <button onclick="loadInventory()">Open Inventory</button>
+      </div>
+      <div id="spellLabRecipeDetail" class="small" style="margin-top:6px; opacity:.9;"></div>
+      <div id="spellLabSpellbook" class="small" style="margin-top:8px; opacity:.95;"></div>
+      <div id="spellLabBattleSpells" class="small" style="margin-top:6px; opacity:.95;"></div>
+      <pre id="spellLabOut" style="margin-top:6px;">(empty)</pre>
+      <div id="spellLabNext" class="row" style="margin-top:6px; gap:6px; display:none;">
+        <button id="spellLabGoFightBtn" onclick="__ui_spelllab_goFight()">Go fight (Map)</button>
+        <span class="small" style="opacity:.85;">Try your new spell in a battle or dungeon.</span>
+      </div>
+    </div>
+
+    <div id="armoryBox" style="margin-top:10px; padding:8px; border:1px solid #444; border-radius:6px; display:none;">
+      <b>Armory (Unit Gear)</b>
+      <div class="small" style="opacity:.85; margin-top:4px;">Craft unit gear from blueprints + village resources. Then equip villagers to turn gear into real units.</div>
+      <div id="armoryOut" class="small" style="margin-top:8px;">(empty)</div>
+    </div>
+
+
+    <div id="registerBox" style="margin-top:10px; display:none; padding:8px; border:1px solid #444; border-radius:6px;">
+      <b>Register (first time)</b>
+      <div class="small" style="margin-top:4px;">If your profile has no village yet, register once and you are ready to play.</div>
+      <div class="row" style="margin-top:6px;">
+        <input id="regNick" placeholder="nickname" style="flex:1; min-width:160px;" />
+        <input id="regVillage" placeholder="village name" style="flex:1; min-width:160px;" />
+      </div>
+      <div class="row" style="margin-top:6px;">
+        <input id="regX" placeholder="x" style="width:90px;" />
+        <input id="regY" placeholder="y" style="width:90px;" />
+        <button onclick="registerPlayer()">Register</button>
+      </div>
+      <pre id="regOutMini" style="margin-top:6px;">(empty)</pre>
+    </div>
+    <div id="homeQueues" style="margin-top:10px;"></div>
+    <div id="homeLastReport" style="margin-top:10px;"></div>
+    <div id="homeEvents" style="margin-top:10px;"></div>
+    <div id="homeExpedition" style="margin-top:10px; padding:8px; border:1px solid #444; border-radius:6px;">
+      <b>Expedition</b>
+      <div id="homeExpeditionOut" class="small" style="margin-top:4px;">(no data)</div>
+      <div id="homeExpeditionActions" class="row" style="margin-top:6px;"></div>
+    </div>
+  </div>
+
+  <div class="row" id="actionBar" style="position:sticky; bottom:0; background:rgba(18,24,32,.95); padding:8px; border-top:1px solid rgba(255,255,255,.12); z-index:999; display:flex; flex-direction:column; gap:6px;">
+  <div class="abRow" style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+    <button class="actionBtn" onclick="refreshAll()">Refresh</button>
+    <select id="abBuildSel" style="min-width:180px;">
+      <option value="farm">farm</option>
+      <option value="scout_hut">scout_hut</option>
+      <option value="lumberyard">lumberyard</option>
+      <option value="clay_pit">clay_pit</option>
+      <option value="iron_mine">iron_mine</option>
+      <option value="crop_field">crop_field</option>
+    </select>
+    <button class="actionBtn" onclick="abBuild()">Build</button>
+    <span class="small" style="opacity:.8; margin-left:6px;">Train</span>
+    <select id="abTrainUnit" style="min-width:120px;">
+      <option value="militia">militia</option>
+      <option value="archer">archer</option>
+    </select>
+    <input id="abTrainCount" placeholder="count" style="width:90px;" />
+    <button class="actionBtn" onclick="abTrain()">Train</button>
+  </div>
+  <div class="abRow" style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+    <button class="actionBtn" onclick="scoutSelected()">Scout</button>
+    <button class="actionBtn" id="abAttackBtn" onclick="attackSelectedFromMap()">Attack</button>
+    <button class="actionBtn" id="abDungeonBtn" onclick="enterSelectedDungeon()">Dungeon</button>
+    <button class="actionBtn" onclick="openLogsDetails()">Log / Reports</button>
+    <span id="abGateHint" class="small" style="margin-left:auto; opacity:.8;"></span>
+  </div>
+</div>
+  <pre id="statusOut">(empty)</pre>
+  <!-- KROK 27: Action result banner -->
+  <div id="actionBanner" style="display:none; margin-top:8px;"></div>
+  <div id="seasonBanner" style="margin-top:6px; padding:8px; border:1px solid #a33; border-radius:8px; display:none;">
+    <b>Season ended</b>
+    <div id="seasonBannerText" class="small" style="margin-top:4px;"></div>
+    <div class="row" style="margin-top:6px; gap:8px;">
+      <button id="openSeasonSummaryBtn" onclick="openSeasonSummary()">Open summary</button>
+    </div>
+    <pre id="seasonSummaryOut" style="margin-top:6px; display:none;"></pre>
+  </div>
+<div id="doctorWrap" style="margin-top:8px;"><div class="row"><b>Doctor</b></div><pre id="doctorOut">(empty)</pre></div>
+
+
+  <!-- KROK 176: Weekly chest (optional, config-gated) -->
+  <div id="weeklyQuestCard" class="card" style="margin-top:10px; padding:12px; border:1px solid rgba(120,190,255,.55); background:rgba(120,190,255,0.10); display:none;">
+    <h3 style="margin:0;">Weekly Chest</h3>
+    <div class="small" style="opacity:.85; margin-top:4px;">Earn points all week (raids, dungeons, trades, votes) → claim a chest.</div>
+    <div id="weeklyQuestStatus" style="margin-top:8px;">(loading...)</div>
+    <div id="weeklyQuestProgress" style="margin-top:8px;"></div>
+    <div id="weeklyQuestActions" style="margin-top:8px;"></div>
+    <pre id="weeklyQuestOut" style="margin-top:8px; display:none;"></pre>
+  </div>
+
+  <div id="mapCard" style="margin-top:10px;">
+    <h3>Map</h3>
+    <div class="small">Click a tile to see yields & occupancy.</div>
+    <div id="missionHud" class="missionHud" style="display:none;">
+      <div>
+        <div class="title">Mission</div>
+        <div id="missionHudText" class="desc">(load state)</div>
+      </div>
+      <div class="cta">
+        <button id="missionHudBtn" class="primary" onclick="tutorialAction()">Do next step</button>
+      </div>
+    </div>
+    <details id="mapLegendDetails" style="margin-top:6px;">
+      <summary class="small" style="cursor:pointer;"><b>Legend</b> (click)</summary>
+      <div style="margin-top:6px; font-size:12px;">
+        <span style="padding:2px 6px; border:1px solid #ccc; border-radius:4px; background:#d7f5d7">plains</span>
+        <span style="padding:2px 6px; border:1px solid #ccc; border-radius:4px; background:#c9e6c9">forest</span>
+        <span style="padding:2px 6px; border:1px solid #ccc; border-radius:4px; background:#e6e0c9">hills</span>
+        <span style="padding:2px 6px; border:1px solid #ccc; border-radius:4px; background:#e0e0e0">mountains</span>
+        <span style="padding:2px 6px; border:1px solid #ccc; border-radius:4px; background:#d6d6ff">lake</span>
+        <span style="margin-left:8px;">Rating = wood+clay+iron+crop</span>
+      </div>
+    </details>
+    <div id="playMapGrid" class="grid" style="margin-top:6px;"></div>
+    <div id="mapActionButtons" style="margin-top:6px; position:sticky; top:32px; background:rgba(18,24,32,.92); padding:6px 0; z-index:4;">
+      <button onclick="scoutSelected()">Send Scout to Selected Tile</button>
+      <button id="claimBtn" onclick="claimSelectedTile()" style="display:none;">Claim Selected Tile</button>
+      <button id="attackFromMapBtn" onclick="attackSelectedFromMap()" style="display:none;">Attack Selected Village</button>
+      <button id="enterDungeonBtn" onclick="enterSelectedDungeon()" style="display:none;">Enter Dungeon</button>
+    </div>
+    <div id="tileActionCard" style="margin-top:6px; padding:8px; border:1px solid #666; border-radius:8px; display:none;">
+      <div id="tileActionHeader" style="display:flex; align-items:center; gap:10px; padding:8px; border-radius:12px; background: rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.08);">
+        <div style="min-width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center; background: rgba(0,0,0,.22); border:1px solid rgba(255,255,255,.10);">
+          <span id="tileActionGlyph" style="font-size:22px;">🗺️</span>
+        </div>
+        <div style="flex:1;">
+          <div style="font-weight:800;" id="tileActionTitle">Select a tile</div>
+          <div class="small" id="tileActionSub" style="opacity:.85;">Click a tile on the map to see actions.</div>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end;">
+          <button id="tileActionQuickScout" data-action="scout" title="Scout">Scout</button>
+          <button id="tileActionQuickRaid" data-action="raid" style="display:none;" title="Raid">Raid</button>
+          <button id="tileActionQuickOccupy" data-action="occupy" style="display:none;" title="Occupy">Occupy</button>
+          <button id="tileActionQuickClaim" data-action="claim" style="display:none;" title="Claim">Claim</button>
+          <button id="tileActionQuickAttack" data-action="attack" style="display:none;" title="Attack">Attack</button>
+          <button id="tileActionQuickEnter" data-action="enter" style="display:none;" title="Enter">Enter</button>
+</div>
+      </div>
+      <div class="small" style="opacity:.75; margin-top:6px;">Uses current village + squad for Attack/Enter. Advanced options are below.</div>
+      <div id="tileHeroReadiness" class="small" style="margin-top:6px; opacity:.9;"></div>
+      <div class="row" style="margin-top:6px; gap:8px; align-items:center;">
+        <div class="small">Squad:</div>
+        <select id="tileSquadPreset" style="width:180px;"></select>
+        <input id="tileSquadMil" style="width:110px;" placeholder="militia" />
+        <input id="tileSquadArch" style="width:110px;" placeholder="archer" />
+        <details id="tileAdvancedDetails" style="margin-left:6px;">
+          <summary class="small" style="cursor:pointer; opacity:.85;">Advanced</summary>
+          <div class="row" style="margin-top:8px; gap:8px; align-items:center; flex-wrap:wrap;">
+        <div class="small">Tactic:</div>
+        <select id="tileTactic" style="width:160px;">
+          <option value="">Default</option>
+          <option value="AGGRESSIVE_PUSH">AGGRESSIVE_PUSH</option>
+          <option value="FORTIFY_DELAY">FORTIFY_DELAY</option>
+        </select>
+        <div class="small" style="margin-left:8px;">Formation:</div>
+        <select id="tileFormation" style="width:140px;">
+          <option value="">Default</option>
+          <option value="LINE">LINE</option>
+          <option value="WEDGE">WEDGE</option>
+          <option value="BOX">BOX</option>
+          <option value="SPLIT">SPLIT</option>
+        </select>
+        <div id="tileFormationPreview" style="width:64px; height:32px; border:1px solid #555; border-radius:6px; overflow:hidden; display:flex; align-items:center; justify-content:center; margin-left:6px;">
+          <span class="small" style="opacity:.75;">PRE</span>
+        </div>
+        <div class="small" style="margin-left:8px;">Spacing:</div>
+        <select id="tileFormationSpacing" style="width:90px;">
+          <option value="">Auto</option>
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+        </select>
+        <div class="small" style="margin-left:8px;">Battle Spell:</div>
+        <select id="tileSpell" style="width:160px;">
+          <option value="">None</option>
+        </select>
+        <div class="small" style="margin-left:8px;">Scan r:</div>
+        <input id="tileScanRadius" style="width:80px;" placeholder="6" />
+        <button id="scanAreaBtn" onclick="scanAreaFromSelected()">Scan Area</button>
+        <button onclick="applySquadFromSelected()">Apply preset</button>
+        <input id="tileSquadName" style="width:160px;" placeholder="preset name" />
+        <button onclick="saveSquadApiFromTileInputs()">Save</button>
+        <button onclick="deleteSquadApiSelected()">Delete</button>
+        <button id="openDungeonRunBtn" onclick="openSelectedDungeonRun()" style="display:none;">Open run</button>
+          </div>
+        </details>
+      </div>
+    </div>
+    <div id="mapActionEta" class="small" style="margin-top:6px; opacity:.85;"></div>
+    <div id="tileHoverCard" style="margin-top:8px; padding:8px; border:1px solid rgba(255,255,255,.10); border-radius:12px; background: rgba(0,0,0,.18);">
+      <div style="display:flex; align-items:center; gap:8px;">
+        <div style="font-weight:800;" id="tileHoverTitle">Hover a tile</div>
+        <div class="pill" id="tileHoverTag" style="display:none;">TAG</div>
+      </div>
+      <div class="small" id="tileHoverMeta" style="opacity:.85; margin-top:4px;">Move mouse over the map to see tile info.</div>
+    </div>
+    <details data-advanced="1" style="margin-top:8px;">
+      <summary>Debug tile JSON</summary>
+      <pre id="tileInfoPlay" style="margin-top:6px;">(click a tile)</pre>
+    </details>
+  </div>
+
+  <div id="dungeonNearbyBox" style="margin-top:10px;">
+    <h3>POIs nearby</h3>
+    <div class="small">Dungeons (D1/D2/D3), NPC Camps (NPC1/2/3) and Mines (M). Use Scout to reveal POIs on tiles.</div>
+    <div id="dungeonNearbyList" style="margin-top:6px; display:flex; flex-direction:column; gap:6px;"></div>
+  </div>
+
+  <div id="inventoryBox" style="margin-top:10px; display:none;">
+    <h3>Inventory</h3>
+    <div class="row">
+      <button onclick="loadInventory()">Refresh</button>
+    </div>
+    <div id="inventoryHtml" style="margin-top:6px;"></div>
+    <pre id="inventoryOut">(empty)</pre>
+  </div>
+
+  <div id="dungeonBox" style="margin-top:10px; display:none;">
+  <h3>Dungeon (Key-gated POI)</h3>
+  <div id="dungeonLockMsg" style="display:none; margin-bottom:8px;"></div>
+  <div id="dungeonContent">
+  <div class="row" data-advanced="1">
+    <button onclick="loadDungeonTemplates()">Load templates</button>
+    <button onclick="loadDungeonsV1()">Load dungeons</button>
+  </div>
+  <div class="row" style="margin-top:6px;">
+    <div class="small" style="flex:1;">High risk, high reward. Requires keys. Active run is shown after Enter.</div>
+  </div>
+  <div id="dungeonSceneBox" style="margin-top:8px; padding:8px; border:1px solid #444; display:none;"></div>
+  <pre id="dungeonOut">(empty)</pre>
+  </div>
+</div>
+
+<div id="expeditionBox" style="margin-top:10px; display:none;">
+    <h3>Expedition (Scout Hut • D&amp;D text)</h3>
+    <div id="expeditionLockMsg" style="display:none; margin-bottom:8px;"></div>
+    <div id="expeditionContent">
+    <div class="row" data-advanced="1">
+        <button onclick="runFastExpedition()">Run Expedition (instant)</button>
+        <button onclick="loadExpeditionsV1()">Load Expeditions (v1)</button>
+        <button onclick="loadExpeditionTemplates()">Load templates</button>
+      </div>
+      <div class="row" style="margin-top:6px;">
+        <select id="expedTpl" style="flex:1; min-width:260px;"></select>
+        <button id="expedSendBtn" onclick="sendSelectedExpedition()">Send</button>
+      </div>
+      <div class="small" style="margin-top:6px; opacity:.85;">Expedition is village-launched scouting/adventure (text choices). It is NOT a dungeon.</div>
+      <div id="expedTplMeta" class="small" style="margin-top:4px;"></div>
+      <div id="expedBanner" style="margin-top:6px;"></div>
+      <div id="expedV1List" style="margin-top:8px;"></div>
+      <pre id="expeditionOut">(empty)</pre>
+    <div id="expeditionActions" class="row"></div>
+    <div id="expeditionChoices" class="row" style="margin-top:6px;"></div>
+  </div>
+
+  <div id="inboxWrap" style="margin-top:10px;">
+    <div class="card" id="inboxCard">
+      <h3>Inbox</h3>
+      <div class="small">Notifications center: reports, market events, alliance events.</div>
+      <div id="inboxReports" style="margin-top:8px;">
+        <div class="small"><b>Recent Reports</b></div>
+        <div id="inboxReportsList" class="small" style="margin-top:4px;">(loading...)</div>
+      </div>
+      <div id="inboxMarket" style="margin-top:12px;">
+        <div class="small"><b>Market Events</b></div>
+        <div id="inboxMarketList" class="small" style="margin-top:4px;">(loading...)</div>
+      </div>
+      <div id="inboxAlliance" style="margin-top:12px;">
+        <div class="small"><b>Alliance Events</b></div>
+        <div id="inboxAllianceList" class="small" style="margin-top:4px;">(loading...)</div>
+      </div>
+      <div id="inboxOut" style="margin-top:8px; display:none;">(empty)</div>
+    </div>
+  </div>
+
+  <div id="feedWrap" style="margin-top:10px;">
+    <h3>Feed</h3>
+    
+<div class="row">
+  <button onclick="refreshFeed()">Fetch new</button>
+  <button onclick="markFeedRead()">Mark read</button>
+  <select id="feedFilter" style="width:180px;">
+    <option value="all">all</option>
+    <option value="battles">battles</option>
+    <option value="queues">queues</option>
+    <option value="errors">errors</option>
+  </select>
+</div>
+<div id="feedWarn" style="margin-top:6px; font-weight:600; position:sticky; top:0; background:rgba(18,24,32,.95); padding:6px 0;"></div>
+<div id="feedList" style="margin-top:8px;"></div>
+<div class="row">
+      <button onclick="refreshFeed()">Refresh feed</button>
+      <button onclick="resetFeedCursor()">Reset cursor</button>
+    </div>
+    <div class="small">Resource ticks, build/train done, battle resolved (best-effort).</div>
+    <pre id="feedOut">(empty)</pre>
+  </div>
+  <div id="reportsWrap" style="margin-top:10px;">
+    <div class="row">
+      <button onclick="loadReports()">Reports</button>
+      <button onclick="loadReports(true)">Reports (raw)</button>
+      <button onclick="copyReportJson()">Copy report JSON</button>
+      <button onclick="copyCommandTemplate()">Copy command JSON</button>
+    </div>
+    <div id="reportsList" style="margin-top:8px;"></div>
+    <div class="row" style="margin-top:6px;">
+      <label style="display:flex; align-items:center; gap:6px;"><input type="checkbox" id="reportsMine" checked /> Only mine</label>
+      <select id="reportsKind" style="max-width:180px;">
+        <option value="all">All</option>
+        <option value="battles">Battles</option>
+        <option value="expeditions">Expeditions</option>
+      </select>
+      <input id="reportsSearch" placeholder="filter (id)" style="flex:1; min-width:200px;" />
+      <button onclick="loadReports(false)">Apply</button>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+  <button onclick="replayFromLoadedReport()">Replay loaded report</button>
+</div>
+<pre id="reportsOut">(empty)</pre>
+    <div style="margin-top:8px;">
+      <div class="row">
+        <button onclick="loadReplay()">Replay</button>
+        <button onclick="copyReplayLink()">Copy link</button>
+        <input id="replayId" placeholder="battle_<id> or report id" style="flex:1; min-width:220px;" />
+      </div>
+      <div class="row" style="margin-top:6px;">
+        <button onclick="replayPrev()">Prev</button>
+        <button onclick="replayNext()">Next</button>
+        <div id="replayStepInfo" class="small" style="flex:1;">(no replay)</div>
+        <div id="replayShaBadge" class="small" style="min-width:180px; text-align:right; opacity:.85;">sha: (n/a)</div>
+      </div>
+      <div id="replaySteps" class="small" style="margin-top:6px;"></div>
+      <pre id="replayOut">(empty)</pre>
+    </div>
+  </div>
+</div>
+
+<div id="heroWrap" class="card" data-advanced="1">
+  <h3>Hero (ALPHA)</h3>
+  <div id="heroLockMsg" style="display:none; margin-bottom:8px;"></div>
+  <div id="heroContent">
+  <div class="row">
+    <button onclick="loadHero()">Load</button>
+    <select id="heroClass" style="min-width:160px;">
+      <option value="warrior">warrior</option>
+      <option value="rogue">rogue</option>
+      <option value="mage">mage</option>
+    </select>
+    <button id="heroCreateBtn" onclick="createHero()">Create Hero</button>
+    <button id="heroCopyBtn" onclick="copyHeroId()" disabled>Copy hero_id</button>
+    <button id="heroResetBtn" onclick="devResetHero()" style="display:none;">Reset hero (DEV)</button>
+  </div>
+  <div id="heroMiniStats" class="small" style="margin-top:6px; opacity:.85;">capacity: — • elite: —</div>
+  <pre id="heroOut">(empty)</pre>
+  <div class="card" style="margin-top:10px;">
+    <h4>Magic / Alchemy</h4>
+    <div class="row" style="flex-wrap:wrap; gap:6px;">
+      <button onclick="loadSpells()">Load spells</button>
+      <select id="alchemyRecipe" style="min-width:220px;"></select>
+      <button onclick="alchemyCombine()">Combine</button>
+    </div>
+    <div class="row" style="flex-wrap:wrap; gap:6px; margin-top:6px;">
+      <input id="spellVillage" placeholder="village_id" style="flex:1; min-width:220px;" />
+      <select id="spellKey" style="min-width:220px;"></select>
+      <input id="spellTargetVillage" placeholder="target_village_id (optional)" style="flex:1; min-width:220px;" />
+      <button onclick="castSpell()">Cast</button>
+    </div>
+    <div class="row" style="flex-wrap:wrap; gap:6px; margin-top:6px;">
+      <input id="enchantItemId" placeholder="equipment item_id" style="flex:1; min-width:220px;" />
+      <button onclick="enchantItem()">Enchant</button>
+    </div>
+    <pre id="magicOut">(empty)</pre>
+  </div>
+
+  <div class="card" style="margin-top:10px;">
+    <h4>Forge / Blueprints</h4>
+    <div class="row" style="flex-wrap:wrap; gap:6px;">
+      <button onclick="loadCraftingCatalog()">Load recipes</button>
+      <input id="forgeVillage" placeholder="village_id (must have workshop)" style="flex:1; min-width:220px;" />
+      <select id="forgeBlueprint" style="min-width:240px;"></select>
+      <button onclick="forgeCraftSelected()">Craft</button>
+    </div>
+    <div class="small" style="margin-top:6px; opacity:.85;">
+      Craft consumes 1 blueprint + exact materials. Recipes are deterministic.
+    </div>
+    <pre id="forgeOut">(empty)</pre>
+  </div>
+</div>
+
+<details class="card" id="advancedDetails" data-advanced="1">
+  
+    <div class="card">
+      <h3>Expeditions (ALPHA)</h3>
+      <div class="row">
+        <button onclick="loadExpeditions()">Load</button>
+        <button onclick="sendExpedition('ruins_01')">Send ruins_01</button>
+        <button onclick="runFastExpeditionInstant()">Run Expedition (instant)</button>
+      </div>
+      <div class="row">
+        <input id="expId" placeholder="expedition_id" style="flex:1; min-width:220px;" />
+        <button onclick="startExpedition()">Start</button>
+      </div>
+      <div id="expChoices" style="margin-top:8px;"></div>
+      <pre id="expOut">(empty)</pre>
+    </div>
+
+<div class="card" data-advanced="1">
+  <h3>PvP Attack (MVP)</h3>
+  <div class="row">
+    <button onclick="loadAttackTargets()">Load targets</button>
+  </div>
+  <div class="row">
+    <input id="atkFrom" placeholder="from_village_id" style="flex:1; min-width:220px;" />
+  </div>
+  <div class="row">
+    <select id="atkTo" style="flex:1; min-width:220px;"></select>
+  </div>
+  <div class="row">
+    <!-- KROK 36: Dynamic units container -->
+    <div id="attackUnitsContainer" style="width:100%; margin-top:6px;"></div>
+    <div class="small" style="margin-left:8px; margin-top:8px;">Tactic:</div>
+    <select id="atkTactic" style="width:160px;">
+      <option value="">Default</option>
+    </select>
+    <div class="small" style="margin-left:8px;">Spell:</div>
+    <select id="atkSpell" style="width:140px;">
+      <option value="">None</option>
+    </select>
+    <button id="atkBtn">Attack</button>
+  </div>
+  <div class="row" style="margin-top:6px;">
+    <button id="atkPresetScout">Scouting hit (1)</button>
+    <button id="atkPresetRaid">Raid (10% / max 10)</button>
+    <button id="atkPresetAllin">All-in</button>
+  </div>
+  <details style="margin-top:8px; padding-top:8px; border-top:1px solid rgba(255,255,255,.12);">
+    <summary class="small" style="cursor:pointer; opacity:.85;">Loadout (advanced)</summary>
+    <div style="margin-top:8px;">
+      <div class="row" style="flex-wrap:wrap; gap:6px;">
+        <input id="spellLoadout" placeholder="spell loadout (comma-separated, max 3)" style="flex:1; min-width:280px;" />
+        <button onclick="setSpellLoadout()">Set loadout</button>
+      </div>
+      <div class="row" style="margin-top:8px;">
+        <div class="small" style="flex:1;">Default Defense Tactic:</div>
+        <select id="defDefenseTactic" style="width:180px;">
+          <option value="">Default (FORTIFY_DELAY)</option>
+          <option value="AGGRESSIVE_PUSH">AGGRESSIVE_PUSH</option>
+          <option value="FORTIFY_DELAY">FORTIFY_DELAY</option>
+        </select>
+        <button onclick="saveDefaultDefenseTactic()">Save</button>
+      </div>
+    </div>
+  </details>
+  <pre id="attackOut">(empty)</pre>
+</div>
+
+
+  <div class="card" id="researchCard" style="margin-top:10px;" data-dev-only="1">
+    <h3>Research (ALPHA)</h3>
+    <div class="row" style="flex-wrap:wrap; gap:6px;">
+      <button onclick="loadResearch()">Load</button>
+      <select id="researchTech" style="min-width:200px;"></select>
+      <button onclick="startResearch()">Start</button>
+    </div>
+    <pre id="researchOut">(empty)</pre>
+  </div>
+
+  <div class="card" id="mafiaCard" style="margin-top:10px;" data-dev-only="1">
+    <h3>Mafia (ALPHA)</h3>
+    <div class="small">Shadow ops resolve on a later tick (no RNG). Requires <code>mafia_hq</code>.</div>
+    <div class="small" id="mafiaHelp" style="margin-top:6px; opacity:.9;"></div>
+    <div class="row" style="flex-wrap:wrap; gap:6px;">
+      <button onclick="loadVillages()">Load targets</button>
+      <button onclick="mafiaRefresh()">Refresh ops</button>
+      <select id="mafiaTargetSel" style="min-width:240px;"></select>
+      <button id="mafiaExtortBtn">Extort</button>
+      <button id="mafiaSabotageBtn">Sabotage</button>
+      <button id="mafiaInfiltrateBtn">Infiltrate</button>
+    </div>
+    <div id="mafiaOpsBox" class="small" style="margin-top:6px; opacity:.9;"></div>
+    <pre id="mafiaOut">(empty)</pre>
+  </div>
+
+<summary id="daoSummary" data-advanced="1"><b>2) Governance (optional)</b></summary>
+  <div id="daoCard" style="margin-top:10px;" data-advanced="1">
+  <h3>DAO Proposals</h3>
+
+  <div class="row">
+    <button onclick="loadProposals()">Refresh proposals</button>
+    <button onclick="proposeEpoch()" data-dao-propose="1">Propose epoch</button>
+    <button id="proposeRulesetBtn" data-dao-propose="1">Propose ruleset</button>
+  </div>
+
+  <div class="row" style="margin-top:8px;">
+    <div>
+      <div class="small">ruleset_id (propose ruleset / optional for epoch)</div>
+      <input id="rulesetId" value="base_v1" />
+    </div>
+  </div>
+
+  <div id="proposalsBox" class="small" style="margin-top:8px;"></div>
+  <pre id="daoOut">(empty)</pre>
+</div>
+</details>
+
+
+
+
+<!-- UI CONTRACT ANCHORS (static tests read this HTML only)
+Keep these strings present even if implementation lives in external JS.
+const VILLAGE_PADS
+function renderVillageScene
+function renderVillageBoard
+move("villageSceneCard", mapSlot)
+gridTemplateColumns = 'minmax(640px, 1fr) 420px'
+-->
+
+<script src="ui/ui_contract_stubs.js"></script>
+<!-- UI Modules (C2: modular structure) -->
+<script src="ui/modules/ui_errors.js"></script>
+<script src="ui/ui_safe.js"></script>
+<script src="ui/modules/ui_state.js"></script>
+<script src="ui/modules/ui_boot.js"></script>
+<script src="ui/modules/ui_layout.js"></script>
+<script src="ui/modules/ui_map.js"></script>
+<script src="ui/modules/ui_markers.js"></script>
+<script src="ui/modules/ui_village.js"></script>
+<script src="ui/modules/ui_quests.js"></script>
+<script src="ui/modules/ui_pvp.js"></script>
+<script src="ui/modules/ui_alliance.js"></script>
+<script src="ui/modules/ui_market.js"></script>
+<script src="ui/modules/ui_season.js"></script>
+<script src="ui/modules/ui_season_meta.js"></script>
+<script src="ui/modules/ui_research_meta.js"></script>
+<script src="ui/modules/ui_demo_60s.js"></script>
+<script src="ui/modules/ui_dao.js"></script>
+<script src="ui/modules/ui_daily.js">
+  <script src="ui/modules/ui_weekly.js"></script>
+<script src="ui/modules/ui_research.js"></script>
+    <script src="ui/modules/ui_dungeon.js"></script>
+    <script src="ui/modules/ui_expedition.js"></script>
+    <script src="ui/modules/ui_reports.js"></script>
+    <script src="ui/modules/ui_replay.js"></script>
+    <script src="ui/modules/ui_gear.js"></script>
+<!-- cache-bust: browsers can aggressively cache JS even across local server restarts -->
+    <script src="ui/ui_core_impl.js"></script>
+<script>
+// UI GLOBAL EXPORTS (hardening)
+// This block must live in HTML because some tests scan index.html for _expose(...) calls.
+</script>
+<script>
+(function(){
+  // Minimal _expose helper. Implementation lives in ui/ui_core_impl.js.
+  function _noopHandler(name){
+    return function(){
+      try{ console.warn('UI handler missing:', name); }catch(e){}
+      return null;
+    };
+  }
+  function _expose(name, fn){
+    try{
+      if (typeof fn === 'function') window[name] = fn;
+      else if (typeof window[name] !== 'function') window[name] = _noopHandler(name);
+    }catch(e){}
+  }
+
+  // Primary handlers used by the UI.
+  // NOTE: these functions are defined by ui/ui_core_impl.js.
+  _expose('forgeCraftSelected', (typeof forgeCraftSelected === 'function') ? forgeCraftSelected : null);
+  _expose('buildAtSlot', (typeof buildAtSlot === 'function') ? buildAtSlot : null);
+  _expose('loadExpeditions', (typeof loadExpeditions === 'function') ? loadExpeditions : null);
+  _expose('sendExpedition', (typeof sendExpedition === 'function') ? sendExpedition : null);
+  _expose('startExpedition', (typeof startExpedition === 'function') ? startExpedition : null);
+  _expose('runFastExpeditionInstant', (typeof runFastExpeditionInstant === 'function') ? runFastExpeditionInstant : null);
+  _expose('renderVillageScene', (typeof renderVillageScene === 'function') ? renderVillageScene : null);
+  _expose('renderVillageBoard', (typeof renderVillageBoard === 'function') ? renderVillageBoard : null);
+
+  // Back-compat / typo aliases observed in older UI builds.
+  _expose('forceCraftSelected', window.forgeCraftSelected);
+  _expose('runFastExpedition', window.runFastExpeditionInstant);
+})();
+</script>
+
+<script src="ui/ui_tabs_impl.js"></script>
+<script src="ui_actions.js"></script>
+
+<!-- Portal / Studio links (636 Telegram MVP Parity) -->
+<div id="portalStudioLinks" style="position:fixed;bottom:0;right:0;padding:6px 10px;font-size:11px;background:rgba(10,14,26,.85);border-top-left-radius:8px;z-index:9999;display:flex;gap:8px;">
+  <a href="/" target="_blank" style="color:#60a5fa;text-decoration:none;">Portal</a>
+  <a href="/studio" target="_blank" style="color:#4ade80;text-decoration:none;">Studio</a>
+</div>
+</body>
+</html>

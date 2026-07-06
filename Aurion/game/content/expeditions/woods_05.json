@@ -1,0 +1,139 @@
+{
+  "key": "woods_05",
+  "rewards": {
+    "fail": {
+      "fatigue": 11,
+      "injury_ticks": 0,
+      "loot": [
+        {
+          "loot": {
+            "wood": 8
+          },
+          "weight": 2
+        },
+        {
+          "loot": {
+            "iron": 5
+          },
+          "weight": 1
+        }
+      ],
+      "xp": 3
+    },
+    "success": {
+      "drops": [
+        {
+          "items": {
+            "book/basic": 1
+          },
+          "weight": 10000
+        }
+      ],
+      "key_drop_table": "tier_1",
+      "loot": [
+        {
+          "loot": {
+            "wood": 20
+          },
+          "weight": 2
+        },
+        {
+          "loot": {
+            "clay": 16
+          },
+          "weight": 2
+        },
+        {
+          "loot": {
+            "iron": 12
+          },
+          "weight": 1
+        }
+      ],
+      "xp": 12
+    }
+  },
+  "schema": "expedition_template_v1",
+  "steps": [
+    {
+      "choices": [
+        {
+          "dc": 6,
+          "id": "keep",
+          "label": "Keep a straight pace",
+          "next_step_id": "s1",
+          "stat": "str"
+        },
+        {
+          "dc": 6,
+          "id": "hide",
+          "label": "Move in shadow",
+          "next_step_id": "s2",
+          "stat": "dex"
+        }
+      ],
+      "id": "s0",
+      "text": "At the edge of night, you hear whispers that are not quite voices. The woods test your discipline."
+    },
+    {
+      "choices": [
+        {
+          "dc": 7,
+          "id": "break",
+          "label": "Break it and go",
+          "next_step_id": "s3_end",
+          "stat": "str"
+        },
+        {
+          "dc": 7,
+          "id": "detour",
+          "label": "Detour through wet ground",
+          "next_step_id": "s3_end",
+          "stat": "dex"
+        }
+      ],
+      "id": "s1",
+      "text": "A fallen branch blocks your route. Pushing through will make noise."
+    },
+    {
+      "choices": [
+        {
+          "dc": 7,
+          "id": "observe",
+          "label": "Observe and predict",
+          "next_step_id": "s3_end",
+          "stat": "int"
+        },
+        {
+          "dc": 7,
+          "id": "rush",
+          "label": "Rush past the circle",
+          "next_step_id": "s3_end",
+          "stat": "dex"
+        }
+      ],
+      "id": "s2",
+      "text": "You find shallow footprints circling. Someone has been waiting."
+    },
+    {
+      "choices": [
+        {
+          "dc": 4,
+          "id": "take",
+          "label": "Take the stash and leave",
+          "stat": "int"
+        },
+        {
+          "dc": 4,
+          "id": "search",
+          "label": "Search for more",
+          "stat": "dex"
+        }
+      ],
+      "id": "s3_end",
+      "is_end": true,
+      "text": "A cold stash under stones: coins, scraps, and a small tool. Take what you can."
+    }
+  ],
+  "travel_ticks": 4
+}

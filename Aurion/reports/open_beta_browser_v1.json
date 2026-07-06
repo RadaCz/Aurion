@@ -1,0 +1,164 @@
+{
+  "failed_steps": [],
+  "golden_loop_verdict": "GOLDEN_LOOP_BROWSER_PASS",
+  "ok": true,
+  "runtime_errors": {
+    "bad_assets": [],
+    "console_errors": [],
+    "page_errors": []
+  },
+  "schema": "open_beta_browser_v1",
+  "steps": [
+    {
+      "detail": "GET http://127.0.0.1:57162/play.html",
+      "name": "play_html_loads",
+      "ok": true
+    },
+    {
+      "detail": "resource HUD or village board visible",
+      "name": "village_ready",
+      "ok": true
+    },
+    {
+      "detail": "clicked=True",
+      "name": "attention_primary_cta",
+      "ok": true
+    },
+    {
+      "detail": "primary CTA already exercised",
+      "name": "village_build_or_train",
+      "ok": true
+    },
+    {
+      "detail": "locked_pre_barracks",
+      "name": "army_squad_panel",
+      "ok": true
+    },
+    {
+      "detail": "tiles=326",
+      "name": "map_loaded",
+      "ok": true
+    },
+    {
+      "detail": "click=recommended side_ok=True",
+      "name": "map_tile_sidepanel",
+      "ok": true
+    },
+    {
+      "detail": "EN_default=Village/Army switcher=True",
+      "name": "locale_en_only",
+      "ok": true
+    },
+    {
+      "detail": "hits=[]",
+      "name": "dom_no_czech",
+      "ok": true
+    },
+    {
+      "detail": "0 console error(s)",
+      "name": "no_console_errors",
+      "ok": true
+    },
+    {
+      "detail": "0 page error(s)",
+      "name": "no_page_errors",
+      "ok": true
+    },
+    {
+      "detail": "0 bad asset(s)",
+      "name": "assets_200",
+      "ok": true
+    },
+    {
+      "detail": "console=0 page=0",
+      "name": "p1_load_no_errors",
+      "ok": true
+    },
+    {
+      "detail": "no_spawn_onboard_fight=True",
+      "name": "p2_no_overlay_conflict",
+      "ok": true
+    },
+    {
+      "detail": "cta=cta tile=True modal=True",
+      "name": "p3_build_train_map",
+      "ok": true
+    },
+    {
+      "detail": "fields_ok=True workers=False state={\"fieldsOk\": true, \"mapDetailOpen\": false, \"modalOpen\": false, \"tab\": \"village\", \"viewChildren\": 1, \"viewFirstClass\": \"village-scene-full\"}",
+      "name": "p4_fields_readable",
+      "ok": true
+    },
+    {
+      "detail": "primary=True claim_optional=False",
+      "name": "p5_tile_modal_cta",
+      "ok": true
+    },
+    {
+      "detail": "hud_alive=True",
+      "name": "p6_toast_on_bad",
+      "ok": true
+    },
+    {
+      "detail": "via_js",
+      "name": "v690_dungeon_hub",
+      "ok": true
+    },
+    {
+      "detail": "wars_section=False",
+      "name": "v690_alliance_hub",
+      "ok": true
+    },
+    {
+      "detail": "pill_no_modal_ok",
+      "name": "v690_season_hub",
+      "ok": true
+    },
+    {
+      "detail": "army_locked_skip",
+      "name": "v690_hero_paper_doll",
+      "ok": true
+    },
+    {
+      "detail": "army_locked_skip",
+      "name": "v690_rally_panel",
+      "ok": true
+    },
+    {
+      "detail": "market_open",
+      "name": "v690_market_modal",
+      "ok": true
+    },
+    {
+      "detail": "kingdom_modal",
+      "name": "v691_kingdom_hub",
+      "ok": true
+    },
+    {
+      "detail": "taskmaster_visible",
+      "name": "v692_taskmaster_dock",
+      "ok": true
+    },
+    {
+      "detail": "map_tiles",
+      "name": "v692_map_cache_paint",
+      "ok": true
+    },
+    {
+      "detail": "build_queue_visible",
+      "name": "v693_build_queue_dock",
+      "ok": true
+    },
+    {
+      "detail": "cta_count=1",
+      "name": "v699_single_primary_cta",
+      "ok": true
+    },
+    {
+      "detail": "skipped_human — subjective 1–10 not automatable",
+      "name": "p7_fun_score",
+      "ok": true
+    }
+  ],
+  "verdict": "OPEN_BETA_BROWSER_PASS"
+}

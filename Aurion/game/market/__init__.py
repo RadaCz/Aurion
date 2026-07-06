@@ -1,0 +1,1 @@
+"""Market subsystem (law + proofs)."""

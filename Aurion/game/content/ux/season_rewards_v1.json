@@ -1,0 +1,8 @@
+{
+  "schema": "season_rewards_v1",
+  "dominance_titles": {
+    "rank_1": "Warlord of the Season",
+    "rank_2_3": "Champion",
+    "rank_4_10": "Contender"
+  }
+}

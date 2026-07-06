@@ -1,0 +1,4 @@
+v541
+
+- studio: add /api/health endpoint (status page compatible)
+- studio ui: My Orders shows FULL gate reason codes (entitlement/payment marker)

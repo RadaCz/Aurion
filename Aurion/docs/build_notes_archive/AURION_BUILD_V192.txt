@@ -1,0 +1,11 @@
+AURION BUILD NOTE — V192
+
+Focus: Game UI replay ergonomics (balanced)
+
+Changes
+- Added replay panel anchor id="replayPanel" and micro-HUD container id="replayOutcomeHud".
+- ui_reports: when opening a report with replay_ref, render a deterministic outcome summary into replayOutcomeHud (loot + losses).
+- Added belief tests to lock replay micro-HUD contract.
+
+Notes
+- UI-only change; no changes to deterministic truth, tick runner, ledger, or command semantics.

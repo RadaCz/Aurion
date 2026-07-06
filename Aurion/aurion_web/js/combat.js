@@ -1,0 +1,866 @@
+"use strict";
+/* ---------------- COMBAT: tactics + replay (Vertical Slice v10) ---------------- */
+const LAST_REPLAY_PROMPT_KEY = "aurion.last_replay_prompt";
+const VS_REPLAY_WATCHED_KEY = "aurion.vs.replay_watched";
+const ATTACK_TACTIC_KEY = "aurion.last_attacker_tactic";
+
+function tacticI18nKey(id){ return "tactic."+String(id||"").trim(); }
+function tacticLabel(id){
+  const k=tacticI18nKey(id);
+  return (t(k)!==k)?t(k):String(id||"").replace(/_/g," ");
+}
+function attackerTacticsFromPresets(presets){
+  const list=Array.isArray(presets)?presets:[];
+  const atk=list.filter(p=>p&&Array.isArray(p.tags)&&p.tags.includes("attack"));
+  if(atk.length) return atk;
+  return list.filter(p=>p&&p.tactic_id);
+}
+function defenderTacticsFromPresets(presets){
+  const list=Array.isArray(presets)?presets:[];
+  return list.filter(p=>p&&Array.isArray(p.tags)&&p.tags.includes("defense"));
+}
+function tacticPreviewHtml(tacticId, previewList){
+  const tid=String(tacticId||"").trim();
+  if(!tid||!Array.isArray(previewList)) return "";
+  const row=previewList.find(p=>p&&String(p.tactic_id)===tid);
+  const bd=(row&&Array.isArray(row.effect_breakdown))?row.effect_breakdown:[];
+  if(!bd.length){
+    const preset=(S.combatCatalog&&S.combatCatalog.tactics_presets||[]).find(p=>String(p.tactic_id)===tid);
+    if(preset&&preset.tactic_effect_summary) return `<div class="tactic-preview-hint">${escHtml(preset.tactic_effect_summary)}</div>`;
+    return "";
+  }
+  const chips=bd.slice(0,4).map(it=>{
+    const ph=String(it.phase||"");
+    const eff=String(it.effect||it.summary||"");
+    return `<span class="chip">${escHtml(ph)}: ${escHtml(eff)}</span>`;
+  }).join("");
+  return `<div class="tactic-preview-hint">${chips}</div>`;
+}
+function homeTileCoords(){
+  const v=(S.status&&S.status.village)||{};
+  const x=v.x!=null?Number(v.x):(S.sess&&S.sess.x!=null?Number(S.sess.x):0);
+  const y=v.y!=null?Number(v.y):(S.sess&&S.sess.y!=null?Number(S.sess.y):0);
+  return {x,y};
+}
+function combatCatalogFromStatus(){
+  const st=S.status||{};
+  const ct=st.combat_tactics;
+  if(ct&&typeof ct==="object"){
+    const presets=Array.isArray(ct.tactics_presets)?ct.tactics_presets:(Array.isArray(st.tactics_presets)?st.tactics_presets:[]);
+    if(presets.length){
+      const defs=ct.default_tactics||st.default_tactics||{attacker:"AGGRESSIVE_PUSH",defender:"FORTIFY_DELAY"};
+      return {
+        tactics_presets:presets,
+        default_tactics:defs,
+        tactic_preview_effects:Array.isArray(ct.tactic_preview_effects)?ct.tactic_preview_effects:(Array.isArray(st.tactic_preview_effects)?st.tactic_preview_effects:[]),
+        combat_tactics:ct,
+        default_defense_tactic:ct.your_default_defense_tactic||defs.defender||"FORTIFY_DELAY"
+      };
+    }
+  }
+  const mg=(st.map_guidance||{});
+  const na=mg.recommended_target||mg.next_action||null;
+  if(na&&Array.isArray(na.tactics_presets)&&na.tactics_presets.length){
+    return {
+      tactics_presets:na.tactics_presets,
+      default_tactics:na.default_tactics||{attacker:"AGGRESSIVE_PUSH",defender:"FORTIFY_DELAY"},
+      tactic_preview_effects:na.tactic_preview_effects||[],
+      default_defense_tactic:(na.default_tactics||{}).defender||"FORTIFY_DELAY"
+    };
+  }
+  return null;
+}
+function replayUnitSpriteHtml(side, unit){
+  const u=String(unit||"").toLowerCase();
+  const src=u.includes("arch")?"assets/ui/unit_archer.svg":(String(side||"")==="def"?"assets/ui/unit_defender.svg":"assets/ui/unit_militia.svg");
+  return `<img class="replay-unit-sprite" src="${src}" alt="" aria-hidden="true"/>`;
+}
+async function ensureCombatCatalog(){
+  if(S.combatCatalog&&Array.isArray(S.combatCatalog.tactics_presets)&&S.combatCatalog.tactics_presets.length){
+    return S.combatCatalog;
+  }
+  const fromStatus=combatCatalogFromStatus();
+  if(fromStatus){ S.combatCatalog=fromStatus; return S.combatCatalog; }
+  const {x,y}=homeTileCoords();
+  try{
+    const d=await apiGet("/api/game/map/tile_explain?x="+encodeURIComponent(x)+"&y="+encodeURIComponent(y));
+    const na=(d&&d.next_action)||{};
+    const defs=na.default_tactics||{};
+    S.combatCatalog={
+      tactics_presets:na.tactics_presets||[],
+      default_tactics:defs,
+      tactic_preview_effects:na.tactic_preview_effects||[],
+      combat_tactics:(d&&d.combat_tactics)||null,
+      default_defense_tactic:(d&&d.combat_tactics&&d.combat_tactics.your_default_defense_tactic)||defs.defender||"FORTIFY_DELAY"
+    };
+  }catch(_e){
+    S.combatCatalog={tactics_presets:[],default_tactics:{attacker:"AGGRESSIVE_PUSH",defender:"FORTIFY_DELAY"},tactic_preview_effects:[],default_defense_tactic:"FORTIFY_DELAY"};
+  }
+  return S.combatCatalog;
+}
+function selectedAttackerTactic(){
+  let stored=null;
+  try{ stored=sessionStorage.getItem(ATTACK_TACTIC_KEY); }catch(_e){}
+  if(stored) return stored;
+  const def=(S.combatCatalog&&S.combatCatalog.default_tactics)||{};
+  return String(def.attacker||"AGGRESSIVE_PUSH");
+}
+function setSelectedAttackerTactic(id){
+  try{ sessionStorage.setItem(ATTACK_TACTIC_KEY,String(id||"")); }catch(_e){}
+}
+function prepareRaidSquad(nMil){
+  ensureSelectedSquad();
+  const homeMil=homeTroopCount("militia");
+  const homeArch=homeTroopCount("archer");
+  const want=(nMil&&nMil>0)?Math.min(homeMil,Math.floor(nMil)):homeMil;
+  S.selectedSquad.militia=want>0?want:homeMil;
+  S.selectedSquad.archer=homeArch;
+  clampSquadSelection();
+}
+async function fetchArmyMission(x,y){
+  const qs="player_id="+encodeURIComponent(pid())
+    +"&x="+encodeURIComponent(String(x))+"&y="+encodeURIComponent(String(y))
+    +"&militia="+encodeURIComponent(String(Math.floor(S.selectedSquad.militia||0)))
+    +"&archer="+encodeURIComponent(String(Math.floor(S.selectedSquad.archer||0)));
+  try{return await apiGet("/api/game/army/mission?"+qs);}catch(_e){return null;}
+}
+function armyMissionHtml(mission){
+  if(!mission||!mission.squad||!mission.decision) return "";
+  const sq=mission.squad, target=mission.target||{}, decision=mission.decision||{};
+  const loot=target.loot_estimate||{};
+  const lootTxt=Object.entries(loot).filter(([,v])=>Number(v)>0).slice(0,3)
+    .map(([k,v])=>`${Math.floor(Number(v)||0)} ${resName(k)||k}`).join(" · ");
+  const gear=sq.gear_delta||{};
+  return `<div class="attack-mission card" data-testid="army-mission-preview" style="border-color:var(--gold);margin-bottom:10px">
+    <div class="k"><span>${t("combat.missionReadiness")}</span><b data-testid="army-mission-readiness">${escHtml(t("combat.readiness."+String(decision.readiness||"scout")))}</b></div>
+    <div class="k"><span>${t("combat.squadPower")}</span><b>${Math.floor(Number(sq.power)||0)} · ${Math.floor(Number(sq.attack)||0)} / ${Math.floor(Number(sq.defense)||0)}</b></div>
+    ${(Number(gear.attack)||Number(gear.defense))?`<div class="k" data-testid="army-mission-gear"><span>${t("combat.gearContribution")}</span><b>+${Math.floor(Number(gear.attack)||0)} / +${Math.floor(Number(gear.defense)||0)}</b></div>`:""}
+    ${target.travel_ticks?`<div class="k"><span>${t("combat.travelTime")}</span><b>${t("common.ticks",{n:target.travel_ticks})}</b></div>`:""}
+    <div class="k"><span>${t("combat.expectedOutcome")}</span><b>${escHtml(t("combat.outcome."+String(decision.expected_outcome||"unknown")))}</b></div>
+    ${lootTxt?`<div class="k"><span>${t("combat.lootPreview")}</span><b>${escHtml(lootTxt)}</b></div>`:""}
+  </div>`;
+}
+function attackTargetIntelHtml(x,y,mission){
+  const dt=typeof deckTargetAt==="function"?deckTargetAt(x,y):null;
+  if(!dt) return armyMissionHtml(mission);
+  const risk=String(dt.risk_band||dt.risk||"");
+  const rec=(dt.recommended_troops||{}).militia;
+  const loot=dt.loot_estimate||dt.possible_reward||{};
+  const lootTxt=Object.entries(loot).filter(([,v])=>Number(v)>0).slice(0,3).map(([k,v])=>`${v} ${resName(k)||k}`).join(" · ");
+  return `${armyMissionHtml(mission)}<div class="attack-intel card" data-testid="attack-target-intel" style="border-color:var(--gold);margin-bottom:10px">
+    <div class="k"><span>${t("combat.targetRisk")}</span><b>${escHtml(risk||"?")}</b></div>
+    ${rec?`<div class="k"><span>${t("combat.recommendedTroops")}</span><b>${rec} ${t("army.militia")}</b></div>`:""}
+    ${lootTxt?`<div class="k"><span>${t("combat.lootPreview")}</span><b>${escHtml(lootTxt)}</b></div>`:""}
+  </div>`;
+}
+function defaultFirstRaidTactic(presets){
+  const atk=attackerTacticsFromPresets(presets);
+  const pick=(id)=>atk.find(p=>String(p.tactic_id)===id);
+  if(typeof hasCompletedRaid==="function"&&!hasCompletedRaid()){
+    if(pick("HOLD_LINE")) return "HOLD_LINE";
+    if(pick("AGGRESSIVE_PUSH")) return "AGGRESSIVE_PUSH";
+  }
+  return selectedAttackerTactic();
+}
+function closeCombatModal(){
+  const ov=$("#combatModalOverlay");
+  if(ov){ ov.style.display="none"; ov.innerHTML=""; }
+}
+function ensureCombatModalShell(){
+  let ov=$("#combatModalOverlay");
+  if(!ov){
+    ov=document.createElement("div");
+    ov.id="combatModalOverlay";
+    ov.className="combat-modal-overlay";
+    ov.style.display="none";
+    ov.dataset.testid="combat-modal-overlay";
+    ov.onclick=(e)=>{ if(e.target===ov) closeCombatModal(); };
+    document.body.appendChild(ov);
+  }
+  return ov;
+}
+function renderTroopMatrix(){
+  ensureSelectedSquad();
+  const tr=(S.status&&S.status.troops)||{};
+  const units=[{k:"militia",e:"🗡️",label:t("army.militia")},{k:"archer",e:"🏹",label:t("army.archer")}];
+  let h=`<div class="troop-matrix" data-testid="troop-matrix">`;
+  units.forEach(u=>{
+    const home=Math.floor(tr[u.k]||0);
+    const sel=Math.floor(S.selectedSquad[u.k]||0);
+    h+=`<span>${u.e} ${escHtml(u.label)}</span><span class="hint">${home}</span>
+      <span><button type="button" class="btn sm" onclick="adjustSquadSelect('${u.k}',-1)">−</button>
+      <b data-testid="troop-send-${u.k}">${sel}</b>
+      <button type="button" class="btn sm" onclick="adjustSquadSelect('${u.k}',1)">+</button></span>`;
+  });
+  return h+`</div>`;
+}
+function tacticCounterHint(tacticId){
+  const tid=String(tacticId||"").trim();
+  if(!tid) return "";
+  const hints={
+    AGGRESSIVE_PUSH:t("combat.counterAggressive"),
+    SKIRMISH_HARASS:t("combat.counterSkirmish"),
+    FORTIFY_DELAY:t("combat.counterFortify"),
+    HOLD_LINE:t("combat.counterHold")
+  };
+  const msg=hints[tid];
+  return msg?`<div class="tactic-counter-hint" data-testid="tactic-counter-hint">${escHtml(msg)}</div>`:"";
+}
+function tacticIconHtml(tacticId){
+  const tid=String(tacticId||"").trim().toUpperCase();
+  const files={
+    AGGRESSIVE_PUSH:"assets/ui/tactic_aggressive.svg",
+    SKIRMISH_HARASS:"assets/ui/tactic_skirmish.svg",
+    FORTIFY_DELAY:"assets/ui/tactic_fortify.svg",
+    HOLD_LINE:"assets/ui/tactic_hold.svg"
+  };
+  const src=files[tid];
+  if(src) return `<img class="tactic-card-art" src="${src}" alt="" aria-hidden="true"/>`;
+  const emoji={AGGRESSIVE_PUSH:"⚔️",SKIRMISH_HARASS:"🏹",FORTIFY_DELAY:"🛡️",HOLD_LINE:"🏰"};
+  return `<span class="tactic-card-art tactic-card-emoji" aria-hidden="true">${emoji[tid]||"⚔️"}</span>`;
+}
+function renderTacticPickerOptions(presets, selectedId, previewList){
+  const atk=attackerTacticsFromPresets(presets);
+  const sel=String(selectedId||"");
+  if(!atk.length){
+    return `<div class="tactic-picker-fallback" data-testid="tactic-picker"><span class="chip">${escHtml(tacticLabel("AGGRESSIVE_PUSH"))}</span></div>`;
+  }
+  let h=`<div class="tactic-picker" data-testid="tactic-picker">`;
+  h+=`<div class="legend"><span class="hint">${t("combat.chooseTactic")}</span></div>`;
+  h+=`<div class="tactic-picker-grid tactic-picker-cards">`;
+  atk.forEach(p=>{
+    const tid=String(p.tactic_id||"");
+    const on=tid===sel;
+    h+=`<button type="button" class="tactic-opt tactic-card${on?" on":""}" data-testid="tactic-opt-${escHtml(tid)}" data-tactic-id="${escHtml(tid)}">
+      ${tacticIconHtml(tid)}
+      <span class="tactic-card-label">${escHtml(tacticLabel(tid))}</span>
+    </button>`;
+  });
+  h+=`</div>`;
+  h+=`<div id="tacticPreviewSlot">${tacticPreviewHtml(sel,previewList)}${tacticCounterHint(sel)}</div>`;
+  h+=`</div>`;
+  return h;
+}
+function wireTacticPicker(root, presets, previewList){
+  if(!root) return;
+  root.querySelectorAll(".tactic-opt").forEach(btn=>{
+    btn.onclick=()=>{
+      const tid=btn.getAttribute("data-tactic-id")||"";
+      setSelectedAttackerTactic(tid);
+      root.querySelectorAll(".tactic-opt").forEach(b=>b.classList.toggle("on",b===btn));
+      const slot=root.querySelector("#tacticPreviewSlot");
+      if(slot) slot.innerHTML=tacticPreviewHtml(tid, previewList)+tacticCounterHint(tid);
+    };
+  });
+}
+async function openAttackModal(x,y,nMil){
+  if(!statusHasVillage()){ toast(t("common.needVillageFirst"),true); return; }
+  if(S.tab!=="map"&&typeof switchTab==="function") switchTab("map");
+  if(typeof centerMapOnTile==="function") centerMapOnTile(x,y);
+  prepareRaidSquad(nMil);
+  const mission=await fetchArmyMission(x,y);
+  await ensureCombatCatalog();
+  const cat=S.combatCatalog||{};
+  const presets=cat.tactics_presets||[];
+  const preview=cat.tactic_preview_effects||[];
+  let selTac=defaultFirstRaidTactic(presets);
+  setSelectedAttackerTactic(selTac);
+  const firstHint=(typeof hasCompletedRaid==="function"&&!hasCompletedRaid())
+    ?`<div class="combat-first-raid-hint" data-testid="first-raid-hint">${escHtml(t("combat.firstRaidHint"))}</div>`:"";
+  const missionAction=String((mission&&mission.decision&&mission.decision.primary_action)||"raid");
+  const missionCta=missionAction==="scout"?t("map.scoutBtn")
+    :(missionAction==="train"?t("flow.train_army"):t("combat.launchRaid"));
+  const ov=ensureCombatModalShell();
+  ov.style.display="flex";
+  ov.innerHTML=`<div class="combat-modal panel" data-testid="attack-modal" role="dialog">
+    <div class="panelhead"><h2>${t("combat.attackTitle")}</h2><span class="hint">${formatMapCoords(x,y)}</span></div>
+    ${firstHint}
+    ${attackTargetIntelHtml(x,y,mission)}
+    <div class="lead">${t("combat.attackLead")}</div>
+    ${renderTroopMatrix()}
+    ${renderTacticPickerOptions(presets, selTac, preview)}
+    <div class="combat-modal-actions">
+      <button type="button" class="btn sm" data-testid="attack-modal-cancel">${t("combat.cancel")}</button>
+      <button type="button" class="btn gold" data-testid="attack-modal-confirm" data-mission-action="${escHtml(missionAction)}">${escHtml(missionCta)}</button>
+    </div>
+  </div>`;
+  const modal=ov.querySelector(".combat-modal");
+  wireTacticPicker(modal, presets, preview);
+  ov.querySelector('[data-testid="attack-modal-cancel"]').onclick=closeCombatModal;
+  ov.querySelector('[data-testid="attack-modal-confirm"]').onclick=async()=>{
+    if(missionAction==="scout"){
+      closeCombatModal();
+      await doScout(x,y);
+      return;
+    }
+    if(missionAction==="train"){
+      closeCombatModal();
+      switchTab("army");
+      return;
+    }
+    const tac=selectedAttackerTactic();
+    const milSend=Math.floor(S.selectedSquad.militia||0);
+    const archSend=Math.floor(S.selectedSquad.archer||0);
+    if(milSend+archSend<=0){ toast(t("army.needMilitiaTab"),true); return; }
+    closeCombatModal();
+    await executeRaidWithTactic(x,y,milSend,archSend,tac);
+  };
+}
+async function executeRaidWithTactic(x,y,mil,arch,tacticId){
+  if(S.busy) return; S.busy=true;
+  try{
+    const body={x:Number(x),y:Number(y),attacker_tactic:String(tacticId||"AGGRESSIVE_PUSH")};
+    if(mil&&mil>0) body.militia=mil;
+    if(arch&&arch>0) body.archer=arch;
+    const r=await apiPostConfirm("/api/game/quick/raid",body);
+    if(handleTravelPostResult(r, ()=>openAttackModal(x,y,mil), "⚔️ ("+x+","+y+") "+t("combat.tacticUsed",{tactic:tacticLabel(tacticId)}))){
+      if(typeof playSfx==="function") playSfx("march");
+      if(typeof markReportsNew==="function") markReportsNew();
+      scheduleReplayPromptPoll();
+      setTimeout(async()=>{ try{ await refresh(true); if(S.tab==="map"&&typeof renderMap==="function") await renderMap(); }catch(_e){} },1400);
+      setTimeout(async()=>{ try{ await refresh(true); if(typeof detectArrivedCombatReplay==="function") detectArrivedCombatReplay(); }catch(_e){} },3200);
+    }
+  }catch(e){
+    toast(t("map.raidErr",{msg:rejectReasonLabel({reason:e.message})}),true);
+  }finally{ S.busy=false; }
+}
+async function doSetDefaultDefenseTactic(tacticId){
+  if(S.busy) return; S.busy=true;
+  try{
+    await apiPost("/api/game/player/set_default_defense_tactic",{player_id:pid(),tactic:String(tacticId||"")});
+    if(S.combatCatalog) S.combatCatalog.default_defense_tactic=String(tacticId||"");
+    toast(tacticId?t("combat.defenseSet",{tactic:tacticLabel(tacticId)}):t("combat.defenseCleared"));
+    setTimeout(()=>refresh(true),1200);
+  }catch(e){ toast(t("combat.defenseErr",{msg:e.message}),true); }
+  finally{ S.busy=false; }
+}
+function defenseTacticPanelHtml(){
+  const cat=S.combatCatalog||{};
+  const presets=cat.tactics_presets||[];
+  const preview=cat.tactic_preview_effects||[];
+  const defs=defenderTacticsFromPresets(presets);
+  const cur=String(cat.default_defense_tactic||(cat.default_tactics&&cat.default_tactics.defender)||"FORTIFY_DELAY");
+  if(!defs.length&&!presets.length){
+    return `<div class="defense-tactic-panel" data-testid="defense-tactic-panel"><div class="hint">${t("combat.defenseLoading")}</div></div>`;
+  }
+  const list=defs.length?defs:presets.slice(0,4);
+  let opts="";
+  list.forEach(p=>{
+    const tid=String(p.tactic_id||"");
+    opts+=`<button type="button" class="tactic-opt sm${tid===cur?" on":""}" data-testid="defense-tactic-${escHtml(tid)}" onclick="doSetDefaultDefenseTactic('${tid.replace(/'/g,"\\'")}')">${escHtml(tacticLabel(tid))}</button>`;
+  });
+  return `<div class="defense-tactic-panel" data-testid="defense-tactic-panel">
+    <div class="legend"><span class="hint">${t("combat.defenseTitle")}</span></div>
+    <div class="k"><span>${t("combat.defenseCurrent")}</span><b>${escHtml(tacticLabel(cur))}</b></div>
+    ${tacticPreviewHtml(cur, preview)}
+    <div class="tactic-picker-grid" style="margin-top:8px">${opts}
+      <button type="button" class="btn sm" data-testid="defense-tactic-clear" onclick="doSetDefaultDefenseTactic('')">${t("combat.defenseClear")}</button>
+    </div>
+  </div>`;
+}
+async function refreshDefenseTacticPanel(){
+  await ensureCombatCatalog();
+  document.querySelectorAll('[data-testid="defense-tactic-panel-host"]').forEach(host=>{
+    host.innerHTML=defenseTacticPanelHtml();
+  });
+}
+async function fetchReplayView(replayId){
+  const rid=String(replayId||"").trim().replace(/\.json$/,"");
+  if(!rid) return null;
+  return apiGet("/api/game/replay/"+encodeURIComponent(rid));
+}
+function replayEffectLine(ev){
+  if(!ev||typeof ev!=="object") return "";
+  const eff=ev.effects||ev.effect;
+  if(!eff||typeof eff!=="object") return "";
+  const parts=[];
+  const fmtPct=(v)=>Math.round((Number(v)-1)*100);
+  if(eff.damage_mult!=null){
+    const p=fmtPct(eff.damage_mult);
+    if(p) parts.push(t("combat.replayEffectDamage",{pct:Math.abs(p)}));
+  }
+  if(eff.defense_mult!=null){
+    const p=fmtPct(eff.defense_mult);
+    if(p) parts.push(t("combat.replayEffectDefense",{pct:p>0?"+"+p:p}));
+  }
+  if(eff.morale_mult!=null){
+    const p=fmtPct(eff.morale_mult);
+    if(p) parts.push(t("combat.replayEffectMorale",{pct:p>0?"+"+p:p}));
+  }
+  return parts.join(" · ");
+}
+function replayEventLine(ev, phase){
+  if(!ev||typeof ev!=="object") return "";
+  const et=String(ev.type||"").toLowerCase();
+  const side=String(ev.side||"");
+  if(et==="damage") return t("combat.replayDamage",{side,amount:Number(ev.amount||0),phase});
+  if(et==="loss"||et==="casualty") return t("combat.replayLoss",{side,unit:String(ev.unit||"?"),amount:Number(ev.amount||0),phase});
+  if(et==="heal") return t("combat.replayHeal",{side,amount:Number(ev.amount||0),phase});
+  if(et==="note"||ev.msg) return String(ev.msg||ev.message||"");
+  if(et==="attack") return t("combat.replayAttack",{side,target:String(ev.target||ev.defender||"?"),phase});
+  const fx=replayEffectLine(ev);
+  if(fx) return fx;
+  if(ev.effects||ev.effect) return replayEffectLine(ev);
+  return "";
+}
+function renderReplayBoard(view){
+  const frames=Array.isArray(view&&view.frames)?view.frames:[];
+  const frameCount=Math.max(1,frames.length);
+  let cells="";
+  for(let y=0;y<5;y++){
+    for(let x=0;x<5;x++){
+      cells+=`<div class="replay-grid-cell" data-x="${x}" data-y="${y}"></div>`;
+    }
+  }
+  return `<div class="replay-board-wrap" data-testid="replay-board">
+    <div class="replay-board-head"><span class="replay-side-label atk">${t("combat.replaySideAtk")}</span><span class="replay-side-label def">${t("combat.replaySideDef")}</span></div>
+    <div class="replay-token-grid" data-frame-count="${frameCount}">${cells}
+      <div class="replay-token replay-token-atk replay-unit-militia" data-testid="replay-token-atk" style="--rx:0;--ry:2">${replayUnitSpriteHtml("atk","militia")}</div>
+      <div class="replay-token replay-token-def replay-unit-defender" data-testid="replay-token-def" style="--rx:4;--ry:2">${replayUnitSpriteHtml("def","defender")}</div>
+    </div>
+    <div class="replay-board-controls">
+      <button type="button" class="btn sm" data-testid="replay-play-toggle">${t("combat.replayPlay")}</button>
+      <input type="range" min="0" max="${Math.max(0,frameCount-1)}" value="0" class="replay-scrub" data-testid="replay-scrub"/>
+      <span class="hint replay-scrub-label">1/${frameCount}</span>
+    </div>
+  </div>`;
+}
+function applyReplayFrame(board, view, idx){
+  if(!board||!view) return;
+  const frames=Array.isArray(view.frames)?view.frames:[];
+  const i=Math.max(0,Math.min(frames.length-1,Number(idx)||0));
+  const fr=frames[i]||{};
+  const atk=board.querySelector(".replay-token-atk");
+  const def=board.querySelector(".replay-token-def");
+  const progress=frames.length>1?i/(frames.length-1):0;
+  const atkX=Math.min(3,Math.round(progress*3));
+  const defX=Math.max(1,4-Math.round(progress*2));
+  if(atk) atk.style.setProperty("--rx",String(atkX));
+  if(def) def.style.setProperty("--rx",String(defX));
+  const evs=Array.isArray(fr.events)?fr.events:[];
+  board.querySelectorAll(".replay-grid-cell").forEach(c=>c.classList.remove("flash-damage","flash-heal"));
+  let hadDamage=false;
+  evs.forEach(ev=>{
+    if(!ev||typeof ev!=="object") return;
+    const et=String(ev.type||"").toLowerCase();
+    const side=String(ev.side||"").toLowerCase();
+    const tx=side.includes("def")?defX:atkX;
+    const cell=board.querySelector(`.replay-grid-cell[data-x="${tx}"][data-y="2"]`);
+    if(!cell) return;
+    if(et==="damage"||et==="loss"||et==="casualty"){ cell.classList.add("flash-damage"); hadDamage=true; }
+    if(et==="heal") cell.classList.add("flash-heal");
+  });
+  if(atk){ atk.classList.toggle("replay-token-shake",hadDamage); setTimeout(()=>atk&&atk.classList.remove("replay-token-shake"),420); }
+  if(def){ def.classList.toggle("replay-token-shake",hadDamage); setTimeout(()=>def&&def.classList.remove("replay-token-shake"),420); }
+  const lbl=board.querySelector(".replay-scrub-label");
+  if(lbl) lbl.textContent=(i+1)+"/"+Math.max(1,frames.length);
+  const scrub=board.querySelector(".replay-scrub");
+  if(scrub) scrub.value=String(i);
+}
+function wireReplayBoard(modal, view){
+  const board=modal&&modal.querySelector('[data-testid="replay-board"]');
+  if(!board) return;
+  const frames=Array.isArray(view.frames)?view.frames:[];
+  let playing=false;
+  let timer=null;
+  let cur=0;
+  const scrub=board.querySelector(".replay-scrub");
+  const playBtn=board.querySelector('[data-testid="replay-play-toggle"]');
+  const step=()=>{
+    applyReplayFrame(board,view,cur);
+    if(!playing) return;
+    cur+=1;
+    if(cur>=frames.length){ playing=false; if(playBtn) playBtn.textContent=t("combat.replayPlay"); return; }
+    timer=setTimeout(step,650);
+  };
+  applyReplayFrame(board,view,0);
+  if(scrub){
+    scrub.oninput=()=>{
+      playing=false;
+      if(timer) clearTimeout(timer);
+      cur=Number(scrub.value)||0;
+      applyReplayFrame(board,view,cur);
+      if(playBtn) playBtn.textContent=t("combat.replayPlay");
+    };
+  }
+  if(playBtn){
+    playBtn.onclick=()=>{
+      playing=!playing;
+      playBtn.textContent=playing?t("combat.replayPause"):t("combat.replayPlay");
+      if(playing){ if(cur>=frames.length-1) cur=0; step(); }
+      else if(timer) clearTimeout(timer);
+    };
+  }
+  if(frames.length>1){
+    setTimeout(()=>{
+      if(!playing&&playBtn){
+        playing=true;
+        playBtn.textContent=t("combat.replayPause");
+        step();
+      }
+    },700);
+  }
+}
+function promptPostReplayLoot(){
+  if(typeof isTravianShell!=="function"||!isTravianShell()) return;
+  if(typeof openGameModal!=="function") return;
+  const craft=(S.status&&S.status.craft_suggestion)||null;
+  const sal=(S.status&&S.status.salvage_suggestion)||null;
+  if(!craft&&!sal) return;
+  const kind=craft?"craft":"salvage";
+  const sug=craft||sal;
+  const lbl=resolveLabel(sug)||(kind==="craft"?t("army.craftHint"):t("army.salvageHint"));
+  let seen=null;
+  try{ seen=sessionStorage.getItem("aurion.post_replay_loot"); }catch(_e){}
+  const sig=kind+":"+String(sug.id||lbl);
+  if(seen===sig) return;
+  try{ sessionStorage.setItem("aurion.post_replay_loot",sig); }catch(_e){}
+  if(typeof playSfx==="function") playSfx("loot");
+  openGameModal({
+    title:t("combat.lootChainTitle"),
+    bodyHtml:`<div class="loot-chain-modal" data-testid="loot-chain-modal">
+      <div class="game-modal-section game-modal-hero"><span class="game-modal-terrain-ic">${kind==="craft"?"⚒️":"🔧"}</span>
+        <div class="game-modal-hero-text"><b>${escHtml(lbl)}</b><span class="hint">${escHtml(t("combat.lootChainHint"))}</span></div></div>
+      <div class="game-modal-section game-modal-primary-cta">
+        <button class="btn gold" style="width:100%" data-testid="loot-chain-cta" onclick="closeGameModal();openGearFlowAction('${kind}')">${kind==="craft"?"⚒️":"🔧"} ${escHtml(lbl)}</button>
+      </div></div>`,
+    testId:"loot-chain-modal-root"
+  });
+}
+function renderReplayBattleSummary(view){
+  if(!view||view.exists===false) return "";
+  const sum=view.summary||{};
+  const winner=String(view.winner||sum.winner||"?");
+  const sent=sum.attacker_sent||sum.sent||sum.attacker_troops||{};
+  const lost=sum.attacker_lost||sum.losses||{};
+  const loot=sum.loot||sum.loot_gained||{};
+  const nextStep=sum.next_step||sum.next_hint||"";
+  const sentTxt=typeof sent==="object"?Object.entries(sent).filter(([,v])=>Number(v)>0).map(([k,v])=>v+" "+k).join(", "):String(sent||"");
+  const lostTxt=typeof lost==="object"?Object.entries(lost).filter(([,v])=>Number(v)>0).map(([k,v])=>v+" "+k).join(", "):String(lost||"");
+  const lootTxt=typeof loot==="object"?Object.entries(loot).filter(([,v])=>Number(v)>0).map(([k,v])=>v+" "+k).join(", "):String(loot||"");
+  const resultLbl=/attacker/i.test(winner)?t("reports.victory"):t("reports.defeat");
+  return `<div class="battle-summary-box" data-testid="battle-summary-box">
+    <div><b>${escHtml(t("combat.replayResult"))}:</b> ${escHtml(resultLbl)}</div>
+    ${sentTxt?`<div><b>${escHtml(t("combat.replaySent"))}:</b> ${escHtml(sentTxt)}</div>`:""}
+    ${lostTxt?`<div><b>${escHtml(t("combat.replayLost"))}:</b> ${escHtml(lostTxt)}</div>`:""}
+    ${lootTxt?`<div><b>${escHtml(t("reports.loot").replace("{loot}","").trim()||"Loot")}:</b> ${escHtml(lootTxt)}</div>`:""}
+    ${nextStep?`<div><b>${escHtml(t("reports.nextAction"))}:</b> ${escHtml(String(nextStep))}</div>`:""}
+  </div>`;
+}
+
+function renderReplayStepList(view){
+  if(!view||view.exists===false) return `<div class="empty">${t("combat.replayMissing")}</div>`;
+  const sum=view.summary||{};
+  const frames=Array.isArray(view.frames)?view.frames:[];
+  let h=renderReplayBattleSummary(view);
+  h+=`<div class="replay-summary card" data-testid="replay-summary">
+    <div class="rt">${t("combat.replayWinner")}: <b>${escHtml(String(view.winner||sum.winner||"?"))}</b></div>
+    <div class="rs">${t("combat.replayTactics")}: ${escHtml(tacticLabel(sum.attacker_tactic_used||""))} vs ${escHtml(tacticLabel(sum.defender_tactic_used||""))}</div>
+  </div>`;
+  h+=`<div class="replay-step-list" data-testid="replay-step-list">`;
+  if(!frames.length){
+    h+=`<div class="rs">${t("combat.replayEmpty")}</div>`;
+  } else {
+    frames.forEach(fr=>{
+      const ph=String(fr.phase||fr.id||("turn_"+fr.idx));
+      h+=`<div class="replay-step" data-testid="replay-step"><div class="replay-step-head"><b>${t("combat.replayTurn",{n:(fr.idx!=null?Number(fr.idx)+1:1),phase:ph})}</b><span class="replay-phase-badge">${escHtml(ph)}</span> <span class="hint">tick ${Number(fr.tick||0)}</span></div>`;
+      const evs=Array.isArray(fr.events)?fr.events:[];
+      if(!evs.length) h+=`<div class="rs muted">${t("combat.replayNoEvents")}</div>`;
+      evs.forEach(ev=>{
+        const line=replayEventLine(ev, ph);
+        if(line) h+=`<div class="replay-event">${escHtml(line)}</div>`;
+      });
+      h+=`</div>`;
+    });
+  }
+  h+=`</div>`;
+  return h;
+}
+function closeReplayModal(opts){
+  opts=opts||{};
+  const ov=$("#replayModalOverlay");
+  if(ov){ ov.style.display="none"; ov.innerHTML=""; }
+  try{ sessionStorage.setItem(VS_REPLAY_WATCHED_KEY,"1"); }catch(_e){}
+  setTimeout(()=>{
+    if(typeof promptPostReplayLoot==="function") promptPostReplayLoot();
+    if(typeof checkVictoryMoment==="function") checkVictoryMoment();
+    if(!opts.skipNudge){
+      setTimeout(()=>{
+        if(typeof nudgePostCombatReports==="function") nudgePostCombatReports();
+      }, 220);
+    }
+  },400);
+}
+function closeReplayModalAndOpenReports(){
+  const ov=$("#replayModalOverlay");
+  if(ov){ ov.style.display="none"; ov.innerHTML=""; }
+  try{ sessionStorage.setItem(VS_REPLAY_WATCHED_KEY,"1"); }catch(_e){}
+  if(typeof markReportsNew==="function") markReportsNew();
+  if(typeof switchTab==="function") switchTab("reports");
+}
+function ensureReplayModalShell(){
+  let ov=$("#replayModalOverlay");
+  if(!ov){
+    ov=document.createElement("div");
+    ov.id="replayModalOverlay";
+    ov.className="combat-modal-overlay replay-modal-overlay";
+    ov.style.display="none";
+    ov.dataset.testid="replay-modal-overlay";
+    ov.onclick=(e)=>{ if(e.target===ov) closeReplayModal(); };
+    document.body.appendChild(ov);
+  }
+  return ov;
+}
+async function openReplayViewer(replayId){
+  const ov=ensureReplayModalShell();
+  ov.style.display="flex";
+  ov.innerHTML=`<div class="combat-modal panel replay-modal" data-testid="replay-viewer"><div class="boot" style="height:80px"><div class="spin"></div></div></div>`;
+  try{
+    const view=await fetchReplayView(replayId);
+    const modal=ov.querySelector(".replay-modal");
+    if(modal){
+      modal.innerHTML=`<div class="panelhead"><h2>${t("combat.replayTitle")}</h2><button type="button" class="btn sm" data-testid="replay-close">${t("combat.close")}</button></div>
+        ${renderReplayBoard(view)}${renderReplayStepList(view)}
+        <div class="replay-modal-footer" data-testid="replay-report-footer">
+          <button type="button" class="btn gold sm" data-testid="replay-view-report" onclick="closeReplayModalAndOpenReports()">📜 ${escHtml(t("reports.viewBattleReport"))}</button>
+        </div>`;
+      modal.querySelector('[data-testid="replay-close"]').onclick=()=>closeReplayModal();
+      wireReplayBoard(modal, view);
+    }
+  }catch(e){
+    ov.innerHTML=`<div class="combat-modal panel"><div class="empty">${escHtml(t("combat.replayErr",{msg:e.message}))}</div></div>`;
+  }
+}
+async function resolveLatestBattleReplayId(){
+  try{
+    const d=await apiGet("/api/game/reports/recent?limit=8");
+    const items=(d&&d.items)||[];
+    const battle=items.find(it=>it&&(it.schema==="battle_report_v1"||it.kind==="battle")&&it.event_id);
+    if(battle&&battle.event_id) return "battle_"+String(battle.event_id);
+  }catch(_e){}
+  try{
+    const reports=await apiGet("/api/game/reports");
+    const list=(reports&&reports.reports)||[];
+    const hit=list.find(r=>r&&r.replay_id);
+    if(hit&&hit.replay_id) return String(hit.replay_id).replace(/\.json$/,"");
+  }catch(_e){}
+  return null;
+}
+function replayPromptSig(it){
+  if(!it) return "";
+  return String(it.tick||0)+":"+String(it.kind||"")+":"+String((it.summary||"").slice(0,40));
+}
+async function promptWatchReplay(forceId){
+  const rid=forceId||await resolveLatestBattleReplayId();
+  if(!rid) return;
+  const feed=(S.status&&S.status.player_feed)||[];
+  const combat=feed.find(it=>isCombatFeedItem(it));
+  const sig=replayPromptSig(combat)||rid;
+  let seen=null;
+  try{ seen=sessionStorage.getItem(LAST_REPLAY_PROMPT_KEY); }catch(_e){}
+  if(seen===sig&&!forceId) return;
+  try{ sessionStorage.setItem(LAST_REPLAY_PROMPT_KEY,sig); }catch(_e){}
+  await openReplayViewer(rid);
+}
+let _replayPollTimer=null;
+function scheduleReplayPromptPoll(){
+  if(_replayPollTimer) clearTimeout(_replayPollTimer);
+  let tries=0;
+  const poll=async()=>{
+    tries+=1;
+    await refresh(true);
+    if(typeof nudgePostCombatReports==="function") nudgePostCombatReports();
+    const rid=await resolveLatestBattleReplayId();
+    if(rid){
+      if(typeof markReportsNew==="function") markReportsNew();
+      await promptWatchReplay(rid);
+      if(typeof showPostCombatReportsNudgeUI==="function") showPostCombatReportsNudgeUI();
+      return;
+    }
+    if(tries<8) _replayPollTimer=setTimeout(poll,1200);
+  };
+  _replayPollTimer=setTimeout(poll,900);
+}
+function detectArrivedCombatReplay(){
+  if(typeof isTravianShell!=="function"||!isTravianShell()) return;
+  if(typeof promptWatchReplay!=="function") return;
+  detectCombatVictoryReplay();
+  const travels=typeof activeTravels==="function"?activeTravels().length:0;
+  const feed=(S.status&&S.status.player_feed)||[];
+  const combat=feed.find(it=>typeof isCombatFeedItem==="function"&&isCombatFeedItem(it)&&(it.combat_outcome||it.kind==="RAID_RESULT"));
+  if(S._marchTravelCount==null) S._marchTravelCount=travels;
+  const marchReturned=S._marchTravelCount>travels;
+  S._marchTravelCount=travels;
+  if(!combat||!marchReturned) return;
+  const sig=replayPromptSig(combat);
+  let seen=null;
+  try{ seen=sessionStorage.getItem(LAST_REPLAY_PROMPT_KEY); }catch(_e){}
+  if(seen===sig) return;
+  setTimeout(async()=>{
+    const rid=await resolveLatestBattleReplayId();
+    if(rid){
+      if(typeof playSfx==="function") playSfx("battle");
+      await promptWatchReplay(rid);
+    }
+  },600);
+}
+function detectCombatVictoryReplay(){
+  const feed=(S.status&&S.status.player_feed)||[];
+  const win=feed.find(it=>typeof isCombatFeedItem==="function"&&isCombatFeedItem(it)
+    &&((it.combat_outcome&&String(it.combat_outcome.verdict||"").toLowerCase()==="victory")||String(it.summary||"").toLowerCase().includes("victory")));
+  if(!win) return;
+  const sig=replayPromptSig(win);
+  let seen=null;
+  try{ seen=sessionStorage.getItem("aurion.victory_replay"); }catch(_e){}
+  if(seen===sig) return;
+  try{ sessionStorage.setItem("aurion.victory_replay",sig); }catch(_e){}
+  setTimeout(async()=>{
+    const rid=await resolveLatestBattleReplayId();
+    if(rid) await promptWatchReplay(rid);
+  },500);
+}
+window.detectCombatVictoryReplay=detectCombatVictoryReplay;
+window.detectArrivedCombatReplay=detectArrivedCombatReplay;
+function replayButtonHtml(replayId){
+  const rid=String(replayId||"").trim();
+  if(!rid) return "";
+  return `<button type="button" class="btn sm gold" data-testid="report-watch-replay" onclick="openReplayViewer('${rid.replace(/'/g,"\\'")}')">▶ ${escHtml(t("combat.watchReplay"))}</button>`;
+}
+async function replayIdForFeedItem(it){
+  if(!it) return null;
+  if(it.replay_id) return String(it.replay_id).replace(/\.json$/,"");
+  const co=it.combat_outcome;
+  if(co&&co.replay_id) return String(co.replay_id).replace(/\.json$/,"");
+  if(it.event_id) return "battle_"+String(it.event_id);
+  return resolveLatestBattleReplayId();
+}
+function interceptScoutFlowAction(a){
+  if(!a||!a.api||!/\/api\/game\/quick\/scout/.test(String(a.api))) return false;
+  const p=a.payload||{};
+  const x=Number(p.x), y=Number(p.y);
+  if(!Number.isFinite(x)||!Number.isFinite(y)) return false;
+  S.mapCenter={x,y};
+  if(S.tab!=="map"&&typeof switchTab==="function") switchTab("map");
+  else if(typeof centerMapOnTile==="function") centerMapOnTile(x,y);
+  return false;
+}
+function interceptRaidFlowAction(a){
+  if(!a||!a.api) return false;
+  const api=String(a.api);
+  if(!/\/api\/game\/quick\/raid/.test(api)) return false;
+  const p=a.payload||{};
+  const x=Number(p.x), y=Number(p.y);
+  if(!Number.isFinite(x)||!Number.isFinite(y)) return false;
+  openAttackModal(x,y,Number(p.militia||0)||0);
+  return true;
+}
+function vsProgressChecks(){
+  const st=S.status||{};
+  const v=(st.village||{});
+  const blds=v.buildings||{};
+  const tr=st.troops||{};
+  const mil=Math.floor(tr.militia||0);
+  let replayWatched=false;
+  try{ replayWatched=sessionStorage.getItem(VS_REPLAY_WATCHED_KEY)==="1"; }catch(_e){}
+  const feed=(st.player_feed)||[];
+  const hadCombat=feed.some(f=>isCombatFeedItem(f))||hasCompletedRaid();
+  const sal=st.salvage_suggestion||st.craft_suggestion;
+  const keys=Number(st.dungeon_keys||0);
+  let tacticTried=false;
+  try{ tacticTried=!!sessionStorage.getItem(ATTACK_TACTIC_KEY); }catch(_e){}
+  return [
+    {id:1,done:!!S.sess,labelKey:"vs.step1"},
+    {id:2,done:statusHasVillage()&&(!!st.faction_id||!!S.sess),labelKey:"vs.step2"},
+    {id:3,done:buildingLevel(blds,"farm")>=1,labelKey:"vs.step3"},
+    {id:4,done:mil>=3,labelKey:"vs.step4"},
+    {id:5,done:hadCombat&&replayWatched,labelKey:"vs.step5"},
+    {id:6,done:!!sal,labelKey:"vs.step6"},
+    {id:7,done:keys>0||feed.some(f=>f&&f.dungeon_rumor),labelKey:"vs.step7"},
+    {id:8,done:buildingLevel(blds,"farm")>=1&&tacticTried,labelKey:"vs.step8"}
+  ];
+}
+function renderVsProgressWidget(){
+  const host=$("#vsProgressWidget");
+  if(!host||!statusHasVillage()){ if(host) host.style.display="none"; return; }
+  const vs=(S.status&&S.status.vertical_slice)||{};
+  let vsDebug=false;
+  try{ vsDebug=new URLSearchParams(location.search).get("vsdebug")==="1"; }catch(_e){}
+  if(!vs.enabled&&!vsDebug){ host.style.display="none"; return; }
+  const steps=vsProgressChecks();
+  const done=steps.filter(s=>s.done).length;
+  const rows=steps.map(s=>`<div class="vs-step${s.done?" done":""}" data-testid="vs-step-${s.id}">${s.done?"✅":"⬜"} ${escHtml(t(s.labelKey))}</div>`).join("");
+  host.style.display="";
+  host.dataset.testid="vs-progress-widget";
+  host.innerHTML=`<button type="button" class="vs-progress-toggle" onclick="this.parentElement.classList.toggle('collapsed')"><span>${t("vs.title")}</span><span class="vs-prog">${done}/8</span></button><div class="vs-progress-body">${rows}</div>`;
+}
+async function openDungeonRaidModal(x,y,tier){
+  if(!statusHasVillage()){ toast(t("common.needVillageFirst"),true); return; }
+  await ensureCombatCatalog();
+  const cat=S.combatCatalog||{};
+  const presets=cat.tactics_presets||[];
+  const preview=cat.tactic_preview_effects||[];
+  const selTac=selectedAttackerTactic();
+  const troops=expeditionTroops();
+  const milSend=troops.militia||0;
+  const archSend=troops.archer||0;
+  const ov=ensureCombatModalShell();
+  ov.style.display="flex";
+  ov.innerHTML=`<div class="combat-modal panel" data-testid="dungeon-raid-modal" role="dialog">
+    <div class="panelhead"><h2>${t("expedition.dungeonRaidTitle")}</h2><span class="hint">${formatMapCoords(x,y)} · ${t("map.dungeon",{tier:tier||1})}</span></div>
+    <div class="lead">${t("expedition.dungeonRaidLead")}</div>
+    <div class="k"><span>${t("combat.squad")}</span><b>🗡️ ${milSend} · 🏹 ${archSend}</b></div>
+    ${renderTacticPickerOptions(presets, selTac, preview)}
+    <div class="combat-modal-actions">
+      <button type="button" class="btn sm" data-testid="dungeon-modal-cancel">${t("combat.cancel")}</button>
+      <button type="button" class="btn gold" data-testid="dungeon-modal-confirm">${t("expedition.enterDungeon")}</button>
+    </div>
+  </div>`;
+  const modal=ov.querySelector(".combat-modal");
+  wireTacticPicker(modal, presets, preview);
+  ov.querySelector('[data-testid="dungeon-modal-cancel"]').onclick=closeCombatModal;
+  ov.querySelector('[data-testid="dungeon-modal-confirm"]').onclick=async()=>{
+    const tac=selectedAttackerTactic();
+    closeCombatModal();
+    await executeDungeonRaidWithTactic(x,y,milSend,archSend,tac);
+  };
+}
+async function executeDungeonRaidWithTactic(x,y,mil,arch,tacticId){
+  if(S.busy) return; S.busy=true;
+  try{
+    const payloadTroops={militia:mil||0};
+    if(arch&&arch>0) payloadTroops.archer=arch;
+    const body={
+      type:"DUNGEON_RAID",
+      payload:{
+        x:Number(x),y:Number(y),
+        troops:payloadTroops,
+        choice:"hold",
+        tactic:String(tacticId||"AGGRESSIVE_PUSH")
+      }
+    };
+    const r=await apiPostConfirm("/api/game/command",body);
+    if(handleTravelPostResult(r, ()=>openDungeonRaidModal(x,y,1), "🏚️ ("+x+","+y+") "+t("combat.tacticUsed",{tactic:tacticLabel(tacticId)}))){
+      if(typeof markReportsNew==="function") markReportsNew();
+      scheduleReplayPromptPoll();
+      setTimeout(()=>pollRaidResult(x,y,mil),4200);
+    }
+  }catch(e){
+    toast(t("map.raidErr",{msg:rejectReasonLabel({reason:e.message})}),true);
+  }finally{ S.busy=false; }
+}
+window.openAttackModal=openAttackModal;
+window.executeRaidWithTactic=executeRaidWithTactic;
+window.doSetDefaultDefenseTactic=doSetDefaultDefenseTactic;
+window.defenseTacticPanelHtml=defenseTacticPanelHtml;
+window.refreshDefenseTacticPanel=refreshDefenseTacticPanel;
+window.openReplayViewer=openReplayViewer;
+window.closeReplayModalAndOpenReports=closeReplayModalAndOpenReports;
+window.promptPostReplayLoot=promptPostReplayLoot;
+window.promptWatchReplay=promptWatchReplay;
+window.replayButtonHtml=replayButtonHtml;
+window.replayIdForFeedItem=replayIdForFeedItem;
+window.interceptRaidFlowAction=interceptRaidFlowAction;
+window.interceptScoutFlowAction=interceptScoutFlowAction;
+window.renderVsProgressWidget=renderVsProgressWidget;
+window.ensureCombatCatalog=ensureCombatCatalog;
+window.tacticLabel=tacticLabel;

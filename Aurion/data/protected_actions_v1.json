@@ -1,0 +1,11 @@
+{
+  "endpoints": [
+    "/api/game/dev_reset_hero",
+    "/api/game/workdir_repair",
+    "/api/game/season_rollover",
+    "/api/game/moderation/ban",
+    "/api/game/moderation/unban"
+  ],
+  "require_admin_header": "X-AURION-ADMIN",
+  "version": "protected_actions_v1"
+}

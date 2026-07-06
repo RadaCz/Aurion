@@ -1,0 +1,28 @@
+AURION V664 — Second Loop (market NPC + dungeon one-click)
+
+Build: v664 · Status: Open Alpha candidate
+
+## Second loop actions (one-click)
+
+| Quest step | Action | Endpoint |
+|------------|--------|----------|
+| t2_create_market_offer | Vystav nabídku (wood→clay) | POST `/api/game/quick/market_create_suggested` |
+| t2_accept_market_offer | Koupit u NPC (50 wood→30 clay) | POST `/api/game/quick/market_accept_npc` |
+| t2_spend_dungeon_key / dungeon:* | Vstoupit do dungeon | POST `/api/game/quick/dungeon_enter` `{x,y}` |
+
+## Determinism
+
+- NPC rate fixed: give 30 clay, want 50 wood (integer, seed-stable).
+- NPC offer lazy-created on first accept (creator `npc_trader`).
+- Dungeon tile from scanned POI only (map_guidance, no fog leak).
+
+## Gates (2026-06-25)
+
+- forbidden patterns PASS
+- test_market_npc_offer_v1 PASS
+- test_dungeon_suggestion_v1 PASS
+- test_player_flow_second_loop_v1 PASS
+- play_html_golden_loop PASS
+- play_html_browser_loop PASS
+
+Verdict: **SECOND_LOOP_READY** (automated; human playtest still pending)

@@ -1,0 +1,2 @@
+v554
+- UI PvP Raid button now works from pvp_targets_top3 via deterministic client-side payload_b64 (stable JSON)

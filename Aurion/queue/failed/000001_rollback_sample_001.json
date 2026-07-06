@@ -1,0 +1,19 @@
+{
+  "constraints": {
+    "no_nondeterminism": true
+  },
+  "goal": "SAMPLE_WORK_ITEM_001",
+  "priority": 0,
+  "risk_level": "LOW",
+  "scope": [
+    "aurion_core/"
+  ],
+  "smoke": true,
+  "success_criteria": [
+    "file_exists:README.md"
+  ],
+  "tags": [
+    "core",
+    "sample"
+  ]
+}

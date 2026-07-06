@@ -1,0 +1,120 @@
+{
+  "questlines": {
+    "open_beta_v1": {
+      "quests": [
+        {
+          "complete_when": {
+            "type": "VILLAGE_EXISTS"
+          },
+          "id": "q1_found_village",
+          "reward": {
+            "food": 50
+          },
+          "title": "Found village"
+        },
+        {
+          "complete_when": {
+            "building": "farm",
+            "gte": 1,
+            "type": "BUILDING_LEVEL"
+          },
+          "id": "q2_build_farm_lvl1",
+          "reward": {
+            "wood": 50
+          },
+          "title": "Build farm lvl1"
+        },
+        {
+          "complete_when": {
+            "building": "farm",
+            "gte": 2,
+            "type": "BUILDING_LEVEL"
+          },
+          "id": "qB1_farm_lvl2",
+          "reward": {
+            "clay": 40,
+            "wood": 80
+          },
+          "title": "Build farm lvl2"
+        },
+        {
+          "complete_when": {
+            "gte": 5,
+            "type": "TROOP_COUNT",
+            "unit": "militia"
+          },
+          "id": "q5_train_5_militia",
+          "reward": {
+            "clay": 30,
+            "wood": 30
+          },
+          "title": "Train 5 militia"
+        },
+        {
+          "complete_when": {
+            "gte": 1,
+            "tier": 1,
+            "type": "NPC_WINS"
+          },
+          "id": "qB2_win_npc_tier1",
+          "reward": {
+            "food": 60,
+            "iron": 60
+          },
+          "title": "Defeat NPC tier 1"
+        },
+        {
+          "complete_when": {
+            "gte": 1,
+            "type": "MARKET_CREATED"
+          },
+          "id": "qB3_create_offer",
+          "reward": {
+            "clay": 40,
+            "wood": 40
+          },
+          "title": "Create a market offer"
+        },
+        {
+          "complete_when": {
+            "gte": 1,
+            "type": "MARKET_ACCEPTED"
+          },
+          "id": "qB4_accept_offer",
+          "reward": {
+            "food": 40,
+            "iron": 40
+          },
+          "title": "Accept a market offer"
+        },
+        {
+          "complete_when": {
+            "type": "ALLIANCE_MEMBER"
+          },
+          "id": "qB5_join_alliance",
+          "reward": {
+            "iron": 30,
+            "wood": 30
+          },
+          "title": "Join an alliance"
+        },
+        {
+          "complete_when": {
+            "gte": 1,
+            "type": "LEADERBOARD_ACTION"
+          },
+          "id": "qB6_season_ready",
+          "reward": {
+            "clay": 50,
+            "food": 50,
+            "iron": 50,
+            "wood": 50
+          },
+          "title": "Season ready"
+        }
+      ],
+      "title": "Open Beta Quests"
+    }
+  },
+  "version": 1
+}

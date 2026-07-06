@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Aurion — Battle Arena</title>
+  <link rel="stylesheet" href="/style.css" />
+  <style>
+    #battle-canvas-wrap { display:flex; justify-content:center; margin:16px 0; }
+    #battle-canvas-wrap canvas { border-radius:8px; border:1px solid #2a2a3a; }
+    #battle-log { font-family:monospace; font-size:13px; max-height:200px; overflow-y:auto;
+                  background:#0d0d1a; border:1px solid #2a2a3a; border-radius:6px;
+                  padding:10px; line-height:1.6; color:#c8c8d8; }
+    #battle-log .hero  { color:#7ec8e3; }
+    #battle-log .enemy { color:#e36b7e; }
+    #battle-log .xp    { color:#ffd866; }
+    #battle-log .info  { color:#aaa; }
+    .hpbar { display:inline-block; height:8px; border-radius:3px; transition:width 0.3s; }
+    .stats-row { display:flex; gap:24px; flex-wrap:wrap; margin:8px 0; }
+    .stat-cell { background:#14142a; border-radius:6px; padding:8px 14px; min-width:100px; }
+    .stat-cell .label { font-size:11px; color:#888; text-transform:uppercase; }
+    .stat-cell .val   { font-size:20px; font-weight:700; color:#ddd; }
+    #ctrl { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin:12px 0; }
+    .speed-label { color:#aaa; font-size:13px; }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/">Aurion</a>
+    <nav class="nav">
+      <a href="/">Aurion</a>
+      <a class="active" href="/game/">Game</a>
+      <a href="/studio/">Studio</a>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <h1>Battle Arena</h1>
+    <p class="muted">Animated battle visualizer — replays the latest dungeon encounter from your session.</p>
+
+    <section class="card">
+      <h2 id="battle-title">Loading battle…</h2>
+
+      <div id="ctrl">
+        <button id="btn-replay" class="btn">Replay</button>
+        <button id="btn-load"   class="btn secondary">Load from API</button>
+        <label class="speed-label">Speed:
+          <select id="speed-sel">
+            <option value="1">1×</option>
+            <option value="2" selected>2×</option>
+            <option value="4">4×</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="stats-row" id="stats-row">
+        <div class="stat-cell"><div class="label">Hero HP</div><div class="val" id="stat-hero-hp">—</div></div>
+        <div class="stat-cell"><div class="label">Enemies</div><div class="val" id="stat-enemies">—</div></div>
+        <div class="stat-cell"><div class="label">Rounds</div><div class="val" id="stat-rounds">—</div></div>
+        <div class="stat-cell"><div class="label">XP</div><div class="val" id="stat-xp">—</div></div>
+        <div class="stat-cell"><div class="label">Outcome</div><div class="val" id="stat-outcome">—</div></div>
+      </div>
+
+      <div id="battle-canvas-wrap">
+        <canvas id="battle-canvas" width="540" height="300"></canvas>
+      </div>
+
+      <div id="battle-log"><span class="info">Waiting for battle data…</span></div>
+    </section>
+
+    <section class="card">
+      <h2>How to get a real battle</h2>
+      <ol class="muted">
+        <li>Start a guest session on the <a href="/game/">Game page</a>.</li>
+        <li>Enter a dungeon via <code>POST /api/game/dungeon/enter</code>.</li>
+        <li>Come back here and click <b>Load from API</b> — it reads your last battle report.</li>
+      </ol>
+      <p class="muted">Without a session the visualizer shows a procedural demo battle.</p>
+    </section>
+  </main>
+
+<script>
+// ---------------------------------------------------------------------------
+// Aurion Battle Visualizer v1 — pure vanilla JS + Canvas 2D (no Phaser dep)
+// Phaser.js would require heavier asset pipeline; canvas2d is lighter and
+// deterministic. Replace with Phaser when sprite sheets are ready.
+// ---------------------------------------------------------------------------
+(function () {
+  "use strict";
+
+  // Same-origin in production (nginx proxies /api/) and on port 8098; localhost for dev static server.
+  const API_BASE = (location.protocol === "file:" || ["7070", "7777"].includes(location.port))
+    ? "http://127.0.0.1:8098" /* LOCAL_DEV_ONLY */ : "";
+  const SESSION_KEY = "aurion.game.guest_session.v1";
+  const CANVAS_W = 540, CANVAS_H = 300;
+
+  const canvas = document.getElementById("battle-canvas");
+  const ctx = canvas.getContext("2d");
+  const logEl = document.getElementById("battle-log");
+  const titleEl = document.getElementById("battle-title");
+
+  // ---- palette ----
+  const P = {
+    bg:     "#0a0a1a",
+    floor:  "#141430",
+    hero:   "#7ec8e3",
+    enemy:  "#e36b7e",
+    hpHero: "#4adb8a",
+    hpEnemy:"#e36b7e",
+    text:   "#ddd",
+    muted:  "#777",
+    gold:   "#ffd866",
+    white:  "#fff",
+    miss:   "#999",
+  };
+
+  let battleData = null;
+  let animState  = null;
+  let rafId      = null;
+  let lastTs     = null;
+  let logLines   = [];
+
+  // ---- Logging ----
+  function logLine(cls, text) {
+    logLines.push({ cls, text });
+    if (logLines.length > 80) logLines.shift();
+    const span = document.createElement("span");
+    span.className = cls;
+    span.textContent = text + "\n";
+    logEl.appendChild(span);
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+  function clearLog() {
+    logEl.innerHTML = "";
+    logLines = [];
+  }
+
+  // ---- Demo battle generator (no API) ----
+  function buildDemoBattle() {
+    const hero = { name: "Hero", hp: 120, hp_max: 120, atk: 18, def: 6 };
+    const enemies = [
+      { name: "Goblin",   hp: 40, hp_max: 40,  atk: 8,  def: 2 },
+      { name: "Skeleton", hp: 60, hp_max: 60,  atk: 12, def: 4 },
+    ];
+    const rounds = [];
+    let hHp = hero.hp;
+    const eHps = enemies.map(e => e.hp);
+    let rng = 42; // deterministic
+    function nextInt(lo, hi) { rng = (rng * 1664525 + 1013904223) & 0xffffffff; return lo + ((rng >>> 0) % (hi - lo + 1)); }
+
+    let alive = enemies.map((_, i) => i);
+    for (let r = 0; r < 12 && alive.length > 0 && hHp > 0; r++) {
+      const acts = [];
+      // hero attacks first alive enemy
+      const eIdx = alive[0];
+      const eDmg = Math.max(0, nextInt(hero.atk - 4, hero.atk + 4) - enemies[eIdx].def);
+      eHps[eIdx] = Math.max(0, eHps[eIdx] - eDmg);
+      acts.push({ type: "hero_atk", target: eIdx, dmg: eDmg, ehp: eHps[eIdx] });
+      if (eHps[eIdx] === 0) {
+        acts.push({ type: "enemy_die", target: eIdx });
+        alive = alive.filter(i => i !== eIdx);
+      }
+      // enemies attack hero
+      for (const i of alive) {
+        const hDmg = Math.max(0, nextInt(enemies[i].atk - 3, enemies[i].atk + 3) - hero.def);
+        hHp = Math.max(0, hHp - hDmg);
+        acts.push({ type: "enemy_atk", source: i, dmg: hDmg, hhp: hHp });
+        if (hHp === 0) break;
+      }
+      rounds.push({ round: r + 1, hero_hp: hHp, acts, ehps: [...eHps] });
+      if (hHp === 0) break;
+    }
+    return {
+      schema: "demo_battle_v1",
+      hero,
+      enemies,
+      rounds,
+      xp_reward: alive.length === 0 ? 120 : 0,
+      outcome: hHp > 0 ? (alive.length === 0 ? "VICTORY" : "RETREAT") : "DEFEAT",
+    };
+  }
+
+  // ---- Normalise API battle report → internal format ----
+  function normaliseBattle(raw) {
+    if (!raw || typeof raw !== "object") return null;
+    // Try to extract from various possible API shapes
+    const b = raw.battle || raw.report || raw;
+    if (!b.hero && !b.player) return null;
+    const hero = b.hero || b.player || { name: "Hero", hp: 100, hp_max: 100 };
+    const enemies = Array.isArray(b.enemies) ? b.enemies : (b.monsters ? b.monsters : []);
+    const rounds  = Array.isArray(b.rounds)  ? b.rounds  : [];
+    return {
+      schema: "api_battle_v1",
+      hero,
+      enemies,
+      rounds,
+      xp_reward: b.xp_reward || b.xp || 0,
+      outcome:   b.outcome || (rounds.length > 0 ? "UNKNOWN" : "EMPTY"),
+    };
+  }
+
+  // ---- Stats panel ----
+  function updateStats(d) {
+    const heroHp = d.hero.hp_max || d.hero.hp || 100;
+    document.getElementById("stat-hero-hp").textContent  = heroHp;
+    document.getElementById("stat-enemies").textContent  = d.enemies.length;
+    document.getElementById("stat-rounds").textContent   = d.rounds.length;
+    document.getElementById("stat-xp").textContent       = d.xp_reward || 0;
+    const outEl = document.getElementById("stat-outcome");
+    outEl.textContent = d.outcome || "?";
+    outEl.style.color = d.outcome === "VICTORY" ? "#4adb8a" : d.outcome === "DEFEAT" ? "#e36b7e" : "#ffd866";
+    titleEl.textContent = "Battle: " + (d.hero.name || "Hero") + " vs " + (d.enemies.length || "?") + " enemies";
+  }
+
+  // ---- Canvas drawing ----
+  function drawBg() {
+    ctx.fillStyle = P.bg;
+    ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+    // floor tiles
+    ctx.fillStyle = P.floor;
+    for (let x = 0; x < CANVAS_W; x += 40) {
+      for (let y = 150; y < CANVAS_H; y += 40) {
+        ctx.fillRect(x + 1, y + 1, 38, 38);
+      }
+    }
+  }
+
+  function drawEntity(x, y, color, label, hpCur, hpMax, size) {
+    size = size || 36;
+    // Shadow
+    ctx.fillStyle = "rgba(0,0,0,0.4)";
+    ctx.beginPath();
+    ctx.ellipse(x, y + size / 2 + 2, size / 2 * 0.8, size / 8, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Body
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.roundRect(x - size / 2, y - size / 2, size, size, 6);
+    ctx.fill();
+
+    // Label
+    ctx.fillStyle = P.white;
+    ctx.font = "bold 11px monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(label.slice(0, 8), x, y);
+
+    // HP bar
+    const bw = size + 10;
+    const bx = x - bw / 2;
+    const by = y + size / 2 + 6;
+    ctx.fillStyle = "#222";
+    ctx.fillRect(bx, by, bw, 5);
+    const frac = Math.max(0, Math.min(1, (hpMax > 0 ? hpCur / hpMax : 0)));
+    ctx.fillStyle = frac > 0.5 ? P.hpHero : frac > 0.25 ? "#f0a830" : "#e34a4a";
+    ctx.fillRect(bx, by, Math.round(bw * frac), 5);
+  }
+
+  function drawDamageText(x, y, text, color) {
+    ctx.fillStyle = color || P.gold;
+    ctx.font = "bold 15px monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(text, x, y);
+  }
+
+  // ---- Animation state machine ----
+  function buildAnimFrames(d) {
+    const frames = [];
+    let hHp = d.hero.hp_max || d.hero.hp || 100;
+    const hHpMax = hHp;
+    const eHps = d.enemies.map(e => e.hp || 40);
+    const eHpMaxs = d.enemies.map(e => e.hp_max || e.hp || 40);
+    const deadEnemies = new Set();
+
+    // Intro frame
+    frames.push({ kind: "idle", hHp, hHpMax, eHps: [...eHps], eHpMaxs, deadEnemies: new Set(deadEnemies), floats: [], msg: "Battle starts!" });
+
+    for (const round of d.rounds) {
+      const floats = [];
+      for (const act of (round.acts || [])) {
+        if (act.type === "hero_atk") {
+          const tIdx = act.target;
+          const prev = eHps[tIdx];
+          if (act.ehp !== undefined) eHps[tIdx] = act.ehp;
+          else eHps[tIdx] = Math.max(0, eHps[tIdx] - (act.dmg || 0));
+          floats.push({ who: "enemy", idx: tIdx, text: "-" + (prev - eHps[tIdx]), color: P.hpEnemy });
+        } else if (act.type === "enemy_atk") {
+          const prev = hHp;
+          if (act.hhp !== undefined) hHp = act.hhp;
+          else hHp = Math.max(0, hHp - (act.dmg || 0));
+          floats.push({ who: "hero", text: "-" + (prev - hHp), color: "#f44" });
+        } else if (act.type === "enemy_die") {
+          deadEnemies.add(act.target);
+        }
+      }
+      frames.push({ kind: "round", round: round.round, hHp, hHpMax, eHps: [...eHps], eHpMaxs, deadEnemies: new Set(deadEnemies), floats, msg: "Round " + round.round });
+    }
+
+    // Outcome frame
+    frames.push({ kind: "outcome", hHp, hHpMax, eHps: [...eHps], eHpMaxs, deadEnemies: new Set(deadEnemies), floats: [], msg: d.outcome, outcome: d.outcome });
+    return frames;
+  }
+
+  function renderFrame(frame, d, floatT) {
+    drawBg();
+    const enemies = d.enemies;
+
+    // Hero position
+    const hx = 90, hy = 180;
+    drawEntity(hx, hy, P.hero, d.hero.name || "Hero", frame.hHp, frame.hHpMax, 40);
+
+    // Enemies
+    const eCount = enemies.length;
+    for (let i = 0; i < eCount; i++) {
+      if (frame.deadEnemies.has(i)) continue;
+      const ex = CANVAS_W - 90 - (eCount - 1 - i) * 70;
+      const ey = 180 + (i % 2 === 0 ? 0 : -20);
+      const ehp = frame.eHps[i] || 0;
+      drawEntity(ex, ey, P.enemy, enemies[i].name || "E" + i, ehp, frame.eHpMaxs[i], 36);
+    }
+
+    // Floating damage texts
+    const alpha = Math.max(0, 1 - floatT);
+    for (const fl of (frame.floats || [])) {
+      ctx.globalAlpha = alpha;
+      if (fl.who === "hero") {
+        drawDamageText(hx + 30, hy - 20 - floatT * 30, fl.text, fl.color);
+      } else {
+        const ex2 = CANVAS_W - 90 - (eCount - 1 - fl.idx) * 70 + 30;
+        const ey2 = 180 + (fl.idx % 2 === 0 ? 0 : -20) - 20 - floatT * 30;
+        drawDamageText(ex2, ey2, fl.text, fl.color);
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    // Round / outcome message
+    ctx.fillStyle = frame.outcome === "VICTORY" ? P.hpHero : frame.outcome === "DEFEAT" ? P.enemy : P.gold;
+    ctx.font = "bold 16px monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    ctx.fillText(frame.msg || "", CANVAS_W / 2, 14);
+  }
+
+  // ---- Main animation loop ----
+  function startAnim(d) {
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    clearLog();
+
+    const speedSel = document.getElementById("speed-sel");
+    const speed = parseFloat(speedSel.value) || 2;
+    const FRAME_MS = 900 / speed;
+
+    const frames = buildAnimFrames(d);
+    let fi = 0;
+    lastTs = null;
+
+    // Log all rounds upfront
+    for (const f of frames) {
+      if (f.kind === "round") logLine("info", "Round " + f.round + ": hero HP " + f.hHp + "/" + f.hHpMax + " | alive enemies: " + (d.enemies.length - f.deadEnemies.size));
+      if (f.kind === "outcome") logLine(f.outcome === "VICTORY" ? "xp" : "enemy", "Outcome: " + f.msg + (d.xp_reward ? " | +" + d.xp_reward + " XP" : ""));
+    }
+
+    function loop(ts) {
+      if (lastTs === null) lastTs = ts;
+      const elapsed = ts - lastTs;
+      const floatT = Math.min(1, elapsed / FRAME_MS);
+
+      renderFrame(frames[fi], d, floatT);
+
+      if (elapsed >= FRAME_MS) {
+        lastTs = ts;
+        fi++;
+        if (fi >= frames.length) { fi = frames.length - 1; rafId = null; return; }
+      }
+      rafId = requestAnimationFrame(loop);
+    }
+    rafId = requestAnimationFrame(loop);
+  }
+
+  // ---- Load from API ----
+  async function loadFromApi() {
+    const raw = localStorage.getItem(SESSION_KEY);
+    let sess = null;
+    try { sess = raw ? JSON.parse(raw) : null; } catch (_) {}
+    if (!sess || !sess.player_id || !sess.session_token) {
+      logLine("enemy", "No session found. Start a guest session on the Game page first.");
+      return null;
+    }
+    try {
+      const url = API_BASE + "/api/game/me?player_id=" + encodeURIComponent(sess.player_id)
+                + "&session_token=" + encodeURIComponent(sess.session_token);
+      const resp = await fetch(url, { method: "GET", cache: "no-store", credentials: "omit" });
+      if (!resp.ok) { logLine("info", "API returned " + resp.status + " — using demo."); return null; }
+      const data = await resp.json();
+      // Try to find last battle report inside player data
+      const br = data.last_battle || data.battle_report || data.last_battle_report;
+      if (!br) { logLine("info", "No battle report in player data — using demo."); return null; }
+      return normaliseBattle(br);
+    } catch (e) {
+      logLine("info", "API error: " + String(e.message || e) + " — using demo.");
+      return null;
+    }
+  }
+
+  // ---- Wire buttons ----
+  document.getElementById("btn-replay").addEventListener("click", function () {
+    if (!battleData) battleData = buildDemoBattle();
+    updateStats(battleData);
+    startAnim(battleData);
+  });
+
+  document.getElementById("btn-load").addEventListener("click", async function () {
+    logLine("info", "Loading from API…");
+    const d = await loadFromApi();
+    battleData = d || buildDemoBattle();
+    if (!d) logLine("info", "Showing demo battle instead.");
+    updateStats(battleData);
+    startAnim(battleData);
+  });
+
+  // ---- Init: render demo ----
+  battleData = buildDemoBattle();
+  updateStats(battleData);
+  startAnim(battleData);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+AURION BUILD NOTE — V194
+
+Focus: Replay ergonomics (balanced, UI-only)
+- Hotkeys: J/K (or ←/→) to step replay when loaded
+- Hotkey: O toggles replay outcome overlay visibility (persisted)
+- Respect overlay preference in reports module
+- Added belief key: aurion.ui.replay_overlay_visible.v1
+- Updated hotkeys belief test to lock bindings
+
+Notes
+- No changes to deterministic truth / tick / ledger.

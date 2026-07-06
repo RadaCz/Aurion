@@ -1,0 +1,11 @@
+{
+  "schema": "objectives_rewards_v1",
+  "daily": {
+    "daily_expedition": {"key/dungeon_t1": 1},
+    "daily_trade": {"voucher/craft_boost_t1": 1}
+  },
+  "weekly": {
+    "weekly_dominance": {"voucher/research_boost_t1": 1},
+    "weekly_pvp_win": {"voucher/basic": 1}
+  }
+}

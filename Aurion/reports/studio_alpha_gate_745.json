@@ -1,0 +1,1 @@
+{"failed_steps":[],"ok":true,"passed":4,"schema":"studio_alpha_gate_v1","steps":[{"detail":"10/10","name":"studio_product_matrix_742","ok":true},{"detail":"present","name":"manual_scenario_743","ok":true},{"detail":"present","name":"saas_matrix_cmd","ok":true},{"detail":"STUDIO_ALPHA_EVIDENCE_744.md","name":"evidence_pack_744","ok":true}],"total":4,"verdict":"STUDIO_ALPHA_PASS"}

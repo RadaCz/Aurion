@@ -1,0 +1,64 @@
+{
+  "schema": "pain_messages_v1",
+  "schema_version": 1,
+  "messages": {
+    "attacker_loss": [
+      "A villager fell while carrying the wounded.",
+      "Your spear snapped on impact.",
+      "The enemy's arrow found its mark.",
+      "A shield broke under heavy blows.",
+      "The retreat cost lives.",
+      "A brave fighter stood their ground too long.",
+      "The formation broke, leaving some exposed.",
+      "A weapon shattered in the clash.",
+      "The charge was too reckless.",
+      "Fatigue claimed a fighter mid-battle."
+    ],
+    "defender_loss": [
+      "The walls could not hold.",
+      "A defender's courage failed.",
+      "The gate crumbled under assault.",
+      "A sentry fell at their post.",
+      "The enemy's tactics overwhelmed the defense.",
+      "A defender's weapon broke.",
+      "The formation collapsed.",
+      "A brave stand ended in sacrifice.",
+      "The enemy's numbers told.",
+      "A defender's shield splintered."
+    ],
+    "attacker_heavy_loss": [
+      "The charge was a disaster. Many fell.",
+      "Your forces were overwhelmed.",
+      "The enemy's counterattack was brutal.",
+      "Too many brave souls lost.",
+      "The battle turned against you.",
+      "Your formation shattered completely.",
+      "The enemy's defense was too strong.",
+      "A tactical error cost dearly.",
+      "The retreat became a rout.",
+      "Your forces broke and ran.",
+      "The enemy's arrows rained down like death.",
+      "Your warriors fell one by one.",
+      "The ground ran red with blood.",
+      "Courage was not enough this day.",
+      "The enemy's blades found their marks."
+    ],
+    "defender_heavy_loss": [
+      "The defense collapsed completely.",
+      "The walls were breached.",
+      "The enemy's assault was unstoppable.",
+      "Too many defenders fell.",
+      "The gate gave way.",
+      "The enemy's numbers overwhelmed all.",
+      "The defense crumbled.",
+      "A last stand ended in tragedy.",
+      "The enemy's tactics were too effective.",
+      "The defenders were routed.",
+      "The ramparts could not hold.",
+      "Every defender fought to the last.",
+      "The enemy's siege engines broke through.",
+      "The walls crumbled under the assault.",
+      "The defenders' sacrifice was in vain."
+    ]
+  }
+}

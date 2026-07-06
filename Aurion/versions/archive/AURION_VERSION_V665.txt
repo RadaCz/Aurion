@@ -1,0 +1,28 @@
+AURION V665 — Loot Loop (salvage + craft one-click)
+
+Build: v665 · Status: Open Alpha candidate
+
+## Third loop actions (one-click)
+
+| Quest step | Action | Endpoint |
+|------------|--------|----------|
+| t2_salvage_hero_gear | Rozlož loot → střepy | POST `/api/game/quick/salvage_suggested` |
+| t2_craft_from_shards | Vykovat gear ze střepů | POST `/api/game/quick/craft_shard_suggested` |
+
+## Demo hook
+
+- `ensure_demo_salvage_item()` seeds `demo_helmet_salvage_v1` (helmet_common) when no salvable gear exists (alpha only).
+
+## Economy unblock
+
+- player_flow offers NPC clay trade when wood plentiful + clay low (outside market quest).
+
+## Gates (2026-06-25)
+
+- forbidden patterns PASS
+- test_first_loot_salvage_flow_v1 PASS
+- test_market_npc_offer_v1 / dungeon / second_loop PASS
+- deep_progression_autoplayer_v1 PASS (200 steps)
+- play_html_golden_loop PASS
+
+Verdict: **LOOT_LOOP_READY** (automated; human playtest still pending)

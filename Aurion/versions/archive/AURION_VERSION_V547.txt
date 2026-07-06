@@ -1,0 +1,3 @@
+v547
+- PLAY defaults: enable map-first UI gates (PVP targets, world goal hint, region + owner).
+- START_AAA_PORTAL defaults: same gates if not set by caller.

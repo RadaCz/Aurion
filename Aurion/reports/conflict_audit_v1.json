@@ -1,0 +1,208 @@
+{
+  "base": "http://127.0.0.1:55045",
+  "errors": [],
+  "gaps": [],
+  "ok": true,
+  "schema": "conflict_audit_v1",
+  "scout_wired": true,
+  "steps": {
+    "army": {
+      "troops": {
+        "archer": 0,
+        "militia": 8
+      }
+    },
+    "build_barracks": {
+      "json": {
+        "command_id": "3c0983e5cd5b191f",
+        "deduped": false,
+        "queued": true,
+        "status": "ok",
+        "tick": 20
+      },
+      "ok": true,
+      "status": 200
+    },
+    "claim": {
+      "action": {
+        "json": {
+          "command_id": "76a48e5d4afb565b",
+          "deduped": false,
+          "last_action_report_written": true,
+          "queued": true,
+          "status": "ok",
+          "tick": 41
+        },
+        "ok": true,
+        "status": 200
+      },
+      "claim_delta": 25,
+      "claim_visible_on_map": true,
+      "map_matches_truth": true,
+      "owned_flag": true,
+      "owner_api": "guest_00001",
+      "owner_truth": "guest_00001",
+      "threat_after": 60,
+      "threat_before": 35
+    },
+    "duplicate_claim": {
+      "delta": 0,
+      "threat_after": 60,
+      "threat_before": 60
+    },
+    "invariant": {
+      "arrivals": [
+        55
+      ],
+      "arrive_match": true,
+      "defender_match": true,
+      "defenders": [
+        "guest_00001"
+      ],
+      "ids": [
+        "retal_guest_00001_41_1"
+      ],
+      "ids_match": true,
+      "phase_inbound": true
+    },
+    "raid": {
+      "accepted": true,
+      "battle_events": 1,
+      "dup_accepted": true,
+      "raid_delta": 35,
+      "threat_after": 35,
+      "threat_before": 0
+    },
+    "reports_ui": {
+      "cs_changed": true,
+      "cs_result_kind": "retaliation_victory",
+      "cs_text": "Nájezdníci odraženi | Tvá obrana vydržela. Ztraceno 1 militia.",
+      "en_text": "Raiders repelled | Your defense held. Lost 1 militia.",
+      "main_result_kind": "retaliation_victory"
+    },
+    "reports_ui_locale_after_click": "cs",
+    "retaliation_resolved": {
+      "active_cleared": true,
+      "applied_once": true,
+      "cooldown_until": 95,
+      "feed_has_retaliation": true,
+      "replay_file": "battle_retal_guest_00001_41_1.json",
+      "report_defender_losses": {
+        "militia": 1
+      },
+      "report_file": "battle_retal_guest_00001_41_1.json",
+      "report_in_api": true,
+      "report_loot": {
+        "clay": 0,
+        "food": 0,
+        "iron": 0,
+        "wood": 0
+      },
+      "report_winner": "DEFENDER",
+      "resolved": true,
+      "resolved_ids": [
+        "retal_guest_00001_41_1"
+      ],
+      "threat_after": 20,
+      "troops_after": {
+        "archer": 0,
+        "militia": 6
+      },
+      "troops_before": {
+        "archer": 0,
+        "militia": 7
+      },
+      "troops_delta": 1
+    },
+    "retaliation_scheduled": {
+      "pending_arrive": 55,
+      "pending_id": "retal_guest_00001_41_1",
+      "queue_event_ids": [
+        "retal_guest_00001_41_1"
+      ],
+      "threat": 60,
+      "threat_arrive": 55,
+      "threat_eta": 3,
+      "threat_id": "retal_guest_00001_41_1",
+      "threat_scheduled": true,
+      "travels_eta": 3,
+      "travels_id": "retal_guest_00001_41_1",
+      "travels_inbound_n": 1,
+      "travels_phase": "inbound"
+    },
+    "scout": {
+      "action": {
+        "json": {
+          "command_id": "1c82bb3b7811019c",
+          "deduped": false,
+          "queued": true,
+          "status": "ok",
+          "tick": 34
+        },
+        "ok": true,
+        "status": 200
+      },
+      "state": {
+        "feed_kinds": [
+          "SCOUT_RESULT",
+          "TRAIN_FINISHED",
+          "BUILD_FINISHED"
+        ],
+        "inbound_retaliation_n": 0,
+        "next_raid_eta_ticks": 9999,
+        "resources": {
+          "clay": 496,
+          "food": 141,
+          "iron": 397,
+          "wood": 295
+        },
+        "threat": 0,
+        "threat_level": "CALM",
+        "tick": 38,
+        "travels_n": 0,
+        "troops": {
+          "archer": 0,
+          "militia": 8
+        },
+        "village_xy": [
+          0,
+          0
+        ]
+      }
+    },
+    "spawn": {
+      "feed_kinds": [],
+      "inbound_retaliation_n": 0,
+      "next_raid_eta_ticks": 9999,
+      "resources": {
+        "clay": 405,
+        "food": 205,
+        "iron": 400,
+        "wood": 299
+      },
+      "threat": 0,
+      "threat_level": "CALM",
+      "tick": 19,
+      "travels_n": 0,
+      "troops": {
+        "archer": 0,
+        "militia": 2
+      },
+      "village_xy": [
+        0,
+        0
+      ]
+    },
+    "train": {
+      "json": {
+        "command_id": "d0b4f21438f6ee68",
+        "deduped": false,
+        "queued": true,
+        "status": "ok",
+        "tick": 27
+      },
+      "ok": true,
+      "status": 200
+    }
+  }
+}

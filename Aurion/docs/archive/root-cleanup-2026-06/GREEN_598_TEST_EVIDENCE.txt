@@ -1,0 +1,21 @@
+AURION 598 GREEN BASELINE
+
+Date: 2026-06-10
+Python: 3.10.6
+Pytest: 9.0.2
+xdist: 3.8.0
+
+Command:
+pytest -n auto
+
+Result:
+1277 passed, 1 skipped in 325.31s
+
+Gate retest:
+5 passed in 8.91s
+
+Applied overlay:
+Aurion_598_hotfix_pytest5_overlay.zip
+
+Status:
+GREEN TEST BASELINE

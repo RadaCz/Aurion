@@ -1,0 +1,77 @@
+{
+  "schema": "blueprint_balancing_v1",
+  "notes": {
+    "purpose": "Blueprint economy balancing: classes, rarity, sinks",
+    "version": "1.0"
+  },
+  "blueprint_classes": {
+    "unit_gear": {
+      "description": "Blueprints for crafting unit gear (armor, shields, etc.)",
+      "rarity_tiers": {
+        "common": {
+          "drop_weight": 1000,
+          "sink_rate_per_10000": 500,
+          "craft_success_milli": 1000
+        },
+        "uncommon": {
+          "drop_weight": 500,
+          "sink_rate_per_10000": 300,
+          "craft_success_milli": 950
+        },
+        "rare": {
+          "drop_weight": 200,
+          "sink_rate_per_10000": 100,
+          "craft_success_milli": 900
+        },
+        "epic": {
+          "drop_weight": 50,
+          "sink_rate_per_10000": 50,
+          "craft_success_milli": 850
+        }
+      }
+    },
+    "unit_weapon": {
+      "description": "Blueprints for crafting unit weapons (swords, bows, etc.)",
+      "rarity_tiers": {
+        "common": {
+          "drop_weight": 1000,
+          "sink_rate_per_10000": 500,
+          "craft_success_milli": 1000
+        },
+        "uncommon": {
+          "drop_weight": 500,
+          "sink_rate_per_10000": 300,
+          "craft_success_milli": 950
+        },
+        "rare": {
+          "drop_weight": 200,
+          "sink_rate_per_10000": 100,
+          "craft_success_milli": 900
+        },
+        "epic": {
+          "drop_weight": 50,
+          "sink_rate_per_10000": 50,
+          "craft_success_milli": 850
+        }
+      }
+    }
+  },
+  "sinks": {
+    "craft_consumption": {
+      "description": "Blueprints are consumed when crafting (1:1 ratio)",
+      "type": "consumption",
+      "rate": 1.0
+    },
+    "decay": {
+      "description": "Optional: blueprints decay over time (disabled by default)",
+      "type": "decay",
+      "rate_per_10000": 0,
+      "enabled": false
+    }
+  },
+  "economy_limits": {
+    "max_blueprints_per_player": 1000,
+    "max_crafted_items_per_player": 10000,
+    "craft_cooldown_ticks": 10
+  }
+}

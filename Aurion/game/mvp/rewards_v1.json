@@ -1,0 +1,61 @@
+{
+  "schema": "rewards_v1",
+  "risk_tiers": {
+    "low": {
+      "resources": {
+        "wood": {"min": 10, "max": 50},
+        "clay": {"min": 5, "max": 30},
+        "iron": {"min": 3, "max": 20},
+        "food": {"min": 15, "max": 60}
+      },
+      "items": {
+        "common": 0.7,
+        "uncommon": 0.3,
+        "rare": 0.0
+      },
+      "experience": {"min": 10, "max": 50}
+    },
+    "medium": {
+      "resources": {
+        "wood": {"min": 50, "max": 150},
+        "clay": {"min": 30, "max": 100},
+        "iron": {"min": 20, "max": 80},
+        "food": {"min": 60, "max": 200}
+      },
+      "items": {
+        "common": 0.5,
+        "uncommon": 0.4,
+        "rare": 0.1
+      },
+      "experience": {"min": 50, "max": 150}
+    },
+    "high": {
+      "resources": {
+        "wood": {"min": 150, "max": 400},
+        "clay": {"min": 100, "max": 300},
+        "iron": {"min": 80, "max": 250},
+        "food": {"min": 200, "max": 500}
+      },
+      "items": {
+        "common": 0.3,
+        "uncommon": 0.5,
+        "rare": 0.2
+      },
+      "experience": {"min": 150, "max": 400}
+    },
+    "extreme": {
+      "resources": {
+        "wood": {"min": 400, "max": 1000},
+        "clay": {"min": 300, "max": 800},
+        "iron": {"min": 250, "max": 700},
+        "food": {"min": 500, "max": 1200}
+      },
+      "items": {
+        "common": 0.1,
+        "uncommon": 0.4,
+        "rare": 0.5
+      },
+      "experience": {"min": 400, "max": 1000}
+    }
+  }
+}

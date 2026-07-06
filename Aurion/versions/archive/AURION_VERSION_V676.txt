@@ -1,0 +1,19 @@
+AURION V676 — Immersion v6 juice + loot chain
+
+Build: v676 · Status: living village, replay auto-play, post-combat craft
+
+## Since v675
+
+- Production floaters on field slots (+rate emoji drift)
+- Build-hint glow on recommended empty slots
+- Replay auto-plays + token shake on damage
+- Post-replay loot chain modal (salvage/craft CTA)
+- Gear priority on next-action chip
+- Hero portrait pulse when expedition ready
+- Map terrain SVG texture overlays (6 biomes)
+
+## Gates
+
+```powershell
+pytest tests/test_immersion_v6_v1.py tests/test_immersion_v5_v1.py -q
+```

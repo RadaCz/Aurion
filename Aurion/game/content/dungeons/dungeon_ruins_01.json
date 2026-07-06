@@ -1,0 +1,111 @@
+{
+  "difficulty": 1,
+  "key": "ruins_01",
+  "recommended_power": 6,
+  "schema": "dungeon_template_v1",
+  "steps": [
+    {
+      "id": "s0_entry",
+      "options": [
+        {
+          "id": "A",
+          "label": "Descend carefully",
+          "outcome": {
+            "loot": {
+              "food": 10,
+              "wood": 10
+            },
+            "type": "loot"
+          }
+        },
+        {
+          "id": "B",
+          "label": "Light a torch and go fast",
+          "outcome": {
+            "damage": 1,
+            "type": "trap"
+          }
+        },
+        {
+          "id": "C",
+          "label": "Listen first",
+          "outcome": {
+            "note": "You hear water dripping. Something moves below.",
+            "type": "info"
+          }
+        }
+      ],
+      "text": "You step into the ruins. A broken stair descends into darkness. The air smells of wet stone."
+    },
+    {
+      "id": "s1_hall",
+      "options": [
+        {
+          "id": "A",
+          "label": "Search the rubble",
+          "outcome": {
+            "loot": {
+              "iron": 10
+            },
+            "type": "loot"
+          }
+        },
+        {
+          "id": "B",
+          "label": "Call out",
+          "outcome": {
+            "enemy": "rat_pack",
+            "type": "fight_stub"
+          }
+        },
+        {
+          "id": "C",
+          "label": "Retreat",
+          "outcome": {
+            "note": "You leave the ruins for now.",
+            "type": "end"
+          }
+        }
+      ],
+      "text": "A narrow hall with collapsed pillars. A shadow shifts behind rubble."
+    },
+    {
+      "id": "s2_cache",
+      "options": [
+        {
+          "id": "A",
+          "label": "Take the cache",
+          "outcome": {
+            "loot": {
+              "clay": 15,
+              "wood": 5
+            },
+            "type": "loot"
+          }
+        },
+        {
+          "id": "B",
+          "label": "Leave it (safe)",
+          "outcome": {
+            "note": "You mark the spot and withdraw.",
+            "type": "end"
+          }
+        },
+        {
+          "id": "C",
+          "label": "Open it hastily",
+          "outcome": {
+            "damage": 1,
+            "loot": {
+              "food": 5
+            },
+            "type": "trap"
+          }
+        }
+      ],
+      "text": "Behind a fallen slab you find an old cache, half-rotted but intact."
+    }
+  ],
+  "tier": 1,
+  "title": "Ruins: The Broken Stair"
+}

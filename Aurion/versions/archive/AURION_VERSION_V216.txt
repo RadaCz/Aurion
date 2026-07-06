@@ -1,0 +1,8 @@
+Aurion v216
+
+Hard Evidence Gate V2:
+  - Anti-gaming extended to reports/*.json (paired generator tool touch required)
+  - Freshness proof fields for all reports: generated_by, schema_version, inputs_hash
+  - Collectors-run status file: .aurion/status/last_collectors_run.json (hash locking)
+  - New deterministic tool + report: tools/game_loop_10min_proof.py -> reports/game_loop_10min_proof.json
+  - Scoreboard objective: game_loop_10min_ok

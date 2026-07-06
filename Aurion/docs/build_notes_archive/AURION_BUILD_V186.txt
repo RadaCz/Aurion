@@ -1,0 +1,13 @@
+AURION BUILD NOTE — V186
+
+Focus: Game “Proof” sidebar balance
+
+Changes
+- Proof strip now fetches full report by id and renders a tiny deterministic outcome summary:
+  - Loot (top resources)
+  - Loss totals (you/enemy)
+- Static belief tests lock the new UI contract anchors.
+
+Notes
+- UI-only. No changes to deterministic truth scope.
+- Uses 1 extra read-only API call for the most recent report.

@@ -1,0 +1,156 @@
+{
+  "quests": [
+    {
+      "desc": "Use SCAN_AREA to reveal 10 new tiles.",
+      "goal": {
+        "count": 10,
+        "type": "scan_new_tiles"
+      },
+      "id": "w1_scan_10",
+      "reward": {
+        "key": "bp_archer_strings",
+        "qty": 1,
+        "type": "blueprint"
+      },
+      "title": "Scout the frontier"
+    },
+    {
+      "desc": "Resolve any tier-1 dungeon run.",
+      "goal": {
+        "count": 1,
+        "tier": 1,
+        "type": "dungeon_resolve"
+      },
+      "id": "w2_clear_t1",
+      "reward": {
+        "key": "old_leather_scrap",
+        "qty": 2,
+        "type": "salvage"
+      },
+      "title": "Clear a tier-1 dungeon"
+    },
+    {
+      "desc": "Craft archer_bow_t1 in a workshop.",
+      "goal": {
+        "count": 1,
+        "key": "archer_bow_t1",
+        "type": "craft_item"
+      },
+      "id": "w3_craft_t1",
+      "reward": {
+        "loot": {
+          "clay": 20,
+          "wood": 30
+        },
+        "type": "resource"
+      },
+      "title": "Craft your first bow"
+    },
+    {
+      "desc": "Reach hero level 2.",
+      "goal": {
+        "level": 2,
+        "type": "hero_level"
+      },
+      "id": "w4_level_2",
+      "reward": {
+        "key": "cracked_gem_dust",
+        "qty": 2,
+        "type": "salvage"
+      },
+      "title": "Harden the hero"
+    },
+    {
+      "desc": "Resolve a tier-2 dungeon.",
+      "goal": {
+        "count": 1,
+        "tier": 2,
+        "type": "dungeon_resolve"
+      },
+      "id": "w5_clear_t2",
+      "reward": {
+        "key": "dungeon_key_t3",
+        "qty": 1,
+        "type": "key"
+      },
+      "title": "Push deeper"
+    },
+    {
+      "desc": "Resolve a tier-3 dungeon (requires key).",
+      "goal": {
+        "count": 1,
+        "tier": 3,
+        "type": "dungeon_resolve"
+      },
+      "id": "w6_clear_t3",
+      "reward": {
+        "key": "bp_farm_tools",
+        "qty": 1,
+        "type": "blueprint"
+      },
+      "title": "Unlock the depths"
+    },
+    {
+      "desc": "Claim 5 tiles.",
+      "goal": {
+        "count": 5,
+        "type": "claim_tiles"
+      },
+      "id": "w7_claim_5",
+      "reward": {
+        "loot": {
+          "food": 20,
+          "wood": 50
+        },
+        "type": "resource"
+      },
+      "title": "Expand territory"
+    },
+    {
+      "desc": "Train 20 militia.",
+      "goal": {
+        "count": 20,
+        "type": "train_unit",
+        "unit": "militia"
+      },
+      "id": "w8_train_20",
+      "reward": {
+        "loot": {
+          "clay": 60
+        },
+        "type": "resource"
+      },
+      "title": "Raise a militia"
+    },
+    {
+      "desc": "Win 1 battle.",
+      "goal": {
+        "count": 1,
+        "type": "battle_win"
+      },
+      "id": "w9_attack_win",
+      "reward": {
+        "key": "rusty_sword_shard",
+        "qty": 3,
+        "type": "salvage"
+      },
+      "title": "First raid"
+    },
+    {
+      "desc": "Reach top10 score at season end.",
+      "goal": {
+        "rank": 10,
+        "type": "leaderboard_rank_lte"
+      },
+      "id": "w10_top10",
+      "reward": {
+        "key": "season_victor_stub",
+        "qty": 1,
+        "type": "title"
+      },
+      "title": "Make the board"
+    }
+  ],
+  "schema": "season_questline_v1",
+  "season_id": "S1"
+}

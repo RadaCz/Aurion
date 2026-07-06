@@ -1,0 +1,101 @@
+version: "3.9"
+
+# ============================================================
+# Aurion — docker-compose stack
+#
+# Start:  docker-compose up -d
+# Logs:   docker-compose logs -f
+# Stop:   docker-compose down
+#
+# Volumes:
+#   ./data/game    — game world state (persisted)
+#   ./data/studio  — studio order state (persisted)
+#
+# Env:
+#   Copy .env.production → .env and fill in secrets.
+# ============================================================
+
+services:
+
+  # ---- Game API (/game/ /api/) — port 8098 ----
+  game:
+    build:
+      context: .
+      target: runtime
+    image: aurion:latest
+    command: game
+    restart: unless-stopped
+    ports:
+      - "${AURION_GAME_PORT:-8098}:8098"
+    volumes:
+      - ./data/game:/var/aurion/game
+    environment:
+      AURION_MODE: ${AURION_MODE:-prod}
+      AURION_GAME_DATA_DIR: /var/aurion/game
+      AURION_SESSION_SECRET: ${AURION_SESSION_SECRET}
+      AURION_ADMIN_TOKEN: ${AURION_ADMIN_TOKEN}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      AURION_AI_MODEL: ${AURION_AI_MODEL:-claude-haiku-4-5-20251001}
+      AURION_AUTH: ${AURION_AUTH:-}
+      AURION_STUDIO_INVITE_CODE: ${AURION_STUDIO_INVITE_CODE:-}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8098/api/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  # ---- Studio API (/studio/ /stripe/webhook) — port 8099 ----
+  studio:
+    build:
+      context: .
+      target: runtime
+    image: aurion:latest
+    command: studio
+    restart: unless-stopped
+    ports:
+      - "${AURION_STUDIO_PORT:-8099}:8099"
+    volumes:
+      - ./data/studio:/var/aurion/studio
+    environment:
+      AURION_STUDIO_DATA_DIR: /var/aurion/studio
+      AURION_STUDIO_INVITE_CODE: ${AURION_STUDIO_INVITE_CODE:-}
+      AURION_AUTH: ${AURION_AUTH:-}
+      # Stripe
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_PUBLISHABLE_KEY: ${STRIPE_PUBLISHABLE_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      # Crypto payments
+      CRYPTO_PAYMENT_NETWORK: ${CRYPTO_PAYMENT_NETWORK:-polygon}
+      CRYPTO_PAYMENT_ADDRESS: ${CRYPTO_PAYMENT_ADDRESS:-}
+      CRYPTO_PAYMENT_TOKEN: ${CRYPTO_PAYMENT_TOKEN:-USDC}
+      CRYPTO_PAYMENT_RPC_URL: ${CRYPTO_PAYMENT_RPC_URL:-}
+      CRYPTO_TOKEN_USD_RATE: ${CRYPTO_TOKEN_USD_RATE:-1.0}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8099/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  # ---- Nginx reverse proxy (optional — remove if using cloud LB) ----
+  nginx:
+    image: nginx:1.25-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/nginx.conf:/etc/nginx/conf.d/aurion.conf:ro
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+      - ./aurion_web:/var/www/aurion:ro
+    depends_on:
+      - game
+      - studio
+    profiles:
+      - production
+
+volumes:
+  # Named volumes are optional; bind mounts (./data/) are used above for clarity.
+  game_data:
+  studio_data:

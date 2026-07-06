@@ -1,0 +1,220 @@
+import os
+import sys
+from typing import Callable, Tuple
+
+import pytest
+
+# Ensure project root is importable for tests
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+if ROOT not in sys.path:
+    sys.path.insert(0, ROOT)
+
+# --- Test suite v2: filename-based lanes (legacy twin UI, longrun autoplayers, ops meta) ---
+
+LEGACY_BASENAME_PREFIXES = (
+    "test_web_ui_",
+    "test_ui_stage_shell",
+    "test_ui_scene_director",
+    "test_ui_scene_polish",
+    "test_ui_runtime_flow_v34",
+    "test_ui_runtime_flow_p1_repair",
+    "test_ui_runtime_console_p1",
+    "test_ui_twin_modules",
+    "test_ui_village_board",
+    "test_ui_village_build_menu",
+    "test_ui_village_scene_contract",
+    "test_ui_click_surface_contract",
+    "test_ui_no_inline_onclick",
+    "test_ui_onclick_handlers_global",
+    "test_ui_hud_daily_source",
+    "test_ui_js_node_check",
+    "test_ui_map_layout_contract",
+    "test_ui_default_map_surface",
+    "test_ui_double_load_guard",
+    "test_ui_browser_smoke_flow_contract",
+    "test_ui_browser_smoke_tool",
+    "test_ui_playwright_smoke_v1",
+    "test_ui_play_gate_api_evidence",
+    "test_real_web_click_path",
+    "test_tile_explain_village_panel",
+    "test_village_panel_build_respects_legacy",
+    "test_browser_console_p1_hardening",
+    "test_ui_first_session_contract_v1",
+)
+
+LONGRUN_BASENAME_FRAGMENTS = (
+    "autoplayer",
+    "60min",
+    "30min",
+    "15min_playtest",
+    "full_dev_green_run",
+    "deep_progression_autoplayer",
+    "content_arc_autoplayer",
+    "second_loop_autoplayer",
+    "first_session_autoplayer",
+)
+
+OPS_BASENAME_PREFIXES = (
+    "test_oracle_",
+    "test_scoreboard_",
+    "test_roadmap_seeder",
+    "test_roadmap_dependencies",
+    "test_pytest_status_evidence",
+)
+
+
+def _basename(item: pytest.Item) -> str:
+    return os.path.basename(str(item.fspath))
+
+
+def _is_legacy_item(item: pytest.Item) -> bool:
+    base = _basename(item)
+    return any(base.startswith(p) for p in LEGACY_BASENAME_PREFIXES)
+
+
+def _is_longrun_item(item: pytest.Item) -> bool:
+    if item.get_closest_marker("longrun") is not None:
+        return True
+    base = _basename(item)
+    return any(frag in base for frag in LONGRUN_BASENAME_FRAGMENTS)
+
+
+def _is_ops_item(item: pytest.Item) -> bool:
+    base = _basename(item)
+    return any(base.startswith(p) for p in OPS_BASENAME_PREFIXES)
+
+
+def pytest_addoption(parser: pytest.Parser) -> None:
+    """Add explicit switches for expensive test lanes.
+
+    Default `pytest` deselects legacy twin UI, longrun autoplayers, and ops meta tests.
+    """
+
+    parser.addoption(
+        "--run-longrun",
+        action="store_true",
+        default=False,
+        help="Run longrun/autoplayer tests (skipped by default).",
+    )
+    parser.addoption(
+        "--skip-slow-io",
+        action="store_true",
+        default=False,
+        help="Skip tests marked as 'slow_io'.",
+    )
+    parser.addoption(
+        "--run-ui",
+        action="store_true",
+        default=False,
+        help="Run UI/browser tests (Playwright); skipped by default.",
+    )
+    parser.addoption(
+        "--run-legacy",
+        action="store_true",
+        default=False,
+        help="Run legacy web_ui / ui_v26+ twin tests (skipped by default).",
+    )
+    parser.addoption(
+        "--run-ops",
+        action="store_true",
+        default=False,
+        help="Run oracle/scoreboard/roadmap meta tests (skipped by default).",
+    )
+
+
+def _is_ui_browser_item(item: pytest.Item) -> bool:
+    if item.get_closest_marker("ui") is not None:
+        return True
+    base = _basename(item)
+    return "browser" in base and base.startswith("test_")
+
+
+def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
+    """Enforce test-lane defaults: deselect expensive lanes (no skip spam in summary)."""
+
+    run_longrun = bool(config.getoption("--run-longrun"))
+    skip_slow_io = bool(config.getoption("--skip-slow-io"))
+    run_ui = bool(config.getoption("--run-ui"))
+    run_legacy = bool(config.getoption("--run-legacy"))
+    run_ops = bool(config.getoption("--run-ops"))
+
+    kept: list[pytest.Item] = []
+    for item in items:
+        if not run_longrun and _is_longrun_item(item):
+            continue
+        if not run_legacy and _is_legacy_item(item):
+            continue
+        if not run_ops and _is_ops_item(item):
+            continue
+        if not run_ui and _is_ui_browser_item(item):
+            continue
+        kept.append(item)
+    items[:] = kept
+
+    if skip_slow_io:
+        skip = pytest.mark.skip(reason="slow_io tests skipped via --skip-slow-io")
+        for item in items:
+            if item.get_closest_marker("slow_io") is not None:
+                item.add_marker(skip)
+
+
+@pytest.fixture(scope="session")
+def http_host() -> str:
+    """Canonical host used by HTTP tests."""
+    return "127.0.0.1"
+
+
+@pytest.fixture(scope="session")
+def start_game_api_server(http_host: str) -> Callable[[str], Tuple[object, int]]:
+    """Factory that starts the game API test server for a given workdir.
+
+    Returns a callable: start(workdir) -> (httpd, port)
+
+    Callers MUST call httpd.shutdown() in a finally block.
+    """
+    from clients.game_api.service import _start_test_server
+
+    def _start(workdir: str) -> Tuple[object, int]:
+        httpd, port = _start_test_server(str(workdir), web_root=None, host=http_host)
+        return httpd, port
+
+    return _start
+
+@pytest.fixture(autouse=True)
+def _legacy_build_compat_enabled_for_tests(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Many legacy tests still submit VILLAGE_BUILD_START. Runtime default is disabled; tests enable compat explicitly.
+    monkeypatch.setenv("AURION_ALLOW_LEGACY_BUILD", "1")
+
+
+@pytest.fixture(autouse=True)
+def _disable_rate_limit_in_tests(monkeypatch: pytest.MonkeyPatch) -> None:
+    # HTTP integration tests fire many quick/* calls per tick; production limiter is 5/sec.
+    monkeypatch.setenv("AURION_DISABLE_RATE_LIMIT", "1")
+
+
+
+@pytest.fixture(autouse=True)
+def _subprocess_run_default_timeout_guard(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Fail closed on hanging subprocess tests.
+
+    Tests may still pass an explicit timeout. When they do not, this guard applies
+    a bounded default so smoke/browser/tool tests cannot hang the lane forever.
+    This is test-only OPS policy; it does not affect game truth or runtime code.
+    """
+    import subprocess as _subprocess
+
+    real_run = _subprocess.run
+    default_timeout_raw = os.environ.get("AURION_TEST_SUBPROCESS_TIMEOUT_SEC", "120")
+    try:
+        default_timeout = float(default_timeout_raw)
+    except ValueError:
+        default_timeout = 120.0
+
+    def _run_with_default_timeout(*args, **kwargs):
+        kwargs.setdefault("timeout", default_timeout)
+        return real_run(*args, **kwargs)
+
+    monkeypatch.setattr(_subprocess, "run", _run_with_default_timeout)
+
+def pytest_configure(config: pytest.Config) -> None:
+    config.addinivalue_line("markers", "ui: UI/browser tests (Playwright), skipped unless --run-ui")

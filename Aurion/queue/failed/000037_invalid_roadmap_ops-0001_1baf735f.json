@@ -1,0 +1,30 @@
+{
+  "bucket": "ops",
+  "depends_on": [],
+  "evidence_hint": "Studio log file exists",
+  "forbidden": [
+    "aurion_core/"
+  ],
+  "goal": "OPS: Stack supervisor spousti Studio subprocess (python -m studio.http_api_cli) a zapisuje pid lock + health",
+  "id": "ops-0001",
+  "priority": 5,
+  "required_tests": [
+    "core_smoke"
+  ],
+  "retries_max": 3,
+  "risk_level": "MED",
+  "scope": [
+    "aurion/tools/",
+    "studio/"
+  ],
+  "smoke": false,
+  "success_criteria": [
+    "test_suite_pass",
+    "artifact_written:.aurion/logs/studio.log"
+  ],
+  "tags": [
+    "ops",
+    "supervisor",
+    "roadmap"
+  ]
+}

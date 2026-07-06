@@ -1,0 +1,1 @@
+{"checks":[{"detail":"st=200 player=guest_00001","name":"game_player_survives_restart","ok":true},{"detail":"st=200 order=anon_static_docs_e2ed31f83e9c listed=True","name":"studio_order_survives_restart","ok":true}],"failed_checks":[],"ok":true,"schema":"online_restart_persistence_v1","verdict":"ONLINE_RESTART_PERSISTENCE_PASS"}

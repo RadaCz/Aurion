@@ -1,0 +1,1 @@
+v529: UI placeholder-mode hardening (disable CTAs + offline panel/toast)

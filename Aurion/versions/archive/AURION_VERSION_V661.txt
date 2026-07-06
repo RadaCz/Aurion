@@ -1,0 +1,29 @@
+AURION V661 (version marker) — Weak First Camp: COMBAT LOOP CLOSES (deliberate golden regen)
+
+TRUTH / WORLD-INIT CHANGED ON PURPOSE. game/golden/baseline_v4.json REGENERATED via
+  python -m tools.game_golden_baseline --write
+(the deliberate, reviewed golden action). service.py unchanged (freeze + size unaffected).
+
+The change (game/mvp/tick_runner.py, the npc_village_0 seed):
+  - Before: militia 25, archer 10, scout 5  -> effective defense ~50 (militia + 2*archer + scout).
+            An early army (5-8 militia) could not beat it, so a successful first RAID was never
+            reachable in the first hour -> the player loop stalled at scout (re-scouting a too-strong camp).
+  - After:  militia 4, archer 0, scout 0    -> effective defense 4. A ~5-militia army wins, so the
+            loop CLOSES on combat: build -> train -> scout -> RAID.
+  - The NPC TIER (for the qB2_win_npc_tier1 quest) is derived from owner_id (npc_0) via
+    npc_tier_from_owner, NOT from troop count, so the tier-1 quest stays valid and is now WINNABLE.
+
+Verification:
+  - golden baseline regenerated; tests/test_game_golden_baseline passes against baseline_v4.json.
+  - 60min autoplayer: time_to_first_raid = 16 (was None), raid_count = 42 (was 0), idle_steps = 0.
+  - balance probe: FIRST_HOUR_BALANCE_PASS, now incl. max_ticks_to_first_raid (16 <= 28); reports
+    "starter camp is beatable early". game/content/balance_first_hour_v1.json updated (gap RESOLVED,
+    requires_golden_regen:false, starter_npc_effective_defense:4).
+  - 415-test NPC/battle/quest/scout/target_deck/dungeon/player_belief regression = 0 failures.
+  - The autoplayer verdict + its CI guard (test_player_60min_autoplayer_v1) now REQUIRE a first raid,
+    so a future balance regression that re-breaks the combat loop fails the gate.
+
+This closes the last gameplay gap in the first-hour single-player loop. Remaining (owner-blocked):
+public HTTPS deploy + Stripe sandbox + Telegram route -> run
+  python -m tools.release_candidate_gate_v1 --release-candidate --base https://<domain>
+once infra exists.

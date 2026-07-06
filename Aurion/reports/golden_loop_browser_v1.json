@@ -1,0 +1,73 @@
+{
+  "failed_steps": [],
+  "ok": true,
+  "runtime_errors": {
+    "bad_assets": [],
+    "console_errors": [],
+    "page_errors": []
+  },
+  "schema": "golden_loop_browser_v1",
+  "steps": [
+    {
+      "detail": "GET http://127.0.0.1:59056/play.html",
+      "name": "play_html_loads",
+      "ok": true
+    },
+    {
+      "detail": "resource HUD or village board visible",
+      "name": "village_ready",
+      "ok": true
+    },
+    {
+      "detail": "clicked=True",
+      "name": "attention_primary_cta",
+      "ok": true
+    },
+    {
+      "detail": "primary CTA already exercised",
+      "name": "village_build_or_train",
+      "ok": true
+    },
+    {
+      "detail": "locked_pre_barracks",
+      "name": "army_squad_panel",
+      "ok": true
+    },
+    {
+      "detail": "tiles=389",
+      "name": "map_loaded",
+      "ok": true
+    },
+    {
+      "detail": "click=recommended side_ok=True",
+      "name": "map_tile_sidepanel",
+      "ok": true
+    },
+    {
+      "detail": "EN=Village/Army switcher=False",
+      "name": "locale_en_only",
+      "ok": true
+    },
+    {
+      "detail": "hits=[]",
+      "name": "dom_no_czech",
+      "ok": true
+    },
+    {
+      "detail": "0 console error(s)",
+      "name": "no_console_errors",
+      "ok": true
+    },
+    {
+      "detail": "0 page error(s)",
+      "name": "no_page_errors",
+      "ok": true
+    },
+    {
+      "detail": "0 bad asset(s)",
+      "name": "assets_200",
+      "ok": true
+    }
+  ],
+  "verdict": "GOLDEN_LOOP_BROWSER_PASS"
+}

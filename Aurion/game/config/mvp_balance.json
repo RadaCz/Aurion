@@ -1,0 +1,10 @@
+{
+  "resource_rate_per_tick": 4,
+  "resource_cap": 1500,
+  "loot_percent": 0.12,
+  "max_loot_percent": 0.40,
+  "travel_time_ticks": 3,
+  "morale_damage_multiplier": 0.90,
+  "newbie_shield_ticks": 0,
+  "attack_cooldown_ticks": 2
+}

@@ -1,0 +1,26 @@
+{
+  "schema": "game_export_endpoint_contract_v4",
+  "schema_version": 1,
+  "allowed_stages": [
+    "MVP_READY"
+  ],
+  "required_fields": [
+    "schema",
+    "schema_version",
+    "stage",
+    "bundle_sha256",
+    "world_snapshot_sha256",
+    "artifact_index_sha256",
+    "battle_replays_sha256",
+    "economy_ledger_sha256",
+    "map_tiles_sha256"
+  ],
+  "stable_fields": [
+    "bundle_sha256",
+    "world_snapshot_sha256",
+    "artifact_index_sha256",
+    "battle_replays_sha256",
+    "economy_ledger_sha256",
+    "map_tiles_sha256"
+  ]
+}

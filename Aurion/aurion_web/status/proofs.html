@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aurion — Proof Hub</title>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    .proof-row { display:flex; align-items:center; gap:12px; margin:8px 0; padding:10px 12px; border:1px solid rgba(255,255,255,.08); border-radius:10px; background:rgba(18,24,32,.45); }
+    .proof-status { font-size:22px; flex-shrink:0; }
+    .proof-label { font-weight:600; font-size:14px; }
+    .proof-meta { font-size:12px; opacity:.7; margin-top:2px; }
+    .proof-sha { font-family:monospace; font-size:11px; opacity:.55; }
+    .status-ok { color:#4ade80; }
+    .status-err { color:#f87171; }
+    .status-wait { color:#facc15; }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section class="card">
+      <h1>Proof Hub</h1>
+      <p class="muted">Deterministické důkazy: každá věc, která se stala, má SHA256 stopu.</p>
+      <div id="proofList"><div class="muted">Načítám důkazy…</div></div>
+    </section>
+
+    <section class="card">
+      <h2>Jak ověřit</h2>
+      <ol>
+        <li>Zkopíruj <code>bundle_sha256</code> z Game Export.</li>
+        <li>Stáhni bundle: <code>GET /api/game/export?stage=MVP_READY</code> → <code>bundle_path</code>.</li>
+        <li>Spusť: <code>sha256sum exports/game_mvp_v1.zip</code> — musí sedět.</li>
+        <li>Pro Studio: <code>python -m studio.bundle_verify_cli &lt;bundle.zip&gt;</code></li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Rychlé cesty</h2>
+      <div class="actions">
+        <a class="btn" href="/">← Portal</a>
+        <a class="btn btnGhost" href="/game" target="_blank">Game UI</a>
+        <a class="btn btnGhost" href="/studio" target="_blank">Studio</a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const _DEV = (location.hostname === '127.0.0.1' || location.hostname === 'localhost'); // LOCAL_DEV_ONLY (dev-host discriminator)
+    const GAME_BASE = _DEV ? 'http://127.0.0.1:8098' /* LOCAL_DEV_ONLY */ : location.origin;
+    const STUDIO_BASE = _DEV ? 'http://127.0.0.1:8080' /* LOCAL_DEV_ONLY */ : (location.origin + '/studio');
+
+    async function fetchJson(url) {
+      try {
+        const r = await fetch(url, { headers: { Accept: 'application/json' } });
+        if (!r.ok) return { _status: r.status, error: 'http_' + r.status };
+        return await r.json();
+      } catch (e) { return { error: 'unreachable' }; }
+    }
+
+    function row(icon, cls, label, meta, sha) {
+      return `<div class="proof-row">
+        <div class="proof-status ${cls}">${icon}</div>
+        <div>
+          <div class="proof-label">${label}</div>
+          <div class="proof-meta">${meta}</div>
+          ${sha ? `<div class="proof-sha">sha256: ${sha}</div>` : ''}
+        </div>
+      </div>`;
+    }
+
+    async function render() {
+      const list = document.getElementById('proofList');
+      const rows = [];
+
+      // Game export proof
+      const exp = await fetchJson(GAME_BASE + '/api/game/export?stage=MVP_READY');
+      if (exp && exp.schema === 'game_export_response_v1') {
+        rows.push(row('✓', 'status-ok', 'Game Export — ' + (exp.stage || 'MVP_READY'),
+          'bundle: ' + (exp.bundle_path || '?'),
+          (exp.bundle_sha256 || '').substring(0, 64)));
+      } else {
+        const err = (exp && (exp.error || exp.reason)) ? String(exp.error || exp.reason) : 'not ready';
+        rows.push(row('⚠', 'status-err', 'Game Export — not ready', err, ''));
+      }
+
+      // Game health
+      const gh = await fetchJson(GAME_BASE + '/api/health');
+      if (gh && (gh.status === 'ok' || gh.ok === true)) {
+        rows.push(row('✓', 'status-ok', 'Game API', GAME_BASE + '/api/health → ok', ''));
+      } else {
+        rows.push(row('✗', 'status-err', 'Game API', 'not reachable', ''));
+      }
+
+      // Studio health
+      const sh = await fetchJson(STUDIO_BASE + '/health');
+      if (sh && (sh.status === 'ok' || sh.ok === true)) {
+        rows.push(row('✓', 'status-ok', 'Studio API', STUDIO_BASE + '/health → ok', ''));
+      } else {
+        rows.push(row('✗', 'status-err', 'Studio API', 'not reachable (run START_AAA_PORTAL)', ''));
+      }
+
+      list.innerHTML = rows.join('');
+    }
+
+    render();
+  </script>
+</body>
+</html>

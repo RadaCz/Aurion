@@ -1,0 +1,22 @@
+{
+  "constraints": {
+    "bootstrap_ok_file": "ok.json",
+    "no_nondeterminism": true
+  },
+  "goal": "BOOTSTRAP_WORK_ITEM_001: make aurion_core create ok.json in workdir",
+  "priority": 0,
+  "retries_max": 5,
+  "risk_level": "LOW",
+  "scope": [
+    "aurion_core/"
+  ],
+  "smoke": true,
+  "success_criteria": [
+    "file_exists:ok.json"
+  ],
+  "tags": [
+    "core",
+    "bootstrap",
+    "sample"
+  ]
+}

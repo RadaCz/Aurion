@@ -1,0 +1,4 @@
+{"execute_tick": 0, "id": "event_ea6a066aaec8", "payload": {"nickname": "P1", "player_id": "p1"}, "schema": "event_v0", "type": "PLAYER_REGISTERED"}
+{"execute_tick": 0, "id": "event_5fa632bd025e", "payload": {"player_id": "p1", "tile_resources": {"clay": 2, "food": 4, "iron": 4, "wood": 6}, "village_id": "v_001", "village_name": "V1", "x": 0, "y": 0}, "schema": "event_v0", "type": "VILLAGE_SPAWNED"}
+{"execute_tick": 0, "id": "event_eba0133141a8", "payload": {"tick": 0}, "schema": "event_v0", "type": "RESOURCE_TICK"}
+{"execute_tick": 0, "id": "event_e53ba77947ae", "payload": {"code": "ECONOMY_GOVERNOR_ERROR"}, "schema": "event_v0", "type": "OPS_ERROR"}

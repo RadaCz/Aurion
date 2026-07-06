@@ -1,0 +1,20 @@
+AURION BUILD NOTE — v191
+
+Theme: replay ergonomics + belief-layer hardening (balanced).
+
+What changed (high level):
+- Game Web UI: Proof strip now exposes replay readiness state and a calm hotkey bridge.
+- New UI module: ui_hotkeys.js (press R opens the latest replay-ready report; ignores typing fields).
+- Proof strip stores replay-ready hint (report_id + replay_ref) into localStorage.
+- Belief tests: lock replay badge anchors, storage key, and hotkeys module inclusion.
+
+Files:
+- clients/game_api/web_ui/index.html
+- clients/game_api/web_ui/ui/modules/ui_proof_strip.js
+- clients/game_api/web_ui/ui/modules/ui_hotkeys.js (new)
+- tests/test_game_proof_strip_belief.py
+- tests/test_game_hotkeys_belief.py (new)
+- AURION_STATUS.md
+
+Determinism:
+- UI-only. No core/tick/ledger changes. No wall-clock usage.

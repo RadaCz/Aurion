@@ -1,0 +1,317 @@
+{
+  "recipes": {
+    "bp/unit_archer_t1": {
+      "blueprint_id": "bp/unit_archer_t1",
+      "inputs": {
+        "food": 30,
+        "iron": 30,
+        "wood": 60
+      },
+      "output": {
+        "item_id": "unitgear/archer_t1",
+        "quantity": 1
+      }
+    },
+    "bp/unit_archer_t2": {
+      "blueprint_id": "bp/unit_archer_t2",
+      "inputs": {
+        "food": 60,
+        "iron": 60,
+        "wood": 100
+      },
+      "output": {
+        "item_id": "unitgear/archer_t2",
+        "quantity": 1
+      }
+    },
+    "bp/unit_archer_t3": {
+      "blueprint_id": "bp/unit_archer_t3",
+      "inputs": {
+        "food": 100,
+        "iron": 100,
+        "wood": 160
+      },
+      "output": {
+        "item_id": "unitgear/archer_t3",
+        "quantity": 1
+      }
+    },
+    "bp/unit_catapult_t1": {
+      "blueprint_id": "bp/unit_catapult_t1",
+      "inputs": {
+        "food": 30,
+        "iron": 80,
+        "stone": 50,
+        "wood": 100
+      },
+      "output": {
+        "item_id": "unitgear/catapult_t1",
+        "quantity": 1
+      },
+      "requires_building": {
+        "workshop": 1
+      }
+    },
+    "bp/unit_catapult_t2": {
+      "blueprint_id": "bp/unit_catapult_t2",
+      "inputs": {
+        "food": 50,
+        "iron": 130,
+        "stone": 80,
+        "wood": 160
+      },
+      "output": {
+        "item_id": "unitgear/catapult_t2",
+        "quantity": 1
+      },
+      "requires_building": {
+        "workshop": 2
+      }
+    },
+    "bp/unit_catapult_t3": {
+      "blueprint_id": "bp/unit_catapult_t3",
+      "inputs": {
+        "food": 80,
+        "iron": 210,
+        "stone": 130,
+        "wood": 250
+      },
+      "output": {
+        "item_id": "unitgear/catapult_t3",
+        "quantity": 1
+      },
+      "requires_building": {
+        "workshop": 3
+      }
+    },
+    "bp/unit_heavy_cav_t1": {
+      "blueprint_id": "bp/unit_heavy_cav_t1",
+      "inputs": {
+        "food": 70,
+        "iron": 90,
+        "wood": 50
+      },
+      "output": {
+        "item_id": "unitgear/heavy_cav_t1",
+        "quantity": 1
+      }
+    },
+    "bp/unit_heavy_cav_t2": {
+      "blueprint_id": "bp/unit_heavy_cav_t2",
+      "inputs": {
+        "food": 120,
+        "iron": 150,
+        "wood": 80
+      },
+      "output": {
+        "item_id": "unitgear/heavy_cav_t2",
+        "quantity": 1
+      }
+    },
+    "bp/unit_heavy_cav_t3": {
+      "blueprint_id": "bp/unit_heavy_cav_t3",
+      "inputs": {
+        "food": 200,
+        "iron": 240,
+        "wood": 130
+      },
+      "output": {
+        "item_id": "unitgear/heavy_cav_t3",
+        "quantity": 1
+      }
+    },
+    "bp/unit_light_cav_t1": {
+      "blueprint_id": "bp/unit_light_cav_t1",
+      "inputs": {
+        "food": 60,
+        "iron": 70,
+        "wood": 40
+      },
+      "output": {
+        "item_id": "unitgear/light_cav_t1",
+        "quantity": 1
+      }
+    },
+    "bp/unit_light_cav_t2": {
+      "blueprint_id": "bp/unit_light_cav_t2",
+      "inputs": {
+        "food": 100,
+        "iron": 120,
+        "wood": 70
+      },
+      "output": {
+        "item_id": "unitgear/light_cav_t2",
+        "quantity": 1
+      }
+    },
+    "bp/unit_light_cav_t3": {
+      "blueprint_id": "bp/unit_light_cav_t3",
+      "inputs": {
+        "food": 160,
+        "iron": 200,
+        "wood": 110
+      },
+      "output": {
+        "item_id": "unitgear/light_cav_t3",
+        "quantity": 1
+      }
+    },
+    "bp/unit_ram_t1": {
+      "blueprint_id": "bp/unit_ram_t1",
+      "inputs": {
+        "food": 40,
+        "iron": 100,
+        "stone": 30,
+        "wood": 120
+      },
+      "output": {
+        "item_id": "unitgear/ram_t1",
+        "quantity": 1
+      },
+      "requires_building": {
+        "workshop": 1
+      }
+    },
+    "bp/unit_ram_t2": {
+      "blueprint_id": "bp/unit_ram_t2",
+      "inputs": {
+        "food": 60,
+        "iron": 160,
+        "stone": 50,
+        "wood": 180
+      },
+      "output": {
+        "item_id": "unitgear/ram_t2",
+        "quantity": 1
+      },
+      "requires_building": {
+        "workshop": 2
+      }
+    },
+    "bp/unit_ram_t3": {
+      "blueprint_id": "bp/unit_ram_t3",
+      "inputs": {
+        "food": 100,
+        "iron": 260,
+        "stone": 80,
+        "wood": 280
+      },
+      "output": {
+        "item_id": "unitgear/ram_t3",
+        "quantity": 1
+      },
+      "requires_building": {
+        "workshop": 3
+      }
+    },
+    "bp/unit_skirmisher_t1": {
+      "blueprint_id": "bp/unit_skirmisher_t1",
+      "inputs": {
+        "food": 35,
+        "iron": 25,
+        "wood": 50
+      },
+      "output": {
+        "item_id": "unitgear/skirmisher_t1",
+        "quantity": 1
+      }
+    },
+    "bp/unit_skirmisher_t2": {
+      "blueprint_id": "bp/unit_skirmisher_t2",
+      "inputs": {
+        "food": 70,
+        "iron": 50,
+        "wood": 90
+      },
+      "output": {
+        "item_id": "unitgear/skirmisher_t2",
+        "quantity": 1
+      }
+    },
+    "bp/unit_skirmisher_t3": {
+      "blueprint_id": "bp/unit_skirmisher_t3",
+      "inputs": {
+        "food": 110,
+        "iron": 80,
+        "wood": 140
+      },
+      "output": {
+        "item_id": "unitgear/skirmisher_t3",
+        "quantity": 1
+      }
+    },
+    "bp/unit_spear_t1": {
+      "blueprint_id": "bp/unit_spear_t1",
+      "inputs": {
+        "food": 20,
+        "iron": 50,
+        "wood": 30
+      },
+      "output": {
+        "item_id": "unitgear/spear_t1",
+        "quantity": 1
+      }
+    },
+    "bp/unit_spear_t2": {
+      "blueprint_id": "bp/unit_spear_t2",
+      "inputs": {
+        "food": 40,
+        "iron": 80,
+        "wood": 50
+      },
+      "output": {
+        "item_id": "unitgear/spear_t2",
+        "quantity": 1
+      }
+    },
+    "bp/unit_spear_t3": {
+      "blueprint_id": "bp/unit_spear_t3",
+      "inputs": {
+        "food": 70,
+        "iron": 130,
+        "wood": 80
+      },
+      "output": {
+        "item_id": "unitgear/spear_t3",
+        "quantity": 1
+      }
+    },
+    "bp/unit_sword_t1": {
+      "blueprint_id": "bp/unit_sword_t1",
+      "inputs": {
+        "food": 25,
+        "iron": 60,
+        "wood": 25
+      },
+      "output": {
+        "item_id": "unitgear/sword_t1",
+        "quantity": 1
+      }
+    },
+    "bp/unit_sword_t2": {
+      "blueprint_id": "bp/unit_sword_t2",
+      "inputs": {
+        "food": 50,
+        "iron": 100,
+        "wood": 45
+      },
+      "output": {
+        "item_id": "unitgear/sword_t2",
+        "quantity": 1
+      }
+    },
+    "bp/unit_sword_t3": {
+      "blueprint_id": "bp/unit_sword_t3",
+      "inputs": {
+        "food": 90,
+        "iron": 160,
+        "wood": 70
+      },
+      "output": {
+        "item_id": "unitgear/sword_t3",
+        "quantity": 1
+      }
+    }
+  },
+  "schema": "unitgear_recipes_v1"
+}

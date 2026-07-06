@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Aurion Studio — My Orders</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root{
+      --bg:#0a0e1a;
+      --bg-dark:#050810;
+      --card:rgba(20,28,42,.95);
+      --border:rgba(255,255,255,.12);
+      --border2:rgba(255,255,255,.20);
+      --text:#f0f4f8;
+      --muted:#8b9dc3;
+      --accent:#4ade80;
+      --accent2:#60a5fa;
+      --danger:#f87171;
+      --shadow:0 8px 32px rgba(0,0,0,.5), 0 2px 8px rgba(0,0,0,.3);
+    }
+    *{ box-sizing:border-box; }
+    body{
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      margin: 0; padding: 22px; max-width: 1180px;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse 1200px 700px at 20% -5%, rgba(96,165,250,.16), transparent 50%),
+        radial-gradient(ellipse 1200px 700px at 80% 10%, rgba(74,222,128,.12), transparent 50%),
+        linear-gradient(180deg, var(--bg) 0%, var(--bg-dark) 100%);
+      background-attachment: fixed;
+      min-height: 100vh;
+    }
+    h1{ margin:0 0 10px; letter-spacing:-.02em; }
+    .sub{ color: var(--muted); margin: 0 0 14px; }
+    .topbar{ display:flex; justify-content:space-between; gap:12px; align-items:flex-start; flex-wrap:wrap; }
+    .card{
+      border:1px solid var(--border); border-radius:16px;
+      background: linear-gradient(180deg, rgba(255,255,255,.08) 0%, rgba(255,255,255,.02) 100%), var(--card);
+      box-shadow: var(--shadow);
+      padding: 14px 16px; margin: 12px 0;
+    }
+    .row{ display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
+    label{ display:block; font-size:12px; color: var(--muted); margin-bottom:6px; }
+    input, button{
+      font: inherit; padding: 10px 12px; border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(10,14,26,.55); color: var(--text);
+    }
+    button{ cursor:pointer; font-weight:700; letter-spacing:.08em; text-transform:uppercase; font-size:12px; }
+    button:hover{ border-color: var(--border2); }
+    .btn{ display:inline-flex; align-items:center; justify-content:center; gap:8px; }
+    .btn.primary{ border-color: rgba(74,222,128,.55); background: rgba(74,222,128,.16); }
+    .btn.primary:hover{ background: rgba(74,222,128,.22); }
+    .btn.ghost{ background: rgba(0,0,0,.2); }
+    .btn.link{ border-color: transparent; background: transparent; color: var(--accent2); text-transform:none; letter-spacing:0; font-weight:650; padding: 6px 0; }
+    .muted{ color: var(--muted); }
+    pre{ background: rgba(0,0,0,.25); padding: 10px; border-radius: 12px; overflow:auto; border: 1px solid var(--border); }
+    .list{ display:grid; grid-template-columns: 1fr; gap:10px; }
+    .item{ border: 1px solid var(--border); border-radius: 14px; padding: 12px; background: rgba(0,0,0,.12); }
+    .itemTop{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+    .pill{ display:inline-flex; align-items:center; gap:8px; padding: 6px 10px; border-radius: 999px; border:1px solid var(--border); background: rgba(0,0,0,.18); font-size:12px; }
+    .pill.ok{ border-color: rgba(74,222,128,.5); }
+    .pill.bad{ border-color: rgba(248,113,113,.5); }
+    .pill.warn{ border-color: rgba(251,191,36,.55); }
+    a{ color: inherit; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div>
+      <h1>Aurion Studio — My Orders</h1>
+      <div class="sub">Local browser memory of your order ids + receipt trust summary.</div>
+    </div>
+    <div style="display:flex; flex-direction:column; align-items:flex-end; gap:6px;">
+      <a class="btn link" href="/ui/product.html">One‑Product</a>
+      <a class="btn link" href="/ui/customer.html">Customer Intake</a>
+      <a class="btn link" href="/ui/index.html">Admin</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <div style="flex:1; min-width: 280px;">
+        <label>Filter</label>
+        <input id="filter" placeholder="order_id contains…" />
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end;">
+        <button id="btn_refresh" class="btn primary" type="button">Refresh</button>
+        <button id="btn_clear" class="btn ghost" type="button">Clear local list</button>
+      </div>
+    </div>
+    <div class="muted" id="hint" style="margin-top:10px;"></div>
+  </div>
+
+  <div class="card">
+    <div class="muted">Orders</div>
+    <div id="list" class="list" style="margin-top:10px;"></div>
+    <div id="empty" class="muted" style="margin-top:10px; display:none;">No orders stored in this browser yet.</div>
+  </div>
+
+  <div class="card">
+    <div class="muted">Debug</div>
+    <pre id="dbg">(nothing yet)</pre>
+  </div>
+
+  <script>
+    const STUDIO_BASE = (String(location.port || '') === '8080') ? '' : '/studio';
+    const STUDIO_ORIGIN = location.origin + STUDIO_BASE;
+    // Build Studio URLs so absolute paths keep the /studio prefix behind the public proxy.
+    function studioURL(p){ p = String(p == null ? '' : p); if (/^https?:\/\//i.test(p)) return p; if (p.charAt(0) === '/') return location.origin + STUDIO_BASE + p; return new URL(p, location.origin + STUDIO_BASE + '/').toString(); }
+    const ORDER_IDS_KEY = "aurion.studio.order_ids.v1";
+    const $ = (id) => document.getElementById(id);
+
+    function outDbg(obj){
+      $("dbg").textContent = (typeof obj === "string") ? obj : JSON.stringify(obj, null, 2);
+    }
+
+    function _loadOrderIds(){
+      try{
+        const raw = localStorage.getItem(ORDER_IDS_KEY);
+        if (!raw) return [];
+        const arr = JSON.parse(raw);
+        if (!Array.isArray(arr)) return [];
+        return arr.map((x) => String(x || "")).filter((x) => x.length > 0);
+      } catch (_e){
+        return [];
+      }
+    }
+
+    function _saveOrderIds(ids){
+      try{
+        const uniq = Array.from(new Set(ids.map((x) => String(x || "")).filter((x) => x.length > 0)));
+        uniq.sort();
+        localStorage.setItem(ORDER_IDS_KEY, JSON.stringify(uniq));
+      } catch (_e){}
+    }
+
+    function clearIds(){
+      _saveOrderIds([]);
+    }
+
+    function receiptLinkFor(orderId){
+      const oid = String(orderId || "").trim();
+      if (!oid) return "";
+      const u = new URL(studioURL("/ui/receipt.html"));
+      u.searchParams.set("order_id", oid);
+      return u.toString();
+    }
+
+    async function apiGet(path){
+      const full = studioURL(path);
+      return await fetch(full, { method: "GET" });
+    }
+
+    function stageFromOrder(obj){
+      try{
+        if (obj && typeof obj === 'object') {
+          const d = obj.derived && typeof obj.derived === 'object' ? obj.derived : null;
+          const s1 = d ? String(d.stage || '') : '';
+          if (s1) return s1;
+          const o = obj.order && typeof obj.order === 'object' ? obj.order : null;
+          const s2 = o ? String(o.stage || o.status || '') : '';
+          if (s2) return s2;
+          const s3 = String(obj.stage || obj.status || '');
+          if (s3) return s3;
+        }
+      } catch (_e){}
+      return '—';
+    }
+
+    function trustSummary(obj){
+      const derived = (obj && obj.derived && typeof obj.derived === 'object') ? obj.derived : {};
+      const sha = String((derived && derived.manifest_sha256) ? derived.manifest_sha256 : '');
+      return {
+        sha256: sha,
+        stage: String((derived && derived.stage) ? derived.stage : ''),
+        has_demo: Boolean(derived && derived.has_demo),
+        has_full: Boolean(derived && derived.has_full),
+      };
+    }
+
+    function fullGateSummary(obj){
+      const derived = (obj && obj.derived && typeof obj.derived === 'object') ? obj.derived : {};
+      const chk = (derived && derived.entitlement_full_check && typeof derived.entitlement_full_check === 'object') ? derived.entitlement_full_check : null;
+      const pay = (derived && derived.payment_marker && typeof derived.payment_marker === 'object') ? derived.payment_marker : null;
+      const code = chk ? String(chk.code || '') : '';
+      const reason = chk ? String(chk.reason || '') : '';
+      const paid = chk ? Boolean(chk.paid) : false;
+      const entOk = chk ? Boolean(chk.entitled) : false;
+      const markerPresent = pay ? Boolean(pay.present) : false;
+      const markerStatus = pay ? String(pay.status || '') : '';
+      return { code, reason, paid, entOk, markerPresent, markerStatus };
+    }
+
+    function pillKindFromStage(stage){
+      const s = String(stage || "");
+      if (s.indexOf("FULL_READY") >= 0) return "ok";
+      if (s.indexOf("DEMO_READY") >= 0) return "warn";
+      if (s.indexOf("FAIL") >= 0) return "bad";
+      return "warn";
+    }
+
+    function renderItem(container, orderId, order){
+      const stage = stageFromOrder(order);
+      const trust = trustSummary(order);
+      const gate = fullGateSummary(order);
+      const item = document.createElement("div");
+      item.className = "item";
+
+      const top = document.createElement("div");
+      top.className = "itemTop";
+
+      const left = document.createElement("div");
+      left.style.display = "flex";
+      left.style.gap = "10px";
+      left.style.flexWrap = "wrap";
+      left.style.alignItems = "center";
+
+      const oid = document.createElement("span");
+      oid.style.fontWeight = "800";
+      oid.textContent = orderId;
+
+      const st = document.createElement("span");
+      st.className = "pill " + pillKindFromStage(stage);
+      st.textContent = stage;
+
+      left.appendChild(oid);
+      left.appendChild(st);
+
+      const right = document.createElement("div");
+      right.style.display = "flex";
+      right.style.gap = "10px";
+      right.style.flexWrap = "wrap";
+
+      const a = document.createElement("a");
+      a.href = receiptLinkFor(orderId);
+      a.textContent = "Receipt link";
+      a.style.color = "var(--accent2)";
+      a.style.fontWeight = "700";
+
+      const b = document.createElement("button");
+      b.className = "btn ghost";
+      b.type = "button";
+      b.textContent = "Copy link";
+      b.addEventListener("click", () => {
+        const link = receiptLinkFor(orderId);
+        if (!link) return;
+        navigator.clipboard.writeText(link).catch(() => {});
+      });
+
+      right.appendChild(a);
+      right.appendChild(b);
+
+      top.appendChild(left);
+      top.appendChild(right);
+
+      const mid = document.createElement("div");
+      mid.className = "muted";
+      mid.style.marginTop = "8px";
+      const shaFull = trust.sha256 ? trust.sha256 : '—';
+      const shaShort = trust.sha256 ? (trust.sha256.slice(0, 12) + '…') : '—';
+
+      mid.innerHTML = `manifest_sha256: <span title="${shaFull}" style="color:var(--text); font-weight:650;">${shaShort}</span>`;
+      if (trust.sha256){
+        const copy = document.createElement('button');
+        copy.className = 'btn link';
+        copy.type = 'button';
+        copy.textContent = 'copy sha';
+        copy.addEventListener('click', () => {
+          navigator.clipboard.writeText(trust.sha256).catch(() => {});
+        });
+        mid.appendChild(document.createTextNode(' '));
+        mid.appendChild(copy);
+      }
+
+      const dl = document.createElement("div");
+      dl.style.marginTop = "10px";
+
+      const btnRow = document.createElement('div');
+      btnRow.style.display = 'flex';
+      btnRow.style.gap = '10px';
+      btnRow.style.flexWrap = 'wrap';
+
+      const demoHref = '/orders/' + encodeURIComponent(orderId) + '/download?stage=DEMO_READY&latest=1';
+      const fullHref = '/orders/' + encodeURIComponent(orderId) + '/download?stage=FULL_READY&latest=1';
+
+      if (trust.has_demo){
+        const aDemo = document.createElement('a');
+        aDemo.className = 'btn ghost';
+        aDemo.href = demoHref;
+        aDemo.textContent = 'Download DEMO';
+        btnRow.appendChild(aDemo);
+      }
+      if (trust.has_full){
+        const aFull = document.createElement('a');
+        aFull.className = 'btn primary';
+        aFull.href = fullHref;
+        aFull.textContent = 'Download FULL';
+        btnRow.appendChild(aFull);
+      }
+
+      if (!trust.has_demo && !trust.has_full){
+        const t = document.createElement('span');
+        t.className = 'muted';
+        t.textContent = 'No downloadable artifact yet.';
+        btnRow.appendChild(t);
+      }
+
+      const verify = document.createElement('div');
+      verify.style.marginTop = '10px';
+      const cmd = document.createElement('pre');
+      cmd.textContent = 'python -m studio.bundle_verify_cli <downloaded_bundle.zip>';
+      verify.appendChild(cmd);
+
+      dl.appendChild(btnRow);
+      dl.appendChild(verify);
+
+      item.appendChild(top);
+      item.appendChild(mid);
+
+      const gateLine = document.createElement('div');
+      gateLine.className = 'muted';
+      gateLine.style.marginTop = '8px';
+      if (gate.code){
+        const parts = [];
+        parts.push('FULL_gate=' + gate.code);
+        if (gate.markerPresent){
+          parts.push('payment_marker=present');
+          if (gate.markerStatus){ parts.push('payment_status=' + gate.markerStatus); }
+        } else {
+          parts.push('payment_marker=missing');
+        }
+        parts.push('paid=' + (gate.paid ? '1' : '0'));
+        parts.push('entitled=' + (gate.entOk ? '1' : '0'));
+        gateLine.textContent = parts.join(' | ');
+        if (gate.reason){
+          gateLine.title = gate.reason;
+        }
+      } else {
+        gateLine.textContent = 'FULL_gate=unknown (order payload has no entitlement_full_check)';
+      }
+      item.appendChild(gateLine);
+      item.appendChild(dl);
+      container.appendChild(item);
+    }
+
+    async function refresh(){
+      const ids = _loadOrderIds();
+      const filter = String(($("filter").value || "")).trim().toLowerCase();
+      const list = $("list");
+      list.innerHTML = "";
+      $("empty").style.display = (ids.length === 0) ? "" : "none";
+
+      if (ids.length === 0){
+        $("hint").textContent = "Create an order from One‑Product or Customer Intake to populate this list.";
+        outDbg({ status: "ok", orders: 0 });
+        return;
+      }
+
+      $("hint").textContent = "Refreshing " + ids.length + " orders…";
+      const showIds = ids.filter((x) => filter.length === 0 || x.toLowerCase().indexOf(filter) >= 0);
+      showIds.sort();
+
+      const results = [];
+      for (const oid of showIds){
+        try{
+          const r = await apiGet("/orders/" + encodeURIComponent(oid));
+          if (r.status !== 200){
+            results.push({ order_id: oid, status: r.status });
+            renderItem(list, oid, { stage: "HTTP " + r.status, derived: {} });
+            continue;
+          }
+          const j = await r.json();
+          results.push({ order_id: oid, ok: true, stage: j.stage || j.status || "" });
+          renderItem(list, oid, j);
+        } catch (e){
+          results.push({ order_id: oid, ok: false, error: String(e && (e.message || e)) });
+          renderItem(list, oid, { stage: "OFFLINE", derived: {} });
+        }
+      }
+      $("hint").textContent = "Loaded: " + showIds.length + " (filter: " + (filter || "—") + ")";
+      outDbg({ status: "ok", results: results });
+    }
+
+    function wire(){
+      $("btn_refresh").addEventListener("click", () => refresh());
+      $("btn_clear").addEventListener("click", () => { clearIds(); refresh(); });
+      $("filter").addEventListener("input", () => refresh());
+    }
+
+    (async function boot(){
+      wire();
+      await refresh();
+    })();
+  </script>
+</body>
+</html>

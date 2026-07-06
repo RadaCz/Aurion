@@ -1,0 +1,18 @@
+AURION BUILD NOTE — V177
+
+Focus: Player-belief tests (proof that onboarding + early UX signals exist)
+
+Changes
+- Added UI contract tests for portal onboarding:
+  - Landing "Play Game" points to /game/?autostart=1
+  - Game launcher autostart uses same-tab navigation (no popup dependency)
+  - Game UI tabs keep First Quest CTA visible and expose marker affordances
+
+- Added Weekly Rewards v1 E2E tests:
+  - Disabled by default (config-gated)
+  - Happy path claim queues deterministic command
+  - Second claim is idempotent
+
+Notes
+- Tests are deterministic and file-based; no runtime browser automation.
+- No changes to deterministic truth scope.

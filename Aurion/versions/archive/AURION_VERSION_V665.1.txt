@@ -1,0 +1,18 @@
+AURION V665.1 — Test lane green + Phase G market routes
+
+Build: v665.1 · Status: Open Alpha candidate
+
+## v665.1
+- Test lane: AURION_DISABLE_RATE_LIMIT for burst HTTP tests
+- Gate classification canonical_play kwarg
+- TEST_MANIFEST + GOLD_0 freeze regenerated
+
+## Phase G (continued)
+- market_read_route: GET /api/game/market/{offers,locks}
+- market_api_route: GET /api/game/market/{create_offer,list_offers,accept_offer}
+
+## Gates
+- pytest -n auto: 2301 passed, 1 skipped
+- release_candidate_gate includes deep_progression + gdd_gap + market routes
+
+Verdict: **OPEN_ALPHA_CANDIDATE_GREEN**

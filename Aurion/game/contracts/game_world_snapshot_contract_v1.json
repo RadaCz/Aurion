@@ -1,0 +1,35 @@
+{
+  "schema": "game_world_snapshot_contract_v1",
+  "schema_version": 1,
+  "required_snapshot_fields": [
+    "schema",
+    "schema_version",
+    "seed",
+    "ticks_ran",
+    "world",
+    "villages",
+    "inputs_hash",
+    "generated_by"
+  ],
+  "required_report_fields": [
+    "schema",
+    "schema_version",
+    "ok",
+    "reason",
+    "seed",
+    "ticks_ran",
+    "snapshot_path",
+    "snapshot_sha256",
+    "inputs_hash",
+    "generated_by"
+  ],
+  "enforced_values": {
+    "snapshot_schema": "game_world_snapshot_v1",
+    "report_schema": "game_world_snapshot_report_v1",
+    "snapshot_path": "game/out/game_world_snapshot.json"
+  },
+  "notes": {
+    "timestamps": "Forbidden",
+    "determinism": "Snapshot and report must be byte-identical for same repo state and seed." 
+  }
+}

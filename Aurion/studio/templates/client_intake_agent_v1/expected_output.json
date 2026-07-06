@@ -1,0 +1,19 @@
+{
+  "approval_state": "human_approval_required",
+  "escalations": [
+    "human_approval_required"
+  ],
+  "order_id": "sample_order",
+  "outputs_created": [
+    "outputs/approval_state.json",
+    "outputs/client_reply_draft.md",
+    "outputs/escalation_decision.json",
+    "outputs/missing_information.json",
+    "outputs/project_checklist.md",
+    "outputs/scope.md"
+  ],
+  "risk_level": "MEDIUM",
+  "run_id": "2ac6d6e74d2dff97",
+  "schema": "agent_expected_output_v1",
+  "verdict": "AGENT_RUN_PASS"
+}

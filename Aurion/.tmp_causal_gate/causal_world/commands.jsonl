@@ -1,0 +1,2 @@
+{"client_request_id":"causal_reg","id":"bf0c90b0be77723e","payload":{"nickname":"P1","village_name":"V1","x":0,"y":0},"player_id":"p1","schema":"command_v0","tick":0,"type":"REGISTER"}
+{"client_request_id":"causal_hero","id":"805bdfcda0da9840","payload":{},"player_id":"p1","schema":"command_v0","tick":0,"type":"HERO_CREATE"}

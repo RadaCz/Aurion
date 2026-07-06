@@ -1,0 +1,1 @@
+Aurion v173 — Studio /orders/<id> includes manifest sha256 + latest deliverable summary; UI receipt shows received artifacts; snapshot updated.

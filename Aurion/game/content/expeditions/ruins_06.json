@@ -1,0 +1,139 @@
+{
+  "key": "ruins_06",
+  "rewards": {
+    "fail": {
+      "fatigue": 11,
+      "injury_ticks": 0,
+      "loot": [
+        {
+          "loot": {
+            "stone": 6
+          },
+          "weight": 2
+        },
+        {
+          "loot": {
+            "clay": 6
+          },
+          "weight": 1
+        }
+      ],
+      "xp": 4
+    },
+    "success": {
+      "drops": [
+        {
+          "items": {
+            "book/basic": 1
+          },
+          "weight": 10000
+        }
+      ],
+      "key_drop_table": "tier_1",
+      "loot": [
+        {
+          "loot": {
+            "stone": 22
+          },
+          "weight": 3
+        },
+        {
+          "loot": {
+            "clay": 18
+          },
+          "weight": 2
+        },
+        {
+          "loot": {
+            "iron": 12
+          },
+          "weight": 1
+        }
+      ],
+      "xp": 12
+    }
+  },
+  "schema": "expedition_template_v1",
+  "steps": [
+    {
+      "choices": [
+        {
+          "dc": 4,
+          "id": "rope",
+          "label": "Lower yourself by rope",
+          "next_step_id": "s1",
+          "stat": "dex"
+        },
+        {
+          "dc": 4,
+          "id": "stones",
+          "label": "Descend using wall stones",
+          "next_step_id": "s2",
+          "stat": "str"
+        }
+      ],
+      "id": "s0",
+      "text": "A hidden cistern yawns open. The air is damp and cold, carrying a metallic taste."
+    },
+    {
+      "choices": [
+        {
+          "dc": 5,
+          "id": "hold",
+          "label": "Hold and listen",
+          "next_step_id": "s3_end",
+          "stat": "int"
+        },
+        {
+          "dc": 5,
+          "id": "drop",
+          "label": "Drop quickly to solid ground",
+          "next_step_id": "s3_end",
+          "stat": "dex"
+        }
+      ],
+      "id": "s1",
+      "text": "Your rope scrapes stone. Something below shifts and splashes."
+    },
+    {
+      "choices": [
+        {
+          "dc": 5,
+          "id": "commit",
+          "label": "Commit and leap",
+          "next_step_id": "s3_end",
+          "stat": "dex"
+        },
+        {
+          "dc": 5,
+          "id": "steady",
+          "label": "Steady and move one by one",
+          "next_step_id": "s3_end",
+          "stat": "int"
+        }
+      ],
+      "id": "s2",
+      "text": "A stone gives way under your hand. You can either commit or retreat."
+    },
+    {
+      "choices": [
+        {
+          "dc": 3,
+          "id": "jar",
+          "label": "Take the sealed jar",
+          "stat": "int"
+        },
+        {
+          "dc": 3,
+          "id": "coins",
+          "label": "Take loose coins",
+          "stat": "dex"
+        }
+      ],
+      "id": "s3_end",
+      "is_end": true,
+      "text": "In the cistern you find sediment, coins, and a sealed jar. You take what you can carry."
+    }
+  ],
+  "travel_ticks": 4
+}

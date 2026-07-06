@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Aurion Game</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/">Aurion</a>
+    <nav class="nav">
+      <a href="/">Aurion</a>
+      <a href="/studio/">Studio</a>
+      <a class="active" href="/game/">Game</a>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <h1>Game</h1>
+    <p class="muted">
+      Web klient běží na <code>/game</code>. Tato stránka slouží jako „launcher“: vytvoří
+      deterministický guest session (bez Telegramu) a otevře hru s předaným session tokenem.
+    </p>
+
+    <section class="grid2">
+      <div class="card">
+        <h2>Rychlý start (guest)</h2>
+        <label class="label">Nick (volitelné)</label>
+        <input id="desired_name" class="input" placeholder="Radek" />
+        <div class="row" style="align-items:center; gap: 12px; flex-wrap: wrap;">
+          <button id="btn_guest" class="btn">Start → otevřít hru</button>
+          <label class="muted" style="display:inline-flex; align-items:center; gap:8px; user-select:none;">
+            <input id="opt_demo" type="checkbox" />
+            Spustit 60s onboarding (demo)
+          </label>
+          <details style="margin-left:auto;">
+            <summary class="muted" style="cursor:pointer;">Advanced</summary>
+            <div style="display:flex; gap:10px; padding-top:10px; flex-wrap: wrap;">
+              <a class="btn secondary" href="/game" target="_blank" rel="noreferrer">Otevřít UI (bez session)</a>
+            </div>
+          </details>
+            <a class="btn secondary" href="/studio/ui/products.html?product_id=starter_pack_v1" target="_blank" rel="noreferrer">Objednat v&nbsp;Studio</a>
+        </div>
+        <div id="guest_msg" class="msg"></div>
+        <p class="muted">
+          Pokud je povolené CORS (v tomhle ZIPu je), tlačítko nahoře zavolá <code>/api/game/beta/start</code> a otevře UI s parametry
+          <code>?player_id=...&amp;session_token=...</code>.
+          Volba <b>60s onboarding</b> navíc spustí deterministický onboarding (registrace + otevření vesnice) řízený UI.
+        </p>
+      </div>
+
+      <div class="card" style="border-color:#2a4a8a;">
+        <h2>Full Game Client</h2>
+        <p class="muted">
+          Complete Phaser.js 3 game — world map, village, dungeon combat, inventory and market.
+          Connects to the game API; runs in demo mode when server is offline.
+        </p>
+        <div class="row" style="gap:10px; flex-wrap:wrap;">
+          <a class="btn" href="/game/phaser_game.html">Launch Game</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Battle Arena</h2>
+        <p class="muted">
+          Animated dungeon battle visualizer — replays your last encounter with HP bars and round-by-round combat.
+        </p>
+        <div class="row" style="gap:10px; flex-wrap:wrap;">
+          <a class="btn" href="/game/battle.html">Open Battle Arena</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Telegram miniapp</h2>
+        <p class="muted">
+          Pokud chceš hrát přes Telegram, použij Telegram bot / MiniApp nastavení v ENV (token + URL). Potom otevři miniapp.
+        </p>
+        <ul class="muted">
+          <li>Game API + Web UI: <code>/game</code></li>
+          <li>Health: <code>/api/health</code></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  
+<script>
+(function () {
+  const _DEV = (location.hostname === '127.0.0.1' || location.hostname === 'localhost'); // LOCAL_DEV_ONLY (dev-host discriminator)
+  const GAME_UI_URL = _DEV ? "http://127.0.0.1:8098/" /* LOCAL_DEV_ONLY */ : (location.origin + "/game");
+  const API_BASE = _DEV ? "http://127.0.0.1:8098" /* LOCAL_DEV_ONLY */ : location.origin;
+  const SESSION_KEY = "aurion.game.guest_session.v1";
+  const COOLDOWN_MS = 2500;
+
+  // NOTE: keep element IDs aligned with HTML below.
+  const outEl = document.getElementById("guest_msg");
+  const nickEl = document.getElementById("desired_name");
+  const btnStart = document.getElementById("btn_guest");
+  const demoEl = document.getElementById("opt_demo");
+
+  let lastClickAt = 0;
+  let inflight = false;
+
+  function setText(s) {
+    outEl.textContent = String(s ?? "");
+  }
+  function nowMs() { return Date.now(); }
+  function canClick() {
+    const t = nowMs();
+    if (inflight) return false;
+    if (t - lastClickAt < COOLDOWN_MS) return false;
+    lastClickAt = t;
+    return true;
+  }
+  function setBusy(on) {
+    inflight = on;
+    btnStart.disabled = on;
+    if (demoEl) demoEl.disabled = on;
+  }
+
+  function loadSession() {
+    try {
+      const raw = localStorage.getItem(SESSION_KEY);
+      if (!raw) return null;
+      const obj = JSON.parse(raw);
+      if (!obj || !obj.player_id || !obj.session_token) return null;
+      // Optional expiry (keep simple)
+      return obj;
+    } catch (e) {
+      return null;
+    }
+  }
+  function saveSession(sess) {
+    try { localStorage.setItem(SESSION_KEY, JSON.stringify(sess)); } catch (e) {}
+  }
+
+  function openUi(sess, opts) {
+    const params = new URLSearchParams();
+    params.set("player_id", sess.player_id);
+    params.set("session_token", sess.session_token);
+    if (opts && opts.demo) params.set("demo", "1");
+    // keep URL clean: do NOT put nick into UI params
+    const target = (opts && opts.sameTab) ? "_self" : "_blank";
+    // Use same-tab navigation for autostart to avoid popup blockers.
+    if (target === "_self") {
+      window.location.assign(GAME_UI_URL + "?" + params.toString());
+      return;
+    }
+    window.open(GAME_UI_URL + "?" + params.toString(), "_blank");
+  }
+
+  async function postJson(url, payload) {
+    // IMPORTANT:
+    // - Always send a valid JSON body (never undefined / empty).
+    // - Always read the response as text, then attempt JSON.
+    // This prevents "ERR_EMPTY_RESPONSE"-looking failures from being misdiagnosed.
+    const safePayload = (payload && typeof payload === "object") ? payload : {};
+    const resp = await fetch(url, {
+      method: "POST",
+      mode: "cors",
+      cache: "no-store",
+      credentials: "omit",
+      headers: {
+        "Content-Type": "application/json",
+        "Accept": "application/json"
+      },
+      body: JSON.stringify(safePayload)
+    });
+    const text = await resp.text();
+    let data = null;
+    try { data = JSON.parse(text); } catch (e) { data = { raw: text }; }
+    return { status: resp.status, data };
+  }
+
+  async function getHealth() {
+    // Lightweight "is it even up" check before hitting beta/start.
+    const url = API_BASE + "/api/health";
+    const resp = await fetch(url, { method: "GET", mode: "cors", cache: "no-store", credentials: "omit" });
+    return resp.status;
+  }
+
+  async function betaStart(nick, { scanRadius } = {}) {
+    // Contract alignment:
+    // Server-side tests and docs expect: {client, version, desired_name}.
+    // Keep legacy fields out to avoid silent mismatches.
+    const payload = {
+      client: "portal",
+      version: "v145",
+      desired_name: nick ? String(nick) : null,
+      // keep optional knobs explicit and typed
+      scan_radius: Number.isFinite(scanRadius) ? scanRadius : 3,
+      immediate_apply: true
+    };
+    const { status, data } = await postJson(API_BASE + "/api/game/beta/start", payload);
+    if (status !== 200) {
+      const msg = (data && (data.reason_text || data.error || data.detail)) ? (data.reason_text || data.error || data.detail) : ("HTTP " + status);
+      throw new Error(msg);
+    }
+    if (!data || !data.player_id || !data.session_token) throw new Error("Bad response from beta/start");
+    return data;
+  }
+
+  async function registerVillage(sessionToken, nick) {
+    // IMPORTANT: omit client_request_id => immediate apply path in /api/game/register
+    const payload = { session_token: sessionToken, nick: nick || "", immediate_apply: true };
+    const { status, data } = await postJson(API_BASE + "/api/game/register", payload);
+    if (status !== 200 && status !== 202) {
+      const msg = (data && (data.reason_text || data.error || data.detail)) ? (data.reason_text || data.error || data.detail) : ("HTTP " + status);
+      throw new Error(msg);
+    }
+    return { status, data };
+  }
+
+  async function doStart({ demo, sameTab }) {
+    if (!canClick()) {
+      setText("Please wait a moment…");
+      return;
+    }
+    setBusy(true);
+    try {
+      const nick = (nickEl.value || "").trim().slice(0, 32);
+      setText("Checking Game API…");
+      const h = await getHealth();
+      if (h !== 200) {
+        throw new Error("Game API not ready (health HTTP " + h + ") — start the Aurion server stack first");
+      }
+
+      setText("Starting guest…");
+      const session = await betaStart(nick, { scanRadius: 3 });
+      // Determinism note: do not store local timestamps; keep only the server-issued session.
+      saveSession({ player_id: session.player_id, session_token: session.session_token });
+
+      if (demo) {
+        setText("Creating village (demo)…");
+        try {
+          const rr = await registerVillage(session.session_token, nick);
+          if (rr && rr.data && rr.data.village_id) {
+            setText("OK: village created (" + rr.data.village_id + "), opening UI…");
+          } else {
+            setText("OK: opening UI…");
+          }
+        } catch (e) {
+          // demo should still open UI even if register fails; user can create manually
+          setText("Started, but village creation failed: " + String(e.message || e));
+        }
+      } else {
+        setText("OK: guest session ready, opening UI…");
+      }
+
+      openUi(session, { demo: !!demo, sameTab: !!sameTab });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  btnStart.addEventListener("click", async function () {
+    const wantDemo = !!(demoEl && demoEl.checked);
+    // If we already have a guest session, reuse it without touching the API (avoid 429).
+    const existing = loadSession();
+    if (existing && existing.player_id && existing.session_token) {
+      setText("OK: reusing session (" + existing.player_id + "), opening UI…");
+      openUi(existing, { demo: wantDemo, sameTab: false });
+      return;
+    }
+    try { await doStart({ demo: wantDemo, sameTab: false }); } catch (e) { setText("FAIL: " + String(e.message || e)); }
+  });
+
+  // v175: Portal onboarding
+  // Goal: Play → autostart guest session → open game UI without manual click.
+  // Safety: never force-create a new session if one already exists.
+  // UX: use same-tab navigation to avoid popup blockers.
+  (function autoStartIfRequested() {
+    try {
+      const url = new URL(window.location.href);
+      const autostart = url.searchParams.get("autostart") === "1";
+      const demo = url.searchParams.get("demo") === "1";
+      if (!autostart) return;
+
+      const existing = loadSession();
+      if (existing && existing.player_id && existing.session_token) {
+        setText("OK: session ready (" + existing.player_id + "), opening UI…");
+        openUi(existing, { demo: demo, sameTab: true });
+        return;
+      }
+
+      // Create a new guest session.
+      // NOTE: this page is already a "launcher"; if the server is not ready,
+      // keep the error visible for the player (belief layer).
+      setTimeout(() => {
+        // Delay by one tick to ensure DOM is painted before network.
+        doStart({ demo: demo, sameTab: true })
+          .catch((e) => setText("FAIL: " + String(e && (e.message || e))));
+      }, 0);
+    } catch (_e) {
+      // Autostart is optional; ignore parsing failures.
+    }
+  })();
+})();
+</script>
+</body>

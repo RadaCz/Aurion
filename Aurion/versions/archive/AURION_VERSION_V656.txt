@@ -1,0 +1,39 @@
+AURION V656 (version marker) — Full-Suite Hygiene Repair + Perf + Evidence Cleanup 2 +
+Service Quick-Route Extraction (plan blocks v656 / v657)
+
+No tick_runner.py / truth change (game_golden_baseline unchanged). service.py SHRANK
+(14523 -> 14302) -> docs/GOLD_0.md regenerated; size _BASELINE ratcheted to 14302.
+
+Full-suite hygiene repair (found by running the WHOLE 2248-test suite, not just targeted gates):
+  - json.dumps in the gate tools + serve_and_smoke ticker heartbeat now use sort_keys=True,
+    ensure_ascii=False (ops canonical-json guards).
+  - tools/play_html_browser_gate_v1.py replaced `except Exception`/`except BaseException` catch-alls
+    with a specific `_GATE_ERRS` tuple (incl. Playwright Error/TimeoutError) — ops no-catch-all guard.
+  - tests/test_player_flow_api_v1.py no longer imports urllib.request — uses tests._helpers.http_client
+    (test hygiene guard: no urllib/time.sleep in tests).
+
+Perf + cleanup:
+  - game/mvp/status_cli.read_status_summary read the whole events.jsonl 4x per status call (hot path on
+    every client poll). Consolidated to ONE _tail_jsonl(800) read with byte-identical per-consumer slices
+    (events_recent[-5:], reversed tail, player_feed[-400:], target_deck[-400:]) -> golden-safe.
+  - Removed dead `_troops_total` from player_flow_v1 + unused `import sys` / `v0` in the gate tools.
+
+v656 Evidence Truth Cleanup 2:
+  - KNOWN_ISSUES.md + PLAYER_CANONICAL_ENTRYPOINT.md de-drifted to the v641-v655 reality: browser
+    DOM-click gate DONE (v652), Studio AI-mode badge DONE (v653), world-progress/ticker DONE (v651);
+    train count reframed as the engine's all-or-nothing reality; completion truth source = status.player_feed,
+    last_action_report = the intentional ACCEPTED stage. Gate: tests/test_docs_truth_v656.py.
+
+v657 Service quick-route extraction:
+  - clients/game_api/quick_actions_route.py (handle_quick_post) — verbatim move of the
+    POST /api/game/quick/{build,train,scout,raid,attack_npc,expedition} block (only self.->handler. +
+    explicit imports). No Studio import. HTTP statuses + error paths + last_action_report + autotick
+    unchanged.
+  - service.py 14523 -> 14302 (-221). _BASELINE ratcheted to 14302 (extract, don't inline). Audit note in
+    docs/SERVICE_PY_RULES.md. Contract preserved end-to-end: tests/test_quick_actions_route_contract_v1.py;
+    golden loop v1/v2 PASS.
+
+216-test cross-area regression green; the full suite now has 0 failures (was 4 hidden hygiene failures).
+
+Open next: v658 first-hour content/planner; v659 60min autoplayer; v660 balance; v661 release-candidate
+gate; v660/662/663 public deploy + Stripe sandbox + Telegram (blocked on owner host/domain/secrets).

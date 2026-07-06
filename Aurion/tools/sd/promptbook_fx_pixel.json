@@ -1,0 +1,21 @@
+{
+  "schema": "promptbook_v1",
+  "target_px": [96, 96],
+  "category": "fx_pixel",
+  "defaults": {
+    "style": "pixel_art_crisp",
+    "background": "transparent",
+    "anchor": "bottom_center",
+    "notes": "Generate at 96x96 exactly. RGBA. No anti-aliasing."
+  },
+  "entries": {
+    "engaged_f0": "pixel art combat warning marker, small red pulse ring, subtle glow, transparent background",
+    "engaged_f1": "pixel art combat warning marker, stronger red pulse ring, subtle glow, transparent background",
+    "engaged_f2": "pixel art combat warning marker, peak red pulse ring, subtle glow, transparent background",
+    "engaged_f3": "pixel art combat warning marker, fading red pulse ring, subtle glow, transparent background",
+    "impact_f0": "pixel art impact burst, small orange flash with debris pixels, transparent background",
+    "impact_f1": "pixel art impact burst, orange flash expanding, transparent background",
+    "impact_f2": "pixel art impact burst, debris trailing, transparent background",
+    "impact_f3": "pixel art impact burst, fade-out, transparent background"
+  }
+}

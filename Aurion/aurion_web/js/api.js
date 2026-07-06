@@ -1,0 +1,100 @@
+"use strict";
+function pid(){ return S.sess ? S.sess.player_id : ""; }
+function hdr(){ return S.sess && S.sess.session_token ? {"X-AURION-SESSION":S.sess.session_token} : {}; }
+
+function statusHasVillage(){
+  const s=S.status||{};
+  const v=s.village||{};
+  if(s.has_village===true) return true;
+  if(s.village_id) return true;
+  if(v.exists===true) return true;
+  if(v.id) return true;
+  return false;
+}
+
+async function waitForGameApi(maxSec){
+  const deadline=Date.now()+(maxSec||12)*1000;
+  while(Date.now()<deadline){
+    try{
+      const r=await fetch(API+"/api/health",{cache:"no-store"});
+      if(r.ok) return true;
+    }catch(_e){}
+    await new Promise(res=>setTimeout(res,400));
+  }
+  throw new Error(t("api.serverNotReady"));
+}
+
+async function startFreshSession(){
+  localStorage.removeItem(SKEY);
+  await waitForGameApi(15);
+  const r = await fetch(API+"/api/game/beta/start",{
+    method:"POST",
+    headers:{"content-type":"application/json"},
+    body:"{}"
+  });
+  const txt=await r.text();
+  let d=null;
+  try{ d=JSON.parse(txt); }catch(_e){
+    const hint=txt&&txt.trim()?txt.trim().slice(0,80):"invalid JSON";
+    throw new Error(r.ok?("beta_start_bad_json: "+hint):("beta/start "+r.status+": "+hint));
+  }
+  if(!d || d.ok===false || !d.player_id){
+    throw new Error((d&&d.error)||"beta_start_failed");
+  }
+  S.sess={
+    player_id:d.player_id,
+    session_token:d.session_token,
+    village_id:d.village_id,
+    x:(d.spawn&&d.spawn.x)||0,
+    y:(d.spawn&&d.spawn.y)||0
+  };
+  localStorage.setItem(SKEY, JSON.stringify(S.sess));
+  if(typeof AurionGuestSession!=="undefined") AurionGuestSession.write(d.player_id);
+  S.mapCenter={x:S.sess.x||0,y:S.sess.y||0};
+  $("#vid").textContent=S.sess.village_id||"—";
+  $("#meV").textContent=S.sess.player_id;
+  return d;
+}
+
+async function repairMissingVillage(){
+  if(S._repairingVillage) return false;
+  S._repairingVillage=true;
+  try{
+    await startFreshSession();
+    toast(t("village.founded"));
+    await refresh(true);
+    return true;
+  }finally{
+    S._repairingVillage=false;
+  }
+}
+
+async function restartSessionFromUi(){
+  if(S.busy) return;
+  S.busy=true;
+  try{
+    await startFreshSession();
+    await refresh(true);
+    switchTab("village");
+  }catch(e){
+    toast(t("api.villageStartErr",{msg:e.message}), true);
+  }finally{
+    S.busy=false;
+  }
+}
+
+function markRejectHandled(){
+  const lr=S.status&&S.status.last_rejected;
+  const id=(lr&&lr.id)?lr.id:null;
+  if(id) S._rejHandled=id;
+}
+
+function rejectReasonCode(lr){
+  return String((lr&&lr.reason)||"");
+}
+
+function rejectReasonLabel(lr){
+  const reason=rejectReasonCode(lr);
+  const reasonKey="reject."+reason;
+  return (reason && t(reasonKey)!==reasonKey)?t(reasonKey):t("reject.fallback");
+}

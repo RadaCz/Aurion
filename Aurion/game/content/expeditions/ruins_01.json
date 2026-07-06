@@ -1,0 +1,116 @@
+{
+  "key": "ruins_01",
+  "rewards": {
+    "fail": {
+      "fatigue": 10,
+      "injury_ticks": 0,
+      "xp": 1,
+      "drops": [
+        {
+          "weight": 10000,
+          "items": {
+            "book/basic": 1
+          }
+        }
+      ]
+    },
+    "success": {
+      "drops": [
+        {
+          "items": {
+            "book/basic": 1
+          },
+          "weight": 10000
+        }
+      ],
+      "key_drop_table": "tier_1",
+      "loot": {
+        "wood": 20
+      },
+      "xp": 5
+    }
+  },
+  "schema": "expedition_template_v1",
+  "steps": [
+    {
+      "choices": [
+        {
+          "dc": 3,
+          "id": "force",
+          "label": "Force the stone door",
+          "next_step_id": "s1",
+          "stat": "str"
+        },
+        {
+          "dc": 3,
+          "id": "sneak",
+          "label": "Slip through a crack",
+          "next_step_id": "s2",
+          "stat": "dex"
+        }
+      ],
+      "id": "s0",
+      "text": "You reach ruined stones. A narrow passage leads down."
+    },
+    {
+      "choices": [
+        {
+          "dc": 4,
+          "id": "push",
+          "label": "Push deeper",
+          "next_step_id": "s3_end",
+          "stat": "str"
+        },
+        {
+          "dc": 4,
+          "id": "listen",
+          "label": "Listen for traps",
+          "next_step_id": "s3_end",
+          "stat": "int"
+        }
+      ],
+      "id": "s1",
+      "text": "The door gives way with a groan. Dust chokes the air."
+    },
+    {
+      "choices": [
+        {
+          "dc": 4,
+          "id": "dash",
+          "label": "Dash through the corridor",
+          "next_step_id": "s3_end",
+          "stat": "dex"
+        },
+        {
+          "dc": 4,
+          "id": "feel",
+          "label": "Feel the walls for a mechanism",
+          "next_step_id": "s3_end",
+          "stat": "int"
+        }
+      ],
+      "id": "s2",
+      "text": "You squeeze through. Something scrapes your armor in the dark."
+    },
+    {
+      "choices": [
+        {
+          "dc": 3,
+          "id": "open",
+          "label": "Open the chest",
+          "stat": "int"
+        },
+        {
+          "dc": 3,
+          "id": "leave",
+          "label": "Leave with what you can carry",
+          "stat": "dex"
+        }
+      ],
+      "id": "s3_end",
+      "is_end": true,
+      "text": "A small chamber holds a broken chest and a cold draft."
+    }
+  ],
+  "travel_ticks": 2
+}

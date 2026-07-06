@@ -1,0 +1,11 @@
+# AAA E2E local env template
+
+# Optional invite gates (anti-spam)
+# set AURION_GAME_INVITE_CODE=BETA-2026
+# set AURION_ORDER_INVITE_CODE=BETA-2026
+
+# Telegram (MiniApp)
+# set TELEGRAM_BOT_TOKEN=
+
+# OpenAI (only if you enable oracle usage)
+# set OPENAI_API_KEY=

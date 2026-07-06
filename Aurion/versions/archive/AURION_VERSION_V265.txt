@@ -1,0 +1,6 @@
+Aurion v265
+
+Change:
+- scoreboard_verify: optional --pytest-junitxml imports a real pytest full-run JUnit XML into status evidence
+  before exporting reports/pytest_evidence.json.
+- test: verify objectives reflect imported JUnit (pytest_all_passed true, pass_rate 10000).

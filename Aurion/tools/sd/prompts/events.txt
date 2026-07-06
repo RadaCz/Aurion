@@ -1,0 +1,4 @@
+scout report illustration
+expedition success illustration
+expedition fail illustration
+build finished illustration

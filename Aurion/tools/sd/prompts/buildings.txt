@@ -1,0 +1,5 @@
+lumberyard, top-down, no background
+clay pit, top-down, no background
+iron mine, top-down, no background
+crop field, top-down, no background
+scout hut, top-down, no background

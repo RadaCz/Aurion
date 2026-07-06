@@ -1,0 +1,10 @@
+AURION v706 — Travian Feel sprint
+
+Phases shipped in this cut:
+- v706: EN copy SSOT (last_action_report → player_copy, scout_intel/retention/quests EN)
+- v706: Scene-first Reports tab (not modal), map bottom sheet, village edge inspector
+- v706: Travian edge panel (taskmaster + build queue), victory scene bleed
+- v706: Map pan/zoom persist, humanized entity names in reports/victory
+
+Gates: test_player_copy_zero_czech_v706, dev test lane, browser EN-only
+Next: human playtest Travian checklist; public deploy when ready

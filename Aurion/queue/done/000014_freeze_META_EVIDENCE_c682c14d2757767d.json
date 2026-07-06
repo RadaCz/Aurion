@@ -1,0 +1,43 @@
+{
+  "constraints": {
+    "no_nondeterminism": true
+  },
+  "goal": "Improve evidence quality to enable executable candidates",
+  "id": "META_EVIDENCE_c682c14d2757767d",
+  "max_iterations": 1,
+  "meta_payload": {
+    "ctx1_requests": [
+      {
+        "base_request_id": "blocked_context_stalemate",
+        "context_request": null,
+        "gate_decisions": [],
+        "policy_rejected": [],
+        "request_id": "blocked_context_stalemate"
+      }
+    ],
+    "observed_problem": "All oracle candidates rejected or need_more after ctx1"
+  },
+  "observed_problem": "All oracle candidates rejected or need_more after ctx1",
+  "priority": 999999,
+  "required_tests": [
+    "core_smoke"
+  ],
+  "risk_level": "LOW",
+  "scope": [
+    "aurion/evidence",
+    "aurion/tools/oracle_*",
+    "README_RUN_WINDOWS.md"
+  ],
+  "smoke": false,
+  "source": "evidence_reasoner_v2",
+  "success_criteria": [
+    "test_suite_pass"
+  ],
+  "suggested_actions": [
+    "Add stronger invariants",
+    "Add explicit expected outputs",
+    "Add golden examples",
+    "Clarify scope boundaries"
+  ],
+  "type": "META_EVIDENCE_IMPROVEMENT"
+}

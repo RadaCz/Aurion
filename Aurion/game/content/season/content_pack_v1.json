@@ -1,0 +1,52 @@
+{
+  "schema": "season_content_pack_v1",
+  "version": 1,
+  "daily": [
+    {
+      "id": "daily_woodrun",
+      "name": "Wood Run",
+      "desc": "Produce + collect wood in any village.",
+      "reward": {"soft_xp": 10, "tokens": 0}
+    },
+    {
+      "id": "daily_scout",
+      "name": "Scout Nearby",
+      "desc": "Reveal 3 map tiles around your home village.",
+      "reward": {"soft_xp": 12, "tokens": 0}
+    },
+    {
+      "id": "daily_dungeon",
+      "name": "Dungeon Probe",
+      "desc": "Start 1 dungeon run (any tier).",
+      "reward": {"soft_xp": 15, "tokens": 0}
+    }
+  ],
+  "weekly": [
+    {
+      "id": "weekly_trade",
+      "name": "Merchant Week",
+      "desc": "Complete 10 market trades.",
+      "reward": {"soft_xp": 80, "tokens": 1}
+    },
+    {
+      "id": "weekly_pvp",
+      "name": "Border Skirmish",
+      "desc": "Win 3 PvP battles (raid or defense).",
+      "reward": {"soft_xp": 120, "tokens": 2}
+    }
+  ],
+  "rotations": {
+    "dungeons": [
+      {"week": 1, "focus": "ruins", "bonus": {"loot_mult_bp": 10500}},
+      {"week": 2, "focus": "caves", "bonus": {"loot_mult_bp": 11000}},
+      {"week": 3, "focus": "crypt", "bonus": {"loot_mult_bp": 11500}},
+      {"week": 4, "focus": "citadel", "bonus": {"loot_mult_bp": 12000}}
+    ],
+    "pvp": [
+      {"week": 1, "rule": "newbie_protection", "value": true},
+      {"week": 2, "rule": "raid_cap_bp", "value": 15000},
+      {"week": 3, "rule": "loot_tax_bp", "value": 500},
+      {"week": 4, "rule": "war_banners", "value": true}
+    ]
+  }
+}

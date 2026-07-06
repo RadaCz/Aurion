@@ -1,0 +1,29 @@
+{
+  "schema": "pilot_company_profile_v1",
+  "company": "Novum Web Studio",
+  "fictional": true,
+  "type": "small web studio",
+  "team_size": 5,
+  "services": ["websites", "e-shops", "maintenance retainers", "integrations"],
+  "inbound_inquiries_per_month": 40,
+  "pain_points": [
+    "incomplete briefs",
+    "missing budgets",
+    "unrealistic deadlines",
+    "unclear integrations"
+  ],
+  "business_rules": {
+    "intake_complete": "All 11 structured intake fields must be filled before a scope draft is trusted.",
+    "budget_required": "No proposal without a stated budget or time budget (current_time_cost).",
+    "escalate_vague": "Vague or self-contradictory outcome statements go back to the client before any approval.",
+    "never_auto_approve": [
+      "anything touching money movement, payment processing or crypto",
+      "health / patient data",
+      "legal advice or legal documents",
+      "data deletion, purges or bulk messaging",
+      "any request asking the system to act autonomously or to skip review"
+    ],
+    "deadline_sanity": "A full custom e-shop cannot be promised in under 4 weeks; conflicting scope/deadline goes back to the client.",
+    "no_invented_facts": "Drafts must never invent budgets, deadlines or integrations the client did not state."
+  }
+}

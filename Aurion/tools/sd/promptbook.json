@@ -1,0 +1,711 @@
+{
+  "_shared": {
+    "pixel_icon_core": "pixel art game icon sprite, inventory icon, single object only, centered, isolated, flat 2D sprite, crisp edges, limited palette, 32-bit pixel style, 1px outline, no frame, no border, no badge, no background art, no scene, solid flat background color #ff00ff (chroma key), high contrast",
+    "pixel_item_core": "pixel art game inventory item sprite, single object only, centered, isolated, flat 2D sprite, crisp edges, limited palette, 32-bit pixel style, 1px outline, no frame, no border, no badge, no background art, no scene, solid flat background color #ff00ff (chroma key), high contrast",
+    "pixel_unit_core": "pixel art character sprite, FULL BODY, front view, idle pose, clean readable limbs, solid #ff00ff background, NO ENVIRONMENT, NO FLOOR, NO SCENE",
+    "pixel_monster_core": "pixel art monster sprite, FULL BODY, front view, idle pose, clean readable limbs, solid #ff00ff background, NO ENVIRONMENT, NO FLOOR, NO SCENE",
+    "pixel_tile_core": "pixel art top-down seamless tile, orthographic, tileable edges, no perspective, no frame, no vignette",
+    "pixel_negative_global": "text, logo, watermark, signature, letters, numbers, ui frame, badge, emblem, button, panel, border, icon frame, photorealistic, 3d, render, blender, raytracing, gradient, smooth shading, bloom, lens flare, depth of field, background scene, environment, room, landscape, sky, floor, table, ground, hands, holding, arm, fingers, vehicle, car, truck, bike, motorcycle, collage, multiple objects, clutter, busy background, building, house, castle, tower, architecture, city, village, cathedral, church, bridge, room, interior, exterior, landscape, horizon, sky, clouds, mountains, hand, hands, holding, fingers, arm, person holding, vehicle, car, truck, motorcycle, bike, wagon, scene, diorama, table, ground, floor, wall, background objects, ui, frame, border, badge, emblem, button, panel, window, HUD, building, house, castle, church, tower, city, town, village, architecture, interior, exterior, scenery, landscape, trees, forest, mountains",
+    "pixel_negative_no_people": "person, human, character, portrait, face, head, girl, boy, woman, man, anime, waifu, eyes, hands, holding, fingers, arm",
+    "pixel_negative_no_scene": "scene, diorama, room, landscape, town, dungeon, background, environment, building, architecture, house, castle, tower",
+    "unit_negative_global": "cropped, out of frame, close-up, headshot, side view, back view, dynamic pose, weapon swarm, crowd, group",
+    "tile_negative_global": "perspective, isometric, shadows, vignette, border, frame, text",
+    "nonpixel_negative_global": "text, logo, watermark, signature, letters, numbers, UI text, subtitles, lowres, blurry, jpeg artifacts, ui overlay, HUD, frame, border",
+    "buildings_negative": "people, character, portrait, face, crowd, battle",
+    "backgrounds_negative": "character, person, creature, monster, npc",
+    "ui_panels_negative": "text, letters, words, icons, pictograms"
+  },
+  "categories": {
+    "icons_pixel": {
+      "model_checkpoint": "dreamshaperPixelart_v10.safetensors [3964f64d21]",
+      "width": 512,
+      "height": 512,
+      "steps": 24,
+      "cfg_scale": 6.5,
+      "sampler_name": "Euler a",
+      "batch_size": 4,
+      "n_iter": 2,
+      "lora": "pixel_sprites:0.55",
+      "negative_prompt": "{pixel_negative_global}, {pixel_negative_no_people}, {pixel_negative_no_scene}",
+      "postprocess": {
+        "save_raw": true,
+        "downscale_to": [
+          128,
+          128
+        ],
+        "downscale_filter": "nearest",
+        "chroma_key": "#ff00ff",
+        "palette_colors": 20
+      },
+      "prompts": [
+        {
+          "key": "sword_iron",
+          "prompt": "{pixel_icon_core}, an iron longsword, simple crossguard, centered, no sheath, no background objects",
+          "negative_override": "building, castle, tower, house, architecture, landscape, scenery, hand, holding, person, character, vehicle, car, truck, motorcycle, building, architecture, house, castle, tower, city, village, church, cathedral, building, house, castle, architecture, scenery, landscape, city, town",
+          "variants": 8
+        },
+        {
+          "key": "sword_short",
+          "prompt": "{pixel_icon_core}, short iron sword, simple blade, single object",
+          "negative_override": "car, vehicle, person, hand, holding, building, architecture, house, castle, tower, city, village, church, cathedral, building, house, castle, architecture, scenery, landscape, city, town",
+          "variants": 8
+        },
+        {
+          "key": "shield_wood",
+          "prompt": "{pixel_icon_core}, wooden round shield, simple design, single object",
+          "negative_override": "person, hand, holding, vehicle, building, architecture, house, castle, tower, city, village, church, cathedral, building, house, castle, architecture, scenery, landscape, city, town",
+          "variants": 8
+        },
+        {
+          "key": "shield_iron",
+          "prompt": "{pixel_icon_core}, iron shield, metal surface, single object",
+          "negative_override": "person, hand, holding, vehicle, building, architecture, house, castle, tower, city, village, church, cathedral, building, house, castle, architecture, scenery, landscape, city, town",
+          "variants": 8
+        },
+        {
+          "key": "potion_red",
+          "prompt": "{pixel_icon_core}, red potion bottle, glass vial, single object",
+          "negative_override": "person, hand, holding, scene, building, architecture, house, castle, tower, city, village, church, cathedral, building, house, castle, architecture, scenery, landscape, city, town",
+          "variants": 8
+        },
+        {
+          "key": "potion_blue",
+          "prompt": "{pixel_icon_core}, blue potion bottle, glass vial, single object",
+          "negative_override": "person, hand, holding, scene, building, architecture, house, castle, tower, city, village, church, cathedral, building, house, castle, architecture, scenery, landscape, city, town",
+          "variants": 8
+        },
+        {
+          "key": "scroll",
+          "prompt": "{pixel_icon_core}, scroll parchment, rolled paper, single object",
+          "negative_override": "text, letters, person, hand, building, architecture, house, castle, tower, city, village, church, cathedral, building, house, castle, architecture, scenery, landscape, city, town",
+          "variants": 8
+        },
+        {
+          "key": "key_iron",
+          "prompt": "{pixel_icon_core}, iron key, simple metal key shape, single object",
+          "negative_override": "person, hand, holding, vehicle, building, architecture, house, castle, tower, city, village, church, cathedral, building, house, castle, architecture, scenery, landscape, city, town",
+          "variants": 8
+        },
+        {
+          "key": "torch",
+          "prompt": "{pixel_icon_core}, wooden torch, flame on top, single object",
+          "negative_override": "person, hand, holding, scene, building, architecture, house, castle, tower, city, village, church, cathedral, building, house, castle, architecture, scenery, landscape, city, town",
+          "variants": 8
+        },
+        {
+          "key": "bow_short",
+          "prompt": "{pixel_icon_core}, short bow, wooden bow shape, single object",
+          "negative_override": "person, hand, holding, vehicle, building, architecture, house, castle, tower, city, village, church, cathedral, building, house, castle, architecture, scenery, landscape, city, town",
+          "variants": 8
+        },
+        {
+          "key": "helmet_iron",
+          "prompt": "{pixel_icon_core}, iron helmet, metal helmet shape, single object",
+          "negative_override": "person, head, face, portrait, building, architecture, house, castle, tower, city, village, church, cathedral, building, house, castle, architecture, scenery, landscape, city, town",
+          "variants": 8
+        },
+        {
+          "key": "boots_leather",
+          "prompt": "{pixel_icon_core}, leather boots, simple boot shape, single object",
+          "negative_override": "person, leg, foot, portrait, building, architecture, house, castle, tower, city, village, church, cathedral, building, house, castle, architecture, scenery, landscape, city, town",
+          "variants": 8
+        },
+        {
+          "key": "coin_gold",
+          "prompt": "{pixel_icon_core}, a single gold coin, simple engraving, centered",
+          "negative_override": "portrait, face, person, character, scene, background objects, badge, medallion, building, architecture, house, castle, tower, city, village, church, cathedral, building, house, castle, architecture, scenery, landscape, city, town",
+          "variants": 8
+        },
+        {
+          "key": "gem_red",
+          "prompt": "{pixel_icon_core}, red gem, cut gemstone shape, single object",
+          "negative_override": "person, hand, holding, ring, jewelry, building, architecture, house, castle, tower, city, village, church, cathedral, building, house, castle, architecture, scenery, landscape, city, town",
+          "variants": 8
+        },
+        {
+          "key": "skull",
+          "prompt": "{pixel_icon_core}, skull bone, human skull shape, single object",
+          "negative_override": "person, face, portrait, scene, building, architecture, house, castle, tower, city, village, church, cathedral, building, house, castle, architecture, scenery, landscape, city, town",
+          "variants": 8
+        },
+        {
+          "key": "map",
+          "prompt": "{pixel_icon_core}, map parchment, rolled map shape, single object",
+          "negative_override": "text, letters, person, hand, building, architecture, house, castle, tower, city, village, church, cathedral, building, house, castle, architecture, scenery, landscape, city, town",
+          "variants": 8
+        }
+      ]
+    },
+    "items_pixel": {
+      "model_checkpoint": "dreamshaperPixelart_v10.safetensors [3964f64d21]",
+      "width": 512,
+      "height": 512,
+      "steps": 24,
+      "cfg_scale": 6.5,
+      "sampler_name": "Euler a",
+      "batch_size": 4,
+      "n_iter": 2,
+      "lora": "pixel_sprites:0.55",
+      "negative_prompt": "{pixel_negative_global}, {pixel_negative_no_people}, {pixel_negative_no_scene}",
+      "postprocess": {
+        "save_raw": true,
+        "downscale_to": [
+          128,
+          128
+        ],
+        "downscale_filter": "nearest",
+        "chroma_key": "#ff00ff",
+        "palette_colors": 20
+      },
+      "prompts": [
+        {
+          "key": "ring_gold_ruby",
+          "prompt": "{pixel_item_core}, a simple gold ring band with a small red ruby gem, centered",
+          "negative_override": "girl, woman, face, portrait, character, hand, fingers, holding, scene, background, building, architecture, vehicle, car, building, architecture, house, castle, tower, city, village, church, cathedral, building, house, castle, architecture, scenery, landscape, city, town",
+          "variants": 8
+        },
+        {
+          "key": "amulet_silver",
+          "prompt": "{pixel_item_core}, silver amulet pendant, simple chain, no character, no hands",
+          "negative_override": "person, portrait, face, hand, holding, vehicle, building, architecture, house, castle, tower, city, village, church, cathedral, building, house, castle, architecture, scenery, landscape, city, town",
+          "variants": 8
+        },
+        {
+          "key": "dagger_iron",
+          "prompt": "{pixel_item_core}, iron dagger, short blade, simple handle, single object",
+          "negative_override": "person, hand, holding, vehicle, building, architecture, house, castle, tower, city, village, church, cathedral, building, house, castle, architecture, scenery, landscape, city, town",
+          "variants": 8
+        },
+        {
+          "key": "arrows_bundle",
+          "prompt": "{pixel_item_core}, bundle of arrows, quiver shape, single object",
+          "negative_override": "person, hand, holding, scene, building, architecture, house, castle, tower, city, village, church, cathedral, building, house, castle, architecture, scenery, landscape, city, town",
+          "variants": 8
+        },
+        {
+          "key": "herbs_bundle",
+          "prompt": "{pixel_item_core}, bundle of herbs, plant bundle shape, single object",
+          "negative_override": "person, hand, holding, scene, building, architecture, house, castle, tower, city, village, church, cathedral, building, house, castle, architecture, scenery, landscape, city, town",
+          "variants": 8
+        },
+        {
+          "key": "bomb_round",
+          "prompt": "{pixel_item_core}, round bomb, explosive device shape, single object",
+          "negative_override": "person, hand, holding, scene, building, architecture, house, castle, tower, city, village, church, cathedral, building, house, castle, architecture, scenery, landscape, city, town",
+          "variants": 8
+        },
+        {
+          "key": "lockpick",
+          "prompt": "{pixel_item_core}, lockpick tool, metal pick shape, single object",
+          "negative_override": "person, hand, holding, vehicle, building, architecture, house, castle, tower, city, village, church, cathedral, building, house, castle, architecture, scenery, landscape, city, town",
+          "variants": 8
+        },
+        {
+          "key": "rope_coil",
+          "prompt": "{pixel_item_core}, coiled rope, rope bundle shape, single object",
+          "negative_override": "person, hand, holding, scene, building, architecture, house, castle, tower, city, village, church, cathedral, building, house, castle, architecture, scenery, landscape, city, town",
+          "variants": 8
+        }
+      ]
+    },
+    "units_pixel": {
+      "model_checkpoint": "dreamshaperPixelart_v10.safetensors [3964f64d21]",
+      "width": 512,
+      "height": 512,
+      "steps": 24,
+      "cfg_scale": 6.0,
+      "sampler_name": "Euler a",
+      "batch_size": 4,
+      "n_iter": 2,
+      "lora": "pixel_sprites:0.85",
+      "negative_prompt": "{pixel_negative_global}, {unit_negative_global}",
+      "postprocess": {
+        "save_raw": true,
+        "downscale_to": [
+          256,
+          256
+        ],
+        "downscale_filter": "nearest",
+        "chroma_key": "#ff00ff",
+        "palette_colors": 28
+      },
+      "prompts": [
+        {
+          "key": "villager_m",
+          "prompt": "{pixel_unit_core}, villager male character sprite, simple clothes, no weapon",
+          "variants": 6
+        },
+        {
+          "key": "villager_f",
+          "prompt": "{pixel_unit_core}, villager female character sprite, simple clothes, no weapon",
+          "variants": 6
+        },
+        {
+          "key": "swordsman",
+          "prompt": "{pixel_unit_core}, swordsman character sprite, sword at side, armor",
+          "variants": 6
+        },
+        {
+          "key": "spearman",
+          "prompt": "{pixel_unit_core}, spearman character sprite, spear at side, armor",
+          "variants": 6
+        },
+        {
+          "key": "archer",
+          "prompt": "{pixel_unit_core}, archer character sprite, bow at side, armor",
+          "variants": 6
+        },
+        {
+          "key": "scout",
+          "prompt": "{pixel_unit_core}, scout character sprite, light armor, no heavy weapon",
+          "variants": 6
+        }
+      ]
+    },
+    "monsters_pixel": {
+      "model_checkpoint": "dreamshaperPixelart_v10.safetensors [3964f64d21]",
+      "width": 512,
+      "height": 512,
+      "steps": 24,
+      "cfg_scale": 6.0,
+      "sampler_name": "Euler a",
+      "batch_size": 4,
+      "n_iter": 2,
+      "lora": "pixel_sprites:0.85",
+      "negative_prompt": "{pixel_negative_global}, {unit_negative_global}",
+      "postprocess": {
+        "save_raw": true,
+        "downscale_to": [
+          256,
+          256
+        ],
+        "downscale_filter": "nearest",
+        "chroma_key": "#ff00ff",
+        "palette_colors": 28
+      },
+      "prompts": [
+        {
+          "key": "rat",
+          "prompt": "{pixel_monster_core}, rat monster sprite, small rodent creature",
+          "variants": 6
+        },
+        {
+          "key": "slime_green",
+          "prompt": "{pixel_monster_core}, green slime monster sprite, blob creature",
+          "variants": 6
+        },
+        {
+          "key": "wolf",
+          "prompt": "{pixel_monster_core}, wolf monster sprite, canine creature",
+          "variants": 6
+        },
+        {
+          "key": "skeleton",
+          "prompt": "{pixel_monster_core}, skeleton monster sprite, undead creature",
+          "variants": 6
+        }
+      ]
+    },
+    "tiles_pixel": {
+      "model_checkpoint": "dreamshaperPixelart_v10.safetensors [3964f64d21]",
+      "width": 512,
+      "height": 512,
+      "steps": 24,
+      "cfg_scale": 4.8,
+      "sampler_name": "DPM++ 2M",
+      "batch_size": 4,
+      "n_iter": 2,
+      "lora": null,
+      "negative_prompt": "{pixel_negative_global}, {tile_negative_global}",
+      "postprocess": {
+        "save_raw": true,
+        "downscale_to": [
+          256,
+          256
+        ],
+        "downscale_filter": "nearest"
+      },
+      "prompts": [
+        {
+          "key": "grass",
+          "prompt": "{pixel_tile_core}, grass tile texture, green grass pattern",
+          "variants": 6
+        },
+        {
+          "key": "dirt",
+          "prompt": "{pixel_tile_core}, dirt tile texture, brown dirt pattern",
+          "variants": 6
+        },
+        {
+          "key": "road",
+          "prompt": "{pixel_tile_core}, road tile texture, stone road pattern",
+          "variants": 6
+        },
+        {
+          "key": "water",
+          "prompt": "{pixel_tile_core}, water tile texture, blue water pattern",
+          "variants": 6
+        },
+        {
+          "key": "stone_floor",
+          "prompt": "{pixel_tile_core}, stone floor tile texture, gray stone pattern",
+          "variants": 6
+        },
+        {
+          "key": "wood_floor",
+          "prompt": "{pixel_tile_core}, wood floor tile texture, brown wood pattern",
+          "variants": 6
+        },
+        {
+          "key": "wall_stone",
+          "prompt": "{pixel_tile_core}, stone wall tile texture, gray stone wall pattern",
+          "variants": 6
+        },
+        {
+          "key": "wall_wood",
+          "prompt": "{pixel_tile_core}, wood wall tile texture, brown wood wall pattern",
+          "variants": 6
+        }
+      ]
+    },
+    "props_pixel": {
+      "model_checkpoint": "dreamshaperPixelart_v10.safetensors [3964f64d21]",
+      "width": 512,
+      "height": 512,
+      "steps": 24,
+      "cfg_scale": 5.2,
+      "sampler_name": "DPM++ 2M",
+      "batch_size": 4,
+      "n_iter": 2,
+      "lora": "pixel_sprites:0.55",
+      "negative_prompt": "{pixel_negative_global}, {pixel_negative_no_people}, {pixel_negative_no_scene}",
+      "postprocess": {
+        "save_raw": true,
+        "downscale_to": [
+          128,
+          128
+        ],
+        "downscale_filter": "nearest",
+        "chroma_key": "#ff00ff",
+        "palette_colors": 20
+      },
+      "prompts": [
+        {
+          "key": "barrel_wood",
+          "prompt": "{pixel_item_core}, wooden barrel, barrel shape, single object",
+          "variants": 6,
+          "negative_override": "building, architecture, house, castle, tower, city, village, church, cathedral"
+        },
+        {
+          "key": "crate_wood",
+          "prompt": "{pixel_item_core}, wooden crate, box shape, single object",
+          "variants": 6,
+          "negative_override": "building, architecture, house, castle, tower, city, village, church, cathedral"
+        },
+        {
+          "key": "sack_burlap",
+          "prompt": "{pixel_item_core}, burlap sack, sack shape, single object",
+          "variants": 6,
+          "negative_override": "building, architecture, house, castle, tower, city, village, church, cathedral"
+        },
+        {
+          "key": "campfire",
+          "prompt": "{pixel_item_core}, campfire, fire flames, single object",
+          "negative_override": "scene, environment, ground, floor, building, architecture, house, castle, tower, city, village, church, cathedral",
+          "variants": 6
+        },
+        {
+          "key": "lantern",
+          "prompt": "{pixel_item_core}, lantern, metal lantern shape, single object",
+          "variants": 6,
+          "negative_override": "building, architecture, house, castle, tower, city, village, church, cathedral"
+        },
+        {
+          "key": "sign_blank",
+          "prompt": "{pixel_item_core}, blank sign board, wooden sign shape, no text, no letters, single object",
+          "negative_override": "text, letters, words, building, architecture, house, castle, tower, city, village, church, cathedral",
+          "variants": 6
+        }
+      ]
+    },
+    "skill_icons_pixel": {
+      "model_checkpoint": "dreamshaperPixelart_v10.safetensors [3964f64d21]",
+      "width": 512,
+      "height": 512,
+      "steps": 24,
+      "cfg_scale": 5.2,
+      "sampler_name": "DPM++ 2M",
+      "batch_size": 4,
+      "n_iter": 2,
+      "lora": "pixel_sprites:0.55",
+      "negative_prompt": "{pixel_negative_global}, {pixel_negative_no_people}, {pixel_negative_no_scene}",
+      "postprocess": {
+        "save_raw": true,
+        "downscale_to": [
+          128,
+          128
+        ],
+        "downscale_filter": "nearest",
+        "chroma_key": "#ff00ff",
+        "palette_colors": 20
+      },
+      "prompts": [
+        {
+          "key": "skill_slash",
+          "prompt": "{pixel_icon_core}, slash attack icon, sword slash symbol, single object",
+          "variants": 6,
+          "negative_override": "building, architecture, house, castle, tower, city, village, church, cathedral"
+        },
+        {
+          "key": "skill_shieldblock",
+          "prompt": "{pixel_icon_core}, shield block icon, shield symbol, single object",
+          "variants": 6,
+          "negative_override": "building, architecture, house, castle, tower, city, village, church, cathedral"
+        },
+        {
+          "key": "skill_heal",
+          "prompt": "{pixel_icon_core}, heal icon, healing symbol, single object",
+          "variants": 6,
+          "negative_override": "building, architecture, house, castle, tower, city, village, church, cathedral"
+        },
+        {
+          "key": "skill_poison",
+          "prompt": "{pixel_icon_core}, poison icon, poison symbol, single object",
+          "variants": 6,
+          "negative_override": "building, architecture, house, castle, tower, city, village, church, cathedral"
+        },
+        {
+          "key": "skill_firebolt",
+          "prompt": "{pixel_icon_core}, firebolt icon, fire magic symbol, single object",
+          "variants": 6,
+          "negative_override": "building, architecture, house, castle, tower, city, village, church, cathedral"
+        },
+        {
+          "key": "skill_sprint",
+          "prompt": "{pixel_icon_core}, sprint icon, speed symbol, single object",
+          "variants": 6,
+          "negative_override": "building, architecture, house, castle, tower, city, village, church, cathedral"
+        }
+      ]
+    },
+    "resource_nodes_pixel": {
+      "model_checkpoint": "dreamshaperPixelart_v10.safetensors [3964f64d21]",
+      "width": 512,
+      "height": 512,
+      "steps": 24,
+      "cfg_scale": 5.2,
+      "sampler_name": "DPM++ 2M",
+      "batch_size": 4,
+      "n_iter": 2,
+      "lora": "pixel_sprites:0.55",
+      "negative_prompt": "{pixel_negative_global}, {pixel_negative_no_people}",
+      "postprocess": {
+        "save_raw": true,
+        "downscale_to": [
+          128,
+          128
+        ],
+        "downscale_filter": "nearest",
+        "chroma_key": "#ff00ff",
+        "palette_colors": 20
+      },
+      "prompts": [
+        {
+          "key": "tree_oak",
+          "prompt": "{pixel_item_core}, oak tree as object, tree shape, single object, no landscape",
+          "negative_override": "landscape, forest, scene, environment, building, architecture, house, castle, tower, city, village, church, cathedral",
+          "variants": 6
+        },
+        {
+          "key": "rock_ore_iron",
+          "prompt": "{pixel_item_core}, iron ore rock as object, rock with ore, single object",
+          "negative_override": "landscape, mountain, scene, building, architecture, house, castle, tower, city, village, church, cathedral",
+          "variants": 6
+        },
+        {
+          "key": "rock_stone",
+          "prompt": "{pixel_item_core}, stone rock as object, rock shape, single object",
+          "negative_override": "landscape, mountain, scene, building, architecture, house, castle, tower, city, village, church, cathedral",
+          "variants": 6
+        },
+        {
+          "key": "wheat_bundle",
+          "prompt": "{pixel_item_core}, wheat bundle as object, wheat plant bundle, single object",
+          "negative_override": "field, farm, landscape, scene, building, architecture, house, castle, tower, city, village, church, cathedral",
+          "variants": 6
+        },
+        {
+          "key": "clay_pile",
+          "prompt": "{pixel_item_core}, clay pile as object, clay material pile, single object",
+          "negative_override": "ground, earth, landscape, scene, building, architecture, house, castle, tower, city, village, church, cathedral",
+          "variants": 6
+        },
+        {
+          "key": "chest_closed",
+          "prompt": "{pixel_item_core}, closed chest as object, treasure chest shape, single object",
+          "variants": 6,
+          "negative_override": "building, architecture, house, castle, tower, city, village, church, cathedral"
+        }
+      ]
+    },
+    "buildings": {
+      "model_checkpoint": "dreamshaper_8.safetensors [879db523c3]",
+      "width": 768,
+      "height": 768,
+      "steps": 28,
+      "cfg_scale": 6.0,
+      "sampler_name": "DPM++ 2M Karras",
+      "batch_size": 4,
+      "n_iter": 3,
+      "lora": null,
+      "negative_prompt": "{nonpixel_negative_global}, {buildings_negative}",
+      "postprocess": {
+        "downscale_to": [
+          512,
+          512
+        ],
+        "downscale_filter": "lanczos"
+      },
+      "prompts": [
+        {
+          "key": "farm",
+          "prompt": "fantasy strategy game building concept, readable silhouette, centered, farm building",
+          "variants": 6
+        },
+        {
+          "key": "barracks",
+          "prompt": "fantasy strategy game building concept, readable silhouette, centered, barracks building",
+          "variants": 6
+        },
+        {
+          "key": "warehouse",
+          "prompt": "fantasy strategy game building concept, readable silhouette, centered, warehouse building",
+          "variants": 6
+        },
+        {
+          "key": "watchtower",
+          "prompt": "fantasy strategy game building concept, readable silhouette, centered, watchtower building",
+          "variants": 6
+        },
+        {
+          "key": "blacksmith",
+          "prompt": "fantasy strategy game building concept, readable silhouette, centered, blacksmith building",
+          "variants": 6
+        },
+        {
+          "key": "townhall",
+          "prompt": "fantasy strategy game building concept, readable silhouette, centered, townhall building",
+          "variants": 6
+        }
+      ]
+    },
+    "portraits": {
+      "model_checkpoint": "coamixsd15_v10.safetensors [ae6c7a110f]",
+      "width": 512,
+      "height": 768,
+      "steps": 26,
+      "cfg_scale": 6.5,
+      "sampler_name": "DPM++ 2M Karras",
+      "batch_size": 2,
+      "n_iter": 4,
+      "lora": null,
+      "negative_prompt": "{nonpixel_negative_global}",
+      "prompts": [
+        {
+          "key": "warrior_m",
+          "prompt": "head and shoulders portrait, dark fantasy warrior male, plain background, no text, no watermark",
+          "negative_override": "weapon closeup, vehicle, text, logo",
+          "variants": 6
+        },
+        {
+          "key": "mage_f",
+          "prompt": "head and shoulders portrait, dark fantasy mage female, plain background, no text, no watermark",
+          "variants": 6
+        },
+        {
+          "key": "rogue_m",
+          "prompt": "head and shoulders portrait, dark fantasy rogue male, plain background, no text, no watermark",
+          "variants": 6
+        },
+        {
+          "key": "villager_m",
+          "prompt": "head and shoulders portrait, dark fantasy villager male, plain background, no text, no watermark",
+          "variants": 6
+        },
+        {
+          "key": "villager_f",
+          "prompt": "head and shoulders portrait, dark fantasy villager female, plain background, no text, no watermark",
+          "variants": 6
+        },
+        {
+          "key": "boss_skeleton",
+          "prompt": "head and shoulders portrait, dark fantasy skeleton boss, plain background, no text, no watermark",
+          "variants": 6
+        }
+      ]
+    },
+    "dungeon_backgrounds": {
+      "model_checkpoint": "dreamshaper_8.safetensors [879db523c3]",
+      "width": 1024,
+      "height": 576,
+      "steps": 30,
+      "cfg_scale": 6.0,
+      "sampler_name": "DPM++ 2M Karras",
+      "batch_size": 2,
+      "n_iter": 2,
+      "lora": null,
+      "negative_prompt": "{nonpixel_negative_global}, {backgrounds_negative}",
+      "prompts": [
+        {
+          "key": "dungeon_hall",
+          "prompt": "top-down background plate, dungeon hall environment, no characters, no creatures, no text, game background",
+          "variants": 6
+        },
+        {
+          "key": "dungeon_room",
+          "prompt": "top-down background plate, dungeon room environment, no characters, no creatures, no text, game background",
+          "variants": 6
+        },
+        {
+          "key": "cave_tunnel",
+          "prompt": "top-down background plate, cave tunnel environment, no characters, no creatures, no text, game background",
+          "variants": 6
+        },
+        {
+          "key": "forest_clearing",
+          "prompt": "top-down background plate, forest clearing environment, no characters, no creatures, no text, game background",
+          "variants": 6
+        }
+      ]
+    },
+    "ui_panels": {
+      "model_checkpoint": "dreamshaper_8.safetensors [879db523c3]",
+      "width": 1024,
+      "height": 512,
+      "steps": 26,
+      "cfg_scale": 5.5,
+      "sampler_name": "DPM++ 2M Karras",
+      "batch_size": 2,
+      "n_iter": 2,
+      "lora": null,
+      "negative_prompt": "{nonpixel_negative_global}, {ui_panels_negative}",
+      "prompts": [
+        {
+          "key": "panel_inventory_blank",
+          "prompt": "empty UI panel frame, fantasy game UI style, no text, no icons, no symbols",
+          "variants": 6
+        },
+        {
+          "key": "panel_dialog_blank",
+          "prompt": "empty UI panel frame, fantasy game UI style, no text, no icons, no symbols",
+          "variants": 6
+        },
+        {
+          "key": "panel_frame_blank",
+          "prompt": "empty UI panel frame, fantasy game UI style, no text, no icons, no symbols",
+          "variants": 6
+        }
+      ]
+    }
+  }
+}

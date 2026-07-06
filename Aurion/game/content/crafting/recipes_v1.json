@@ -1,0 +1,67 @@
+{
+  "recipes": {
+    "bp_gear_token": {
+      "mats": {
+        "iron_scrap": 1,
+        "leather_strip": 1
+      },
+      "out": "gear_token_t1",
+      "out_type": "equipment",
+      "shards": {
+        "shard_t1": 2
+      }
+    },
+    "bp_keyforge": {
+      "mats": {
+        "iron_scrap": 2,
+        "leather_strip": 2
+      },
+      "out": "dungeon_key_t3",
+      "out_type": "key",
+      "shards": {}
+    },
+    "bp_scout_lens": {
+      "mats": {
+        "iron_scrap": 2,
+        "leather_strip": 1
+      },
+      "out": "scout_lens_t1",
+      "out_type": "equipment",
+      "shards": {
+        "shard_t1": 1
+      }
+    },
+    "bp_scroll_fortify": {
+      "mats": {
+        "iron_scrap": 1,
+        "leather_strip": 1
+      },
+      "out": "scroll_fortify",
+      "out_type": "scroll",
+      "shards": {
+        "shard_t1": 1
+      }
+    },
+    "bp_scroll_siphon": {
+      "mats": {
+        "iron_scrap": 1,
+        "leather_strip": 1
+      },
+      "out": "scroll_siphon",
+      "out_type": "scroll",
+      "shards": {
+        "shard_t1": 1
+      }
+    },
+    "bp_wall_spikes": {
+      "mats": {
+        "iron_scrap": 3,
+        "leather_strip": 1
+      },
+      "out": "wall_spikes_t1",
+      "out_type": "equipment",
+      "shards": {}
+    }
+  },
+  "schema": "crafting_recipes_v2"
+}

@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Aurion — Referrals</title>
+  <link rel="stylesheet" href="/style.css" />
+  <style>
+    .code-big { font-family:monospace; font-size:36px; font-weight:700;
+                letter-spacing:6px; color:#ffd866; user-select:all; }
+    .invite-link { font-family:monospace; font-size:12px; color:#7ec8e3;
+                   word-break:break-all; background:#0d0d1a; padding:10px 14px;
+                   border-radius:6px; border:1px solid #2a2a3a; }
+    .stat-row { display:flex; gap:16px; flex-wrap:wrap; margin:12px 0; }
+    .stat-box { background:#14142a; border-radius:8px; padding:12px 18px; min-width:90px; }
+    .stat-box .label { font-size:11px; color:#888; text-transform:uppercase; }
+    .stat-box .val   { font-size:28px; font-weight:700; color:#ffd866; }
+    .referred-list { font-family:monospace; font-size:13px; max-height:140px;
+                     overflow-y:auto; background:#0d0d1a; border:1px solid #2a2a3a;
+                     border-radius:6px; padding:10px; color:#c8c8d8; }
+    .referred-list .uid { color:#7ec8e3; }
+    .reward-badge { display:inline-block; background:#1a3a1a; color:#4adb8a;
+                    border:1px solid #2a6a2a; border-radius:4px; font-size:11px;
+                    padding:1px 7px; margin-left:6px; }
+    #redeem-result { font-size:13px; font-family:monospace; margin-top:8px; }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/">Aurion</a>
+    <nav class="nav">
+      <a href="/">Aurion</a>
+      <a class="active" href="/studio/">Studio</a>
+      <a href="/game/">Game</a>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <h1>Referrals</h1>
+    <p class="muted">Invite friends — earn dungeon keys for every successful referral.</p>
+
+    <!-- My code section -->
+    <section class="card" id="my-code-section">
+      <h2>Your Referral Code</h2>
+      <div id="code-loading" class="muted">Loading your code…</div>
+      <div id="code-display" style="display:none">
+        <div class="code-big" id="code-value">——</div>
+        <p class="muted" style="margin:6px 0 12px;">Share this code with friends. They enter it during registration.</p>
+
+        <div class="amount-label" style="font-size:11px; color:#888; text-transform:uppercase;">Invite link</div>
+        <div class="invite-link" id="invite-link-text">—</div>
+        <div style="display:flex; gap:10px; margin-top:10px; flex-wrap:wrap;">
+          <button class="btn" id="btn-copy-code">Copy Code</button>
+          <button class="btn secondary" id="btn-copy-link">Copy Link</button>
+        </div>
+
+        <div class="stat-row" style="margin-top:20px;">
+          <div class="stat-box"><div class="label">Referrals</div><div class="val" id="stat-referrals">0</div></div>
+          <div class="stat-box"><div class="label">Keys Earned</div><div class="val" id="stat-keys">0</div></div>
+        </div>
+
+        <div id="referred-section" style="display:none; margin-top:12px;">
+          <div style="font-size:12px; color:#888; text-transform:uppercase; margin-bottom:6px;">Referred users</div>
+          <div class="referred-list" id="referred-list"></div>
+        </div>
+      </div>
+      <div id="code-error" style="display:none; color:#e36b7e; font-size:13px;"></div>
+    </section>
+
+    <!-- Redeem section -->
+    <section class="card">
+      <h2>Redeem a Referral Code</h2>
+      <p class="muted">If someone invited you, enter their code here to credit them.</p>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end;">
+        <div style="flex:1; min-width:160px;">
+          <label class="label">Referral code</label>
+          <input id="redeem-input" class="input" placeholder="8-char code" maxlength="8" style="text-transform:lowercase;" />
+        </div>
+        <button class="btn" id="btn-redeem">Redeem</button>
+      </div>
+      <div id="redeem-result"></div>
+    </section>
+
+    <!-- Info section -->
+    <section class="card">
+      <h2>Reward system</h2>
+      <ul class="muted">
+        <li>Every successful referral earns the inviter <b>1 dungeon key</b>.</li>
+        <li>Each new user can only be referred once (first code wins).</li>
+        <li>Keys appear in your in-game inventory automatically.</li>
+        <li>Your referral code never expires.</li>
+      </ul>
+    </section>
+  </main>
+
+<script>
+(function () {
+  "use strict";
+
+  // Local portal runs Studio on 8080; production nginx proxies /studio/ → studio API.
+  const STUDIO_API  = (location.protocol === "file:" || ["7070", "7777"].includes(location.port))
+    ? "http://127.0.0.1:8080" /* LOCAL_DEV_ONLY */ : "/studio";
+  const SESSION_KEY = "aurion_studio_token";
+
+  function getToken() { try { return localStorage.getItem(SESSION_KEY) || ""; } catch (_) { return ""; } }
+  function qs(id) { return document.getElementById(id); }
+
+  function authHeaders() {
+    const t = getToken();
+    const h = { "Content-Type": "application/json" };
+    if (t) h["Authorization"] = "Bearer " + t;
+    return h;
+  }
+
+  function showError(msg) {
+    qs("code-loading").style.display = "none";
+    qs("code-error").style.display = "";
+    qs("code-error").textContent = msg;
+  }
+
+  function showCode(data) {
+    qs("code-loading").style.display = "none";
+    qs("code-display").style.display = "";
+
+    const code = data.code || "——";
+    qs("code-value").textContent = code;
+
+    const origin = window.location.origin;
+    const link = origin + "/register?ref=" + encodeURIComponent(code);
+    qs("invite-link-text").textContent = link;
+
+    qs("stat-referrals").textContent = data.referrals_count || 0;
+    qs("stat-keys").textContent      = data.rewards_granted || 0;
+
+    const referred = data.referred_users || [];
+    if (referred.length > 0) {
+      qs("referred-section").style.display = "";
+      const listEl = qs("referred-list");
+      listEl.innerHTML = "";
+      referred.forEach(function (uid) {
+        const line = document.createElement("div");
+        line.innerHTML = '<span class="uid">' + String(uid).slice(0, 32) + '</span>'
+          + '<span class="reward-badge">+1 key</span>';
+        listEl.appendChild(line);
+      });
+    }
+  }
+
+  async function loadMyCode() {
+    const token = getToken();
+    if (!token) {
+      showError("Not logged in. Log in to Studio to see your referral code.");
+      return;
+    }
+    try {
+      const resp = await fetch(STUDIO_API + "/auth/referral", {
+        headers: authHeaders(), cache: "no-store"
+      });
+      if (!resp.ok) {
+        showError("Could not load referral code (HTTP " + resp.status + "). Is Studio running on port 8099?");
+        return;
+      }
+      const data = await resp.json();
+      if (data.ok || data.code) { showCode(data); }
+      else { showError(data.reason || "Unknown error loading referral code."); }
+    } catch (e) {
+      showError("Studio API unreachable — is it running on port 8099?");
+    }
+  }
+
+  async function redeemCode(code) {
+    const resEl = qs("redeem-result");
+    resEl.textContent = "Redeeming…";
+    resEl.style.color = "#aaa";
+    try {
+      const resp = await fetch(STUDIO_API + "/auth/referral/redeem", {
+        method: "POST",
+        headers: authHeaders(),
+        body: JSON.stringify({ code }),
+        cache: "no-store",
+      });
+      const data = await resp.json();
+      if (data.ok) {
+        if (data.already_redeemed) {
+          resEl.textContent = "Already redeemed — you were already referred.";
+          resEl.style.color = "#ffd866";
+        } else {
+          resEl.textContent = "Redeemed! The inviter has been credited. Thank you!";
+          resEl.style.color = "#4adb8a";
+        }
+      } else {
+        resEl.textContent = "Failed: " + (data.reason || "unknown error");
+        resEl.style.color = "#e36b7e";
+      }
+    } catch (e) {
+      resEl.textContent = "API error — Studio not reachable.";
+      resEl.style.color = "#e36b7e";
+    }
+  }
+
+  // Wire buttons
+  qs("btn-copy-code").addEventListener("click", function () {
+    const code = qs("code-value").textContent;
+    if (code && code !== "——") navigator.clipboard.writeText(code).catch(() => {});
+  });
+  qs("btn-copy-link").addEventListener("click", function () {
+    const link = qs("invite-link-text").textContent;
+    if (link) navigator.clipboard.writeText(link).catch(() => {});
+  });
+  qs("btn-redeem").addEventListener("click", function () {
+    const code = (qs("redeem-input").value || "").trim().toLowerCase();
+    if (!code || code.length !== 8) {
+      qs("redeem-result").textContent = "Enter an 8-character referral code.";
+      qs("redeem-result").style.color = "#e36b7e";
+      return;
+    }
+    redeemCode(code);
+  });
+
+  loadMyCode();
+})();
+</script>
+</body>
+</html>

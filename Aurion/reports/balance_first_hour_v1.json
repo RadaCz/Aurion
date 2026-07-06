@@ -1,0 +1,89 @@
+{
+  "checks": [
+    {
+      "detail": "1 (<= 3)",
+      "name": "time_to_first_build",
+      "ok": true
+    },
+    {
+      "detail": "17 (<= 34)",
+      "name": "time_to_first_train",
+      "ok": true
+    },
+    {
+      "detail": "24 (<= 58)",
+      "name": "time_to_first_scout",
+      "ok": true
+    },
+    {
+      "detail": "None (<= 72)",
+      "name": "time_to_first_raid",
+      "ok": false
+    },
+    {
+      "detail": "6 (<= 0)",
+      "name": "idle_steps",
+      "ok": false
+    },
+    {
+      "detail": "0.000 (<= 0.15)",
+      "name": "rejection_rate",
+      "ok": true
+    },
+    {
+      "detail": "15",
+      "name": "feed_results",
+      "ok": true
+    },
+    {
+      "detail": "3 (>= 3)",
+      "name": "quests_advanced",
+      "ok": true
+    },
+    {
+      "detail": "0 (>= 0)",
+      "name": "tiles_claimed",
+      "ok": true
+    },
+    {
+      "detail": "4 (>= 4)",
+      "name": "rewards_claimed",
+      "ok": true
+    },
+    {
+      "detail": "0 (<= 10)",
+      "name": "raid_count",
+      "ok": true
+    }
+  ],
+  "metrics": {
+    "actions_executed": 43,
+    "command_rejections": 0,
+    "craft_actions": 0,
+    "dungeon_actions": 0,
+    "feed_results_count": 15,
+    "idle_steps": 6,
+    "market_actions": 0,
+    "quests_advanced": 3,
+    "raid_count": 0,
+    "rewards_claimed": 4,
+    "salvage_actions": 0,
+    "steps": 55,
+    "tiles_claimed": 0,
+    "time_to_first_build": 1,
+    "time_to_first_claim": 11,
+    "time_to_first_raid": null,
+    "time_to_first_scout": 24,
+    "time_to_first_tile": null,
+    "time_to_first_train": 17
+  },
+  "ok": false,
+  "raid_balance": {
+    "first_camp_target_defense": 6,
+    "first_raid_reachable_early": true,
+    "note": "OK: starter camp is beatable early",
+    "starter_npc_effective_defense": 4
+  },
+  "schema": "balance_first_hour_v1",
+  "verdict": "FIRST_HOUR_BALANCE_FAIL"
+}

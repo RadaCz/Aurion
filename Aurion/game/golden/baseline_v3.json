@@ -1,0 +1,50 @@
+{
+  "baseline_id": "baseline_v3",
+  "combined_hash": "8179d96abaaac087a662681bb1571c0c0df87c38869dc5f2136565c6f0013391",
+  "contract": {
+    "hash": "767c46eb64f3bb9020b76591101af2bff85bd18c55c377d48e352fb70722d01e",
+    "path": "game/contracts/game_contract_v0.json"
+  },
+  "optional": {
+    "replays": {
+      "combined_hash": "",
+      "files": []
+    },
+    "reports": {
+      "combined_hash": "71c2ec4e9d4cff7839e6ec5fe199f5c5bc4c6dc030465996cfd5b2d2a26ee96c",
+      "files": [
+        {
+          "hash": "abb8a035c5754d76bff7616021fdfb44a7d5a75fcfa0acc2621243808ab16561",
+          "path": "epoch_report_S1_E1.json"
+        },
+        {
+          "hash": "bd3ea876502c1027ed34d6d55f1031aed19a4d6455ef6374371db700dfd48291",
+          "path": "epoch_report_S2_E1.json"
+        },
+        {
+          "hash": "c47cf3b424f510a1bdfff6e175287fb6857f8f3fd6bd7f282e9b4f8a512c9cb3",
+          "path": "epoch_report_S3_E1.json"
+        },
+        {
+          "hash": "2000e38e56c25795660faa55f69cf8bafbb6b98cbb3aff276aacc02185c3e487",
+          "path": "season_end_S1.json"
+        },
+        {
+          "hash": "e23ceedfdb737939cb3a54ea9c8b8f8786ca04c455bf8bf03ee0edcf7d97ecfa",
+          "path": "season_end_S2.json"
+        },
+        {
+          "hash": "fb4b7e7fc60bb0f9c24acac0eae59595f9f7294c3f125f15b6a0ba29ba6988d4",
+          "path": "season_end_S3.json"
+        }
+      ]
+    }
+  },
+  "seed": 42,
+  "state": {
+    "players.json": "19b912ab461c663db87a43f31f9c83eb4ca0e70cfb55822328956704c9b1a5d1",
+    "villages.json": "4f12ba531b138796845d0f3282da8a87cca662938d00b35f2922a6797f00f3ef",
+    "world.json": "ada6b338f7cb6984077fa189c9c7bcc0be9ab0febdbb3f036551e0e84793c8b9"
+  },
+  "ticks": 100
+}

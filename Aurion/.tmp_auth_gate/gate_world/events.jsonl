@@ -1,0 +1,5 @@
+{"execute_tick": 0, "id": "event_531d08979688", "payload": {"class": null, "hero_id": "hero_gate_p1", "owner_id": "gate_p1"}, "schema": "event_v0", "type": "HERO_CREATED"}
+{"execute_tick": 0, "id": "event_e602540ec29d", "payload": {"nickname": "gate_p1", "player_id": "gate_p1"}, "schema": "event_v0", "type": "PLAYER_REGISTERED"}
+{"execute_tick": 0, "id": "event_1d92a6711edc", "payload": {"player_id": "gate_p1", "tile_resources": {"clay": 6, "food": 5, "iron": 2, "wood": 3}, "village_id": "v_001", "village_name": "V_gate_p1", "x": 0, "y": 0}, "schema": "event_v0", "type": "VILLAGE_SPAWNED"}
+{"execute_tick": 0, "id": "event_8a1736b6b637", "payload": {"tick": 0}, "schema": "event_v0", "type": "RESOURCE_TICK"}
+{"execute_tick": 1, "id": "event_904bdeb1aaf3", "payload": {"code": "GUARDIAN_ALERT"}, "schema": "event_v0", "type": "OPS_ERROR"}

@@ -1,0 +1,7 @@
+Aurion v157 — Territory UI + Questline Milestones
+
+What changed
+- Added GET /api/game/territory (territory_summary_v1): deterministic owned tile count + bonus_per_tick.
+- UI refreshAll() now loads territory summary into window.__lastTerritory.
+- Village HUD meta line shows Territory and the per-tick bonus implied by region control.
+- Tutorial questline v2 bumped to version 6 and adds a milestone quest "t2_claim_five_tiles".

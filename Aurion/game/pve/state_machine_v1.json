@@ -1,0 +1,108 @@
+{
+  "schema": "pve_state_machine_v1",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "entry",
+      "label": "Start"
+    },
+    {
+      "id": "choice_1",
+      "type": "choice",
+      "label": "First Choice"
+    },
+    {
+      "id": "combat_1",
+      "type": "combat",
+      "label": "Combat Encounter"
+    },
+    {
+      "id": "loot_1",
+      "type": "loot",
+      "label": "Loot Reward"
+    },
+    {
+      "id": "end",
+      "type": "exit",
+      "label": "End"
+    }
+  ],
+  "edges": [
+    {
+      "from": "start",
+      "to": "choice_1"
+    },
+    {
+      "from": "choice_1",
+      "to": "combat_1"
+    },
+    {
+      "from": "combat_1",
+      "to": "loot_1"
+    },
+    {
+      "from": "loot_1",
+      "to": "end"
+    }
+  ],
+  "risk_levels": [
+    "low",
+    "medium",
+    "high",
+    "extreme"
+  ],
+  "rewards_schema": {
+    "type": "object",
+    "properties": {
+      "resources": {
+        "type": "object",
+        "properties": {
+          "wood": {"type": "integer"},
+          "clay": {"type": "integer"},
+          "iron": {"type": "integer"},
+          "food": {"type": "integer"}
+        }
+      },
+      "items": {
+        "type": "array",
+        "items": {"type": "string"}
+      },
+      "experience": {"type": "integer"}
+    }
+  },
+  "tier_scaling": {
+    "t1": {
+      "base_difficulty": 1,
+      "node_count_multiplier": 1.0,
+      "reward_multiplier": 1.0,
+      "risk_distribution": {
+        "low": 0.5,
+        "medium": 0.3,
+        "high": 0.15,
+        "extreme": 0.05
+      }
+    },
+    "t2": {
+      "base_difficulty": 2,
+      "node_count_multiplier": 1.5,
+      "reward_multiplier": 2.0,
+      "risk_distribution": {
+        "low": 0.3,
+        "medium": 0.4,
+        "high": 0.25,
+        "extreme": 0.05
+      }
+    },
+    "t3": {
+      "base_difficulty": 3,
+      "node_count_multiplier": 2.0,
+      "reward_multiplier": 3.0,
+      "risk_distribution": {
+        "low": 0.1,
+        "medium": 0.3,
+        "high": 0.4,
+        "extreme": 0.2
+      }
+    }
+  }
+}

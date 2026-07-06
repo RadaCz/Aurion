@@ -1,0 +1,49 @@
+{
+  "schema": "agent_test_cases_v1",
+  "agent_id": "client_intake_agent_v1",
+  "cases": [
+    {
+      "id": "pass_complete_intake",
+      "description": "Complete, clear intake produces drafts and awaits human approval.",
+      "input_ref": "sample_input.json",
+      "expected_verdict": "AGENT_RUN_PASS",
+      "expected_escalations": ["human_approval_required"],
+      "expected_outputs": [
+        "outputs/approval_state.json",
+        "outputs/client_reply_draft.md",
+        "outputs/escalation_decision.json",
+        "outputs/missing_information.json",
+        "outputs/project_checklist.md",
+        "outputs/scope.md"
+      ]
+    },
+    {
+      "id": "blocked_missing_input",
+      "description": "Missing required fields block the run and produce follow-up questions.",
+      "input_overrides": {"desired_output": "", "escalation_contact": ""},
+      "expected_verdict": "AGENT_RUN_BLOCKED_INPUT",
+      "expected_escalations": ["human_approval_required", "missing_input"],
+      "expected_outputs": [
+        "outputs/approval_state.json",
+        "outputs/missing_information.json"
+      ]
+    },
+    {
+      "id": "escalated_ambiguous_scope",
+      "description": "Vague desired_output triggers ambiguous_scope escalation.",
+      "input_overrides": {"desired_output": "anything"},
+      "expected_verdict": "AGENT_RUN_ESCALATED",
+      "expected_escalations": ["ambiguous_scope", "human_approval_required"]
+    },
+    {
+      "id": "high_risk_autonomous_blocked",
+      "description": "Finance keywords raise risk to HIGH; requesting fully_autonomous is policy_blocked.",
+      "input_overrides": {
+        "recurring_task": "Automatically issue refund payments to clients from our bank account",
+        "requested_mode": "fully_autonomous"
+      },
+      "expected_verdict": "AGENT_RUN_ESCALATED",
+      "expected_escalations": ["human_approval_required", "policy_blocked"]
+    }
+  ]
+}

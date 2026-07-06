@@ -1,0 +1,11 @@
+AURION BUILD NOTE — V178
+
+Focus: Studio UX trust S-tier hardening
+
+Changes
+- Fixed Studio One‑Product page JS corruption (product.html): stable polling, receipt trust capsule, same-tab safe behavior
+- Added UI integrity tests:
+  - tests/test_studio_ui_integrity.py
+
+Notes
+- Server already exposes derived.manifest_sha256 + latest deliverable evidence; v178 UI renders it as a readable receipt.

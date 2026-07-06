@@ -1,0 +1,507 @@
+"""Unified player flow (the "one player state" — so the frontend is not a detective).
+
+Pure re-shaping of the already-computed status envelope into a single, decision-oriented view:
+the player's PHASE, the CURRENT GOAL (with a reason), the contextual AVAILABLE ACTIONS (each with the
+exact api + payload to call), the LATEST RESULTS (truthful completion feed), and WARNINGS (economy
+bottlenecks + the last rejection). The client renders this directly instead of stitching together
+status + quests + map + reports + onboarding.
+
+build_player_flow(status, player_id) -> dict  (schema "player_flow_v1")
+"""
+
+from __future__ import annotations
+
+from typing import Any, Dict, List
+
+from game.mvp.quests_v1 import building_level
+
+
+def _militia(status: Dict[str, Any]) -> int:
+    t = status.get("troops") if isinstance(status.get("troops"), dict) else {}
+    try:
+        return int(t.get("militia") or 0)
+    except (TypeError, ValueError):
+        return 0
+
+
+def _quest_guidance(cta: str, label: str) -> Dict[str, Any] | None:
+    """Map a quest CTA that lives on another screen into an informational "go here" hint.
+
+    These objectives (market, dungeon, alliance, season meta) are not one-click flow actions yet, so
+    the hint is a DISABLED guidance card — the drivable build/train actions stay enabled, so the player
+    is never left without a next move. Wiring these into real one-click actions is the next stage.
+    """
+    cta = str(cta or "")
+    if cta.startswith("dungeon:"):
+        return {"id": "guide_dungeon", "label": "🏰 Open Dungeon and start a run", "api": None,
+                "query": {}, "payload": {}, "enabled": False, "reason": "Next system: Dungeon"}
+    if "market" in cta:
+        return {"id": "guide_market", "label": "🛒 Open Market and create/accept an offer", "api": None,
+                "query": {}, "payload": {}, "enabled": False, "reason": "Next system: Market"}
+    _tab = {"tab:season_meta": ("📈 Open Season and complete the next quest", "season_meta"),
+            "tab:more": ("⋯ Open More — unlock the next system", "more"),
+            "tab:inventory": ("🎒 Open Inventory (hero/shards)", "inventory"),
+            "tab:quests": ("📜 Open Quests", "quests"),
+            "tab:map": ("🗺️ Open Map", "map")}.get(cta)
+    if _tab:
+        return {"id": f"guide_{_tab[1]}", "label": _tab[0], "api": None, "query": {}, "payload": {},
+                "enabled": False, "reason": "Next step in the quest chain"}
+    return None
+
+
+# Minimum army we consider "ready" for a first NPC raid (VS1 uses 3).
+_RAID_READY_MILITIA = 5
+_VS1_RAID_READY_MILITIA = 3
+
+
+def _raid_ready_militia(status: Dict[str, Any]) -> int:
+    vs = status.get("vertical_slice") if isinstance(status.get("vertical_slice"), dict) else {}
+    if vs.get("enabled"):
+        return _VS1_RAID_READY_MILITIA
+    return _RAID_READY_MILITIA
+# Build at least one core economy building (a producer/storage) before prioritizing the army; further
+# builds are then driven by REAL bottlenecks (economy_pressure), not a forced sequence. First-hour pacing.
+_ECONOMY_FIRST_BUILDINGS = 1
+
+
+def _quick_build_id(building: str) -> str:
+    """Village ring slots use crop_field; quest copy says farm."""
+    b = str(building or "").strip()
+    return "crop_field" if b == "farm" else b
+
+
+def _cap_actions_preserve_claim(actions: List[Dict[str, Any]], *, phase: str, max_n: int = 4) -> List[Dict[str, Any]]:
+    """Cap actions but never drop claim_reward — it must stay visible in the flow board."""
+    claim = next((a for a in actions if a.get("id") == "claim_reward"), None)
+    rest = [a for a in actions if a.get("id") != "claim_reward"]
+    if not claim:
+        return rest[:max_n]
+    kept = rest[: max_n - 1]
+    slot = min(1 if phase in ("spawn", "building_economy") else 0, len(kept))
+    return kept[:slot] + [claim] + kept[slot:]
+
+
+def _near_future_unlocks(
+    *,
+    phase: str,
+    feed: List[Dict[str, Any]],
+    mil: int,
+    first_combat_done: bool,
+    raid_ready: int = _RAID_READY_MILITIA,
+) -> List[Dict[str, str]]:
+    """Tease upcoming fun loops after scout/raid without changing mechanics."""
+    unlocks: List[Dict[str, str]] = []
+    kinds = {str(it.get("kind") or "") for it in feed if isinstance(it, dict)}
+    if "SCOUT_RESULT" in kinds or phase in ("ready_to_raid", "training_army"):
+        unlocks.append({"id": "dungeon_rumor", "label": "🏚️ Ruins nearby",
+                        "hint": "After your first victory you unlock dungeon runs."})
+    if first_combat_done or "RAID_RESULT" in kinds:
+        unlocks.extend([
+            {"id": "loot_chain", "label": "🎒 Loot chain",
+             "hint": "Raid → shard → salvage → craft → stronger commander."},
+            {"id": "hero_loop", "label": "🦸 Commander XP",
+             "hint": "First win grants XP — wake your commander in Army."},
+        ])
+    if mil >= raid_ready and not first_combat_done:
+        unlocks.append({"id": "first_blood", "label": "🩸 First blood",
+                        "hint": "First NPC win = bonus loot + hero XP."})
+    return unlocks[:4]
+
+
+def build_player_flow(status: Dict[str, Any], *, player_id: str) -> Dict[str, Any]:
+    s = status if isinstance(status, dict) else {}
+    village = s.get("village") if isinstance(s.get("village"), dict) else {}
+    has_village = bool(s.get("village_id") or village.get("id"))
+    queues = s.get("queues") if isinstance(s.get("queues"), dict) else {}
+    build_q = queues.get("build") if isinstance(queues.get("build"), list) else []
+    train_q = queues.get("train") if isinstance(queues.get("train"), list) else []
+    pressure = s.get("economy_pressure") if isinstance(s.get("economy_pressure"), list) else []
+    feed = s.get("player_feed") if isinstance(s.get("player_feed"), list) else []
+    last_rejected = s.get("last_rejected") if isinstance(s.get("last_rejected"), dict) else None
+    guide = (s.get("map_guidance") or {}).get("recommended_target") if isinstance(s.get("map_guidance"), dict) else None
+    quest_rail = s.get("quest_rail") if isinstance(s.get("quest_rail"), dict) else {}
+    first_combat_done = bool(quest_rail.get("first_combat_done"))
+    world_progress = s.get("world_progress") if isinstance(s.get("world_progress"), dict) else {}
+    target_deck = s.get("target_deck") if isinstance(s.get("target_deck"), list) else []
+    mil = _militia(s)
+    raid_ready = _raid_ready_militia(s)
+
+    # How much core economy is already standing? The first hour establishes economy BEFORE the army
+    # (matches goal_stack + the quest rail), so a fresh village builds a couple producers/storage first.
+    buildings = village.get("buildings") if isinstance(village.get("buildings"), dict) else {}
+    _ECON_ORDER = ("farm", "lumberyard", "clay_pit", "iron_mine", "warehouse")
+    econ_built = sum(1 for _b in _ECON_ORDER if building_level(buildings, _b) >= 1)
+
+    # The build suggestion: while establishing the first economy, recommend the first MISSING economy
+    # producer (farm first) so the flow agrees with the quest rail + onboarding ("build farm"), NOT a
+    # barracks (which economy_pressure surfaces as a low-priority `no_barracks` item). After that, the
+    # most severe real bottleneck drives it.
+    top_pressure = pressure[0] if pressure else None
+    if has_village and econ_built < _ECONOMY_FIRST_BUILDINGS:
+        rec_building = next((b for b in _ECON_ORDER if building_level(buildings, b) < 1), "farm")
+    else:
+        rec_building = str((top_pressure or {}).get("recommend") or "") or "farm"
+
+    # --- phase + current goal (derived from real state, not a script) ---
+    if not has_village:
+        phase, goal = "spawn", {"id": "found_village", "label": "Found your village", "reason": "Your village is being founded."}
+    elif econ_built < _ECONOMY_FIRST_BUILDINGS:
+        phase = "building_economy"
+        goal = {"id": "build_economy", "label": f"Build {rec_building}",
+                "reason": "Build economy first (production and storage), then your army."}
+    elif mil >= raid_ready and not first_combat_done:
+        phase = "ready_to_raid"
+        goal = {"id": "first_raid", "label": "Send your first raid on an NPC camp",
+                "reason": f"You have {mil} militia — enough for a weak target. Loot will kick-start you."}
+    elif top_pressure and str(top_pressure.get("severity")) == "high":
+        phase = "building_economy"
+        goal = {"id": "fix_economy", "label": f"Build {rec_building}",
+                "reason": str(top_pressure.get("summary") or "Economy has a bottleneck.")}
+    elif mil < raid_ready:
+        phase = "training_army"
+        goal = {"id": "train_army", "label": f"Train militia (you have {mil}, aim for ~{raid_ready} for first raid)",
+                "reason": "A weak army loses to NPCs — casualties are real."}
+    else:
+        phase = "ready_to_raid"
+        goal = {"id": "first_raid", "label": "Send your first raid on an NPC camp",
+                "reason": f"You have {mil} militia — enough for a weak target. Loot will kick-start you."}
+
+    # --- contextual available actions (each carries the EXACT api + payload the backend ACCEPTS) ---
+    # Invariant: never recommend an action the backend would immediately reject. Build/train are always
+    # valid directions; raid/scout come from the fog-safe target deck (which already downgrades to SCOUT
+    # for unscouted targets and never offers a raid with no army).
+    actions: List[Dict[str, Any]] = []
+    disabled_actions: List[Dict[str, Any]] = []
+    actions.append({
+        "id": f"build_{rec_building}", "label": f"Build {rec_building}",
+        "api": "/api/game/quick/build", "query": {"building": _quick_build_id(rec_building)},
+        "payload": {}, "enabled": True,
+    })
+    top_target = next((t for t in target_deck if isinstance(t, dict) and isinstance(t.get("action"), dict)), None)
+    if mil < raid_ready + 3 and int(buildings.get("barracks") or 0) >= 1:
+        actions.append({
+            "id": "train_militia_3", "label": "Train 3 militia",
+            "api": "/api/game/quick/train", "query": {"unit": "militia", "n": 3},
+            "payload": {}, "enabled": True,
+        })
+    if top_target:
+        ak = str(top_target.get("action_kind") or "scout")
+        tile = top_target.get("tile") if isinstance(top_target.get("tile"), dict) else {}
+        tx, ty = tile.get("x"), tile.get("y")
+        label = (f"⚔️ Raid ({tx},{ty}) with full army ({mil})" if ak == "raid"
+                 else f"🔭 Scout ({tx},{ty}) — reveal defenses")
+        actions.append({
+            "id": f"target_{ak}", "label": label,
+            "api": str(top_target["action"].get("api") or ""), "query": {},
+            "payload": top_target["action"].get("payload") or {}, "enabled": True,
+        })
+    elif phase == "ready_to_raid":
+        # Army is ready but there is no scouted target yet -> the next move is to SCOUT (not a blind raid).
+        if guide and isinstance(guide.get("tile"), dict):
+            actions.append({
+                "id": "scout_explore", "label": "🔭 Scout the area and find a target",
+                "api": "/api/game/quick/scout", "query": {},
+                "payload": {"x": guide["tile"].get("x"), "y": guide["tile"].get("y")}, "enabled": True,
+            })
+
+    # --- quest-chain layer: claim rewards, follow the chain, stop farming a cleared camp ---
+    # Drives the first HOUR (not just the first loop): once the first NPC-win quest is done, the player
+    # stops re-raiding the cooldown'd camp and the chain pulls them to the next objective/system; and a
+    # finished quest's reward is always surfaced as the top action so collecting it is part of the loop.
+    rail_claimable = quest_rail.get("claimable") if isinstance(quest_rail.get("claimable"), list) else []
+    active_label = str(quest_rail.get("label") or "")
+    active_desc = str(quest_rail.get("description") or "")
+    active_cta = str((quest_rail.get("cta") or {}).get("action") or "") if isinstance(quest_rail.get("cta"), dict) else ""
+    claim_sugg = s.get("claim_suggestion") if isinstance(s.get("claim_suggestion"), dict) else None
+    market_sugg = s.get("market_suggestion") if isinstance(s.get("market_suggestion"), dict) else {}
+    dungeon_sugg = s.get("dungeon_suggestion") if isinstance(s.get("dungeon_suggestion"), dict) else None
+    salvage_sugg = s.get("salvage_suggestion") if isinstance(s.get("salvage_suggestion"), dict) else None
+    craft_sugg = s.get("craft_suggestion") if isinstance(s.get("craft_suggestion"), dict) else None
+    active_id_str = str(quest_rail.get("active_id") or "")
+
+    # Follow the active BUILD quest: the chain asks for specific buildings in order (farm → warehouse →
+    # barracks). The economy heuristic alone builds one producer then trains, so quests 3-4 stall forever.
+    # Build exactly what the active quest wants so the chain advances.
+    _KNOWN_BUILDINGS = {"farm", "warehouse", "barracks", "lumberyard", "clay_pit", "iron_mine",
+                        "wall", "crop_field", "workshop"}
+    if active_id_str.startswith("t2_build_"):
+        _qb = active_id_str[len("t2_build_"):]
+        if _qb in _KNOWN_BUILDINGS and building_level(buildings, _qb) < 1:
+            actions = [a for a in actions if not str(a.get("id", "")).startswith(("target_", "train_"))]
+            actions = [a for a in actions if a.get("id") != f"build_{_qb}"]
+            actions.insert(0, {"id": f"build_{_qb}", "label": f"Build {_qb}",
+                               "api": "/api/game/quick/build", "query": {"building": _quick_build_id(_qb)},
+                               "payload": {}, "enabled": True})
+            phase = "building_economy"
+            rec_building = _qb
+            goal = {"id": active_id_str, "label": active_label or f"Build {_qb}",
+                    "reason": active_desc or "Build the building your quest chain requires."}
+
+    # Combat quests: train → scout → raid (target deck is authority, not build loop).
+    if active_id_str in ("t2_train_militia", "t2_npc_win") and building_level(buildings, "barracks") >= 1 and not first_combat_done:
+        if mil < raid_ready:
+            need = max(1, raid_ready - mil)
+            actions = [a for a in actions if not str(a.get("id", "")).startswith("target_")]
+            actions.insert(0, {
+                "id": "train_militia_5", "label": f"Train militia ({mil}/{raid_ready})",
+                "api": "/api/game/quick/train", "query": {"unit": "militia", "n": need},
+                "payload": {}, "enabled": True, "primary": True,
+            })
+            phase = "training_army"
+            goal = {"id": active_id_str, "label": active_label or f"Train {raid_ready} militia",
+                    "reason": active_desc or "You need an army for your first raid."}
+        elif top_target and isinstance(top_target.get("action"), dict):
+            ak = str(top_target.get("action_kind") or "scout")
+            tile = top_target.get("tile") if isinstance(top_target.get("tile"), dict) else {}
+            tx, ty = tile.get("x"), tile.get("y")
+            actions = [a for a in actions if not str(a.get("id", "")).startswith(("build_", "train_", "target_"))]
+            actions.insert(0, {
+                "id": f"target_{ak}",
+                "label": str(top_target.get("headline") or (
+                    f"⚔️ Raid ({tx},{ty})" if ak == "raid" else f"🔭 Scout ({tx},{ty})")),
+                "api": str(top_target["action"].get("api") or ""),
+                "query": {},
+                "payload": top_target["action"].get("payload") or {},
+                "enabled": True, "primary": True,
+            })
+            phase = "ready_to_raid" if ak == "raid" else "first_scout"
+            goal = {"id": active_id_str, "label": active_label or (
+                "Send your first raid" if ak == "raid" else f"Scout target ({tx},{ty})"),
+                "reason": active_desc or (
+                    f"You have {mil} militia — target ({tx},{ty}) is scouted, strike now." if ak == "raid"
+                    else "Scout the NPC camp first — then a safer raid.")}
+
+    # Territory before deeper combat: when the active quest is "claim tiles", drive a one-click
+    # CLAIM_TILE on the nearest free frontier tile (a non-raid objective -> target variety + growth)
+    # and take priority over the raid action so the chain advances past tiles instead of farming.
+    if active_cta.startswith("map:claim") and claim_sugg and first_combat_done:
+        tx, ty = int(claim_sugg.get("x") or 0), int(claim_sugg.get("y") or 0)
+        actions = [a for a in actions if not str(a.get("id", "")).startswith("target_")]
+        actions.insert(0, {
+            "id": "claim_tile", "label": f"🚩 Claim tile ({tx},{ty}) — expand territory",
+            "api": "/api/game/command", "query": {},
+            "payload": {"type": "CLAIM_TILE", "payload": {"x": tx, "y": ty}}, "enabled": True,
+        })
+        phase = "claiming_tiles"
+        goal = {"id": str(quest_rail.get("active_id") or "claim_tile"),
+                "label": active_label or "Claim a tile",
+                "reason": active_desc or "Expand territory — claim a neighboring tile."}
+
+    # Market second loop: one-click create / accept NPC trade (quest chain t2_create / t2_accept).
+    if active_id_str == "t2_create_market_offer":
+        pc = market_sugg.get("player_create") if isinstance(market_sugg.get("player_create"), dict) else None
+        if isinstance(pc, dict) and pc.get("give") and pc.get("get"):
+            giv, get = pc["give"], pc["get"]
+            g_str = ", ".join(f"{int(v)} {k}" for k, v in sorted(giv.items()))
+            r_str = ", ".join(f"{int(v)} {k}" for k, v in sorted(get.items()))
+            actions = [a for a in actions if not str(a.get("id", "")).startswith("target_")]
+            actions.insert(0, {
+                "id": "market_create_suggested", "label": f"🛒 Post offer: {g_str} → {r_str}",
+                "api": "/api/game/quick/market_create_suggested", "query": {}, "payload": {}, "enabled": True,
+            })
+            phase = "market"
+            goal = {"id": active_id_str, "label": active_label or "Create a market offer",
+                    "reason": active_desc or "Trade surplus wood for clay at the trader."}
+    elif active_id_str == "t2_accept_market_offer":
+        ng = market_sugg.get("npc_give") if isinstance(market_sugg.get("npc_give"), dict) else {}
+        nw = market_sugg.get("npc_want") if isinstance(market_sugg.get("npc_want"), dict) else {}
+        if ng and nw:
+            g_str = ", ".join(f"{int(v)} {k}" for k, v in sorted(ng.items()))
+            r_str = ", ".join(f"{int(v)} {k}" for k, v in sorted(nw.items()))
+            actions = [a for a in actions if not str(a.get("id", "")).startswith("target_")]
+            actions.insert(0, {
+                "id": "market_accept_npc", "label": f"🛒 Buy from NPC: give {r_str}, get {g_str}",
+                "api": "/api/game/quick/market_accept_npc", "query": {}, "payload": {}, "enabled": True,
+            })
+            phase = "market"
+            goal = {"id": active_id_str, "label": active_label or "Accept NPC trade",
+                    "reason": active_desc or "The NPC trader swaps resources — one click."}
+
+    # Dungeon second loop: one-click enter on scouted dungeon POI.
+    _dungeon_quests = {"t2_spend_dungeon_key", "t2_complete_dungeon_run"}
+    if (active_id_str in _dungeon_quests or active_cta.startswith("dungeon:")) and dungeon_sugg:
+        dx, dy = int(dungeon_sugg.get("x") or 0), int(dungeon_sugg.get("y") or 0)
+        actions = [a for a in actions if not str(a.get("id", "")).startswith("target_")]
+        actions.insert(0, {
+            "id": "dungeon_enter", "label": f"🏰 Enter dungeon ({dx},{dy})",
+            "api": "/api/game/quick/dungeon_enter", "query": {},
+            "payload": {"x": dx, "y": dy}, "enabled": True,
+        })
+        phase = "dungeon"
+        goal = {"id": active_id_str or "dungeon_enter", "label": active_label or "Dungeon expedition",
+                "reason": active_desc or "Send a party into the ruins — loot and a report."}
+
+    # Salvage / craft hook (loot loop after dungeon).
+    if active_id_str == "t2_salvage_hero_gear" and salvage_sugg:
+        actions = [a for a in actions if not str(a.get("id", "")).startswith("target_")]
+        actions.insert(0, {
+            "id": "salvage_item", "label": f"🔧 {salvage_sugg.get('label') or 'Salvage loot'}",
+            "api": "/api/game/quick/salvage_suggested", "query": {}, "payload": {}, "enabled": True,
+        })
+        phase = "salvage"
+        goal = {"id": active_id_str, "label": active_label or "Salvage gear",
+                "reason": active_desc or "Dungeon loot → shards for crafting."}
+    elif active_id_str == "t2_craft_from_shards" and craft_sugg:
+        actions = [a for a in actions if not str(a.get("id", "")).startswith("target_")]
+        actions.insert(0, {
+            "id": "craft_shards", "label": f"⚒️ {craft_sugg.get('label') or 'Craft from shards'}",
+            "api": "/api/game/quick/craft_shard_suggested", "query": {}, "payload": {}, "enabled": True,
+        })
+        phase = "craft"
+        goal = {"id": active_id_str, "label": active_label or "Craft from shards",
+                "reason": active_desc or "Use shards from salvaged loot."}
+
+    # Economy unblock: when clay is the bottleneck and wood is plentiful, offer NPC trade.
+    if active_id_str not in ("t2_accept_market_offer", "t2_create_market_offer"):
+        ng = market_sugg.get("npc_give") if isinstance(market_sugg.get("npc_give"), dict) else {}
+        nw = market_sugg.get("npc_want") if isinstance(market_sugg.get("npc_want"), dict) else {}
+        res = village.get("resources") if isinstance(village.get("resources"), dict) else {}
+        wood, clay = int(res.get("wood") or 0), int(res.get("clay") or 0)
+        need_wood = int(nw.get("wood") or 0)
+        if ng and nw and wood >= need_wood + 30 and clay < 40 and not any(a.get("id") == "market_accept_npc" for a in actions):
+            actions.append({
+                "id": "market_accept_npc", "label": f"🛒 Trade {need_wood} wood → {ng.get('clay', 30)} clay (NPC)",
+                "api": "/api/game/quick/market_accept_npc", "query": {}, "payload": {}, "enabled": True,
+            })
+
+    if first_combat_done:
+        # Anti-farm: the cleared camp is on cooldown and is no longer the objective — drop the raid/scout
+        # target action and let the active quest take over as the goal.
+        actions = [a for a in actions if not str(a.get("id", "")).startswith("target_")]
+        if phase == "ready_to_raid":
+            phase = "questing"
+            if active_label:
+                goal = {"id": str(quest_rail.get("active_id") or "next_quest"), "label": active_label,
+                        "reason": active_desc or "Continue the quest chain — unlock the next system."}
+            guide = _quest_guidance(active_cta, active_label)
+            if guide:
+                actions.append(guide)
+
+    _combat_prep = (
+        not first_combat_done
+        and mil < raid_ready
+        and building_level(buildings, "barracks") >= 1
+    )
+    if rail_claimable:
+        c0 = rail_claimable[0] if isinstance(rail_claimable[0], dict) else {}
+        rw = c0.get("reward") if isinstance(c0.get("reward"), dict) else {}
+        rew_str = ", ".join(f"+{int(v)} {k}" for k, v in rw.items() if int(v or 0) > 0)
+        claim_action = {
+            "id": "claim_reward", "label": f"🎁 Claim reward: {c0.get('label')}" + (f" ({rew_str})" if rew_str else ""),
+            "api": "/api/game/quests/claim", "query": {},
+            "payload": {"quest_id": c0.get("id")}, "enabled": True,
+        }
+        if phase in ("spawn", "building_economy") or _combat_prep:
+            # Don't interrupt economy bootstrap or pre-raid army buildup — claim stays secondary.
+            actions.append(claim_action)
+        else:
+            # Past the bootstrap, collecting a finished reward is the highest-value next tap; make the
+            # goal AND the primary action agree.
+            actions.insert(0, claim_action)
+            claim_action["primary"] = True
+            goal = {"id": "claim_reward", "label": f'🎁 Claim reward for "{c0.get("label")}"',
+                    "reason": "This quest is complete — claim the reward and advance."}
+            phase = "claiming"
+
+    # Put the goal-aligned action FIRST so the client's primary button matches current_goal.
+    _primary_prefix = {"ready_to_raid": "target_", "first_scout": "target_",
+                       "training_army": ("target_", "train_militia", "scout_"),
+                       "building_economy": "build_", "spawn": "build_",
+                       "questing": "guide_", "claiming": "claim_reward",
+                       "claiming_tiles": "claim_tile", "market": "market_",
+                       "dungeon": "dungeon_", "salvage": "salvage_",
+                       "craft": "craft_"}.get(phase)
+    if _primary_prefix:
+        prefixes = _primary_prefix if isinstance(_primary_prefix, tuple) else (_primary_prefix,)
+        actions.sort(key=lambda a: 0 if any(str(a.get("id", "")).startswith(p) for p in prefixes) else 1)
+
+    near_future = _near_future_unlocks(
+        phase=phase, feed=feed, mil=mil, first_combat_done=bool(quest_rail.get("first_combat_done")),
+        raid_ready=raid_ready)
+
+    session_moment: Dict[str, Any] = {}
+    try:
+        from game.mvp.session_flow_v1 import build_session_moment
+        session_moment = build_session_moment(
+            {
+                "village_id": s.get("village_id"),
+                "village": village,
+                "troops": s.get("troops") if isinstance(s.get("troops"), dict) else {},
+                "target_deck": target_deck,
+                "quest_rail": quest_rail,
+                "dungeon_suggestion": dungeon_sugg,
+            },
+            feed,
+            int(s.get("tick") or 0),
+            available_actions=actions,
+            near_future_unlocks=near_future,
+        )
+    except (ImportError, TypeError, ValueError, KeyError):
+        session_moment = {}
+
+    # First-session pacing: combat-first — deprioritize build CTAs unless session allows it.
+    if session_moment.get("suppress_build_primary"):
+        build_acts = [a for a in actions if str(a.get("id", "")).startswith("build_")]
+        other = [a for a in actions if not str(a.get("id", "")).startswith("build_")]
+        if build_acts and other:
+            actions = other + build_acts
+        sm_primary = str(session_moment.get("primary_action") or "")
+        if sm_primary:
+            actions.sort(key=lambda a: 0 if str(a.get("id", "")) == sm_primary else 1)
+
+    # No barracks yet — army training is UI- and quest-gated (v692/v693).
+    if int(buildings.get("barracks") or 0) < 1:
+        actions = [a for a in actions if not str(a.get("id", "")).startswith("train_")]
+
+    # Anti-idle invariant: a player who exists in a ready world must ALWAYS have an enabled next action.
+    # If somehow nothing is enabled, surface an explicit wait reason rather than a dead-end empty list.
+    wait_reason = None
+    if has_village and not any(a.get("enabled") is not False for a in actions):
+        if isinstance(build_q, list) and build_q:
+            wait_reason = "Build in progress — wait for completion (watch Reports)."
+        elif isinstance(train_q, list) and train_q:
+            wait_reason = "Training in progress — wait to finish."
+        else:
+            wait_reason = "Wait for the next tick and gather resources."
+        actions.append({"id": "wait", "label": "⏳ Wait for next tick", "api": None,
+                        "query": {}, "payload": {}, "enabled": False, "reason": wait_reason})
+
+    # --- warnings: high/medium economy pressure + the last rejection ---
+    warnings: List[Dict[str, Any]] = []
+    for p in pressure:
+        if str(p.get("severity")) in ("high", "medium"):
+            warnings.append({"kind": str(p.get("kind") or "economy"), "summary": str(p.get("summary") or "")})
+    if last_rejected and last_rejected.get("reason"):
+        warnings.append({
+            "kind": "command_rejected",
+            "summary": f"Last {last_rejected.get('command_type') or 'action'} rejected: {last_rejected.get('reason')}",
+        })
+
+    capped = _cap_actions_preserve_claim(actions, phase=phase)
+    if capped and capped[0].get("enabled") is not False:
+        capped[0]["primary"] = True
+
+    return {
+        "schema": "player_flow_v1",
+        "tick": int(s.get("tick") or 0),
+        "player_id": str(player_id),
+        "phase": phase,
+        "has_village": has_village,
+        "resources": village.get("resources") if isinstance(village.get("resources"), dict) else {},
+        "troops": s.get("troops") if isinstance(s.get("troops"), dict) else {},
+        "queues": {"build": build_q, "train": train_q},
+        "current_goal": goal,
+        # The first-hour direction (the rough sequence; current_goal is where the player is in it).
+        "goal_stack": ["stabilize_food", "build_wood_income", "build_storage", "train_first_army",
+                       "scout_weak_camp", "raid_weak_camp", "train_second_wave", "scout_medium_camp",
+                       "raid_medium_camp"],
+        "available_actions": capped,
+        "disabled_actions": disabled_actions[:4],
+        "wait_reason": wait_reason,
+        "latest_results": feed[:5],
+        "warnings": warnings[:4],
+        "quest_rail": quest_rail,
+        "world_progress": world_progress,
+        "near_future_unlocks": near_future,
+        "session_moment": session_moment,
+    }

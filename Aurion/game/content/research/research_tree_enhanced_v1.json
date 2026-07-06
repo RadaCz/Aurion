@@ -1,0 +1,191 @@
+{
+  "schema": "research_tree_enhanced_v1",
+  "notes": {
+    "purpose": "Rozšířený research strom s prerequisites, konfliktními větvemi a identity impactem",
+    "version": "1.0"
+  },
+  "nodes": {
+    "path_a": {
+      "name": "Path A: Trade Master",
+      "description": "Focus on commerce and market manipulation",
+      "prerequisites": [],
+      "conflicts_with": ["path_b"],
+      "identity_impact": {
+        "market": {
+          "create_offer_bonus": 0.1,
+          "accept_offer_fee_reduction_bp": 50,
+          "bulk_trade_unlock": true
+        },
+        "pve": {
+          "expedition_loot_mult_milli": 1050
+        },
+        "combat": {},
+        "dao": {
+          "voting_power_mult_milli": 1100
+        }
+      },
+      "unlocks": ["trade_mastery_1", "market_manipulation_1"]
+    },
+    "path_b": {
+      "name": "Path B: Warrior",
+      "description": "Focus on combat and military dominance",
+      "prerequisites": [],
+      "conflicts_with": ["path_a"],
+      "identity_impact": {
+        "market": {},
+        "pve": {
+          "expedition_stat_mod": 2,
+          "dungeon_clear_bonus_milli": 1100
+        },
+        "combat": {
+          "attack_bonus_milli": 1100,
+          "defense_bonus_milli": 1050
+        },
+        "dao": {}
+      },
+      "unlocks": ["warrior_mastery_1", "combat_tactics_1"]
+    },
+    "military_doctrine_shieldwall": {
+      "name": "Shieldwall Doctrine",
+      "description": "Defensive military strategy",
+      "prerequisites": ["path_b"],
+      "conflicts_with": ["military_doctrine_raiders"],
+      "identity_impact": {
+        "combat": {
+          "defense_bonus_milli": 1200,
+          "defense_first_strike": true
+        },
+        "pve": {
+          "dungeon_survival_bonus_milli": 1100
+        }
+      },
+      "unlocks": ["shieldwall_advanced"]
+    },
+    "military_doctrine_raiders": {
+      "name": "Raiders Doctrine",
+      "description": "Offensive military strategy",
+      "prerequisites": ["path_b"],
+      "conflicts_with": ["military_doctrine_shieldwall"],
+      "identity_impact": {
+        "combat": {
+          "attack_bonus_milli": 1200,
+          "first_strike_bonus": true
+        },
+        "pve": {
+          "expedition_loot_mult_milli": 1100
+        }
+      },
+      "unlocks": ["raiders_advanced"]
+    },
+    "economy_craft_artisan": {
+      "name": "Artisan Craft",
+      "description": "Focus on item crafting and quality",
+      "prerequisites": ["path_a"],
+      "conflicts_with": ["economy_craft_logistics"],
+      "identity_impact": {
+        "market": {
+          "craft_item_quality_bonus_milli": 1100,
+          "craft_speed_mult_milli": 1050
+        },
+        "pve": {
+          "expedition_item_drop_chance_milli": 1100
+        }
+      },
+      "unlocks": ["artisan_mastery"]
+    },
+    "economy_craft_logistics": {
+      "name": "Logistics Mastery",
+      "description": "Focus on resource efficiency and trade routes",
+      "prerequisites": ["path_a"],
+      "conflicts_with": ["economy_craft_artisan"],
+      "identity_impact": {
+        "market": {
+          "trade_travel_reduction_ticks": 2,
+          "bulk_trade_unlock": true
+        },
+        "pve": {
+          "expedition_resource_bonus_milli": 1100
+        }
+      },
+      "unlocks": ["logistics_mastery"]
+    },
+    "pve_mastery_scavenger": {
+      "name": "Scavenger",
+      "description": "Focus on resource gathering from PvE",
+      "prerequisites": [],
+      "conflicts_with": ["pve_mastery_delver"],
+      "identity_impact": {
+        "pve": {
+          "expedition_loot_mult_milli": 1150,
+          "key_drop_chance_milli": 1050,
+          "diminishing_returns_reduction_milli": 900
+        }
+      },
+      "unlocks": ["scavenger_advanced"]
+    },
+    "pve_mastery_delver": {
+      "name": "Delver",
+      "description": "Focus on dungeon exploration and deep runs",
+      "prerequisites": [],
+      "conflicts_with": ["pve_mastery_scavenger"],
+      "identity_impact": {
+        "pve": {
+          "dungeon_clear_bonus_milli": 1150,
+          "dungeon_key_drop_chance_milli": 1100,
+          "dungeon_stat_mod": 3
+        }
+      },
+      "unlocks": ["delver_advanced"]
+    },
+    "intel_logistics_scouts": {
+      "name": "Scouts Network",
+      "description": "Focus on map intelligence and exploration",
+      "prerequisites": [],
+      "conflicts_with": ["intel_logistics_signals"],
+      "identity_impact": {
+        "pve": {
+          "expedition_stat_mod": 1,
+          "scout_travel_reduction_ticks": 1
+        },
+        "market": {
+          "intel_based_trade_bonus_milli": 1050
+        }
+      },
+      "unlocks": ["scouts_network_advanced"]
+    },
+    "intel_logistics_signals": {
+      "name": "Signals Intelligence",
+      "description": "Focus on communication and coordination",
+      "prerequisites": [],
+      "conflicts_with": ["intel_logistics_scouts"],
+      "identity_impact": {
+        "dao": {
+          "proposal_creation_unlock": true,
+          "voting_power_mult_milli": 1050
+        },
+        "market": {
+          "alliance_trade_bonus_milli": 1100
+        }
+      },
+      "unlocks": ["signals_advanced"]
+    }
+  },
+  "seasonal_reset": {
+    "reset_on_season_end": true,
+    "preserve_identity": true,
+    "reset_fields": ["completed", "active"],
+    "preserve_fields": ["branches", "identity_impact_cache"],
+    "notes": "Branches (mutually exclusive choices) persist across seasons. Completed techs reset."
+  },
+  "audit_metrics": {
+    "track": [
+      "research_started_total",
+      "research_completed_total",
+      "research_abandoned_total",
+      "research_blocked_total",
+      "branches_selected_total",
+      "identity_impact_applied_total"
+    ],
+    "notes": "Metrics tracked in world.stats and ops/research_audit.jsonl"
+  }
+}

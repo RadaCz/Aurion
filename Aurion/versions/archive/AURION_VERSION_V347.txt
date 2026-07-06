@@ -1,0 +1,2 @@
+Aurion version marker: V347
+(Contract note) v347a fix: ui_village_contract_proof extraction stop-marker + progress_proof objectives wiring.

@@ -1,0 +1,107 @@
+{
+  "difficulty": 3,
+  "key": "cave_01",
+  "recommended_power": 22,
+  "schema": "dungeon_template_v1",
+  "steps": [
+    {
+      "id": "s0_mouth",
+      "options": [
+        {
+          "id": "A",
+          "label": "Enter with torches",
+          "outcome": {
+            "enemy": "cave_beast",
+            "type": "fight_stub"
+          }
+        },
+        {
+          "id": "B",
+          "label": "Search outside for traces",
+          "outcome": {
+            "loot": {
+              "clay": 12
+            },
+            "type": "loot"
+          }
+        },
+        {
+          "id": "C",
+          "label": "Leave",
+          "outcome": {
+            "note": "Not today.",
+            "type": "end"
+          }
+        }
+      ],
+      "text": "A cave mouth opens like a throat. Cold air flows outward. Claw marks scar the rock."
+    },
+    {
+      "id": "s1_depths",
+      "options": [
+        {
+          "id": "A",
+          "label": "Push to the cache",
+          "outcome": {
+            "loot": {
+              "iron": 12,
+              "wood": 18
+            },
+            "type": "loot"
+          }
+        },
+        {
+          "id": "B",
+          "label": "Hold formation",
+          "outcome": {
+            "enemy": "cave_pack",
+            "type": "fight_stub"
+          }
+        },
+        {
+          "id": "C",
+          "label": "Withdraw carefully",
+          "outcome": {
+            "note": "You retreat with what you learned.",
+            "type": "end"
+          }
+        }
+      ],
+      "text": "Deeper inside you find a narrow passage and a pile of bones. Something breathes in the dark."
+    },
+    {
+      "id": "s2_exit",
+      "options": [
+        {
+          "id": "A",
+          "label": "Take the glitter",
+          "outcome": {
+            "loot": {
+              "iron": 8
+            },
+            "type": "loot"
+          }
+        },
+        {
+          "id": "B",
+          "label": "Kick the dust",
+          "outcome": {
+            "damage": 1,
+            "type": "trap"
+          }
+        },
+        {
+          "id": "C",
+          "label": "Leave it and go",
+          "outcome": {
+            "note": "You leave the cave behind.",
+            "type": "end"
+          }
+        }
+      ],
+      "text": "At the edge of the cave you spot a glitter in the dust."
+    }
+  ],
+  "tier": 3,
+  "title": "Cave: The Black Throat"
+}

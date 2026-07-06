@@ -1,0 +1,53 @@
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aurion-core"
+version = "0.4.14"
+requires-python = ">=3.9"
+
+[tool.ruff]
+target-version = "py39"
+line-length = 120
+
+exclude = [
+  ".pytest_cache",
+  ".tmp_scoreboard",
+  "_bot_lane_wr",
+  "out",
+  "work",
+  ".venv",
+  "venv",
+  "__pycache__",
+  # Reference-only legacy snapshot: also excluded from pytest collection (conftest.py).
+  # It is kept for manual extraction, not linted as live code.
+  "legacy_factory_src",
+]
+
+[tool.ruff.lint]
+# Start small (CI-safe): only parse-level + obvious runtime correctness issues.
+# This intentionally avoids a giant formatting/lint churn.
+select = [
+  "E9",  # syntax errors
+  "F",   # pyflakes (unused imports, undefined names, etc.)
+]
+
+# Cosmetic-only pyflakes codes are deferred (not gated) to honor the
+# "no giant lint churn" stance above — they have no runtime/behavior impact.
+# The gate STILL enforces the real correctness codes: undefined names (F821),
+# referenced-before-assignment (F823), duplicate dict keys (F601), %-format
+# errors (F50x), f-string format (F541), redefinitions (F811), etc.
+# Future optional hygiene pass: `ruff check --select F401,F841 [--fix]`.
+ignore = [
+  "F401",  # unused-import (incl. intentional re-exports / importlib availability probes)
+  "F841",  # unused local variable (incl. `except ... as e` acknowledgements)
+]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+[tool.setuptools.packages.find]
+where = ["."]

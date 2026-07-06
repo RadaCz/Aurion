@@ -1,0 +1,75 @@
+{
+  "difficulty": 2,
+  "key": "bandit_camp_01",
+  "recommended_power": 14,
+  "schema": "dungeon_template_v1",
+  "steps": [
+    {
+      "id": "s0_ridge",
+      "options": [
+        {
+          "id": "A",
+          "label": "Raid the supply pile",
+          "outcome": {
+            "loot": {
+              "clay": 10,
+              "wood": 14
+            },
+            "type": "loot"
+          }
+        },
+        {
+          "id": "B",
+          "label": "Ambush the sentries",
+          "outcome": {
+            "enemy": "bandit_scouts",
+            "type": "fight_stub"
+          }
+        },
+        {
+          "id": "C",
+          "label": "Back off",
+          "outcome": {
+            "note": "You leave before being seen.",
+            "type": "end"
+          }
+        }
+      ],
+      "text": "From the ridge you see smoke. A bandit camp sits in a shallow valley. Two sentries pace."
+    },
+    {
+      "id": "s1_tents",
+      "options": [
+        {
+          "id": "A",
+          "label": "Cut the chain",
+          "outcome": {
+            "loot": {
+              "iron": 10
+            },
+            "type": "loot"
+          }
+        },
+        {
+          "id": "B",
+          "label": "Kick it open",
+          "outcome": {
+            "damage": 1,
+            "type": "trap"
+          }
+        },
+        {
+          "id": "C",
+          "label": "Burn the tents",
+          "outcome": {
+            "enemy": "bandit_returns",
+            "type": "fight_stub"
+          }
+        }
+      ],
+      "text": "Inside the camp, the tents are half-empty. A chest is chained to a stake."
+    }
+  ],
+  "tier": 2,
+  "title": "Bandit Camp: Smoke and Silence"
+}

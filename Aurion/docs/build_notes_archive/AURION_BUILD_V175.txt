@@ -1,0 +1,11 @@
+AURION BUILD NOTE — V175
+
+Focus: Portal onboarding (player-belief layer)
+
+Changes
+- Portal home Play button links to /game/?autostart=1
+- Game launcher supports autostart=1 and uses same-tab navigation (no popup blockers)
+- Game UI shell: Map tab includes First Quest CTA (firstQuestPanel in side slot)
+
+Notes
+- This is UI-only and does not change deterministic truth scope.

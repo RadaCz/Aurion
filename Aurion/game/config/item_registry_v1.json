@@ -1,0 +1,583 @@
+{
+  "schema": "item_registry_v1",
+  "templates": [
+    {
+      "id": "book/basic",
+      "kind": "exact",
+      "sources": [
+        "expedition",
+        "quest"
+      ],
+      "tradeable": true,
+      "type": "book"
+    },
+    {
+      "id": "book/soulbound_path_a",
+      "kind": "exact",
+      "sources": [
+        "expedition",
+        "season_reward"
+      ],
+      "tradeable": false,
+      "type": "book"
+    },
+    {
+      "id": "book/trade_path_a",
+      "kind": "exact",
+      "sources": [
+        "expedition",
+        "quest",
+        "season_reward"
+      ],
+      "tradeable": true,
+      "type": "book"
+    },
+    {
+      "id": "book/tradeable_path_b",
+      "kind": "exact",
+      "sources": [
+        "expedition",
+        "quest"
+      ],
+      "tradeable": true,
+      "type": "book"
+    },
+    {
+      "id": "book/soulbound_doctrine_shieldwall",
+      "kind": "exact",
+      "sources": [
+        "expedition",
+        "season_reward"
+      ],
+      "tradeable": false,
+      "type": "book"
+    },
+    {
+      "id": "book/trade_doctrine_raiders",
+      "kind": "exact",
+      "sources": [
+        "expedition",
+        "quest",
+        "season_reward"
+      ],
+      "tradeable": true,
+      "type": "book"
+    },
+    {
+      "id": "book/soulbound_economy_artisan",
+      "kind": "exact",
+      "sources": [
+        "expedition",
+        "season_reward"
+      ],
+      "tradeable": false,
+      "type": "book"
+    },
+    {
+      "id": "book/trade_economy_logistics",
+      "kind": "exact",
+      "sources": [
+        "expedition",
+        "quest",
+        "season_reward"
+      ],
+      "tradeable": true,
+      "type": "book"
+    },
+    {
+      "id": "book/soulbound_pve_scavenger",
+      "kind": "exact",
+      "sources": [
+        "expedition",
+        "season_reward"
+      ],
+      "tradeable": false,
+      "type": "book"
+    },
+    {
+      "id": "book/trade_pve_delver",
+      "kind": "exact",
+      "sources": [
+        "expedition",
+        "quest",
+        "season_reward"
+      ],
+      "tradeable": true,
+      "type": "book"
+    },
+    {
+      "id": "book/soulbound_intel_scouts",
+      "kind": "exact",
+      "sources": [
+        "expedition",
+        "season_reward"
+      ],
+      "tradeable": false,
+      "type": "book"
+    },
+    {
+      "id": "book/trade_intel_signals",
+      "kind": "exact",
+      "sources": [
+        "expedition",
+        "quest",
+        "season_reward"
+      ],
+      "tradeable": true,
+      "type": "book"
+    },
+    {
+      "id": "key/dungeon_t1",
+      "kind": "exact",
+      "sources": [
+        "expedition",
+        "dungeon"
+      ],
+      "tradeable": true,
+      "type": "key"
+    },
+    {
+      "id": "key/dungeon_t2",
+      "kind": "exact",
+      "sources": [
+        "expedition",
+        "dungeon"
+      ],
+      "tradeable": true,
+      "type": "key"
+    },
+    {
+      "id": "key/dungeon_t3",
+      "kind": "exact",
+      "sources": [
+        "expedition",
+        "dungeon"
+      ],
+      "tradeable": true,
+      "type": "key"
+    },
+    {
+      "kind": "prefix",
+      "prefix": "bp/weapon_",
+      "sources": [
+        "expedition",
+        "dungeon"
+      ],
+      "tradeable": true,
+      "type": "blueprint"
+    },
+    {
+      "kind": "prefix",
+      "prefix": "bp/unit_",
+      "sources": [
+        "expedition",
+        "dungeon"
+      ],
+      "tradeable": true,
+      "type": "blueprint"
+    },
+    {
+      "id": "bp/boss_sig_t3",
+      "kind": "exact",
+      "sources": [
+        "expedition",
+        "dungeon"
+      ],
+      "tradeable": true,
+      "type": "blueprint"
+    },
+    {
+      "kind": "prefix",
+      "prefix": "unitgear/",
+      "sources": [
+        "craft"
+      ],
+      "tradeable": true,
+      "type": "unitgear"
+    },
+    {
+      "caps": {
+        "per_day": 2,
+        "per_season": 10
+      },
+      "effects": {
+        "duration_ticks": 30,
+        "kind": "expedition_speed",
+        "mult_milli": 1200
+      },
+      "id": "voucher/expedition_boost_t1",
+      "kind": "exact",
+      "sources": [
+        "shop",
+        "season_reward"
+      ],
+      "tradeable": true,
+      "type": "voucher"
+    },
+    {
+      "caps": {
+        "per_day": 2,
+        "per_season": 10
+      },
+      "effects": {
+        "duration_ticks": 30,
+        "kind": "research_speed",
+        "mult_milli": 1200
+      },
+      "id": "voucher/research_boost_t1",
+      "kind": "exact",
+      "sources": [
+        "shop",
+        "season_reward"
+      ],
+      "tradeable": true,
+      "type": "voucher"
+    },
+    {
+      "caps": {
+        "per_day": 2,
+        "per_season": 10
+      },
+      "effects": {
+        "duration_ticks": 30,
+        "kind": "craft_speed",
+        "mult_milli": 1200
+      },
+      "id": "voucher/craft_boost_t1",
+      "kind": "exact",
+      "sources": [
+        "shop",
+        "season_reward"
+      ],
+      "tradeable": true,
+      "type": "voucher"
+    },
+    {
+      "caps": {
+        "per_day": 0,
+        "per_season": 10
+      },
+      "kind": "prefix",
+      "prefix": "voucher/",
+      "sources": [
+        "shop",
+        "season_reward"
+      ],
+      "tradeable": true,
+      "type": "voucher"
+    },
+    {
+      "kind": "prefix",
+      "prefix": "research/",
+      "sources": [
+        "system"
+      ],
+      "tradeable": false,
+      "type": "research"
+    },
+    {
+      "kind": "prefix",
+      "prefix": "system/",
+      "sources": [
+        "system"
+      ],
+      "tradeable": false,
+      "type": "system"
+    },
+    {
+      "kind": "prefix",
+      "prefix": "admin/",
+      "sources": [
+        "system"
+      ],
+      "tradeable": false,
+      "type": "admin"
+    },
+    {
+      "caps": {
+        "per_player_max": 10000
+      },
+      "id": "token/research_progress_v1",
+      "kind": "exact",
+      "notes": "Research progress tokens are non-transferable and capped per player",
+      "sources": [
+        "quest",
+        "research"
+      ],
+      "tradeable": false,
+      "type": "token"
+    },
+    {
+      "caps": {
+        "per_player_max": 100
+      },
+      "id": "token/quest_proof_v1",
+      "kind": "exact",
+      "notes": "Quest completion proof tokens are non-transferable",
+      "sources": [
+        "quest"
+      ],
+      "tradeable": false,
+      "type": "token"
+    },
+    {
+      "caps": {
+        "per_player_max": 10000
+      },
+      "kind": "prefix",
+      "notes": "Default token policy: non-transferable, capped per player to prevent exploits",
+      "prefix": "token/",
+      "sources": [
+        "quest",
+        "research",
+        "system"
+      ],
+      "tradeable": false,
+      "type": "token"
+    },
+    {
+      "id": "unitgear/spear_t1",
+      "kind": "exact",
+      "sources": [
+        "craft"
+      ],
+      "tradeable": true,
+      "type": "unitgear"
+    },
+    {
+      "id": "unitgear/sword_t1",
+      "kind": "exact",
+      "sources": [
+        "craft"
+      ],
+      "tradeable": true,
+      "type": "unitgear"
+    },
+    {
+      "id": "unitgear/archer_t1",
+      "kind": "exact",
+      "sources": [
+        "craft"
+      ],
+      "tradeable": true,
+      "type": "unitgear"
+    },
+    {
+      "id": "unitgear/skirmisher_t1",
+      "kind": "exact",
+      "sources": [
+        "craft"
+      ],
+      "tradeable": true,
+      "type": "unitgear"
+    },
+    {
+      "id": "unitgear/light_cav_t1",
+      "kind": "exact",
+      "sources": [
+        "craft"
+      ],
+      "tradeable": true,
+      "type": "unitgear"
+    },
+    {
+      "id": "unitgear/heavy_cav_t1",
+      "kind": "exact",
+      "sources": [
+        "craft"
+      ],
+      "tradeable": true,
+      "type": "unitgear"
+    },
+    {
+      "id": "unitgear/ram_t1",
+      "kind": "exact",
+      "sources": [
+        "craft"
+      ],
+      "tradeable": true,
+      "type": "unitgear"
+    },
+    {
+      "id": "unitgear/catapult_t1",
+      "kind": "exact",
+      "sources": [
+        "craft"
+      ],
+      "tradeable": true,
+      "type": "unitgear"
+    },
+    {
+      "id": "unitgear/spear_t2",
+      "kind": "exact",
+      "sources": [
+        "craft"
+      ],
+      "tradeable": true,
+      "type": "unitgear"
+    },
+    {
+      "id": "unitgear/sword_t2",
+      "kind": "exact",
+      "sources": [
+        "craft"
+      ],
+      "tradeable": true,
+      "type": "unitgear"
+    },
+    {
+      "id": "unitgear/archer_t2",
+      "kind": "exact",
+      "sources": [
+        "craft"
+      ],
+      "tradeable": true,
+      "type": "unitgear"
+    },
+    {
+      "id": "unitgear/skirmisher_t2",
+      "kind": "exact",
+      "sources": [
+        "craft"
+      ],
+      "tradeable": true,
+      "type": "unitgear"
+    },
+    {
+      "id": "unitgear/light_cav_t2",
+      "kind": "exact",
+      "sources": [
+        "craft"
+      ],
+      "tradeable": true,
+      "type": "unitgear"
+    },
+    {
+      "id": "unitgear/heavy_cav_t2",
+      "kind": "exact",
+      "sources": [
+        "craft"
+      ],
+      "tradeable": true,
+      "type": "unitgear"
+    },
+    {
+      "id": "unitgear/ram_t2",
+      "kind": "exact",
+      "sources": [
+        "craft"
+      ],
+      "tradeable": true,
+      "type": "unitgear"
+    },
+    {
+      "id": "unitgear/catapult_t2",
+      "kind": "exact",
+      "sources": [
+        "craft"
+      ],
+      "tradeable": true,
+      "type": "unitgear"
+    },
+    {
+      "id": "unitgear/spear_t3",
+      "kind": "exact",
+      "sources": [
+        "craft"
+      ],
+      "tradeable": true,
+      "type": "unitgear"
+    },
+    {
+      "id": "unitgear/sword_t3",
+      "kind": "exact",
+      "sources": [
+        "craft"
+      ],
+      "tradeable": true,
+      "type": "unitgear"
+    },
+    {
+      "id": "unitgear/archer_t3",
+      "kind": "exact",
+      "sources": [
+        "craft"
+      ],
+      "tradeable": true,
+      "type": "unitgear"
+    },
+    {
+      "id": "unitgear/skirmisher_t3",
+      "kind": "exact",
+      "sources": [
+        "craft"
+      ],
+      "tradeable": true,
+      "type": "unitgear"
+    },
+    {
+      "id": "unitgear/light_cav_t3",
+      "kind": "exact",
+      "sources": [
+        "craft"
+      ],
+      "tradeable": true,
+      "type": "unitgear"
+    },
+    {
+      "id": "unitgear/heavy_cav_t3",
+      "kind": "exact",
+      "sources": [
+        "craft"
+      ],
+      "tradeable": true,
+      "type": "unitgear"
+    },
+    {
+      "id": "unitgear/ram_t3",
+      "kind": "exact",
+      "sources": [
+        "craft"
+      ],
+      "tradeable": true,
+      "type": "unitgear"
+    },
+    {
+      "id": "unitgear/catapult_t3",
+      "kind": "exact",
+      "sources": [
+        "craft"
+      ],
+      "tradeable": true,
+      "type": "unitgear"
+    },
+
+    {
+      "kind": "prefix",
+      "prefix": "badge/season_top10/",
+      "sources": [
+        "season_reward"
+      ],
+      "tradeable": false,
+      "type": "badge"
+    },
+    {
+      "kind": "prefix",
+      "prefix": "token/season_top3_blueprint/",
+      "sources": [
+        "season_reward"
+      ],
+      "tradeable": false,
+      "type": "token"
+    },
+    {
+      "kind": "prefix",
+      "prefix": "shard/season_participation/",
+      "sources": [
+        "season_reward"
+      ],
+      "tradeable": false,
+      "type": "shard"
+    }
+  ]
+}

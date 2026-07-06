@@ -1,0 +1,5 @@
+{
+  "active_gear_law_contract_path": "game/contracts/game_gear_law_contract_v1.json",
+  "active_market_law_contract_path": "game/contracts/game_market_law_contract_v1.json",
+  "schema": "game_law_registry_v1"
+}

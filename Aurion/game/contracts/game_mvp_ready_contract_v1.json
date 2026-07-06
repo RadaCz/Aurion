@@ -1,0 +1,21 @@
+{
+  "schema": "game_mvp_ready_contract_v1",
+  "schema_version": 1,
+  "stage": "MVP_READY",
+  "required_reports": [
+    "reports/game_artifact_index.json",
+    "reports/game_world_snapshot.json",
+    "reports/game_battle_replays.json",
+    "reports/game_economy_ledger.json",
+    "reports/game_map_tiles.json",
+    "reports/game_export_bundle.json"
+  ],
+  "required_sha_fields": [
+    "bundle_sha256",
+    "artifact_index_sha256",
+    "world_snapshot_sha256",
+    "battle_replays_sha256",
+    "economy_ledger_sha256",
+    "map_tiles_sha256"
+  ]
+}

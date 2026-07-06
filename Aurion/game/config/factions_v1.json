@@ -1,0 +1,91 @@
+{
+  "schema": "factions_v1",
+  "_comment": "Faction Doctrines v1. Each faction is a distinct playstyle, not a flat +5%. production_bonus_milli shapes the long-game economy (milli: +1000 baseline, so 150 = +15%). starting_package is a one-time spawn boost that gives each faction a different opening. doctrine/doctrine_desc are UI copy. NOTE: applied on lowercase faction_id match in production_engine + tick_runner REGISTER; the beta default 'HUMAN' (uppercase) does not match — that case mismatch is a separate known bug.",
+  "factions": {
+    "humans": {
+      "id": "humans",
+      "name": "Humans",
+      "doctrine": "Generalists",
+      "doctrine_desc": "No spikes, no holes. A flexible economy that adapts to any plan.",
+      "production_bonus_milli": {
+        "wood": 60,
+        "clay": 60,
+        "iron": 60,
+        "food": 60
+      },
+      "starting_package": {
+        "resources": {"wood": 100, "clay": 100, "iron": 100, "food": 100},
+        "troops": {}
+      },
+      "notes": "Balanced generalist: small bonus to every resource, a balanced opening cushion."
+    },
+    "ferrogoth": {
+      "id": "ferrogoth",
+      "name": "Ferrogoth",
+      "doctrine": "Ironclad",
+      "doctrine_desc": "Iron-rich war machine. Out-produces everyone on metal to field armies fast.",
+      "production_bonus_milli": {
+        "wood": 0,
+        "clay": 40,
+        "iron": 150,
+        "food": 0
+      },
+      "starting_package": {
+        "resources": {"iron": 200, "clay": 80},
+        "troops": {}
+      },
+      "notes": "War economy: heavy iron (+15%) and some clay; opens with an iron stockpile for early military."
+    },
+    "sylvan": {
+      "id": "sylvan",
+      "name": "Sylvan",
+      "doctrine": "Greenbuilders",
+      "doctrine_desc": "Wood abundance. The fastest builder — rush your infrastructure.",
+      "production_bonus_milli": {
+        "wood": 150,
+        "clay": 0,
+        "iron": 0,
+        "food": 40
+      },
+      "starting_package": {
+        "resources": {"wood": 250, "clay": 150},
+        "troops": {}
+      },
+      "notes": "Builder economy: heavy wood (+15%) and some food; opens with building materials."
+    },
+    "astra": {
+      "id": "astra",
+      "name": "Astra",
+      "doctrine": "Sunfed",
+      "doctrine_desc": "Food surplus feeds a bigger population — the tall, late-game powerhouse.",
+      "production_bonus_milli": {
+        "wood": 40,
+        "clay": 0,
+        "iron": 0,
+        "food": 150
+      },
+      "starting_package": {
+        "resources": {"food": 300, "wood": 60},
+        "troops": {}
+      },
+      "notes": "Growth economy: heavy food (+15%) and some wood; opens with a food surplus."
+    },
+    "nocturna": {
+      "id": "nocturna",
+      "name": "Nocturna",
+      "doctrine": "Hoarders",
+      "doctrine_desc": "Clay and storage. Stockpiles deep and turns raids into riches.",
+      "production_bonus_milli": {
+        "wood": 0,
+        "clay": 150,
+        "iron": 40,
+        "food": 0
+      },
+      "starting_package": {
+        "resources": {"clay": 200, "iron": 150},
+        "troops": {}
+      },
+      "notes": "Storage economy: heavy clay (+15%) and some iron; opens with a resource stockpile."
+    }
+  }
+}

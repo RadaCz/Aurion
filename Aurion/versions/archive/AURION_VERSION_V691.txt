@@ -1,0 +1,18 @@
+AURION V691 — Kingdom Hub UX
+
+Build: v691
+
+## Since v690
+
+- Kingdom dock tab + hub modal (alliance, season, dungeon, rally, quests, market, social)
+- Next-action chip priority: dungeon suggestion, claim tile, alliance join
+- Dungeon key HUD always visible (0 keys → opens navigator)
+- Social rank HUD pill
+- Onboarding step 5 spotlights Kingdom tab
+
+## Gates
+
+```powershell
+pytest tests/test_kingdom_hub_v691_v1.py tests/test_open_beta_browser_gate_v1.py -q --run-ui
+python -m tools.run_dev_tests_v1
+```

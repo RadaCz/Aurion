@@ -1,0 +1,41 @@
+# D2 gear browser gate — D2_GEAR_BROWSER_PASS
+
+- PASS `desktop1280_world_prepared_via_production_commands` village v_001; 13 clears; 12 salvages -> 12 rare shards
+- PASS `desktop1280_stash_shows_earned_drop_and_shards` {"bonus":0,"equipped":[],"headerText":"No combat bonus equipped","recipes":["uncommon"],"shards":{"rare_shard":12},"stash":[{"id":"8ed273ca1b04a534","key":"Tempered Blade","pct":8,"slot":"weapon"}],"weapon":null}
+- PASS `desktop1280_rng_stats_are_visible` True
+- PASS `desktop1280_equip_click_changes_authoritative_projection` {"bonus":8,"equipped":["weapon"],"headerText":"+8% damage in dungeons","recipes":["uncommon"],"shards":{"rare_shard":12},"stash":[],"weapon":{"affix":"damage_boost","can_salvage":false,"damage_bonus_pct":8,"equipped":tru
+- PASS `desktop1280_gear_raid_report_carries_bonus` {"dungeon_room":3,"dungeon_tier":1,"event_id":"b_69_9e4d2e503070","gear_damage_bonus_pct":8,"gear_items":["Tempered Blade"],"outcome":"win","poi_id":"dng_-6_-1","run_id":"run_p1_-6_-1","squad_gear_delta":{"attack":0,"def
+- PASS `desktop1280_dungeon_feed_shows_gear_line` ⚔️ Gear: +8% damage (Tempered Blade)
+- PASS `desktop1280_unequip_click_removes_bonus` {"bonus":0,"equipped":[],"headerText":"No combat bonus equipped","recipes":["uncommon"],"shards":{"rare_shard":12},"stash":[{"id":"8ed273ca1b04a534","key":"Tempered Blade","pct":8,
+- PASS `desktop1280_no_gear_raid_report_has_no_bonus` {"dungeon_room":3,"dungeon_tier":1,"event_id":"b_75_840b85dfd742","gear_damage_bonus_pct":0,"gear_items":[],"outcome":"win","poi_id":"dng_8_-13","run_id":"run_p1_8_-13","squad_gear_delta":{"attack":0,
+- PASS `desktop1280_salvage_click_burns_once_mints_once` {"bonus":0,"equipped":[],"headerText":"No combat bonus equipped","recipes":["uncommon"],"shards":{"rare_shard":13},"stash":[{"id":"8d45be035a11fd20","key":"Tempered Blade","pct":8,"slot":"weapon"},{"id":"5476e50e7fd929e9
+- PASS `desktop1280_craft_click_consumes_shards_once_creates_one_item` {"bonus":0,"equipped":[],"headerText":"No combat bonus equipped","recipes":[],"shards":{"rare_shard":1},"stash":[{"id":"8d45be035a11fd20","key":"Tempered Blade","pct":8,"slot":"weapon"},{"id":"5476e50e7fd929e9","key":"Tempered Blade","pct":
+- PASS `desktop1280_crafted_item_equips` {"crafted":{"id":"ee88e9e54a38d7d8","key":"Tempered Blade","pct":8,"slot":"weapon"},"equipped":["weapon"]}
+- PASS `desktop1280_viewport_desktop1280_no_clipping` {"clipped":false,"docOverflow":false,"panelW":692}
+- PASS `desktop1280_no_raw_internal_codes` []
+- PASS `mobile390_world_prepared_via_production_commands` village v_001; 13 clears; 12 salvages -> 12 rare shards
+- PASS `mobile390_stash_shows_earned_drop_and_shards` {"bonus":0,"equipped":[],"headerText":"No combat bonus equipped","recipes":["uncommon"],"shards":{"rare_shard":12},"stash":[{"id":"8ed273ca1b04a534","key":"Tempered Blade","pct":8,"slot":"weapon"}],"weapon":null}
+- PASS `mobile390_rng_stats_are_visible` True
+- PASS `mobile390_equip_click_changes_authoritative_projection` {"bonus":8,"equipped":["weapon"],"headerText":"+8% damage in dungeons","recipes":["uncommon"],"shards":{"rare_shard":12},"stash":[],"weapon":{"affix":"damage_boost","can_salvage":false,"damage_bonus_pct":8,"equipped":tru
+- PASS `mobile390_gear_raid_report_carries_bonus` {"dungeon_room":3,"dungeon_tier":1,"event_id":"b_69_9e4d2e503070","gear_damage_bonus_pct":8,"gear_items":["Tempered Blade"],"outcome":"win","poi_id":"dng_-6_-1","run_id":"run_p1_-6_-1","squad_gear_delta":{"attack":0,"def
+- PASS `mobile390_dungeon_feed_shows_gear_line` ⚔️ Gear: +8% damage (Tempered Blade)
+- PASS `mobile390_unequip_click_removes_bonus` {"bonus":0,"equipped":[],"headerText":"No combat bonus equipped","recipes":["uncommon"],"shards":{"rare_shard":12},"stash":[{"id":"8ed273ca1b04a534","key":"Tempered Blade","pct":8,
+- PASS `mobile390_no_gear_raid_report_has_no_bonus` {"dungeon_room":3,"dungeon_tier":1,"event_id":"b_74_b012718d980a","gear_damage_bonus_pct":0,"gear_items":[],"outcome":"win","poi_id":"dng_8_-13","run_id":"run_p1_8_-13","squad_gear_delta":{"attack":0,
+- PASS `mobile390_salvage_click_burns_once_mints_once` {"bonus":0,"equipped":[],"headerText":"No combat bonus equipped","recipes":["uncommon"],"shards":{"rare_shard":13},"stash":[{"id":"8d45be035a11fd20","key":"Tempered Blade","pct":8,"slot":"weapon"},{"id":"5476e50e7fd929e9
+- PASS `mobile390_craft_click_consumes_shards_once_creates_one_item` {"bonus":0,"equipped":[],"headerText":"No combat bonus equipped","recipes":[],"shards":{"rare_shard":1},"stash":[{"id":"8d45be035a11fd20","key":"Tempered Blade","pct":8,"slot":"weapon"},{"id":"5476e50e7fd929e9","key":"Tempered Blade","pct":
+- PASS `mobile390_crafted_item_equips` {"crafted":{"id":"2578fccd10d86fc0","key":"Tempered Blade","pct":8,"slot":"weapon"},"equipped":["weapon"]}
+- PASS `mobile390_viewport_mobile390_no_clipping` {"clipped":false,"docOverflow":false,"panelW":342}
+- PASS `mobile390_no_raw_internal_codes` []
+- PASS `mobile360_world_prepared_via_production_commands` village v_001; 13 clears; 12 salvages -> 12 rare shards
+- PASS `mobile360_stash_shows_earned_drop_and_shards` {"bonus":0,"equipped":[],"headerText":"No combat bonus equipped","recipes":["uncommon"],"shards":{"rare_shard":12},"stash":[{"id":"8ed273ca1b04a534","key":"Tempered Blade","pct":8,"slot":"weapon"}],"weapon":null}
+- PASS `mobile360_rng_stats_are_visible` True
+- PASS `mobile360_equip_click_changes_authoritative_projection` {"bonus":8,"equipped":["weapon"],"headerText":"+8% damage in dungeons","recipes":["uncommon"],"shards":{"rare_shard":12},"stash":[],"weapon":{"affix":"damage_boost","can_salvage":false,"damage_bonus_pct":8,"equipped":tru
+- PASS `mobile360_gear_raid_report_carries_bonus` {"dungeon_room":3,"dungeon_tier":1,"event_id":"b_69_9e4d2e503070","gear_damage_bonus_pct":8,"gear_items":["Tempered Blade"],"outcome":"win","poi_id":"dng_-6_-1","run_id":"run_p1_-6_-1","squad_gear_delta":{"attack":0,"def
+- PASS `mobile360_dungeon_feed_shows_gear_line` ⚔️ Gear: +8% damage (Tempered Blade)
+- PASS `mobile360_unequip_click_removes_bonus` {"bonus":0,"equipped":[],"headerText":"No combat bonus equipped","recipes":["uncommon"],"shards":{"rare_shard":12},"stash":[{"id":"8ed273ca1b04a534","key":"Tempered Blade","pct":8,
+- PASS `mobile360_no_gear_raid_report_has_no_bonus` {"dungeon_room":3,"dungeon_tier":1,"event_id":"b_74_b012718d980a","gear_damage_bonus_pct":0,"gear_items":[],"outcome":"win","poi_id":"dng_8_-13","run_id":"run_p1_8_-13","squad_gear_delta":{"attack":0,
+- PASS `mobile360_salvage_click_burns_once_mints_once` {"bonus":0,"equipped":[],"headerText":"No combat bonus equipped","recipes":["uncommon"],"shards":{"rare_shard":13},"stash":[{"id":"8d45be035a11fd20","key":"Tempered Blade","pct":8,"slot":"weapon"},{"id":"5476e50e7fd929e9
+- PASS `mobile360_craft_click_consumes_shards_once_creates_one_item` {"bonus":0,"equipped":[],"headerText":"No combat bonus equipped","recipes":[],"shards":{"rare_shard":1},"stash":[{"id":"8d45be035a11fd20","key":"Tempered Blade","pct":8,"slot":"weapon"},{"id":"5476e50e7fd929e9","key":"Tempered Blade","pct":
+- PASS `mobile360_crafted_item_equips` {"crafted":{"id":"65c4ab69460bc6a9","key":"Reinforced Vest","pct":8,"slot":"body"},"equipped":["body"]}
+- PASS `mobile360_viewport_mobile360_no_clipping` {"clipped":false,"docOverflow":false,"panelW":312}
+- PASS `mobile360_no_raw_internal_codes` []

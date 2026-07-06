@@ -1,0 +1,30 @@
+AURION V643 — Deeper Game Depth: Real Combat Army + Economy-Pressure Brain (Smyčky 4 & 1)
+
+No tick_runner.py / truth change (game_golden_baseline unchanged). service.py changed by a NET +1 line
+on the raid path (the troop logic was extracted to a helper to honor the size contract) → docs/GOLD_0.md
+freeze regenerated (scripts/freeze_manifest.py --write).
+
+Smyčka 4 — Raid commits the real army (not a single militia):
+  - clients/game_api/quick_raid.py (NEW, kept out of service.py): resolve_raid_militia(from_village, body)
+    sends the WHOLE available militia by default, or a requested count (body {"militia": N}) clamped to
+    available (>= 1 so the ATTACK is well-formed; bool guarded against int-subclass misread).
+  - clients/game_api/service.py /api/game/quick/raid now calls the helper instead of hardcoding militia:1.
+  - aurion_web/play.html: NPC raid card shows "⚔️ Najeď celou armádou (N)" + "🔍 Průzkumný nájezd (3)";
+    doAttackNpc(x, y, n) passes the chosen count.
+
+Smyčka 1 — Economy-pressure brain ("why build next" from real numbers, server-decided):
+  - game/mvp/economy_pressure_v1.py (NEW, pure): compute_economy_pressure(village_view) flags
+      storage_near_cap   -> warehouse
+      no_production       -> lumberyard / clay_pit / iron_mine / farm
+      food_limits_army    -> farm (no farm/crop_field + ~no food production)
+      no_barracks         -> barracks
+    severity-sorted (high/medium/low), deduped, capped at 4.
+  - game/mvp/status_cli.read_status_summary returns status.economy_pressure (READ-ONLY).
+  - aurion_web/play.html Village tab renders a "📊 Economy pressure" panel with one-click "build X".
+
+Tests: tests/test_quick_raid_troops_v1.py (4), tests/test_economy_pressure_v1.py (5). Ruff (E9+F) clean;
+forbidden-patterns clean; service.py size contract green (14519 <= 14523); freeze verify green.
+
+Open next (deeper depth): scout-intel enrichment (recommended troops / risk on the scout result),
+quest rail auto-advance, unified player_flow endpoint (one aggregated player state). Plus Studio UI
+AI-mode badge; monolith cuts (P1.2); real Stripe + public HTTPS deploy (P1.3, needs owner secrets).

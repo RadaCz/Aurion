@@ -1,0 +1,13 @@
+{
+  "schema": "aurion_contract_v1",
+  "contract_id": "string",
+  "goal": "string",
+  "invariants": ["string"],
+  "success_criteria": ["string"],
+  "validation_set": ["test_id"],
+  "forbidden_actions": ["string"],
+  "limits": {
+    "max_iterations": "int",
+    "time_budget_sec": "int"
+  }
+}

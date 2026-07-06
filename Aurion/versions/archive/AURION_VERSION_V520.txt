@@ -1,0 +1,1 @@
+v520: Unskip longrun isolation guard; JS syntax check runs without Node via deterministic fallback; update AURION_STATUS to current.

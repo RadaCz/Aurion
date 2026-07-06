@@ -1,0 +1,13 @@
+{
+  "schema": "game_market_law_contract_v1",
+  "hero_market_rules": {
+    "allowed_currency": "GOLD",
+    "forbid_equipped_listing": true,
+    "allow_cancel": true,
+    "fee_bp_min": 0,
+    "fee_bp_max": 10000,
+    "fee_min_min": 0,
+    "fee_min_max": 1000000,
+    "fee_sink_must_be_wallet_sink": true
+  }
+}

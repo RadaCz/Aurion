@@ -1,0 +1,26 @@
+{
+  "schema": "factions_v1",
+  "default": "ferrogoth",
+  "factions": {
+    "ferrogoth": {
+      "name": "Ferrogoth",
+      "economy_style": "iron_heavy",
+      "desc": "Kov, těžká výzbroj, vysoký upkeep, brutální burst. (Alpha: metadata only)"
+    },
+    "sylvan": {
+      "name": "Sylvan",
+      "economy_style": "wood_mobility",
+      "desc": "Příroda, rychlost, low armor, mobilita. (Alpha: metadata only)"
+    },
+    "astra": {
+      "name": "Astra",
+      "economy_style": "energy_magic",
+      "desc": "Energie, aura flux, magie závislá na world stavu. (Alpha: metadata only)"
+    },
+    "nocturna": {
+      "name": "Nocturna",
+      "economy_style": "shadow_ops",
+      "desc": "Shadow ops, mafie, sabotáže, asymetrické konflikty. (Alpha: metadata only)"
+    }
+  }
+}

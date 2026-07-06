@@ -1,0 +1,11 @@
+{
+  "schema": "factions_vslice_v1",
+  "factions": {
+    "humans": {
+      "id": "humans",
+      "name": "Humans",
+      "production_bonus_milli": {"wood": 0, "clay": 0, "iron": 0, "food": 0},
+      "notes": "Balanced baseline faction for the Vertical Slice."
+    }
+  }
+}

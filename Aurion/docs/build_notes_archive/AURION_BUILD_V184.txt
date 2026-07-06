@@ -1,0 +1,11 @@
+AURION BUILD NOTE — v184
+
+Focus: GAME UX proof continuity (Balance is the key)
+
+Changes:
+- Game Web UI: added Proof strip card in map sidebar (recent report + replay-first open)
+- New UI module ui_proof_strip.js (calls /api/game/reports/recent?limit=1)
+- Wired proof strip into refresh pipeline and tab layout (Map + Village)
+- Added belief tests: tests/test_game_proof_strip_belief.py
+
+No core / economy / determinism changes.

@@ -1,0 +1,799 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Aurion Studio (minimal)</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root{
+      --bg:#0a0e1a;
+      --bg-dark:#050810;
+      --card:rgba(20,28,42,.95);
+      --border:rgba(255,255,255,.12);
+      --border2:rgba(255,255,255,.20);
+      --text:#f0f4f8;
+      --muted:#8b9dc3;
+      --accent:#4ade80;
+      --accent2:#60a5fa;
+      --danger:#f87171;
+      --warning:#fbbf24;
+      --shadow:0 8px 32px rgba(0,0,0,.5), 0 2px 8px rgba(0,0,0,.3);
+    }
+    *{ box-sizing:border-box; }
+    body{
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      margin: 0 auto;
+      padding: 22px;
+      max-width: 1100px;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse 1200px 700px at 20% -5%, rgba(96,165,250,.16), transparent 50%),
+        radial-gradient(ellipse 1200px 700px at 80% 10%, rgba(74,222,128,.12), transparent 50%),
+        linear-gradient(180deg, var(--bg) 0%, var(--bg-dark) 100%);
+      background-attachment: fixed;
+      min-height: 100vh;
+    }
+    h1{ margin: 0 0 10px; letter-spacing: -0.02em; }
+    .sub{ color: var(--muted); margin-bottom: 14px; }
+    .row{ display:flex; gap:12px; flex-wrap:wrap; }
+    label{ display:block; font-size:12px; color: var(--muted); margin-bottom: 6px; }
+    input, select, button, textarea{
+      font: inherit;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(10,14,26,.55);
+      color: var(--text);
+    }
+    input, select, textarea{ min-width: 240px; }
+    button{ cursor:pointer; font-weight:700; letter-spacing:.04em; }
+    button:hover{ border-color: var(--border2); }
+    .btn{ display:inline-flex; align-items:center; gap:8px; }
+    .btn.primary{ border-color: rgba(74,222,128,.45); background: rgba(74,222,128,.16); }
+    .btn.primary:hover{ background: rgba(74,222,128,.22); }
+    .btn.ghost{ background: rgba(0,0,0,.25); }
+    .btn.danger{ border-color: rgba(248,113,113,.5); background: rgba(248,113,113,.16); }
+    .card{ border: 1px solid var(--border); border-radius: 16px; padding: 14px 16px; margin: 12px 0; background: linear-gradient(180deg, rgba(255,255,255,.07) 0%, rgba(255,255,255,.02) 100%), var(--card); box-shadow: var(--shadow); }
+    .muted{ color: var(--muted); }
+    pre{ background: rgba(0,0,0,.32); border: 1px solid var(--border); padding: 10px; border-radius: 12px; overflow: auto; }
+    .ok{ color: var(--accent); }
+    .bad{ color: var(--danger); }
+    .warn{ color: var(--warning); }
+    .pill{ display:inline-flex; align-items:center; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); background: rgba(0,0,0,.25); font-size: 12px; letter-spacing:.04em; }
+    .pill.ok{ border-color: rgba(74,222,128,.45); background: rgba(74,222,128,.12); }
+    .pill.bad{ border-color: rgba(248,113,113,.55); background: rgba(248,113,113,.12); }
+    .pill.warn{ border-color: rgba(251,191,36,.55); background: rgba(251,191,36,.10); }
+    .topbar{ display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+    .steps{ display:flex; gap:8px; flex-wrap:wrap; margin-top: 8px; }
+    .step{ padding: 6px 10px; border-radius: 12px; border: 1px solid var(--border); background: rgba(0,0,0,.22); font-size: 12px; color: var(--muted); }
+    .step.active{ border-color: rgba(96,165,250,.55); background: rgba(96,165,250,.12); color: var(--text); }
+
+    .featuredGrid{ display:grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap:12px; margin-top:12px; }
+    @media (max-width: 980px){ .featuredGrid{ grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 680px){ .featuredGrid{ grid-template-columns: 1fr; } }
+    .fCard{ border:1px solid var(--border); border-radius:16px; padding: 12px 12px; background: rgba(0,0,0,.22); box-shadow: 0 4px 18px rgba(0,0,0,.25); }
+    .fTitle{ font-weight:800; letter-spacing:-0.02em; margin-bottom:4px; }
+    .fMeta{ color: var(--muted); font-size: 12px; line-height: 1.35; }
+    .fActions{ display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+    .fActions a{ text-decoration:none; }
+    .fActions a{ text-decoration:none; }
+    .badge{ display:inline-flex; align-items:center; padding:2px 8px; border-radius:999px; font-size:11px; border:1px solid rgba(96,165,250,.55); background: rgba(96,165,250,.14); color: var(--text); letter-spacing:.05em; margin-left:8px; }
+
+  </style>
+</head>
+<body>
+  <!-- Hero Banner -->
+  <div style="text-align:center; padding: 40px 20px 28px; max-width:720px; margin: 0 auto 24px;">
+    <div style="font-size:13px; letter-spacing:.12em; color:var(--accent); text-transform:uppercase; margin-bottom:10px;">Aurion Studio</div>
+    <h1 style="font-size:clamp(1.8rem,5vw,2.8rem); font-weight:900; letter-spacing:-0.03em; margin:0 0 14px; line-height:1.1;">
+      Describe what you want.<br>
+      <span style="color:var(--accent2);">Get working code in minutes.</span>
+    </h1>
+    <p style="color:var(--muted); font-size:1rem; line-height:1.6; margin:0 0 22px;">
+      Order a custom Python service, CLI tool, API scaffold, or automation bot.
+      We generate it, verify it, bundle it — you download a zip that actually runs.
+    </p>
+    <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-bottom:8px;">
+      <span class="pill ok">✓ Verified with tests</span>
+      <span class="pill ok">✓ Runs out of the box</span>
+      <span class="pill ok">✓ Hash proof included</span>
+    </div>
+    <div style="margin-top:18px; display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+      <a href="/studio/ui/product.html" style="text-decoration:none;">
+        <button class="btn primary" style="font-size:1rem; padding:12px 28px;">Order Now — from $29</button>
+      </a>
+      <a href="#how-it-works" style="text-decoration:none;">
+        <button class="btn ghost" style="font-size:1rem; padding:12px 20px;">See how it works ↓</button>
+      </a>
+    </div>
+  </div>
+
+  <!-- How it works -->
+  <div id="how-it-works" style="max-width:720px; margin: 0 auto 32px; padding: 0 8px;">
+    <div class="card" style="padding:20px 22px;">
+      <div style="font-weight:700; font-size:1rem; margin-bottom:14px; color:var(--accent2);">How it works</div>
+      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:12px; text-align:center;">
+        <div>
+          <div style="font-size:2rem; margin-bottom:6px;">1</div>
+          <div style="font-weight:700; margin-bottom:4px;">Describe</div>
+          <div style="color:var(--muted); font-size:13px;">Pick a template and describe your project in plain language</div>
+        </div>
+        <div>
+          <div style="font-size:2rem; margin-bottom:6px;">2</div>
+          <div style="font-weight:700; margin-bottom:4px;">Generate</div>
+          <div style="color:var(--muted); font-size:13px;">AI builds your project, tests pass, bundle is verified</div>
+        </div>
+        <div>
+          <div style="font-size:2rem; margin-bottom:6px;">3</div>
+          <div style="font-weight:700; margin-bottom:4px;">Download</div>
+          <div style="color:var(--muted); font-size:13px;">Pay once, get a zip with code + manifest proof</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="topbar">
+    <div>
+      <h2 style="margin:0 0 4px;">Catalog</h2>
+      <div class="sub">Choose a product → customize → order</div>
+      <div class="steps" id="stepper">
+        <div class="step" data-step="DRAFT">Draft</div>
+        <div class="step" data-step="SUBMITTED">Submitted</div>
+        <div class="step" data-step="PAYMENT">Payment</div>
+        <div class="step" data-step="READY">Ready</div>
+      </div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:8px; align-items:flex-end;">
+      <div class="pill" id="conn_pill">API: checking…</div>
+      <div class="muted" style="font-size:12px;">UI: <a href="/ui/orders.html">My Orders</a>
+      <a class="btn link" href="/ui/product.html" style="color:inherit;">One‑Product</a> · <a href="/ui/customer.html" style="color:inherit;">Customer</a></div>
+    </div>
+  </div>
+
+  <div class="card" id="auth_banner" style="padding:10px 14px; margin-top:12px;"></div>
+
+  <form class="card" id="auth_box" style="display:none;" autocomplete="on" onsubmit="return false;">
+    <div class="row">
+      <div>
+        <label>User</label>
+        <input id="auth_user" placeholder="user_id" />
+      </div>
+      <div>
+        <label>Password</label>
+        <input id="auth_pass" placeholder="password" type="password" />
+      </div>
+      <div id="auth_invite_wrap" style="display:none;">
+        <label>Invite code</label>
+        <input id="auth_invite" placeholder="(optional)" />
+      </div>
+      <div style="align-self:end;">
+        <button id="auth_login" type="button" class="btn primary">Login</button>
+        <button id="auth_register" type="button" class="btn ghost" style="display:none;">Create account</button>
+        <button id="auth_logout" type="button" class="btn ghost" style="display:none;">Logout</button>
+      </div>
+    </div>
+    <div class="muted" id="auth_state" style="margin-top:8px;"></div>
+  </form>
+
+  <div class="card" id="admin_box" style="display:none;">
+    <div class="muted" style="margin-bottom:8px;">Admin: users</div>
+    <div class="row">
+      <div>
+        <label>New user id</label>
+        <input id="new_user_id" placeholder="alice" />
+      </div>
+      <div>
+        <label>New password</label>
+        <input id="new_user_pass" placeholder="password" type="password" />
+      </div>
+      <div>
+        <label>Roles (comma)</label>
+        <input id="new_user_roles" placeholder="user" />
+      </div>
+      <div style="align-self:end;">
+        <button id="create_user" type="button" class="btn primary">Create/Update user</button>
+      </div>
+    </div>
+    <div class="row" style="margin-top:10px;">
+      <div style="flex:1;">
+        <label>Existing users</label>
+        <textarea id="users_list" rows="6" style="width:100%; min-width:420px;"></textarea>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="card" id="featured_card">
+    <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+      <div>
+        <div style="font-weight:850;">Featured Catalog</div>
+        <div class="muted" style="margin-top:4px;">Fast entrypoints. Every order produces a receipt + manifest hash evidence.</div>
+      </div>
+      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+        <div>
+          <label>Search</label>
+          <input id="featured_search" placeholder="template id / title" style="min-width:260px;" />
+        </div>
+        <div style="align-self:end;">
+          <a class="btn ghost" href="/ui/orders.html">My Orders</a>
+      <a class="btn link" href="/ui/product.html" style="text-decoration:none; color:inherit;">Open One‑Product</a>
+        </div>
+      </div>
+    </div>
+    <div id="featured_grid" class="featuredGrid"></div>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <div>
+        <label>Template</label>
+        <select id="template"></select>
+        <div id="tpl_meta" class="muted" style="margin-top:6px;"></div>
+        <div id="tpl_schema" class="muted" style="margin-top:6px;"></div>
+      </div>
+      <div>
+        <label>Order ID (optional)</label>
+        <input id="order_id" placeholder="leave empty for deterministic id" />
+      </div>
+      <div>
+        <label>Auto payment (dev)</label>
+        <input id="auto_payment" type="checkbox" />
+      </div>
+      <div>
+        <label>Payment adapter</label>
+        <select id="pay_adapter">
+          <option value="local_marker">local_marker (instant)</option>
+          <option value="stripe_like">stripe_like (2-step)</option>
+        </select>
+      </div>
+    </div>
+    <div id="options" class="row" style="margin-top: 10px;"></div>
+    <div style="margin-top: 10px;">
+      <button id="submit" class="btn primary">Submit</button>
+      <button id="refresh" type="button" class="btn ghost">Refresh status</button>
+      <button id="pay" type="button" class="btn" style="display:none;">Simulate payment</button>
+      <a id="download" href="#" style="display:none; margin-left: 10px; color: var(--accent2);">Download latest bundle</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="muted">Response</div>
+    <pre id="out">(nothing yet)</pre>
+  </div>
+
+  <script>
+	  // UI can be opened via multiple launchers (Aurion portal, direct Studio port).
+	  // Catalog/intake endpoints live on Studio API (default 8080). If UI is served elsewhere
+	  // (reverse proxy, static mirror), fall back to explicit Studio origin.
+	  const STUDIO_BASE = (String(location.port || '') === '8080') ? '' : '/studio';
+	  const STUDIO_ORIGIN = location.origin + STUDIO_BASE;
+	  // Build Studio URLs so absolute paths keep the /studio prefix behind the public proxy.
+	  function studioURL(p){ p = String(p == null ? '' : p); if (/^https?:\/\//i.test(p)) return p; if (p.charAt(0) === '/') return location.origin + STUDIO_BASE + p; return new URL(p, location.origin + STUDIO_BASE + '/').toString(); }
+    const $ = (id) => document.getElementById(id);
+    const state = { templates: [], current: null, lastOrder: null, lastRun: null, authEnabled: false, token: null, who: null, featuredTemplateId: "" };
+
+	    function lsGet(k){ try { return localStorage.getItem(k); } catch(_e){ return null; } }
+	    function lsSet(k,v){ try { localStorage.setItem(k, String(v)); } catch(_e){} }
+	    function lsDel(k){ try { localStorage.removeItem(k); } catch(_e){} }
+
+	    // Token handoff support:
+	    // - /?token=... (from the portal)
+	    // - /#token=... (copy/paste friendly)
+	    // After ingest, token is stored as aurion_studio_token.
+	    function ingestTokenFromUrl(){
+	      const u = new URL(window.location.href);
+	      let tok = u.searchParams.get('token') || u.searchParams.get('auth_token');
+	      if (!tok && u.hash) {
+	        const h = u.hash.replace(/^#/, '');
+	        const m = h.match(/(?:^|&)token=([^&]+)/);
+	        if (m) tok = decodeURIComponent(m[1]);
+	      }
+	      if (tok) {
+	        lsSet('aurion_studio_token', tok);
+	        // Remove token from visible URL to reduce accidental leaks in screenshots.
+	        u.searchParams.delete('token');
+	        u.searchParams.delete('auth_token');
+	        if (u.hash && u.hash.includes('token=')) u.hash = '';
+	        history.replaceState({}, document.title, u.pathname + (u.search ? u.search : '') + (u.hash ? u.hash : ''));
+	      }
+	    }
+
+    function authHeaders(extra) {
+      const h = Object.assign({}, extra || {});
+      if (state.token) h["Authorization"] = "Bearer " + state.token;
+      return h;
+    }
+
+    function withTimeout(ms) {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), ms);
+      return { signal: ctrl.signal, cancel: () => clearTimeout(t) };
+    }
+
+    async function apiFetch(url, opts) {
+      const o = Object.assign({}, opts || {});
+      o.headers = authHeaders(o.headers || {});
+      const to = withTimeout(o.timeout_ms || 8000);
+      o.signal = to.signal;
+      try {
+	        const full = studioURL(url);
+	        return await fetch(full, o);
+      } finally {
+        to.cancel();
+      }
+    }
+
+    function setOut(obj) {
+      $("out").textContent = typeof obj === "string" ? obj : JSON.stringify(obj, null, 2);
+    }
+
+    function renderOptions(tpl) {
+      const box = $("options");
+      box.innerHTML = "";
+      const meta = $("tpl_meta");
+      const schema = $("tpl_schema");
+      if (tpl) {
+        const flags = [];
+        if (tpl.generator_status) flags.push(tpl.generator_status);
+        if (tpl.scaffold_only) flags.push("scaffold-only");
+        meta.textContent = `${flags.join(" · ")}${tpl.generator_note ? " — " + tpl.generator_note : ""}`;
+        if (tpl.generator_status && tpl.generator_status !== "OK") meta.className = "bad";
+        else meta.className = "muted";
+      } else {
+        meta.textContent = "";
+        schema.textContent = "";
+      }
+
+      // Schema: one truth for UI + API.
+      if (tpl) {
+        const keys = (tpl.options || []).map(o => o.key);
+        const sample = {
+          order_id: "(optional)",
+          template_id: tpl.template_id,
+          options: Object.fromEntries(keys.map(k => [k, "..."]))
+        };
+        schema.innerHTML = `<b>Options schema:</b> allowed keys = <code>${keys.join(", ") || "(none)"}</code><br/><b>/intake example:</b> <code>${JSON.stringify(sample)}</code>`;
+      }
+      (tpl.options || []).forEach(opt => {
+        const wrap = document.createElement("div");
+        const lab = document.createElement("label");
+        lab.textContent = opt.label + (opt.required ? " *" : "");
+        const inp = document.createElement("input");
+        inp.id = "opt_" + opt.key;
+        inp.placeholder = opt.default || "";
+        wrap.appendChild(lab);
+        wrap.appendChild(inp);
+        box.appendChild(wrap);
+      });
+    }
+
+    function setStep(step) {
+      const box = document.getElementById("stepper");
+      if (!box) return;
+      const items = box.querySelectorAll(".step");
+      items.forEach(el => {
+        const s = el.getAttribute("data-step");
+        el.classList.toggle("active", s === step);
+      });
+    }
+
+    function setConn(ok, msg) {
+      const pill = $("conn_pill");
+      pill.classList.remove("ok", "bad", "warn");
+      pill.classList.add("pill");
+      if (ok === true) pill.classList.add("ok");
+      else if (ok === false) pill.classList.add("bad");
+      else pill.classList.add("warn");
+      pill.textContent = msg;
+    }
+
+    async function pollHealthOnce() {
+      const t0 = performance.now();
+      try {
+        const r = await apiFetch("/health", { timeout_ms: 1500 });
+        const ms = Math.round(performance.now() - t0);
+        if (r.status === 200) setConn(true, `API: ok (${ms}ms)`);
+        else setConn(false, `API: ${r.status} (${ms}ms)`);
+      } catch (e) {
+        setConn(false, "API: offline");
+      }
+    }
+
+	
+    function normalizeStr(v){ return String(v === undefined || v === null ? "" : v).toLowerCase(); }
+
+    function renderFeatured(templates){
+      const grid = $("featured_grid");
+      if (!grid) return;
+      const inp = $("featured_search");
+      const q = normalizeStr(inp ? inp.value : "");
+      const items = (Array.isArray(templates) ? templates.slice() : []).sort((a,b) => {
+        const aa = String((a && a.template_id) || "");
+        const bb = String((b && b.template_id) || "");
+        return aa.localeCompare(bb);
+      }).filter((t) => {
+        if (!q) return true;
+        const s = normalizeStr((t && t.template_id) || "") + " " + normalizeStr((t && t.title) || "") + " " + normalizeStr((t && t.description) || "");
+        return s.includes(q);
+      });
+
+      grid.innerHTML = "";
+      if (items.length === 0){
+        const div = document.createElement("div");
+        div.className = "muted";
+        div.textContent = "No matches.";
+        grid.appendChild(div);
+        return;
+      }
+
+      for (const t of items){
+        const tid = String((t && t.template_id) || "");
+        const title = String((t && t.title) || tid || "Template");
+        const desc = String((t && t.description) || "");
+        const gen = String((t && t.generator_status) || "");
+        const scaffold = !!(t && t.scaffold_only);
+
+        const card = document.createElement("div");
+        card.className = "fCard";
+
+        const h = document.createElement("div");
+        h.className = "fTitle";
+        h.textContent = title;
+        if (tid && state.featuredTemplateId && tid === state.featuredTemplateId) {
+          const b = document.createElement("span");
+          b.className = "badge";
+          b.textContent = "RECOMMENDED";
+          h.appendChild(b);
+        }
+        card.appendChild(h);
+
+        const meta = document.createElement("div");
+        meta.className = "fMeta";
+        const flags = [];
+        if (tid) flags.push("id: " + tid);
+        if (gen) flags.push("gen: " + gen);
+        flags.push(scaffold ? "mode: scaffold-only" : "mode: full generator");
+        meta.textContent = flags.join(" · ");
+        card.appendChild(meta);
+
+        if (desc){
+          const p = document.createElement("div");
+          p.className = "fMeta";
+          p.style.marginTop = "6px";
+          p.textContent = desc;
+          card.appendChild(p);
+        }
+
+        const trust = document.createElement("div");
+        trust.className = "fMeta";
+        trust.style.marginTop = "8px";
+        trust.textContent = "Trust: receipt + manifest_sha256 + deliverable evidence on /orders/<id>.";
+        card.appendChild(trust);
+
+        const actions = document.createElement("div");
+        actions.className = "fActions";
+
+        const a1 = document.createElement("a");
+        a1.className = "btn primary";
+        a1.href = "./product.html?template_id=" + encodeURIComponent(tid);
+        a1.textContent = "One‑Product";
+        actions.appendChild(a1);
+
+        const b1 = tid === "client_intake_agent"
+          ? document.createElement("a")
+          : document.createElement("button");
+        b1.className = "btn ghost";
+        if (tid === "client_intake_agent") {
+          b1.href = "./customer.html?template_id=" + encodeURIComponent(tid);
+          b1.textContent = "Configure agent";
+        } else {
+          b1.type = "button";
+          b1.textContent = "Use in form";
+          b1.addEventListener("click", () => {
+            const sel = $("template");
+            if (!sel) return;
+            sel.value = tid;
+            sel.dispatchEvent(new Event("change"));
+            window.scrollTo({ top: sel.getBoundingClientRect().top + window.scrollY - 12, behavior: "smooth" });
+          });
+        }
+        actions.appendChild(b1);
+
+        card.appendChild(actions);
+        grid.appendChild(card);
+      }
+    }
+
+    async function loadCatalog() {
+      const r = await apiFetch("/catalog");
+      let j = null;
+      try { j = await r.json(); } catch (_e) { j = null; }
+      if (!j || j.status !== "ok") {
+        const payload = j || { status: "fail", reason: "non_json_or_empty", http_status: r.status };
+        throw new Error("catalog failed: " + JSON.stringify(payload));
+      }
+
+      // v181: canonical featured template id comes from the server-side catalog contract.
+      // Keep deterministic fallback: if server provides empty/invalid, pick the first template.
+      state.featuredTemplateId = String((j.featured_template_id || "")).trim();
+
+      state.templates = (j.templates || []).slice().sort((a, b) => {
+        const aa = String((a && a.template_id) || "");
+        const bb = String((b && b.template_id) || "");
+        return aa.localeCompare(bb);
+      });
+
+      const sel = $("template");
+      sel.innerHTML = "";
+
+      const fid = String(state.featuredTemplateId || "");
+      state.templates.forEach((t) => {
+        const tid = String((t && t.template_id) || "");
+        const o = document.createElement("option");
+        o.value = tid;
+        const flags = [];
+        if (t && t.generator_status) flags.push(t.generator_status);
+        if (t && t.scaffold_only) flags.push("scaffold-only");
+        if (fid && tid === fid) flags.unshift("RECOMMENDED");
+        o.textContent = `${tid} — ${t.title}${flags.length ? " [" + flags.join(" · ") + "]" : ""}`;
+        sel.appendChild(o);
+      });
+
+      const pick = (fid ? state.templates.find((t) => String((t && t.template_id) || "") === fid) : null);
+      state.current = pick || state.templates[0] || null;
+      if (state.current && state.current.template_id) sel.value = String(state.current.template_id);
+
+      renderOptions(state.current);
+      renderFeatured(state.templates);
+    }
+    function readOptions(tpl) {
+      const out = {};
+      (tpl.options || []).forEach(opt => {
+        const v = $("opt_" + opt.key).value;
+        if (v !== "") out[opt.key] = v;
+      });
+      return out;
+    }
+
+    function showDownload(orderId) {
+      const a = $("download");
+      if (!orderId) {
+        a.style.display = "none";
+        a.removeAttribute("href");
+        return;
+      }
+      // canonical: only FULL_READY bundles are downloadable
+      a.href = studioURL(`/orders/${encodeURIComponent(orderId)}/download?stage=FULL_READY&latest=1`);
+      a.style.display = "inline";
+    }
+
+    function setPaymentUI(required) {
+      $("pay").style.display = required ? "inline" : "none";
+    }
+
+    async function intake() {
+      const tplId = $("template").value;
+      const tpl = state.templates.find(t => t.template_id === tplId);
+      const body = {
+        order_id: $("order_id").value || null,
+        template_id: tplId,
+        options: readOptions(tpl),
+        run_e2e: true,
+        auto_payment: $("auto_payment").checked
+      };
+      const r = await apiFetch("/intake", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body) });
+      const j = await r.json();
+      setOut(j);
+      if (j.status !== "ok") {
+        setPaymentUI(false);
+        $("download").style.display = "none";
+        return;
+      }
+      state.lastOrder = String(((j.order && j.order.order_id) || j.order_id || ""));
+      state.lastRun = (j.e2e && j.e2e.run_id) || j.run_id || null;
+      if (((j.e2e && j.e2e.full_verdict) || j.stage) === "PAYMENT_REQUIRED") {
+        setPaymentUI(true);
+        $("download").style.display = "none";
+      } else {
+        setPaymentUI(false);
+        showDownload(state.lastOrder);
+      }
+    }
+
+    async function refreshStatus() {
+      if (!state.lastOrder) return setOut("No order yet.");
+      const r = await apiFetch("/orders");
+      const j = await r.json();
+      const it = (j.orders || []).find(o => o.order_id === state.lastOrder);
+      setOut({ status: "ok", order: it || null, hint: "If payment required, click Simulate payment." });
+    }
+
+    async function pay() {
+      if (!state.lastOrder) return;
+      const adapter = $("pay_adapter").value || "local_marker";
+      const payload = adapter === "stripe_like" ? { confirm: true } : {};
+      const body = { order_id: state.lastOrder, adapter, payload, run_e2e: true, auto_payment: false };
+      const r = await apiFetch("/pay", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body) });
+      const j = await r.json();
+      setOut(j);
+      if (((j.e2e && j.e2e.full_verdict) || j.stage) === "PAYMENT_REQUIRED") {
+        setPaymentUI(true);
+        $("download").style.display = "none";
+      } else {
+        setPaymentUI(false);
+        showDownload(state.lastOrder);
+      }
+    }
+
+    function setAuthBanner() {
+      const b = $("auth_banner");
+      if (state.authEnabled) {
+        const st = state.authStatus || {};
+        if (st.has_users === false) {
+          b.innerHTML = `<span class="warn"><b>Auth: ON</b></span> <span class="muted">— first run: create the first (admin) account below.</span>`;
+        } else {
+          b.innerHTML = `<span class="ok"><b>Auth: ON</b> (login required)</span> <span class="muted">— use the login box above. Admin can manage users.</span>`;
+        }
+      } else {
+        b.innerHTML = `<span class="muted"><b>Auth: OFF</b> (anonymous mode)</span> <span class="muted">— orders are stored in the shared workdir.</span>`;
+      }
+    }
+
+    async function authProbe() {
+      const r = await fetch(studioURL("/auth/whoami"));
+      const j = await r.json();
+      state.authEnabled = !!(j && j.auth_enabled);
+      state.who = j;
+      if (state.authEnabled) {
+        try {
+          const rs = await fetch(studioURL("/auth/status"));
+          state.authStatus = await rs.json();
+        } catch (e) {
+          state.authStatus = null;
+        }
+      } else {
+        state.authStatus = null;
+      }
+      setAuthBanner();
+      if (!state.authEnabled) {
+        $("auth_box").style.display = "none";
+        return;
+      }
+      $("auth_box").style.display = "block";
+      const tok = lsGet("aurion_studio_token");
+      if (tok) state.token = tok;
+
+      // Register UI visibility
+      const st = state.authStatus || {};
+      // Register UX policy:
+      // - /auth/register supports bootstrap (first user becomes admin when no users exist).
+      // - /auth/register also supports normal sign-up (optional invite code), and the backend
+      //   will enforce invite when configured.
+      //   Keeping register visible avoids a confusing "go register somewhere else" loop.
+      const canRegister = st && st.enabled;
+      $("auth_register").style.display = canRegister ? "inline" : "none";
+      $("auth_invite_row").style.display = st && st.invite_required ? "block" : "none";
+
+      await authUpdateState();
+    }
+
+    async function authUpdateState() {
+      const r = await apiFetch("/auth/whoami");
+      const j = await r.json();
+      const ok = j && j.user_id;
+      $("auth_state").textContent = ok ? `Logged in as ${j.user_id}` : "Not logged in.";
+      $("auth_logout").style.display = ok ? "inline" : "none";
+
+      const isAdmin = ok && (j.roles || []).includes("admin");
+      $("admin_box").style.display = isAdmin ? "block" : "none";
+      if (isAdmin) {
+        await refreshUsers();
+      }
+    }
+
+    async function refreshUsers() {
+      const r = await apiFetch("/auth/users");
+      const j = await r.json();
+      if (!j || j.status !== "ok") {
+        $("users_list").value = JSON.stringify(j, null, 2);
+        return;
+      }
+      $("users_list").value = JSON.stringify(j.users, null, 2);
+    }
+
+    async function createUser() {
+      const roles = ($("new_user_roles").value || "user").split(",").map(s => s.trim()).filter(Boolean);
+      const body = {
+        user_id: $("new_user_id").value,
+        password: $("new_user_pass").value,
+        roles: roles.length ? roles : ["user"],
+        disabled: false
+      };
+      const r = await apiFetch("/auth/users", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify(body) });
+      const j = await r.json();
+      setOut(j);
+      await refreshUsers();
+    }
+
+    async function authLogin() {
+      const body = { user_id: $("auth_user").value, password: $("auth_pass").value };
+      const r = await fetch(studioURL("/auth/login"), { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify(body) });
+      const j = await r.json();
+      if (j && j.status === "ok" && j.token) {
+        state.token = j.token;
+	        lsSet("aurion_studio_token", j.token);
+        await authUpdateState();
+        await loadCatalog();
+      const fs = $("featured_search");
+      if (fs) fs.addEventListener("input", () => renderFeatured(state.templates));
+      renderFeatured(state.templates);
+      } else {
+        setOut(j);
+      }
+    }
+
+    async function authRegister() {
+      const body = {
+        user_id: $("auth_user").value,
+        password: $("auth_pass").value,
+        invite_code: $("auth_invite").value || "",
+      };
+      const r = await fetch(studioURL("/auth/register"), { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify(body) });
+      const j = await r.json();
+      if (j && j.status === "ok" && j.token) {
+        state.token = j.token;
+        lsSet("aurion_studio_token", j.token);
+        await authUpdateState();
+        await loadCatalog();
+      const fs = $("featured_search");
+      if (fs) fs.addEventListener("input", () => renderFeatured(state.templates));
+      renderFeatured(state.templates);
+      } else {
+        setOut(j);
+      }
+    }
+
+    function authLogout() {
+      state.token = null;
+	      lsDel("aurion_studio_token");
+      $("auth_state").textContent = "Not logged in.";
+      $("auth_logout").style.display = "none";
+    }
+
+	    $("auth_login").addEventListener("click", authLogin);
+	    $("auth_register").addEventListener("click", authRegister);
+	    $("auth_logout").addEventListener("click", authLogout);
+	    $("create_user").addEventListener("click", createUser);
+
+    $("template").addEventListener("change", (e) => {
+      const tplId = e.target.value;
+      state.current = state.templates.find(t => t.template_id === tplId);
+      renderOptions(state.current);
+    });
+    $("submit").addEventListener("click", intake);
+    $("refresh").addEventListener("click", refreshStatus);
+    $("pay").addEventListener("click", pay);
+
+
+	    (async function main(){
+	      ingestTokenFromUrl();
+	      await pollHealthOnce();
+	      setInterval(pollHealthOnce, 1500);
+	      try {
+	        await authProbe();
+	        if (state.authEnabled && !state.token) {
+	          setOut({ status: "auth_required", hint: "Login to load templates." });
+	          return;
+	        }
+	        await loadCatalog();
+      const fs = $("featured_search");
+      if (fs) fs.addEventListener("input", () => renderFeatured(state.templates));
+      renderFeatured(state.templates);
+	      } catch(e) {
+	        setOut(String(e));
+	      }
+	    })();
+  </script>
+</body>
+</html>

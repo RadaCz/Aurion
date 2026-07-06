@@ -1,0 +1,32 @@
+AURION V663 — Open Alpha Release Rebaseline
+
+Build ID: v663-open-alpha-rebaseline
+Status: candidate
+Release mode: alpha
+
+Source: Aurion working tree after v662.1 stabilization + hygiene fixes.
+
+Changes in v663:
+  - game/mvp/claim_suggestion_v1.py: tile-key parsing without silent except/continue
+    (forbidden-pattern gate compliance in truth/game layer).
+  - tools/game_selfcheck.py: repo-root sys.path bootstrap so direct script invocation works;
+    canonical entrypoint remains AURION.cmd verify / python -m tools.game_selfcheck.
+  - Version metadata rebaseline: VERSION.txt, AURION_STATUS.md, CHANGELOG aligned to v663.
+
+Included:
+  - deterministic Core
+  - Game first-hour browser loop
+  - Studio demo flow
+  - Portal
+  - Telegram MVP/parity (if gate green)
+
+Excluded:
+  - token economy
+  - real payments
+  - NFT / marketplace
+  - public DAO with money
+  - unbounded AI/autopilot patching
+
+Known limitations: see reports/KNOWN_LIMITATIONS_ALPHA.md
+
+NEXT: Human playtest 5×15min (Phase B); no new mechanics until P0/P1 from humans.

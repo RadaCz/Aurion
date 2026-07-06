@@ -1,0 +1,43 @@
+{
+  "allowed_stages": [
+    "MVP_READY"
+  ],
+  "enforce": {
+    "bundle_path": "exports/game_mvp_v1.zip",
+    "schema": "game_export_response_v1",
+    "stage": "MVP_READY"
+  },
+  "required_fields": [
+    "schema",
+    "schema_version",
+    "stage",
+    "bundle_path",
+    "bundle_sha256",
+    "contract_path",
+    "contract_sha256",
+    "inputs_hash",
+    "generated_by",
+    "world_snapshot_sha256",
+    "artifact_index_sha256",
+    "battle_replays_sha256",
+    "economy_ledger_sha256",
+    "map_tiles_sha256"
+  ],
+  "schema": "game_export_endpoint_contract_v5",
+  "schema_version": 1,
+  "sha_field_paths": {
+    "artifact_index_sha256": "game/out/game_index.json",
+    "battle_replays_sha256": "artifacts/battle_replays.json",
+    "economy_ledger_sha256": "artifacts/economy_ledger.json",
+    "map_tiles_sha256": "artifacts/map_tiles.json",
+    "world_snapshot_sha256": "game/out/game_world_snapshot.json"
+  },
+  "stable_fields": [
+    "bundle_sha256",
+    "world_snapshot_sha256",
+    "artifact_index_sha256",
+    "battle_replays_sha256",
+    "economy_ledger_sha256",
+    "map_tiles_sha256"
+  ]
+}

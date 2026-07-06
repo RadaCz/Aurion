@@ -1,0 +1,34 @@
+{
+  "baseline_id": "baseline_v1",
+  "combined_hash": "dc51c70e1458dd6cdbb67879e34362fad313429ce0ba5ced1acd4f666997797e",
+  "contract": {
+    "hash": "767c46eb64f3bb9020b76591101af2bff85bd18c55c377d48e352fb70722d01e",
+    "path": "game/contracts/game_contract_v0.json"
+  },
+  "optional": {
+    "replays": {
+      "combined_hash": "",
+      "files": []
+    },
+    "reports": {
+      "combined_hash": "d77856dbc62dff27abc22a6384876d3b5d6fdb2015eacee8952094b64713b4b1",
+      "files": [
+        {
+          "hash": "2e28ac795301af91722a3fcebe0df2b07f74d28343d79a548ff4b437a2326f34",
+          "path": "epoch_report_S1_E1.json"
+        },
+        {
+          "hash": "afb03345173ec19bf933e6e76c2dbe2372c91720efb3171fff25e044f6ba34be",
+          "path": "epoch_report_S2_E1.json"
+        }
+      ]
+    }
+  },
+  "seed": 1,
+  "state": {
+    "players.json": "7503dd704bc1555aaa22b86b87f482a50ad2799bb23be50edfb32064ed3c10b0",
+    "villages.json": "1f5f7e19ee809f0385f9b92caf0017e3e20b5e0738b57189ffe303080fe78dc3",
+    "world.json": "9d7b642cce355b8579fe0de804d5daa9e18f0fe439bb4a0cf2bcb0ce9ea51ed9"
+  },
+  "ticks": 60
+}

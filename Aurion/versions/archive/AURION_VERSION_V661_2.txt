@@ -1,0 +1,38 @@
+AURION V661.2 — Quest Reward DELIVERY + claim exploit closed (quality pass, NO golden change)
+
+Continuing the reward-loop review (v661 weak camp -> v661.1 win crediting) found the next gap:
+a COMPLETED QUEST NEVER PAID OUT. The play client drives the tutorial_v2 questline (25 quests),
+but quest rewards are delivered only by the in-tick CLAIM_REWARD command, which hardcoded rewards
+for the legacy q*/qB* ids ONLY -> every t2_* reward fell through to {} (nothing). The client also
+had no claim affordance, and the lazy /api/game/quests/claim endpoint was broken+exploitable:
+  - registered in do_GET (a write via GET; real GETs have no body),
+  - idempotence keyed by client_request_id (a new id re-claims -> resource dup),
+  - NO server-side completion (done) check (claim without completing).
+
+FIX (service/client/tick; golden-safe — the baseline runs no CLAIM_REWARD command):
+  - game/mvp/tick_runner.py CLAIM_REWARD: for quest ids not in the legacy hardcoded list, read the
+    quest's DECLARED reward from its questline definition (_load_quest_defs). Delivers the whole
+    tutorial questline + any future questline. Additive (q*/qB*/qD* hardcoded rewards unchanged).
+  - clients/game_api/service.py: /api/game/quests/claim MOVED to do_POST and rewritten to verify the
+    quest is DONE + not already CLAIMED (read-only, via compute_player_quests), then enqueue the
+    in-tick CLAIM_REWARD command (the grant happens under the tick lock — never from the request
+    thread, avoiding the threaded-server concurrent-write race). Raw CLAIM_REWARD is BLOCKED on
+    /api/game/command (403 use_quests_claim_endpoint) so completion cannot be bypassed.
+  - aurion_web/play.html: done+unclaimed quests show a "Vyzvednout odmenu" button (claimQuest ->
+    /api/game/quests/claim); after claiming the card shows "Odmena vyzvednuta".
+
+CRITICAL BUG CAUGHT IN LIVE VERIFICATION (the in-process test MASKED it — no concurrent ticker):
+the new claim handler called self._read_json_body() although do_POST already consumes the request
+body once (rfile.read can only read the socket once). The second read blocked forever -> every claim
+HUNG under the ticker. faulthandler pinned the stack (socket.readinto in _read_json_body); fixed by
+using the already-parsed `body`. Lesson: verify on the live (ticker) stack, not just the unit test.
+
+VERIFICATION:
+  - tests/test_npc_win_credits_quest_v1.py drives the full loop through the real service: win -> credit
+    -> quest done -> CLAIM -> resources increase by the reward; re-claim grants nothing (idempotent);
+    an undone quest -> 400 quest_not_complete; raw /api/game/command CLAIM_REWARD -> 403.
+  - ticker repro: claim returns in 0.1s with reward food 50 (was a hang).
+  - browser: clicking the claim button delivers (food 423 -> 569) and the card flips to claimed.
+  - golden baseline byte-identical; freeze + size pass (service.py 14343 <= 14352).
+
+Deploy still owner-blocked (host/domain/secrets) and intentionally deferred.

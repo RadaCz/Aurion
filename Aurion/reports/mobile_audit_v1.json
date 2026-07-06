@@ -1,0 +1,727 @@
+{
+  "base": "http://127.0.0.1:51436",
+  "ok": true,
+  "schema": "mobile_audit_v1",
+  "views": {
+    "desk_fields": {
+      "errors": [],
+      "fails": [],
+      "measure": {
+        "card": {
+          "b": 311,
+          "h": 247,
+          "l": 982,
+          "r": 1270,
+          "t": 64,
+          "w": 288
+        },
+        "ctaTrulyVisible": true,
+        "dominantGoldCtas": 1,
+        "edgePanelScrollTop": 0,
+        "goldCtaLabels": [
+          "taskmaster-cta"
+        ],
+        "hudSlotOverlapPx": 0,
+        "idleBuildQueueVisible": 1,
+        "marchesIdleVisiblePx": 59,
+        "navOutside": false,
+        "navRowSpread": 0,
+        "navTabCount": 5,
+        "overflowX": 0,
+        "pillCount": 4,
+        "pillOverlaps": 0,
+        "pillsOutside": 0,
+        "recommendedSlots": 1,
+        "resValues": [
+          {
+            "inView": true,
+            "text": "299▲ +15",
+            "w": 54
+          },
+          {
+            "inView": true,
+            "text": "410▲ +30",
+            "w": 54
+          },
+          {
+            "inView": true,
+            "text": "400▲ +10",
+            "w": 54
+          },
+          {
+            "inView": true,
+            "text": "219▲ +25",
+            "w": 54
+          }
+        ],
+        "resValuesTrulyVisible": true,
+        "scrollWidth": 1280,
+        "slotCount": 18,
+        "slotsOutsideViewport": 0,
+        "taskCardNavOverlapPx": 0,
+        "taskCardSlotOverlapPx": 0,
+        "taskCardToggleOverlapPx": 0,
+        "taskCtaInCard": true,
+        "taskCtaVisible": true,
+        "taskTitleInCard": true,
+        "taskTitleVisible": true,
+        "titleTrulyVisible": true,
+        "toggleNavOverlapPx": 0,
+        "toggleTaskOverlapPx": 0,
+        "toggleTrulyVisible": true,
+        "vh": 900,
+        "villageView": "fields",
+        "vw": 1280
+      },
+      "screenshot": "D:\\A.U.R.I.O.N\\Aurion_601\\Aurion (9)\\AurionZ_v36\\Aurion\\reports\\open_beta\\desk_village_fields.png"
+    },
+    "desk_interior": {
+      "errors": [],
+      "fails": [],
+      "measure": {
+        "card": {
+          "b": 311,
+          "h": 247,
+          "l": 982,
+          "r": 1270,
+          "t": 64,
+          "w": 288
+        },
+        "ctaTrulyVisible": true,
+        "dominantGoldCtas": 1,
+        "edgePanelScrollTop": 0,
+        "goldCtaLabels": [
+          "taskmaster-cta"
+        ],
+        "hudSlotOverlapPx": 0,
+        "idleBuildQueueVisible": 1,
+        "marchesIdleVisiblePx": 59,
+        "navOutside": false,
+        "navRowSpread": 0,
+        "navTabCount": 5,
+        "overflowX": 0,
+        "pillCount": 4,
+        "pillOverlaps": 0,
+        "pillsOutside": 0,
+        "recommendedSlots": 0,
+        "resValues": [
+          {
+            "inView": true,
+            "text": "299▲ +15",
+            "w": 54
+          },
+          {
+            "inView": true,
+            "text": "430▲ +30",
+            "w": 54
+          },
+          {
+            "inView": true,
+            "text": "400▲ +10",
+            "w": 54
+          },
+          {
+            "inView": true,
+            "text": "231▲ +25",
+            "w": 54
+          }
+        ],
+        "resValuesTrulyVisible": true,
+        "scrollWidth": 1280,
+        "slotCount": 0,
+        "slotsOutsideViewport": 0,
+        "taskCardNavOverlapPx": 0,
+        "taskCardSlotOverlapPx": 0,
+        "taskCardToggleOverlapPx": 0,
+        "taskCtaInCard": true,
+        "taskCtaVisible": true,
+        "taskTitleInCard": true,
+        "taskTitleVisible": true,
+        "titleTrulyVisible": true,
+        "toggleNavOverlapPx": 0,
+        "toggleTaskOverlapPx": 0,
+        "toggleTrulyVisible": true,
+        "vh": 900,
+        "villageView": "interior",
+        "vw": 1280
+      },
+      "screenshot": "D:\\A.U.R.I.O.N\\Aurion_601\\Aurion (9)\\AurionZ_v36\\Aurion\\reports\\open_beta\\desk_village_interior.png"
+    },
+    "mob360_fields": {
+      "errors": [],
+      "fails": [],
+      "measure": {
+        "card": {
+          "b": 726,
+          "h": 124,
+          "l": 8,
+          "r": 352,
+          "t": 602,
+          "w": 344
+        },
+        "ctaTrulyVisible": true,
+        "dominantGoldCtas": 1,
+        "edgePanelScrollTop": 0,
+        "goldCtaLabels": [
+          "taskmaster-cta"
+        ],
+        "hudSlotOverlapPx": 0,
+        "idleBuildQueueVisible": 0,
+        "marchesIdleVisiblePx": 0,
+        "navOutside": false,
+        "navRowSpread": 0,
+        "navTabCount": 5,
+        "overflowX": 0,
+        "pillCount": 4,
+        "pillOverlaps": 0,
+        "pillsOutside": 0,
+        "recommendedSlots": 1,
+        "resValues": [
+          {
+            "inView": true,
+            "text": "299▲ +5",
+            "w": 21
+          },
+          {
+            "inView": true,
+            "text": "380▲ +10",
+            "w": 21
+          },
+          {
+            "inView": true,
+            "text": "425▲ +20",
+            "w": 21
+          },
+          {
+            "inView": true,
+            "text": "214▲ +35",
+            "w": 21
+          }
+        ],
+        "resValuesTrulyVisible": true,
+        "scrollWidth": 360,
+        "slotCount": 18,
+        "slotsOutsideViewport": 0,
+        "taskCardNavOverlapPx": 0,
+        "taskCardSlotOverlapPx": 0,
+        "taskCardToggleOverlapPx": 0,
+        "taskCtaInCard": true,
+        "taskCtaVisible": true,
+        "taskTitleInCard": true,
+        "taskTitleVisible": true,
+        "titleTrulyVisible": true,
+        "toggleNavOverlapPx": 0,
+        "toggleTaskOverlapPx": 0,
+        "toggleTrulyVisible": true,
+        "vh": 800,
+        "villageView": "fields",
+        "vw": 360
+      },
+      "screenshot": "D:\\A.U.R.I.O.N\\Aurion_601\\Aurion (9)\\AurionZ_v36\\Aurion\\reports\\open_beta\\mob360_village_fields.png"
+    },
+    "mob360_fields_return": {
+      "errors": [],
+      "fails": [],
+      "measure": {
+        "card": {
+          "b": 726,
+          "h": 124,
+          "l": 8,
+          "r": 352,
+          "t": 602,
+          "w": 344
+        },
+        "ctaTrulyVisible": true,
+        "dominantGoldCtas": 1,
+        "edgePanelScrollTop": 0,
+        "goldCtaLabels": [
+          "taskmaster-cta"
+        ],
+        "hudSlotOverlapPx": 0,
+        "idleBuildQueueVisible": 0,
+        "marchesIdleVisiblePx": 0,
+        "navOutside": false,
+        "navRowSpread": 0,
+        "navTabCount": 5,
+        "overflowX": 0,
+        "pillCount": 4,
+        "pillOverlaps": 0,
+        "pillsOutside": 0,
+        "recommendedSlots": 1,
+        "resValues": [
+          {
+            "inView": true,
+            "text": "299▲ +5",
+            "w": 21
+          },
+          {
+            "inView": true,
+            "text": "380▲ +10",
+            "w": 21
+          },
+          {
+            "inView": true,
+            "text": "445▲ +20",
+            "w": 21
+          },
+          {
+            "inView": true,
+            "text": "226▲ +35",
+            "w": 21
+          }
+        ],
+        "resValuesTrulyVisible": true,
+        "scrollWidth": 360,
+        "slotCount": 18,
+        "slotsOutsideViewport": 0,
+        "taskCardNavOverlapPx": 0,
+        "taskCardSlotOverlapPx": 0,
+        "taskCardToggleOverlapPx": 0,
+        "taskCtaInCard": true,
+        "taskCtaVisible": true,
+        "taskTitleInCard": true,
+        "taskTitleVisible": true,
+        "titleTrulyVisible": true,
+        "toggleNavOverlapPx": 0,
+        "toggleTaskOverlapPx": 0,
+        "toggleTrulyVisible": true,
+        "vh": 800,
+        "villageView": "fields",
+        "vw": 360
+      },
+      "screenshot": "D:\\A.U.R.I.O.N\\Aurion_601\\Aurion (9)\\AurionZ_v36\\Aurion\\reports\\open_beta\\mob360_village_fields_return.png"
+    },
+    "mob360_interior": {
+      "errors": [],
+      "fails": [],
+      "measure": {
+        "card": {
+          "b": 726,
+          "h": 124,
+          "l": 8,
+          "r": 352,
+          "t": 602,
+          "w": 344
+        },
+        "ctaTrulyVisible": true,
+        "dominantGoldCtas": 1,
+        "edgePanelScrollTop": 0,
+        "goldCtaLabels": [
+          "taskmaster-cta"
+        ],
+        "hudSlotOverlapPx": 0,
+        "idleBuildQueueVisible": 0,
+        "marchesIdleVisiblePx": 0,
+        "navOutside": false,
+        "navRowSpread": 0,
+        "navTabCount": 5,
+        "overflowX": 0,
+        "pillCount": 4,
+        "pillOverlaps": 0,
+        "pillsOutside": 0,
+        "recommendedSlots": 0,
+        "resValues": [
+          {
+            "inView": true,
+            "text": "299▲ +5",
+            "w": 21
+          },
+          {
+            "inView": true,
+            "text": "380▲ +10",
+            "w": 21
+          },
+          {
+            "inView": true,
+            "text": "425▲ +20",
+            "w": 21
+          },
+          {
+            "inView": true,
+            "text": "214▲ +35",
+            "w": 21
+          }
+        ],
+        "resValuesTrulyVisible": true,
+        "scrollWidth": 360,
+        "slotCount": 0,
+        "slotsOutsideViewport": 0,
+        "taskCardNavOverlapPx": 0,
+        "taskCardSlotOverlapPx": 0,
+        "taskCardToggleOverlapPx": 0,
+        "taskCtaInCard": true,
+        "taskCtaVisible": true,
+        "taskTitleInCard": true,
+        "taskTitleVisible": true,
+        "titleTrulyVisible": true,
+        "toggleNavOverlapPx": 0,
+        "toggleTaskOverlapPx": 0,
+        "toggleTrulyVisible": true,
+        "vh": 800,
+        "villageView": "interior",
+        "vw": 360
+      },
+      "screenshot": "D:\\A.U.R.I.O.N\\Aurion_601\\Aurion (9)\\AurionZ_v36\\Aurion\\reports\\open_beta\\mob360_village_interior.png"
+    },
+    "mob360_interior_return": {
+      "errors": [],
+      "fails": [],
+      "measure": {
+        "card": {
+          "b": 726,
+          "h": 124,
+          "l": 8,
+          "r": 352,
+          "t": 602,
+          "w": 344
+        },
+        "ctaTrulyVisible": true,
+        "dominantGoldCtas": 1,
+        "edgePanelScrollTop": 0,
+        "goldCtaLabels": [
+          "taskmaster-cta"
+        ],
+        "hudSlotOverlapPx": 0,
+        "idleBuildQueueVisible": 0,
+        "marchesIdleVisiblePx": 0,
+        "navOutside": false,
+        "navRowSpread": 0,
+        "navTabCount": 5,
+        "overflowX": 0,
+        "pillCount": 4,
+        "pillOverlaps": 0,
+        "pillsOutside": 0,
+        "recommendedSlots": 0,
+        "resValues": [
+          {
+            "inView": true,
+            "text": "299▲ +5",
+            "w": 21
+          },
+          {
+            "inView": true,
+            "text": "380▲ +10",
+            "w": 21
+          },
+          {
+            "inView": true,
+            "text": "445▲ +20",
+            "w": 21
+          },
+          {
+            "inView": true,
+            "text": "226▲ +35",
+            "w": 21
+          }
+        ],
+        "resValuesTrulyVisible": true,
+        "scrollWidth": 360,
+        "slotCount": 0,
+        "slotsOutsideViewport": 0,
+        "taskCardNavOverlapPx": 0,
+        "taskCardSlotOverlapPx": 0,
+        "taskCardToggleOverlapPx": 0,
+        "taskCtaInCard": true,
+        "taskCtaVisible": true,
+        "taskTitleInCard": true,
+        "taskTitleVisible": true,
+        "titleTrulyVisible": true,
+        "toggleNavOverlapPx": 0,
+        "toggleTaskOverlapPx": 0,
+        "toggleTrulyVisible": true,
+        "vh": 800,
+        "villageView": "interior",
+        "vw": 360
+      },
+      "screenshot": "D:\\A.U.R.I.O.N\\Aurion_601\\Aurion (9)\\AurionZ_v36\\Aurion\\reports\\open_beta\\mob360_village_interior_return.png"
+    },
+    "mob_fields": {
+      "errors": [],
+      "fails": [],
+      "measure": {
+        "card": {
+          "b": 770,
+          "h": 124,
+          "l": 8,
+          "r": 382,
+          "t": 646,
+          "w": 374
+        },
+        "ctaTrulyVisible": true,
+        "dominantGoldCtas": 1,
+        "edgePanelScrollTop": 0,
+        "goldCtaLabels": [
+          "taskmaster-cta"
+        ],
+        "hudSlotOverlapPx": 0,
+        "idleBuildQueueVisible": 0,
+        "marchesIdleVisiblePx": 0,
+        "navOutside": false,
+        "navRowSpread": 0,
+        "navTabCount": 5,
+        "overflowX": 0,
+        "pillCount": 4,
+        "pillOverlaps": 0,
+        "pillsOutside": 0,
+        "recommendedSlots": 1,
+        "resValues": [
+          {
+            "inView": true,
+            "text": "324▲ +30",
+            "w": 21
+          },
+          {
+            "inView": true,
+            "text": "380▲ +10",
+            "w": 21
+          },
+          {
+            "inView": true,
+            "text": "400▲ +15",
+            "w": 21
+          },
+          {
+            "inView": true,
+            "text": "214▲ +20",
+            "w": 21
+          }
+        ],
+        "resValuesTrulyVisible": true,
+        "scrollWidth": 390,
+        "slotCount": 18,
+        "slotsOutsideViewport": 0,
+        "taskCardNavOverlapPx": 0,
+        "taskCardSlotOverlapPx": 0,
+        "taskCardToggleOverlapPx": 0,
+        "taskCtaInCard": true,
+        "taskCtaVisible": true,
+        "taskTitleInCard": true,
+        "taskTitleVisible": true,
+        "titleTrulyVisible": true,
+        "toggleNavOverlapPx": 0,
+        "toggleTaskOverlapPx": 0,
+        "toggleTrulyVisible": true,
+        "vh": 844,
+        "villageView": "fields",
+        "vw": 390
+      },
+      "screenshot": "D:\\A.U.R.I.O.N\\Aurion_601\\Aurion (9)\\AurionZ_v36\\Aurion\\reports\\open_beta\\mob_village_fields.png"
+    },
+    "mob_fields_return": {
+      "errors": [],
+      "fails": [],
+      "measure": {
+        "card": {
+          "b": 770,
+          "h": 124,
+          "l": 8,
+          "r": 382,
+          "t": 646,
+          "w": 374
+        },
+        "ctaTrulyVisible": true,
+        "dominantGoldCtas": 1,
+        "edgePanelScrollTop": 0,
+        "goldCtaLabels": [
+          "taskmaster-cta"
+        ],
+        "hudSlotOverlapPx": 0,
+        "idleBuildQueueVisible": 0,
+        "marchesIdleVisiblePx": 0,
+        "navOutside": false,
+        "navRowSpread": 0,
+        "navTabCount": 5,
+        "overflowX": 0,
+        "pillCount": 4,
+        "pillOverlaps": 0,
+        "pillsOutside": 0,
+        "recommendedSlots": 1,
+        "resValues": [
+          {
+            "inView": true,
+            "text": "344▲ +30",
+            "w": 21
+          },
+          {
+            "inView": true,
+            "text": "380▲ +10",
+            "w": 21
+          },
+          {
+            "inView": true,
+            "text": "400▲ +15",
+            "w": 21
+          },
+          {
+            "inView": true,
+            "text": "226▲ +20",
+            "w": 21
+          }
+        ],
+        "resValuesTrulyVisible": true,
+        "scrollWidth": 390,
+        "slotCount": 18,
+        "slotsOutsideViewport": 0,
+        "taskCardNavOverlapPx": 0,
+        "taskCardSlotOverlapPx": 0,
+        "taskCardToggleOverlapPx": 0,
+        "taskCtaInCard": true,
+        "taskCtaVisible": true,
+        "taskTitleInCard": true,
+        "taskTitleVisible": true,
+        "titleTrulyVisible": true,
+        "toggleNavOverlapPx": 0,
+        "toggleTaskOverlapPx": 0,
+        "toggleTrulyVisible": true,
+        "vh": 844,
+        "villageView": "fields",
+        "vw": 390
+      },
+      "screenshot": "D:\\A.U.R.I.O.N\\Aurion_601\\Aurion (9)\\AurionZ_v36\\Aurion\\reports\\open_beta\\mob_village_fields_return.png"
+    },
+    "mob_interior": {
+      "errors": [],
+      "fails": [],
+      "measure": {
+        "card": {
+          "b": 770,
+          "h": 124,
+          "l": 8,
+          "r": 382,
+          "t": 646,
+          "w": 374
+        },
+        "ctaTrulyVisible": true,
+        "dominantGoldCtas": 1,
+        "edgePanelScrollTop": 0,
+        "goldCtaLabels": [
+          "taskmaster-cta"
+        ],
+        "hudSlotOverlapPx": 0,
+        "idleBuildQueueVisible": 0,
+        "marchesIdleVisiblePx": 0,
+        "navOutside": false,
+        "navRowSpread": 0,
+        "navTabCount": 5,
+        "overflowX": 0,
+        "pillCount": 4,
+        "pillOverlaps": 0,
+        "pillsOutside": 0,
+        "recommendedSlots": 0,
+        "resValues": [
+          {
+            "inView": true,
+            "text": "344▲ +30",
+            "w": 21
+          },
+          {
+            "inView": true,
+            "text": "380▲ +10",
+            "w": 21
+          },
+          {
+            "inView": true,
+            "text": "400▲ +15",
+            "w": 21
+          },
+          {
+            "inView": true,
+            "text": "226▲ +20",
+            "w": 21
+          }
+        ],
+        "resValuesTrulyVisible": true,
+        "scrollWidth": 390,
+        "slotCount": 0,
+        "slotsOutsideViewport": 0,
+        "taskCardNavOverlapPx": 0,
+        "taskCardSlotOverlapPx": 0,
+        "taskCardToggleOverlapPx": 0,
+        "taskCtaInCard": true,
+        "taskCtaVisible": true,
+        "taskTitleInCard": true,
+        "taskTitleVisible": true,
+        "titleTrulyVisible": true,
+        "toggleNavOverlapPx": 0,
+        "toggleTaskOverlapPx": 0,
+        "toggleTrulyVisible": true,
+        "vh": 844,
+        "villageView": "interior",
+        "vw": 390
+      },
+      "screenshot": "D:\\A.U.R.I.O.N\\Aurion_601\\Aurion (9)\\AurionZ_v36\\Aurion\\reports\\open_beta\\mob_village_interior.png"
+    },
+    "mob_interior_return": {
+      "errors": [],
+      "fails": [],
+      "measure": {
+        "card": {
+          "b": 770,
+          "h": 124,
+          "l": 8,
+          "r": 382,
+          "t": 646,
+          "w": 374
+        },
+        "ctaTrulyVisible": true,
+        "dominantGoldCtas": 1,
+        "edgePanelScrollTop": 0,
+        "goldCtaLabels": [
+          "taskmaster-cta"
+        ],
+        "hudSlotOverlapPx": 0,
+        "idleBuildQueueVisible": 0,
+        "marchesIdleVisiblePx": 0,
+        "navOutside": false,
+        "navRowSpread": 0,
+        "navTabCount": 5,
+        "overflowX": 0,
+        "pillCount": 4,
+        "pillOverlaps": 0,
+        "pillsOutside": 0,
+        "recommendedSlots": 0,
+        "resValues": [
+          {
+            "inView": true,
+            "text": "364▲ +30",
+            "w": 21
+          },
+          {
+            "inView": true,
+            "text": "380▲ +10",
+            "w": 21
+          },
+          {
+            "inView": true,
+            "text": "400▲ +15",
+            "w": 21
+          },
+          {
+            "inView": true,
+            "text": "238▲ +20",
+            "w": 21
+          }
+        ],
+        "resValuesTrulyVisible": true,
+        "scrollWidth": 390,
+        "slotCount": 0,
+        "slotsOutsideViewport": 0,
+        "taskCardNavOverlapPx": 0,
+        "taskCardSlotOverlapPx": 0,
+        "taskCardToggleOverlapPx": 0,
+        "taskCtaInCard": true,
+        "taskCtaVisible": true,
+        "taskTitleInCard": true,
+        "taskTitleVisible": true,
+        "titleTrulyVisible": true,
+        "toggleNavOverlapPx": 0,
+        "toggleTaskOverlapPx": 0,
+        "toggleTrulyVisible": true,
+        "vh": 844,
+        "villageView": "interior",
+        "vw": 390
+      },
+      "screenshot": "D:\\A.U.R.I.O.N\\Aurion_601\\Aurion (9)\\AurionZ_v36\\Aurion\\reports\\open_beta\\mob_village_interior_return.png"
+    }
+  }
+}

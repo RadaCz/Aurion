@@ -1,0 +1,20 @@
+Aurion v190 — Loop glue (Quick Actions ↔ Proof), balanced UX hardening
+
+Goal
+- Keep the play loop continuous: action -> pending -> proof -> resolved, visible without opening Reports.
+
+User-facing
+- Quick Actions card shows last action (label + tick) and pending state.
+- Proof strip shows last action (label + tick), pending/resolved state, and a cached marker when proof is rendered from cache.
+
+Determinism and safety
+- UI-only belief layer.
+- No randomness and no wall-clock timestamps.
+- No writes to core truth state.
+
+Files changed
+- clients/game_api/web_ui/index.html
+- clients/game_api/web_ui/ui/modules/ui_quick_actions.js
+- clients/game_api/web_ui/ui/modules/ui_proof_strip.js
+- tests/test_game_quick_actions_belief.py
+- tests/test_game_proof_strip_belief.py

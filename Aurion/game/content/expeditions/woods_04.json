@@ -1,0 +1,139 @@
+{
+  "key": "woods_04",
+  "rewards": {
+    "fail": {
+      "fatigue": 10,
+      "injury_ticks": 0,
+      "loot": [
+        {
+          "loot": {
+            "wood": 8
+          },
+          "weight": 2
+        },
+        {
+          "loot": {
+            "clay": 6
+          },
+          "weight": 1
+        }
+      ],
+      "xp": 3
+    },
+    "success": {
+      "drops": [
+        {
+          "items": {
+            "book/basic": 1
+          },
+          "weight": 10000
+        }
+      ],
+      "key_drop_table": "tier_1",
+      "loot": [
+        {
+          "loot": {
+            "wood": 22
+          },
+          "weight": 3
+        },
+        {
+          "loot": {
+            "clay": 18
+          },
+          "weight": 2
+        },
+        {
+          "loot": {
+            "iron": 10
+          },
+          "weight": 1
+        }
+      ],
+      "xp": 10
+    }
+  },
+  "schema": "expedition_template_v1",
+  "steps": [
+    {
+      "choices": [
+        {
+          "dc": 4,
+          "id": "climb",
+          "label": "Climb over the trunk",
+          "next_step_id": "s1",
+          "stat": "dex"
+        },
+        {
+          "dc": 4,
+          "id": "push",
+          "label": "Push and clear a gap",
+          "next_step_id": "s2",
+          "stat": "str"
+        }
+      ],
+      "id": "s0",
+      "text": "A fallen oak blocks the old path. Bark is fresh, as if the tree came down today."
+    },
+    {
+      "choices": [
+        {
+          "dc": 5,
+          "id": "reach",
+          "label": "Reach for it carefully",
+          "next_step_id": "s3_end",
+          "stat": "dex"
+        },
+        {
+          "dc": 4,
+          "id": "mark",
+          "label": "Mark the spot and move on",
+          "next_step_id": "s3_end",
+          "stat": "int"
+        }
+      ],
+      "id": "s1",
+      "text": "From above you spot a glint in the roots: something wedged in mud."
+    },
+    {
+      "choices": [
+        {
+          "dc": 4,
+          "id": "take",
+          "label": "Take the pouch",
+          "next_step_id": "s3_end",
+          "stat": "int"
+        },
+        {
+          "dc": 5,
+          "id": "search",
+          "label": "Search for more",
+          "next_step_id": "s3_end",
+          "stat": "dex"
+        }
+      ],
+      "id": "s2",
+      "text": "The trunk shifts. Under it you find crushed gear and a small pouch."
+    },
+    {
+      "choices": [
+        {
+          "dc": 3,
+          "id": "leave",
+          "label": "Leave",
+          "stat": "int"
+        },
+        {
+          "dc": 3,
+          "id": "rest",
+          "label": "Rest a moment",
+          "stat": "dex"
+        }
+      ],
+      "id": "s3_end",
+      "is_end": true,
+      "text": "The path is open again. You keep what you can and leave the forest quieter than before."
+    }
+  ],
+  "travel_ticks": 3
+}

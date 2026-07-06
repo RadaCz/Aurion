@@ -1,0 +1,24 @@
+{
+  "schema": "gear_v1",
+  "gear": {
+    "gear_token_t1": {
+      "slot": "trinket",
+      "affixes": [
+        {"type": "village_modifier_milli", "key": "production_food_milli", "delta": 50}
+      ]
+    },
+    "scout_lens_t1": {
+      "slot": "trinket",
+      "affixes": [
+        {"type": "village_modifier_milli", "key": "production_wood_milli", "delta": 50},
+        {"type": "village_modifier_milli", "key": "production_iron_milli", "delta": 50}
+      ]
+    },
+    "wall_spikes_t1": {
+      "slot": "body",
+      "affixes": [
+        {"type": "village_modifier_milli", "key": "defense_milli", "delta": 50}
+      ]
+    }
+  }
+}

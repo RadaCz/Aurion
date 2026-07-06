@@ -1,0 +1,18 @@
+{
+  "contract_id": "example_contract",
+  "goal": "example core run",
+  "invariants": [
+    "workdir_exists"
+  ],
+  "success_criteria": [
+    "always"
+  ],
+  "validation_set": [
+    "noop"
+  ],
+  "forbidden_actions": [],
+  "limits": {
+    "max_iterations": 1,
+    "time_budget_sec": 1
+  }
+}

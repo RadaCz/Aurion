@@ -1,0 +1,11 @@
+{
+  "fields": {
+    "client_request_id": "string_optional",
+    "id": "string",
+    "payload": "object",
+    "player_id": "string",
+    "tick": "int",
+    "type": "string"
+  },
+  "schema": "command_v0"
+}

@@ -1,0 +1,744 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Aurion Studio – Customer Intake</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root{
+      --bg:#0a0e1a;
+      --bg-dark:#050810;
+      --card:rgba(20,28,42,.95);
+      --border:rgba(255,255,255,.12);
+      --border2:rgba(255,255,255,.20);
+      --text:#f0f4f8;
+      --muted:#8b9dc3;
+      --accent:#4ade80;
+      --accent2:#60a5fa;
+      --danger:#f87171;
+      --warning:#fbbf24;
+      --shadow:0 8px 32px rgba(0,0,0,.5), 0 2px 8px rgba(0,0,0,.3);
+    }
+    *{ box-sizing:border-box; }
+    body{
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      margin: 0;
+      padding: 22px;
+      max-width: 1100px;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse 1200px 700px at 20% -5%, rgba(96,165,250,.16), transparent 50%),
+        radial-gradient(ellipse 1200px 700px at 80% 10%, rgba(74,222,128,.12), transparent 50%),
+        linear-gradient(180deg, var(--bg) 0%, var(--bg-dark) 100%);
+      background-attachment: fixed;
+      min-height: 100vh;
+    }
+    h1{ margin: 0 0 10px; letter-spacing: -0.02em; }
+    .sub{ color: var(--muted); margin-bottom: 14px; }
+    .muted{ color: var(--muted); }
+    .row{ display:flex; gap:12px; flex-wrap:wrap; }
+    label{ display:block; font-size:12px; color: var(--muted); margin-bottom: 6px; }
+    input, select, button, textarea{
+      font: inherit;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(10,14,26,.55);
+      color: var(--text);
+    }
+    input, select, textarea{ min-width: 240px; max-width: 100%; }
+    .row > div{ max-width: 100%; min-width: 0; }
+    textarea{ width: 100%; }
+    button{ cursor:pointer; }
+    .card{
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: linear-gradient(180deg, rgba(255,255,255,.08) 0%, rgba(255,255,255,.02) 100%), var(--card);
+      box-shadow: var(--shadow);
+      padding: 14px 16px;
+      margin: 12px 0;
+    }
+    pre{ background: rgba(0,0,0,.25); padding: 10px; border-radius: 12px; overflow:auto; border: 1px solid var(--border); }
+    a{ color: inherit; }
+    .btn{ display:inline-flex; align-items:center; justify-content:center; gap:8px; font-weight:700; letter-spacing:.08em; text-transform: uppercase; font-size: 12px; }
+    .btn.primary{ border-color: rgba(74,222,128,.55); background: rgba(74,222,128,.16); }
+    .btn.primary:hover{ border-color: rgba(74,222,128,.9); background: rgba(74,222,128,.22); }
+    .btn.ghost{ background: rgba(0,0,0,.2); }
+    .pill{ display:inline-flex; align-items:center; gap:8px; padding: 6px 10px; border-radius: 999px; border: 1px solid var(--border); background: rgba(0,0,0,.18); font-size:12px; }
+    .pill.ok{ border-color: rgba(74,222,128,.5); }
+    .pill.bad{ border-color: rgba(248,113,113,.5); }
+    .steps{ display:flex; gap:8px; flex-wrap:wrap; margin-top: 10px; }
+    .step{ padding: 6px 10px; border-radius: 999px; border: 1px solid var(--border); font-size:12px; color: var(--muted); }
+    .step.active{ border-color: rgba(96,165,250,.55); background: rgba(96,165,250,.12); color: var(--text); }
+    .topbar{ display:flex; align-items:flex-start; justify-content:space-between; gap: 14px; }
+    .hint{ font-size: 12px; }
+    .hint.ok{ color: var(--accent); }
+    .hint.bad{ color: var(--danger); }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div>
+      <h1>Aurion Studio – Intake</h1>
+      <div class="sub">Submit order → wait for status → pay (if required) → download bundle</div>
+      <div class="steps" id="stepper">
+        <div class="step" data-step="DRAFT">Draft</div>
+        <div class="step" data-step="SUBMITTED">Submitted</div>
+        <div class="step" data-step="PAYMENT">Payment</div>
+        <div class="step" data-step="READY">Ready</div>
+      </div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:8px; align-items:flex-end;">
+      <div class="pill" id="conn_pill">API: checking…</div>
+      <div class="muted" style="font-size:12px;">UI: <a href="/ui/orders.html">My Orders</a> · <a href="/ui/product.html">One‑Product</a> · <a href="/ui/index.html">Admin</a></div>
+    </div>
+  </div>
+  <div class="card" id="auth_banner" style="padding:10px 14px; margin-top:12px;"></div>
+
+  <form class="card" id="auth_box" style="display:none;" autocomplete="on" onsubmit="return false;">
+    <div class="row">
+      <div>
+        <label>User</label>
+        <input id="auth_user" placeholder="user_id" />
+      </div>
+      <div>
+        <label>Password</label>
+        <input id="auth_pass" placeholder="password" type="password" />
+      </div>
+      <div style="align-self:end;">
+        <button id="auth_login" type="button" class="btn primary">Login</button>
+        <button id="auth_logout" type="button" class="btn ghost" style="display:none;">Logout</button>
+      </div>
+    </div>
+    <div class="muted" id="auth_state" style="margin-top:8px;"></div>
+  </form>
+
+  <div class="card">
+    <div class="row">
+      <div>
+        <label>Template</label>
+        <select id="template"></select>
+      </div>
+      <div style="flex:1; min-width: 280px;">
+        <label>Options schema</label>
+        <div id="tpl_schema" class="muted"></div>
+      </div>
+      <div>
+        <label>Order ID (optional)</label>
+        <input id="order_id" placeholder="leave empty" />
+      </div>
+      <div>
+        <label>Payment method</label>
+        <select id="pay_adapter">
+          <option value="stripe_like">stripe_like (dev simulate)</option>
+          <option value="stripe">stripe (PaymentIntent — needs STRIPE_SECRET_KEY)</option>
+          <option value="local_marker">local_marker (dev)</option>
+        </select>
+      </div>
+    </div>
+    <div id="options" class="row" style="margin-top: 10px;"></div>
+    <div style="margin-top: 10px;">
+      <button id="submit" class="btn primary">Submit</button>
+      <button id="refresh" type="button" class="btn ghost">Refresh status</button>
+      <button id="pay" type="button" class="btn primary" style="display:none;">Pay</button>
+      <a id="download" href="#" style="display:none; margin-left: 10px;">Download bundle</a>
+      <span id="ai_mode_badge" style="display:none; margin-left:10px; font-size:12px; padding:2px 8px; border-radius:10px"></span>
+    </div>
+    <div class="hint" id="hint" style="margin-top:8px;"></div>
+  </div>
+
+  <!-- Agent service (AGENT_SERVICE_MVP): Client Intake Agent panel -->
+  <div class="card" id="agent_card" style="display:none;">
+    <h2 style="margin:0 0 6px; font-size:18px;">Client Intake Agent</h2>
+    <div class="row" style="margin-bottom:8px;">
+      <span class="pill" id="agent_risk_pill">Risk: MEDIUM · human review required</span>
+      <span class="pill" id="agent_ai_pill">AI mode: deterministic local (no AI key needed)</span>
+      <span class="pill" id="agent_approval_pill">Approval: pending</span>
+    </div>
+    <div class="row">
+      <div style="flex:1; min-width:260px;">
+        <label>What the agent does</label>
+        <ul id="agent_does" class="muted" style="margin:4px 0; padding-left:18px; font-size:13px;"></ul>
+      </div>
+      <div style="flex:1; min-width:260px;">
+        <label>What the agent does NOT do</label>
+        <ul id="agent_does_not" class="muted" style="margin:4px 0; padding-left:18px; font-size:13px;"></ul>
+      </div>
+      <div style="flex:1; min-width:260px;">
+        <label>Escalation policy</label>
+        <ul id="agent_escalation" class="muted" style="margin:4px 0; padding-left:18px; font-size:13px;"></ul>
+      </div>
+    </div>
+    <div style="margin-top:10px;">
+      <label>Structured intake (all fields required — the agent never guesses)</label>
+      <div id="agent_intake_fields" class="row"></div>
+    </div>
+    <div style="margin-top:10px;">
+      <button id="agent_run" type="button" class="btn primary">Run agent</button>
+      <button id="agent_refresh" type="button" class="btn ghost">Refresh agent status</button>
+      <button id="agent_download" type="button" class="btn ghost" disabled>Download delivery bundle</button>
+      <button id="agent_dispatch" type="button" class="btn ghost" disabled>Dispatch automation</button>
+      <span class="pill" id="agent_action_pill" style="display:none; margin-left:8px;"></span>
+    </div>
+    <div class="hint" id="agent_hint" style="margin-top:8px;"></div>
+    <div class="row" style="margin-top:10px;">
+      <div style="flex:1; min-width:260px;">
+        <label>Status</label>
+        <div class="muted" style="font-size:13px;">
+          <div>Order status: <span id="agent_order_stage">–</span></div>
+          <div>Workflow phase: <span id="agent_phase">–</span></div>
+          <div>Last run verdict: <span id="agent_verdict">–</span></div>
+          <div>Monitoring: <span id="agent_monitoring">–</span></div>
+        </div>
+      </div>
+      <div style="flex:1; min-width:260px;">
+        <label>Open questions</label>
+        <ul id="agent_questions" class="muted" style="margin:4px 0; padding-left:18px; font-size:13px;"></ul>
+      </div>
+      <div style="flex:1; min-width:260px;">
+        <label>Setup steps</label>
+        <ol id="agent_setup_steps" class="muted" style="margin:4px 0; padding-left:18px; font-size:13px;"></ol>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="muted">Response</div>
+    <pre id="out">(nothing yet)</pre>
+  </div>
+
+  <script>
+	    // Customer UI can be opened via Aurion portal or directly.
+	    // Studio API lives on port 8080; keep calls stable even if UI is served elsewhere.
+	    const STUDIO_BASE = (String(location.port || '') === '8080') ? '' : '/studio';
+	    const STUDIO_ORIGIN = location.origin + STUDIO_BASE;
+	    // Build Studio URLs so absolute paths keep the /studio prefix behind the public proxy.
+	    function studioURL(p){ p = String(p == null ? '' : p); if (/^https?:\/\//i.test(p)) return p; if (p.charAt(0) === '/') return location.origin + STUDIO_BASE + p; return new URL(p, location.origin + STUDIO_BASE + '/').toString(); }
+    const $ = (id) => document.getElementById(id);
+    const state = { templates: [], current: null, lastOrder: null, token: null, authEnabled: false };
+
+// v180: client-side order id memory for customer UX (belief layer)
+const ORDER_IDS_KEY = "aurion.studio.order_ids.v1";
+function _loadOrderIds(){
+  try{
+    const raw = localStorage.getItem(ORDER_IDS_KEY);
+    if (!raw) return [];
+    const arr = JSON.parse(raw);
+    if (!Array.isArray(arr)) return [];
+    return arr.map((x) => String(x || "")).filter((x) => x.length > 0);
+  } catch (_e){ return []; }
+}
+function _saveOrderIds(ids){
+  try{
+    const uniq = Array.from(new Set(ids.map((x) => String(x || "")).filter((x) => x.length > 0)));
+    uniq.sort();
+    localStorage.setItem(ORDER_IDS_KEY, JSON.stringify(uniq));
+  } catch (_e){}
+}
+function rememberOrderId(orderId){
+  const oid = String(orderId || "").trim();
+  if (!oid) return;
+  const ids = _loadOrderIds();
+  ids.push(oid);
+  _saveOrderIds(ids);
+}
+
+function restoreLastOrder(){
+  const params = new URLSearchParams(location.search);
+  const ids = _loadOrderIds();
+  const oid = String(params.get("order_id") || ids[ids.length - 1] || "").trim();
+  if (!oid) return Promise.resolve(false);
+  state.lastOrder = oid;
+  $("order_id").value = oid;
+  rememberOrderId(oid);
+  return agentRefresh().then(() => true);
+}
+
+
+    function withTimeout(ms) {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), ms);
+      return { signal: ctrl.signal, cancel: () => clearTimeout(t) };
+    }
+
+    function authHeaders(extra) {
+      const h = Object.assign({}, extra || {});
+      if (state.token) h["Authorization"] = "Bearer " + state.token;
+      return h;
+    }
+
+    async function apiFetch(url, opts) {
+      const o = Object.assign({}, opts || {});
+      o.headers = authHeaders(o.headers || {});
+      const to = withTimeout(o.timeout_ms || 8000);
+      o.signal = to.signal;
+      try {
+	        const full = studioURL(url);
+	        return await fetch(full, o);
+      } finally {
+        to.cancel();
+      }
+    }
+
+    function setStep(step) {
+      const box = document.getElementById("stepper");
+      if (!box) return;
+      const items = box.querySelectorAll(".step");
+      items.forEach(el => {
+        const s = el.getAttribute("data-step");
+        el.classList.toggle("active", s === step);
+      });
+    }
+
+    function setConn(ok, msg) {
+      const pill = $("conn_pill");
+      pill.classList.remove("ok", "bad", "warn");
+      pill.classList.add("pill");
+      if (ok === true) pill.classList.add("ok");
+      else if (ok === false) pill.classList.add("bad");
+      else pill.classList.add("warn");
+      pill.textContent = msg;
+    }
+
+    async function pollHealthOnce() {
+      const t0 = performance.now();
+      try {
+        const r = await apiFetch("/health", { timeout_ms: 1500 });
+        const ms = Math.round(performance.now() - t0);
+        if (r.status === 200) setConn(true, `API: ok (${ms}ms)`);
+        else setConn(false, `API: ${r.status} (${ms}ms)`);
+      } catch (e) {
+        setConn(false, "API: offline");
+      }
+    }
+
+    function setOut(obj) {
+      $("out").textContent = typeof obj === "string" ? obj : JSON.stringify(obj, null, 2);
+    }
+
+    function showDownload(orderId) {
+      const a = $("download");
+      const badge = $("ai_mode_badge");
+      if (!orderId) { a.style.display = "none"; a.removeAttribute("href"); if (badge) badge.style.display = "none"; return; }
+      a.href = studioURL(`/orders/${encodeURIComponent(orderId)}/download?stage=FULL_READY&latest=1`);
+      a.style.display = "inline";
+      // AI-mode badge (v653): tell the customer the TRUTH about how the deliverable was built.
+      if (badge) {
+        fetch(`/studio/order/status?order_id=${encodeURIComponent(orderId)}`).then(r => r.json()).then(j => {
+          const m = (j && j.ai_mode && j.ai_mode.mode) || "n/a";
+          if (m === "n/a") { badge.style.display = "none"; return; }
+          const labels = { deterministic_fallback: "AI: deterministický scaffold", live_ai: "AI: live", config_error: "AI: config error", fallback_after_ai_error: "AI: fallback po chybě", unknown: "AI: ?" };
+          const colors = { deterministic_fallback: "#555", live_ai: "#1a7f37", config_error: "#b42318", fallback_after_ai_error: "#9a6700", unknown: "#555" };
+          badge.textContent = labels[m] || ("AI: " + m);
+          badge.style.background = colors[m] || "#555";
+          badge.style.color = "#fff";
+          badge.title = (j.ai_mode && j.ai_mode.detail) || "";
+          badge.style.display = "inline";
+        }).catch(() => { badge.style.display = "none"; });
+      }
+    }
+
+    function setPaymentUI(required) {
+      $("pay").style.display = required ? "inline" : "none";
+      if (required) {
+        $("hint").textContent = "Payment required. Click Pay to confirm.";
+        setStep("PAYMENT");
+      } else {
+        $("hint").textContent = "";
+      }
+    }
+
+    function renderOptions(tpl) {
+      const box = $("options");
+      box.innerHTML = "";
+      const schema = $("tpl_schema");
+      if (tpl) {
+        const keys = (tpl.options || []).map(o => o.key);
+        schema.innerHTML = `<code>${keys.join(", ") || "(none)"}</code>`;
+      } else {
+        schema.textContent = "";
+      }
+      (tpl.options || []).forEach(opt => {
+        const wrap = document.createElement("div");
+        const lab = document.createElement("label");
+        lab.textContent = opt.label + (opt.required ? " *" : "");
+        const inp = document.createElement("input");
+        inp.id = "opt_" + opt.key;
+        inp.placeholder = opt.default || "";
+        wrap.appendChild(lab);
+        wrap.appendChild(inp);
+        box.appendChild(wrap);
+      });
+    }
+
+    function readOptions(tpl) {
+      const out = {};
+      (tpl.options || []).forEach(opt => {
+        const v = $("opt_" + opt.key).value;
+        if (v !== "") out[opt.key] = v;
+      });
+      return out;
+    }
+
+    async function loadCatalog() {
+      const r = await apiFetch("/catalog");
+      const j = await r.json();
+      if (!j || j.status !== "ok") throw new Error("catalog failed");
+      state.templates = j.templates || [];
+      const sel = $("template");
+      sel.innerHTML = "";
+      state.templates.forEach(t => {
+        const o = document.createElement("option");
+        o.value = t.template_id;
+        o.textContent = `${t.template_id} — ${t.title}`;
+        sel.appendChild(o);
+      });
+      const requested = new URLSearchParams(location.search).get("template_id") || "";
+      state.current = state.templates.find((t) => t.template_id === requested) || state.templates[0];
+      if (state.current && state.current.template_id) sel.value = state.current.template_id;
+      renderOptions(state.current);
+      updateAgentCardVisibility();
+    }
+
+    async function intake() {
+      const tplId = $("template").value;
+      const tpl = state.templates.find(t => t.template_id === tplId);
+      const body = {
+        order_id: $("order_id").value || null,
+        template_id: tplId,
+        options: readOptions(tpl),
+        run_e2e: true,
+        auto_payment: false
+      };
+      const r = await apiFetch("/intake", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify(body) });
+      const j = await r.json();
+      setOut(j);
+      if (j.status !== "ok") { setPaymentUI(false); showDownload(null); return; }
+      state.lastOrder = String(((j.order && j.order.order_id) || j.order_id || ""));
+      rememberOrderId(state.lastOrder);
+      const verdict = (j.e2e && j.e2e.full_verdict) || j.stage;
+      if (verdict === "PAYMENT_REQUIRED") {
+        setPaymentUI(true);
+        showDownload(null);
+      } else {
+        setPaymentUI(false);
+        showDownload(state.lastOrder);
+      }
+    }
+
+    async function refreshStatus() {
+      if (!state.lastOrder) return setOut("No order yet.");
+      const r = await apiFetch("/orders");
+      const j = await r.json();
+      const it = (j.orders || []).find(o => o.order_id === state.lastOrder);
+      setOut({ status: "ok", order: it || null });
+    }
+
+    async function pay() {
+      if (!state.lastOrder) return;
+      const adapter = $("pay_adapter").value || "stripe_like";
+      let payload = {};
+      if (adapter === "stripe_like") payload = { confirm: true };
+      else if (adapter === "stripe") payload = { amount_cents: 2900, currency: "usd" };
+      const body = { order_id: state.lastOrder, adapter, payload, run_e2e: adapter !== "stripe", auto_payment: false };
+      const r = await apiFetch("/pay", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify(body) });
+      const j = await r.json();
+      setOut(j);
+      const paySt = (j.payment && j.payment.status) || "";
+      if (paySt === "REQUIRES_PAYMENT" && j.payment.note) {
+        $("hint").textContent = "Stripe client_secret (use Stripe.js): " + j.payment.note;
+      }
+      const verdict = (j.e2e && j.e2e.full_verdict) || j.stage;
+      if (verdict === "PAYMENT_REQUIRED" || paySt === "REQUIRES_PAYMENT") {
+        setPaymentUI(true);
+        showDownload(null);
+      } else {
+        setPaymentUI(false);
+        showDownload(state.lastOrder);
+      }
+    }
+
+    async function authProbe() {
+      const r = await fetch(studioURL("/auth/whoami"));
+      const j = await r.json();
+      state.authEnabled = !!(j && j.auth_enabled);
+      const b = $("auth_banner");
+      if (state.authEnabled) {
+        b.innerHTML = `<span class="ok"><b>Auth: ON</b> (login required)</span>`;
+      } else {
+        b.innerHTML = `<span class="muted"><b>Auth: OFF</b> (anonymous mode)</span>`;
+      }
+      if (!state.authEnabled) { $("auth_box").style.display = "none"; return; }
+      $("auth_box").style.display = "block";
+      const tok = localStorage.getItem("aurion_token");
+      if (tok) state.token = tok;
+      await authUpdateState();
+    }
+
+    async function authUpdateState() {
+      const r = await apiFetch("/auth/whoami");
+      const j = await r.json();
+      const ok = j && j.user_id;
+      $("auth_state").textContent = ok ? `Logged in as ${j.user_id}` : "Not logged in.";
+      $("auth_logout").style.display = ok ? "inline" : "none";
+    }
+
+    async function authLogin() {
+      const body = { user_id: $("auth_user").value, password: $("auth_pass").value };
+      const r = await fetch(studioURL("/auth/login"), { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify(body) });
+      const j = await r.json();
+      if (j && j.status === "ok" && j.token) {
+        state.token = j.token;
+        localStorage.setItem("aurion_token", j.token);
+        await authUpdateState();
+        await loadCatalog();
+      } else {
+        setOut(j);
+      }
+    }
+
+    function authLogout() {
+      state.token = null;
+      localStorage.removeItem("aurion_token");
+      $("auth_state").textContent = "Not logged in.";
+      $("auth_logout").style.display = "none";
+    }
+
+    $("template").addEventListener("change", (e) => {
+      const tplId = e.target.value;
+      state.current = state.templates.find(t => t.template_id === tplId);
+      renderOptions(state.current);
+    });
+    $("submit").addEventListener("click", intake);
+    $("refresh").addEventListener("click", refreshStatus);
+    $("pay").addEventListener("click", pay);
+    $("auth_login").addEventListener("click", authLogin);
+    $("auth_logout").addEventListener("click", authLogout);
+
+    // Connection indicator: lightweight and purely UI-side.
+    pollHealthOnce();
+    setInterval(pollHealthOnce, 4000);
+
+    authProbe().then(() => {
+      // When auth is enabled, do not call protected endpoints until a token exists.
+      if (state.authEnabled && !state.token) {
+        setOut({ status: "auth_required", hint: "Login to load templates." });
+        return;
+      }
+      return loadCatalog().then(restoreLastOrder);
+    }).catch(e => setOut(String(e)));
+
+    // ------------------------------------------------------------------
+    // Agent service (AGENT_SERVICE_MVP): Client Intake Agent panel.
+    // Security rules: all server data is rendered via textContent only
+    // (no innerHTML with server data, no inline handlers with data).
+    // ------------------------------------------------------------------
+    const AGENT_TEMPLATE_ID = "client_intake_agent";
+    const AGENT_INTAKE_FIELDS = [
+      ["recurring_task", "Recurring task"],
+      ["frequency", "Frequency"],
+      ["current_time_cost", "Current time cost"],
+      ["tools_and_sources", "Tools and sources (comma-separated)"],
+      ["required_inputs", "Required inputs (comma-separated)"],
+      ["desired_output", "Desired output"],
+      ["worst_failure", "Worst possible failure"],
+      ["human_approval_points", "Human approval points (comma-separated)"],
+      ["success_definition", "Success definition"],
+      ["failure_definition", "Failure definition"],
+      ["escalation_contact", "Escalation contact"]
+    ];
+    const AGENT_LIST_FIELDS = ["tools_and_sources", "required_inputs", "human_approval_points"];
+    let agentDeliveryReady = false;
+
+    function fillList(id, items) {
+      const ul = $(id);
+      if (!ul) return;
+      ul.textContent = "";
+      (items || []).forEach((t) => {
+        const li = document.createElement("li");
+        li.textContent = String(t);
+        ul.appendChild(li);
+      });
+    }
+
+    function buildAgentIntakeForm() {
+      const box = $("agent_intake_fields");
+      if (!box || box.childElementCount > 0) return;
+      AGENT_INTAKE_FIELDS.forEach(([key, label]) => {
+        const wrap = document.createElement("div");
+        const lab = document.createElement("label");
+        lab.textContent = label + " *";
+        const inp = document.createElement("input");
+        inp.id = "agent_in_" + key;
+        wrap.appendChild(lab);
+        wrap.appendChild(inp);
+        box.appendChild(wrap);
+      });
+    }
+
+    function readAgentIntake() {
+      const out = {};
+      AGENT_INTAKE_FIELDS.forEach(([key]) => {
+        const el = $("agent_in_" + key);
+        const v = el ? el.value : "";
+        out[key] = AGENT_LIST_FIELDS.indexOf(key) >= 0
+          ? v.split(",").map((s) => s.trim()).filter((s) => s.length > 0)
+          : v;
+      });
+      return out;
+    }
+
+    function isAgentTemplateSelected() {
+      return $("template").value === AGENT_TEMPLATE_ID;
+    }
+
+    function updateAgentCardVisibility() {
+      const card = $("agent_card");
+      if (!card) return;
+      const show = isAgentTemplateSelected();
+      card.style.display = show ? "block" : "none";
+      if (show) buildAgentIntakeForm();
+    }
+
+    function setAgentDownloadEnabled(ready) {
+      agentDeliveryReady = !!ready;
+      const btn = $("agent_download");
+      btn.disabled = !agentDeliveryReady;
+      btn.classList.toggle("primary", agentDeliveryReady);
+      btn.classList.toggle("ghost", !agentDeliveryReady);
+    }
+
+    function renderAgentStatus(j) {
+      if (!j || j.status !== "ok") return;
+      const agent = j.agent || {};
+      fillList("agent_does", agent.does);
+      fillList("agent_does_not", agent.does_not);
+      fillList("agent_escalation", agent.escalation_policy);
+      fillList("agent_setup_steps", j.setup_steps);
+      $("agent_order_stage").textContent = String(j.order_stage || "–");
+      $("agent_phase").textContent = String(j.workflow_phase || "–");
+      const run = j.last_run || {};
+      $("agent_verdict").textContent = run.present ? String(run.verdict || "–") : "no runs yet";
+      const mon = j.monitoring || {};
+      $("agent_monitoring").textContent = "runs: " + String(mon.runs_total || 0);
+      const approved = !!(j.approval && j.approval.approved);
+      const pill = $("agent_approval_pill");
+      pill.textContent = approved ? "Approval: approved" : "Approval: pending human review";
+      pill.classList.toggle("ok", approved);
+      fillList("agent_questions", run.present ? (run.escalations || []) : []);
+      setAgentDownloadEnabled(!!j.delivery_ready);
+      if (!j.delivery_ready) {
+        const reasons = {
+          run_required: "Run the agent first.",
+          approval_required: "Waiting for human approval.",
+          payment_required: "Payment required before delivery.",
+          verdict_not_deliverable: "The last run cannot be delivered — resolve escalations and run again."
+        };
+        $("agent_hint").textContent = reasons[String(j.delivery_blocked_reason || "")] || "";
+        // A returning customer with an unpaid order must still SEE the Pay
+        // button (it is otherwise only revealed by the submit/pay flow).
+        if (String(j.delivery_blocked_reason || "") === "payment_required") setPaymentUI(true);
+      } else {
+        $("agent_hint").textContent = "Delivery bundle is ready to download.";
+      }
+    }
+
+    const ACTION_LABELS = {
+      ready_to_dispatch: ["Ready to dispatch", "warn"],
+      not_ready: ["Complete approval & payment", ""],
+      queued: ["Queued", "warn"],
+      configuration_required: ["Connector not configured", "warn"],
+      delivered: ["Delivered", "ok"],
+      retry_available: ["Delivery failed — retry available", "warn"],
+      needs_operator_attention: ["Needs operator attention", "bad"]
+    };
+
+    async function refreshActionStatus() {
+      if (!state.lastOrder) return;
+      const r = await apiFetch(`/agent/orders/${encodeURIComponent(state.lastOrder)}/action-status`);
+      const pill = $("agent_action_pill");
+      const btn = $("agent_dispatch");
+      if (r.status !== 200) { pill.style.display = "none"; btn.disabled = true; return; }
+      const j = await r.json();
+      const a = (j && j.action) || {};
+      const meta = ACTION_LABELS[a.status] || ["", ""];
+      pill.textContent = a.label || meta[0] || "";
+      pill.className = "pill" + (meta[1] ? " " + meta[1] : "");
+      pill.style.display = a.status ? "inline-flex" : "none";
+      // Dispatch is enabled only when the server says the order is ready and
+      // no action has been queued/delivered yet.
+      btn.disabled = !(a.status === "ready_to_dispatch");
+      btn.classList.toggle("primary", a.status === "ready_to_dispatch");
+    }
+
+    async function agentDispatch() {
+      if (!state.lastOrder) return;
+      $("agent_dispatch").disabled = true;
+      const r = await apiFetch(`/agent/orders/${encodeURIComponent(state.lastOrder)}/dispatch`, {
+        method: "POST", headers: {"Content-Type": "application/json"}, body: "{}", timeout_ms: 20000
+      });
+      const j = await r.json().catch(() => ({}));
+      if (r.status !== 200) {
+        $("agent_hint").textContent = "Dispatch is not available yet.";
+      } else {
+        $("agent_hint").textContent = (j.action && j.action.label) || "Dispatched.";
+      }
+      await refreshActionStatus();
+    }
+
+    async function agentRefresh() {
+      if (!state.lastOrder) { $("agent_hint").textContent = "Submit the order first (top form)."; return; }
+      const r = await apiFetch(`/agent/orders/${encodeURIComponent(state.lastOrder)}/status`);
+      const j = await r.json();
+      if (r.status !== 200) { $("agent_hint").textContent = "Agent status unavailable for this order."; return; }
+      renderAgentStatus(j);
+      await refreshActionStatus();
+    }
+
+    async function agentRun() {
+      if (!state.lastOrder) { $("agent_hint").textContent = "Submit the order first (top form)."; return; }
+      const body = { intake: readAgentIntake() };
+      const r = await apiFetch(`/agent/orders/${encodeURIComponent(state.lastOrder)}/run`, {
+        method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)
+      });
+      const j = await r.json();
+      if (r.status !== 200) { $("agent_hint").textContent = "Run rejected."; return; }
+      setOut(j);
+      fillList("agent_questions", j.open_questions || []);
+      $("agent_verdict").textContent = String(j.verdict || "–");
+      await agentRefresh();
+    }
+
+    async function agentDownload() {
+      if (!agentDeliveryReady || !state.lastOrder) return;
+      const oid = encodeURIComponent(state.lastOrder);
+      // A1.1: building is an explicit POST (finalize); GET is a pure read.
+      const fin = await apiFetch(`/agent/orders/${oid}/finalize`, { method: "POST", headers: {"Content-Type": "application/json"}, body: "{}", timeout_ms: 20000 });
+      if (fin.status !== 200) { $("agent_hint").textContent = "Delivery is not ready yet (approval or payment pending)."; return; }
+      const r = await apiFetch(`/agent/orders/${oid}/bundle`, { timeout_ms: 20000 });
+      if (r.status !== 200) { $("agent_hint").textContent = "Download not available yet."; return; }
+      const blob = await r.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "agent_bundle_" + state.lastOrder + ".zip";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      // Explicit audit acknowledgement of receipt (commercial DOWNLOADED stage).
+      apiFetch(`/agent/orders/${oid}/downloaded`, { method: "POST", headers: {"Content-Type": "application/json"}, body: "{}" }).catch(() => {});
+      $("agent_hint").textContent = "Bundle downloaded. Verify files against manifest.json (SHA-256).";
+    }
+
+    $("agent_run").addEventListener("click", agentRun);
+    $("agent_refresh").addEventListener("click", agentRefresh);
+    $("agent_download").addEventListener("click", agentDownload);
+    $("agent_dispatch").addEventListener("click", agentDispatch);
+    $("template").addEventListener("change", updateAgentCardVisibility);
+    // Catalog loads async; keep visibility in sync without touching loadCatalog().
+    setInterval(updateAgentCardVisibility, 1500);
+  </script>
+</body>
+</html>

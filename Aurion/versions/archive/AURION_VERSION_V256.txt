@@ -1,0 +1,9 @@
+AURION v256
+
+MEGATASK: PYTEST EVIDENCE SURFACE LOCK
+
+- Added tools/pytest_evidence_export.py to export reports/pytest_evidence.json (schema pytest_evidence_v2)
+  from canonical status evidence under work_root/.aurion/status.
+- Scoreboard orchestrator now requires pytest_evidence.json and uses it for objectives:
+  pytest_all_passed and pytest_pass_rate_bps.
+- Updated anti-gaming and scoreboard contract tests to the new evidence surface.

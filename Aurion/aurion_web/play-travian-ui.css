@@ -1,0 +1,795 @@
+/* v706 — Travian shell: edge panel, bottom sheets, scene-first overlays */
+
+body.game-play .travian-edge-panel{
+  position:fixed;
+  right:10px;
+  top:calc(var(--hud-h, 56px) + 10px);
+  width:min(288px, 34vw);
+  max-height:calc(100vh - var(--hud-h, 56px) - var(--dock-h, 68px) - 24px);
+  overflow:auto;
+  z-index:45;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  pointer-events:none;
+}
+body.game-play .travian-edge-panel > *{
+  pointer-events:auto;
+}
+body.game-play.victory-active .travian-edge-panel,
+body.game-play.victory-active #nextActionChip,
+body.game-play.victory-active #aurionDock{
+  display:none!important;
+}
+
+body.game-play .travian-scene-scaled .travian-fields-scene,
+body.game-play .travian-scene-scaled .travian-interior-scene{
+  transform:scale(var(--travian-scale, 1));
+  transform-origin:center center;
+}
+
+body.game-play .reports-scene-full{
+  min-height:calc(100vh - var(--hud-h) - var(--dock-h));
+  padding:12px 12px 80px;
+  max-width:920px;
+  margin:0 auto;
+}
+body.game-play .reports-scene-full .reports-feed{
+  max-width:100%;
+}
+
+body.game-play .map-scene-full{
+  position:relative;
+}
+/* M7 — the village taskmaster / idle build queue / marches edge panel is a
+   village-scene surface; hide it whenever we leave the village so it never eats
+   space on Map/Army/Reports. It is restored automatically on return to Village
+   (applySceneChrome re-applies body.game-scene-village). */
+body.game-play.game-scene-map .travian-edge-panel,
+body.game-play.game-scene-army .travian-edge-panel,
+body.game-play.game-scene-reports .travian-edge-panel{
+  display:none!important;
+}
+body.game-play .map-bottom-sheet{
+  position:fixed;
+  left:50%;
+  right:auto;
+  bottom:var(--dock-h,68px);
+  width:min(760px,calc(100% - 32px));
+  box-sizing:border-box;
+  z-index:30;
+  background:linear-gradient(180deg, rgba(255,248,228,.98), rgba(228,204,152,.96));
+  border-top:2px solid rgba(126,92,33,.45);
+  border:1px solid rgba(126,92,33,.45);
+  border-radius:14px;
+  box-shadow:0 -12px 32px rgba(0,0,0,.35);
+  padding:12px 14px calc(12px + env(safe-area-inset-bottom, 0));
+  transform:translate(-50%,calc(100% + var(--dock-h,68px) + 24px));
+  transition:transform .28s ease;
+  max-height:40vh;
+  overflow:auto;
+}
+body.game-play .map-bottom-sheet.open{
+  transform:translate(-50%,0);
+}
+body.game-play.map-detail-open .travian-edge-panel{
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+}
+body.game-play .map-bottom-sheet-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin-bottom:8px;
+}
+body.game-play .map-bottom-sheet-head h3{
+  margin:0;
+  font-size:15px;
+  font-weight:800;
+  color:var(--aurion-wood-dark, #4a3820);
+}
+body.game-play .map-bottom-sheet .btn.gold{
+  width:100%;
+  margin-top:8px;
+}
+
+body.game-play .inspector-drawer.village-edge-panel{
+  position:absolute;
+  right:12px;
+  bottom:12px;
+  left:auto;
+  width:min(320px, 92vw);
+  max-height:min(420px, 55vh);
+  overflow:auto;
+  z-index:25;
+  background:linear-gradient(180deg, rgba(255,248,228,.98), rgba(228,204,152,.95));
+  border:1px solid rgba(126,92,33,.45);
+  border-radius:14px;
+  box-shadow:0 12px 28px rgba(0,0,0,.32);
+  padding:10px 12px;
+  transform:translateY(8px);
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .22s ease, transform .22s ease;
+}
+body.game-play .inspector-drawer.village-edge-panel.open{
+  opacity:1;
+  transform:translateY(0);
+  pointer-events:auto;
+}
+
+body.game-play .victory-overlay.victory-scene-bleed{
+  align-items:flex-end;
+  justify-content:center;
+  padding:0 0 calc(var(--dock-h, 68px) + 8px);
+  background:linear-gradient(180deg, rgba(8,12,8,.15) 0%, rgba(8,12,8,.72) 55%, rgba(8,12,8,.88) 100%);
+  backdrop-filter:blur(2px);
+}
+body.game-play .victory-scene-bleed .victory-card{
+  width:min(520px, 96vw);
+  margin:0;
+  border-radius:16px 16px 12px 12px;
+  box-shadow:0 20px 48px rgba(0,0,0,.45);
+}
+body.game-play .victory-scene-bleed .victory-card .btn.ghost-secondary,
+body.game-play .victory-scene-bleed .victory-card .btn.sm:not(.gold){
+  background:rgba(255,255,255,.12);
+  color:#f5e6c8;
+  border:1px solid rgba(255,214,108,.35);
+}
+
+body.game-play .map-mission-banner.compact-mission{
+  padding:6px 10px;
+  font-size:12px;
+}
+body.game-play .map-mission-banner.compact-mission .mission-actions{
+  margin-top:6px;
+}
+body.game-play .map-mission-banner.compact-mission .btn.gold{
+  padding:8px 12px;
+  font-size:13px;
+}
+
+/* ===== Phase 3 Map — M10 (one gold tile) + M11 (marker silhouettes) ===== */
+/* M10 — Home is NOT gold. The single gold tile is the recommended target. Home gets a
+   distinct cool "you are here" ring so it never competes with the gold recommendation. */
+body.game-play .map-scene-full .tile.me,
+body.game-play .map-scene-full .tile.me.village-center{
+  box-shadow:0 0 0 2px rgba(92,206,164,.95), 0 0 12px rgba(60,180,140,.5)!important;
+  outline:none!important;
+}
+body.game-play .map-scene-full .tile.me.village-center::after{
+  border-color:rgba(92,206,164,.8)!important;
+  box-shadow:inset 0 0 8px rgba(60,180,140,.3)!important;
+}
+/* Recommended = the one unmistakable gold tile. */
+body.game-play .map-scene-full .tile.tile-recommended{
+  box-shadow:0 0 0 3px var(--aurion-gold,#e8c060), 0 0 16px rgba(232,192,96,.7)!important;
+  outline:none!important;
+}
+/* M10 — secondary target-deck candidates must NOT be gold (earlier CSS + the pulseTile
+   keyframes gave every deck tile a gold ring, producing several competing gold tiles). Quiet
+   cool marker + no gold pulse; only .tile-recommended keeps the gold. */
+body.game-play .map-scene-full .tile.map-tile-deck:not(.tile-recommended){
+  animation:none!important;
+  box-shadow:inset 0 0 0 2px rgba(178,190,214,.5), 0 0 8px rgba(120,140,180,.28)!important;
+}
+/* C6.1 — territory ownership markers (distinct from the gold recommendation and from villages).
+   Owned = emerald claim ring + faint fill; claimable = dashed emerald hint. */
+body.game-play .map-scene-full .tile.map-tile-owned{
+  box-shadow:inset 0 0 0 2px rgba(72,190,120,.95), 0 0 10px rgba(48,150,96,.45)!important;
+}
+body.game-play .map-scene-full .tile.map-tile-owned::after{
+  content:"";position:absolute;inset:2px;border-radius:4px;
+  background:linear-gradient(180deg,rgba(72,190,120,.16),rgba(48,150,96,.10));pointer-events:none;
+}
+body.game-play .map-scene-full .tile.map-tile-owned-other{
+  box-shadow:inset 0 0 0 2px rgba(200,90,90,.7)!important;
+}
+body.game-play .map-scene-full .tile.map-tile-claimable{
+  box-shadow:inset 0 0 0 2px rgba(72,190,120,.45)!important;
+}
+/* M11 — significant marker silhouettes stay >=28px and fill their plate. */
+body.game-play .map-scene-full .village-cluster-mini{ width:30px; height:30px; }
+body.game-play .map-scene-full .map-poi-glyph{ width:30px; height:30px; padding:0; }
+body.game-play .map-scene-full .map-poi-glyph .poi-svg,
+body.game-play .map-scene-full .village-cluster-mini .cluster-svg{ width:100%; height:100%; display:block; }
+body.game-play .map-scene-full .oasis-glyph{ width:30px; height:30px; border-radius:50%; }
+
+/* M8 — the grid is square (cols==rows) and fits INSIDE the map viewport on every screen. The
+   tiles carry aspect-ratio:1, so a non-square grid box forced square tiles to overflow the
+   shorter side (bottom rows clipped on landscape). Sizing the grid square to the binding
+   dimension (height on landscape) removes the clipping; centered in the wrap. */
+/* M15 — the WRAP itself is the square and is centered across the FULL scene width (so the grid
+   AND the march-lines overlay stay aligned, and the right half is never dead). No fixed margins:
+   maplayout centers its child; the wrap sizes to the shorter available dimension. */
+body.game-play .map-scene-full .maplayout{ align-items:center; }
+body.game-play .map-scene-full .map-grid-wrap{
+  flex:0 0 auto!important;
+  aspect-ratio:1/1;
+  height:100%!important;
+  width:auto!important;
+  max-width:100%!important;
+  max-height:100%!important;
+  position:relative;
+}
+body.game-play .map-scene-full .mapgrid,
+body.game-play .map-scene-full .mapgrid-iso{
+  width:100%!important;
+  height:100%!important;
+  margin:0!important;
+  max-width:100%!important;
+  max-height:100%!important;
+}
+/* march-lines overlay the grid exactly instead of taking flex space beside it */
+body.game-play .map-scene-full .map-march-lines{
+  position:absolute!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+  pointer-events:none;
+}
+/* M10 — hovering a tile must NOT mimic the recommended gold ring; use a neutral highlight so
+   the single gold tile stays unambiguous. Recommended keeps its gold even while hovered. */
+body.game-play .map-scene-full .tile:hover{
+  outline:2px solid rgba(255,255,255,.9)!important;
+  box-shadow:0 0 12px rgba(255,255,255,.35)!important;
+}
+body.game-play .map-scene-full .tile.tile-recommended:hover{
+  outline:none!important;
+  box-shadow:0 0 0 3px var(--aurion-gold,#e8c060), 0 0 16px rgba(232,192,96,.7)!important;
+}
+
+/* ===== Phase 3 Map — mobile M9 (filter strip) + M12 (no dead space) + M13 (sheet) ===== */
+@media (max-width:720px){
+  /* M9 + M12 — filter bar becomes a full-width, horizontally-scrollable strip in normal flow
+     (not an absolute centered pill that clips the first/last chip). The strip scrolls; the page
+     does not. Edge fade hints there are more chips. Stable height. */
+  body.game-play .map-scene-full .map-grid-host-full{ padding:6px 0 0; }
+  body.game-play .map-scene-full .map-filter-bar{
+    position:static; transform:none; left:auto; top:auto;
+    width:100%; max-width:100%;
+    justify-content:flex-start; flex-wrap:nowrap;
+    overflow-x:auto; overflow-y:hidden;
+    -webkit-overflow-scrolling:touch; scrollbar-width:none;
+    border-radius:0; background:transparent; border:none; box-shadow:none; backdrop-filter:none;
+    padding:2px 12px; margin:0 0 4px;
+    -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 16px,#000 calc(100% - 16px),transparent 100%);
+    mask-image:linear-gradient(90deg,transparent 0,#000 16px,#000 calc(100% - 16px),transparent 100%);
+  }
+  body.game-play .map-scene-full .map-filter-bar::-webkit-scrollbar{ display:none; }
+  body.game-play .map-scene-full .map-filter-btn{ flex:0 0 auto; }
+  /* M12 — the grid starts right below the strip: kill the 44px pad that reserved room for the
+     old absolute pill. No decorative empty band above the map. */
+  body.game-play .map-scene-full .maplayout{ padding-top:0!important; }
+  body.game-play .map-scene-full .map-mission-banner{ margin:0 8px 4px!important; }
+  /* M8 — mobile is portrait: size the square WRAP by WIDTH (height auto from aspect-ratio), so
+     the whole 7x7 grid fits the viewport width with no clipped columns and no dead band. */
+  body.game-play .map-scene-full .map-grid-wrap{
+    width:100%!important;
+    height:auto!important;
+  }
+
+  /* M13 — tile detail bottom sheet anchored directly above the nav (fixed to the viewport so
+     its bottom edge lands on the nav top; gap <=4px). Height by content, capped 45vh, internal
+     scroll only, so "More actions" stays reachable and the grid shows behind the sheet top. */
+  body.game-play .map-bottom-sheet{
+    position:fixed;
+    bottom:var(--dock-h,68px);
+    max-height:45vh;
+    width:calc(100% - 16px);
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+}
+
+body.game-play .village-view-dock{
+  position:fixed;
+  left:50%;
+  bottom:calc(var(--dock-h, 68px) + 10px);
+  transform:translateX(-50%);
+  z-index:38;
+  display:flex;
+  flex-direction:row;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  padding:5px;
+  border-radius:999px;
+  background:rgba(20,16,8,.88);
+  border:1px solid rgba(229,184,77,.38);
+  box-shadow:0 8px 28px rgba(0,0,0,.45);
+  backdrop-filter:blur(8px);
+  pointer-events:auto;
+  max-width:320px;
+}
+
+body.game-play .village-view-dock .village-view-btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  min-width:92px;
+  max-width:132px;
+  height:34px;
+  padding:0 12px;
+  font-size:11px;
+  line-height:1;
+  font-weight:900;
+  border-radius:999px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+body.game-play .village-view-dock .village-view-btn .mode-ic{
+  font-size:13px;
+  line-height:1;
+}
+
+body.game-play .village-view-dock .hint-sub{
+  display:none!important;
+}
+body.game-play .village-scene-full .travian-fields-scene,
+body.game-play .village-scene-full .travian-interior-scene{
+  margin:0 auto;
+  max-width:min(920px, 96vw);
+}
+
+@media (max-width:720px){
+  /* Mobile layout = flex column: the scene fills the available area and the taskmaster
+     sits BELOW it IN NORMAL FLOW (not fixed, not a scroll container). This removes the
+     fixed-vh reservation gap (the "black area") and the stale-scroll bug that blanked the
+     taskmaster after a view switch — no fixed vh masking, no overflow scroll to persist. */
+  body.game-play #aurionStage{
+    display:flex;
+    flex-direction:column;
+    height:calc(100dvh - var(--hud-h, 56px) - var(--dock-h, 68px));
+    min-height:0;
+    overflow:hidden;
+  }
+  body.game-play #aurionStage > .wrap.game-wrap{ order:1; flex:1 1 auto; min-height:0; overflow:hidden; }
+  body.game-play #aurionStage > .travian-edge-panel{
+    order:2; flex:0 0 auto;
+    position:static!important; left:auto!important; right:auto!important; top:auto!important; bottom:auto!important;
+    width:100%; max-width:100%; max-height:44vh; overflow:visible;
+    padding:4px 8px calc(6px + env(safe-area-inset-bottom, 0));
+    gap:5px; z-index:5;
+    background:linear-gradient(180deg, rgba(18,14,8,0), rgba(18,14,8,.55) 40%);
+  }
+  /* scene fills its (flex) wrap — no fixed-vh reservation */
+  body.game-play .isoStage.travian-stage,
+  body.game-play .village-scene-full,
+  body.game-play .village-scene-full .travian-fields-scene,
+  body.game-play .village-scene-full .travian-interior-scene{
+    min-height:0!important;
+    height:100%!important;
+  }
+  /* Pole/Centrum toggle is relocated (JS) into the edge panel as the FIRST item: in normal
+     flow, its own real space between the scene and the taskmaster — never overlapping either. */
+  body.game-play .travian-edge-panel > .village-view-dock{
+    position:static!important;
+    left:auto!important; right:auto!important; bottom:auto!important; top:auto!important;
+    transform:none!important;
+    margin:0 auto 5px!important;
+    align-self:center;
+    z-index:auto;
+  }
+}
+
+body.game-play .army-scene-locked{
+  display:grid;
+  place-items:start center;
+  padding-top:clamp(34px,10vh,110px);
+}
+body.game-play .army-scene-locked .army-locked-panel{
+  width:min(620px,calc(100vw - 32px));
+  padding:clamp(18px,3vw,28px);
+  box-shadow:0 18px 48px rgba(20,15,7,.38);
+}
+body.game-play .army-unlock-path{margin:18px 0 20px}
+body.game-play .army-unlock-kicker{
+  margin-bottom:8px;font-size:11px;font-weight:900;text-transform:uppercase;color:#7b5b1f;
+}
+body.game-play .army-unlock-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+body.game-play .army-unlock-step{
+  display:flex;align-items:center;gap:7px;min-width:0;padding:9px 8px;border-radius:8px;
+  background:rgba(80,64,35,.08);border:1px solid rgba(100,80,48,.2);font-size:11px;color:var(--aurion-ink-soft);
+}
+body.game-play .army-unlock-step.active{
+  background:rgba(232,192,96,.2);border-color:rgba(177,125,25,.65);color:var(--aurion-ink);font-weight:800;
+}
+body.game-play .army-unlock-step.done{color:#27724b}
+body.game-play .army-unlock-mark{
+  display:grid;place-items:center;flex:0 0 22px;width:22px;height:22px;border-radius:50%;
+  background:rgba(30,24,14,.1);font-weight:900;
+}
+@media (max-width:640px){
+  body.game-play .army-unlock-steps{grid-template-columns:1fr 1fr}
+  body.game-play .map-bottom-sheet{
+    width:100%;
+    max-height:52vh;
+    border-radius:14px 14px 0 0;
+    border-left:0;
+    border-right:0;
+  }
+}
+
+/* ---- v708 Visual Hierarchy: semantic colors + field cards + task stack ---- */
+
+body.game-play{
+  --ui-action:var(--aurion-gold, #e8c060);
+  --ui-ok:#56d98a;
+  --ui-danger:#ff6b6b;
+  --ui-info:#6fb7ff;
+  --ui-locked:#6a7080;
+}
+
+body.game-play #taskmasterDock,
+body.game-play #buildQueueDock{
+  position:relative!important;
+  right:auto!important;
+  top:auto!important;
+  width:100%!important;
+}
+
+body.game-play #nextActionChip{
+  display:none!important;
+}
+
+body.game-play.vs-mode #vsProgressWidget{
+  display:none!important;
+}
+
+body.game-play .field-ring-slot{
+  width:92px!important;
+  min-height:96px;
+  transform:translate(-50%,-50%)!important;
+  z-index:3;
+}
+body.game-play .field-ring-slot .field-art-asset{
+  min-width:56px;
+  min-height:56px;
+  width:56px;
+  height:56px;
+}
+body.game-play .field-ring-slot .field-card-label{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:1px;
+  margin-top:4px;
+  padding:3px 5px;
+  border-radius:8px;
+  background:rgba(12,10,6,.72);
+  border:1px solid rgba(229,184,77,.22);
+  opacity:1!important;
+  max-width:88px;
+  text-align:center;
+  pointer-events:none;
+}
+body.game-play .field-ring-slot .field-card-label b{
+  font-size:10px;
+  font-weight:900;
+  color:#f5e8c8;
+  line-height:1.15;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  max-width:100%;
+}
+body.game-play .field-ring-slot .field-card-label .prod{
+  font-size:10px;
+  font-weight:800;
+  color:var(--ui-ok);
+  line-height:1.1;
+}
+body.game-play .field-ring-slot .field-card-label .build-hint{
+  font-size:9px;
+  font-weight:800;
+  color:var(--ui-action);
+  text-transform:uppercase;
+  letter-spacing:.04em;
+}
+body.game-play .field-ring-slot .field-card-label .field-build-cost{
+  /* Decluttered: do NOT show full cost on every tile (it made the fields view a wall
+     of "Cost: 2 Clay, 1 Food, ..." text). Cost shows on hover/select here, and always
+     in the inspector when you click a tile. */
+  display:none;
+  font-size:8px;
+  font-weight:700;
+  color:var(--ui-info);
+  line-height:1.2;
+  margin-top:1px;
+}
+body.game-play .field-ring-slot:hover .field-card-label .field-build-cost,
+body.game-play .field-ring-slot.sel .field-card-label .field-build-cost{
+  display:block;
+}
+body.game-play .field-ring-slot .nm{
+  display:none!important;
+}
+body.game-play .field-ring-slot:hover,
+body.game-play .field-ring-slot.sel{
+  transform:translate(-50%,-50%) scale(1.06)!important;
+}
+body.game-play .field-ring-slot.ghost .slot-ring{
+  opacity:.5;
+  border:2px dashed rgba(150,146,132,.28);
+  border-radius:14px;
+  width:100%;
+  height:100%;
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+}
+
+/* v709 fields hierarchy: calm empty plots, spotlight ONE recommended field, and
+   colour built plots by resource — so the village reads at a glance, not as 18 buttons. */
+body.game-play .field-ring-slot.ghost{ opacity:.7; }
+body.game-play .field-ring-slot.ghost .field-card-label{
+  background:rgba(12,10,6,.34);
+  border-color:transparent;
+}
+body.game-play .field-ring-slot.slot-quest-target{ opacity:1!important; z-index:6; }
+body.game-play .field-ring-slot.slot-quest-target .slot-ring{
+  opacity:1!important;
+  border:2px solid var(--ui-action)!important;
+  box-shadow:0 0 0 3px rgba(232,192,96,.22), 0 0 18px 5px rgba(232,192,96,.5);
+  animation:fieldRecPulse 1.9s ease-in-out infinite;
+}
+body.game-play .field-ring-slot.slot-quest-target .field-card-label{
+  background:rgba(46,32,6,.9);
+  border-color:var(--ui-action);
+}
+@keyframes fieldRecPulse{
+  0%,100%{ box-shadow:0 0 0 3px rgba(232,192,96,.18), 0 0 12px 3px rgba(232,192,96,.34); }
+  50%{ box-shadow:0 0 0 4px rgba(232,192,96,.34), 0 0 22px 7px rgba(232,192,96,.6); }
+}
+body.game-play .field-ring-slot:not(.ghost)[data-field-type="lumberyard"] .slot-ring{ border:2px solid rgba(96,158,78,.55); border-radius:14px; }
+body.game-play .field-ring-slot:not(.ghost)[data-field-type="clay_pit"] .slot-ring{ border:2px solid rgba(190,110,68,.55); border-radius:14px; }
+body.game-play .field-ring-slot:not(.ghost)[data-field-type="iron_mine"] .slot-ring{ border:2px solid rgba(126,146,178,.6); border-radius:14px; }
+body.game-play .field-ring-slot:not(.ghost)[data-field-type="crop_field"] .slot-ring{ border:2px solid rgba(214,174,74,.55); border-radius:14px; }
+/* Visual GROWTH by level: the building sprite gets bigger with level (empty plot reads
+   small/flat, higher levels are clearly bigger). Scale ONLY the art layer (never also its
+   parent .em — that double-multiplied). Conservative max so it can't spill into neighbours. */
+body.game-play .field-ring-slot[data-lvl-band="0"] .field-art-asset{ transform:scale(.86); opacity:.94; transform-origin:center bottom; }
+body.game-play .field-ring-slot[data-lvl-band="1"] .field-art-asset{ transform:scale(1); transform-origin:center bottom; }
+body.game-play .field-ring-slot[data-lvl-band="2"] .field-art-asset{ transform:scale(1.1); transform-origin:center bottom; }
+body.game-play .field-ring-slot[data-lvl-band="3"] .field-art-asset{ transform:scale(1.2); transform-origin:center bottom; }
+
+/* Interior: keep the decorative ring + cobble connectors faint so they don't read as a
+   debug diagram, and centre the path SVG (viewBox 0 0 400 400 -> 400px box) on the scene. */
+body.game-play .travian-interior-scene .interior-paths{
+  position:absolute; left:50%; top:50%;
+  width:400px; height:400px;
+  transform:translate(-50%,-50%);
+  opacity:.22;
+  pointer-events:none;
+  z-index:1;
+}
+body.game-play .travian-interior-scene .isoRing-center{ opacity:.3; }
+body.game-play .travian-interior-scene .interior-walls{ opacity:.45; }
+body.game-play .travian-interior-scene .interior-platform{ opacity:.55; }
+/* P0.7.5 — decoration stays faint, but the BUILDINGS must read clearly: HQ dominant, and
+   every build slot (even empty) has a legible silhouette + name so the village never looks
+   like blank green. Tuned per layer, not by raising whole-scene opacity. */
+body.game-play .travian-interior-scene .village-slot{ opacity:1; z-index:3; }
+body.game-play .travian-interior-scene .village-slot .em{ filter:drop-shadow(0 3px 4px rgba(0,0,0,.45)); }
+body.game-play .travian-interior-scene .isoHq{ z-index:6; }
+body.game-play .travian-interior-scene .isoHq .em{ transform:scale(1.16); transform-origin:center bottom; }
+body.game-play .travian-interior-scene .village-slot.ghost{ opacity:.95; }
+body.game-play .travian-interior-scene .village-slot.ghost .slot-ring{
+  opacity:1; border:2px dashed rgba(232,192,96,.5); border-radius:14px; width:100%; height:100%; position:absolute; inset:0;
+}
+body.game-play .travian-interior-scene .village-slot .nm{
+  display:block; font-size:10px; font-weight:800; color:#f5e8c8; white-space:nowrap;
+  background:rgba(12,10,6,.6); border:1px solid rgba(229,184,77,.25); padding:1px 6px; border-radius:6px; margin-top:3px;
+}
+
+body.game-play .task-stack{
+  margin-top:8px;
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+}
+body.game-play .task-line{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  gap:6px;
+  font-size:12px;
+  line-height:1.35;
+}
+body.game-play .task-line-k{
+  font-weight:900;
+  color:#7b5b1f;
+  flex:0 0 auto;
+  min-width:52px;
+}
+body.game-play .task-line-v{
+  color:#3a3018;
+  font-weight:700;
+}
+body.game-play .task-line-v.task-line-ok{
+  color:var(--ui-ok);
+}
+body.game-play .task-line-cost .task-cost-chip{
+  font-size:11px;
+  padding:1px 5px;
+  border-radius:5px;
+  background:rgba(0,0,0,.08);
+  margin-right:4px;
+}
+body.game-play .task-line-cost .task-cost-chip.ok{
+  color:var(--ui-ok);
+}
+body.game-play .task-actions .btn.gold{
+  width:100%;
+  background:linear-gradient(180deg,#ffe898,#e8c060);
+  color:#2a2010;
+  border-color:rgba(126,92,33,.55);
+  box-shadow:0 4px 14px rgba(232,192,96,.35);
+}
+body.game-play .task-claim-secondary{
+  background:transparent!important;
+  color:var(--ui-action)!important;
+  border:1px solid rgba(232,192,96,.45)!important;
+  box-shadow:none!important;
+}
+body.game-play .btn.btn-locked{
+  color:var(--ui-locked);
+  border-color:rgba(106,112,128,.45);
+  background:rgba(106,112,128,.12);
+}
+body.game-play .task-all-quests.ghost-secondary{
+  background:transparent;
+  color:var(--ui-locked);
+  border:1px solid rgba(106,112,128,.35);
+}
+
+body.game-play .travian-fields-scene .isoRing-fields{
+  opacity:.55;
+  border-color:rgba(126,201,107,.12);
+}
+
+body.game-play .interior-platform{
+  transform:scale(.88);
+  transform-origin:center center;
+}
+
+body.game-play .btn.gold:not(.task-claim-secondary){
+  background:linear-gradient(180deg,#ffe898,#e8c060);
+  color:#2a2010;
+}
+body.game-play .btn:not(.gold):not(.btn-locked):disabled{
+  color:var(--ui-locked);
+  opacity:.75;
+}
+
+body.game-play .task-reward-chip{
+  background:rgba(86,217,138,.15)!important;
+  color:var(--ui-ok)!important;
+  border:1px solid rgba(86,217,138,.35);
+  border-radius:8px;
+  padding:3px 7px;
+  font-size:12px;
+  font-weight:800;
+}
+body.game-play .task-claim-link{
+  display:inline-block;
+  margin-left:6px;
+  padding:0;
+  border:none;
+  background:transparent;
+  color:var(--ui-info);
+  font-size:12px;
+  font-weight:800;
+  cursor:pointer;
+  text-decoration:underline;
+}
+body.game-play .task-claim-link:hover{
+  color:var(--ui-action);
+}
+body.game-play .task-line-danger{
+  color:var(--ui-danger);
+  font-weight:800;
+}
+body.game-play .map-action-stack .task-stack{
+  margin-top:0;
+}
+
+/* ---- P0 mobile polish (v709): HUD row, compact taskmaster, quiet plots ---- */
+
+/* Expand toggle is mobile-only */
+body.game-play .task-card .task-expand-toggle{ display:none; }
+
+@media (max-width:720px){
+  /* P0.1 — resource HUD: one stable, non-wrapping row that scrolls if tight; never wraps
+     into the scene. All four resources stay reachable. */
+  /* P0.1/P0.7 — show icon + NUMERIC VALUE for all four resources on one row. Brand and
+     secondary chips are hidden on mobile to free the room; values are never clipped. */
+  body.game-play .aurion-hud-brand{ display:none!important; }
+  body.game-play #studioCta,
+  body.game-play #tickPill,
+  body.game-play #mePill,
+  body.game-play #seasonHudPill{ display:none!important; }
+  /* P0.8.3 — HUD grid: resources own the left column (1fr); the right controls (bell/
+     profile) own a dedicated auto column, so a resource value can never collide with them. */
+  body.game-play #topRow{ display:grid!important; grid-template-columns:minmax(0,1fr) auto; align-items:center; overflow:visible; min-width:0; gap:6px; }
+  body.game-play #topRow > #notifBell{ grid-column:2; justify-self:end; flex:0 0 auto; }
+  /* Content-sized pills (icon + number) in the left column; value never squished/clipped. */
+  body.game-play .aurion-hud .resbar{ grid-column:1; display:flex!important; flex-wrap:nowrap!important; min-width:0; overflow:visible; gap:4px; justify-content:flex-start; }
+  body.game-play .aurion-hud .resbar > .res{ flex:0 0 auto!important; min-width:0!important; display:flex!important; flex-direction:row!important; align-items:center; }
+  /* pill = icon + number only (hide secondary lines + prod arrow + pp) */
+  body.game-play .aurion-hud .res .sub,
+  body.game-play .aurion-hud .res .res-need,
+  body.game-play .aurion-hud .res .res-storage-bar,
+  body.game-play .aurion-hud .res .pp,
+  body.game-play .aurion-hud .res .res-prod-arrow{ display:none!important; }
+  body.game-play .aurion-hud .res{ padding:2px 5px!important; gap:3px; }
+  body.game-play .aurion-hud .res .res-ic{ width:16px; height:16px; flex:0 0 auto; }
+  body.game-play .aurion-hud .res .res-body{ min-width:0; }
+  body.game-play .aurion-hud .res .v{ white-space:nowrap; font-size:13px; line-height:1.1; overflow:visible; text-overflow:clip; }
+
+  /* P0.2 — compact taskmaster: collapsed shows kicker + title + one CTA + expand toggle. */
+  body.game-play .task-card{ position:relative; padding-right:42px; }
+  body.game-play .task-card .task-detail-collapsible{ display:none; }
+  body.game-play .task-card.tm-expanded .task-detail-collapsible{ display:block; }
+  body.game-play .task-card .task-expand-toggle{
+    display:inline-flex; align-items:center; justify-content:center;
+    position:absolute; top:4px; right:4px;
+    width:40px; height:40px; border-radius:9px;
+    background:rgba(60,48,26,.55); color:var(--ui-action); border:0; font-size:20px; line-height:1;
+  }
+  body.game-play .task-card .task-expand-toggle.on{ background:rgba(90,72,36,.85); }
+  /* touch targets >= 44px */
+  body.game-play .task-card .btn{ min-height:44px; }
+  body.game-play .aurion-dock .tab{ min-height:44px; }
+
+  /* P0.3 — unbuilt, non-recommended plots stay quiet on mobile (name only on tap/select). */
+  body.game-play .field-ring-slot.ghost:not(.slot-quest-target):not(.sel) .field-card-label{ display:none!important; }
+
+  /* P0.7.4 — the collapsed mobile edge panel is NOT a scroll container, so a stale
+     scroll position can't hide the taskmaster after a Fields->Interior switch. */
+  body.game-play .travian-edge-panel{ overflow:visible!important; max-height:none!important; }
+
+  /* P0.7.2 — idle build queue + empty marches add nothing on mobile: hide them, so the
+     taskmaster is the only card. (Desktop keeps the idle hint.) */
+  body.game-play #buildQueueDock .build-queue-idle{ display:none!important; }
+  body.game-play #activityRail{ display:none!important; }
+  body.game-play .rally-empty,
+  body.game-play .march-empty{ display:none!important; }
+  body.game-play .rally-hub-panel.rally-hub-idle{ display:none!important; }
+  /* P0.8.2 — hide the WHOLE idle marches dock + idle build queue on mobile (zero height,
+     no reserved space); an ACTIVE marches list (.marches-card, not -idle) still shows. */
+  body.game-play #marchesDock:has(.marches-card-idle){ display:none!important; }
+  body.game-play #buildQueueDock:has(.build-queue-idle){ display:none!important; }
+
+  /* P0.7.3 — bottom nav is always exactly one row on narrow screens. */
+  body.game-play .aurion-dock .tabs{ flex-wrap:nowrap!important; gap:2px; }
+  body.game-play .aurion-dock .tab{ flex:1 1 0!important; min-width:0!important; max-width:none!important; height:var(--dock-h,60px); padding:5px 1px; }
+  body.game-play .aurion-dock .tab span:not(.ui-ic):not(.badge){ font-size:8px; letter-spacing:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
+  body.game-play .aurion-dock .tab .ui-ic{ width:20px; height:20px; }
+}
+
+body.game-play .gear-slot-card{
+  background:rgba(47,38,25,.94);
+  color:#fff4d4;
+}
+body.game-play .gear-slot-card .army-card-name,
+body.game-play .gear-slot-card .gear-slot-item b{
+  color:#fff4d4;
+}
+body.game-play .gear-slot-card .hint{
+  color:#c9b98f;
+}
+body.game-play .gear-stat-row{
+  display:flex;
+  flex-wrap:wrap;
+  gap:4px;
+  margin:4px 0;
+}
+

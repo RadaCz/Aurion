@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Aurion — Governance</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">AURION</div>
+    <nav class="tabs">
+      <a class="tab" href="/">Aurion</a>
+      <a class="tab" href="/game/">Game</a>
+      <a class="tab" href="/studio/">Studio</a>
+      <a class="tab" href="/status/">Status</a>
+      <a class="tab active" href="/governance/">Governance</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h1>Governance (read-only)</h1>
+      <p class="muted">
+        Tento panel čte pouze <code>/api/game/ops/summary</code> a zobrazuje návrhy a patch artefakty.
+        Neprovádí žádné write operace.
+      </p>
+      <div class="actions">
+        <button class="btn" id="btn_refresh">Refresh</button>
+      </div>
+      <div id="msg" class="muted" style="margin-top:10px;">—</div>
+    </section>
+
+    <section class="card" style="margin-top:14px;">
+      <h2>Summary</h2>
+      <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 14px;">
+        <div>
+          <h3>Proposals</h3>
+          <pre id="proposals">(not loaded)</pre>
+        </div>
+        <div>
+          <h3>Patches</h3>
+          <pre id="patches">(not loaded)</pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top:14px;">
+      <h2>Raw ops payload</h2>
+      <pre id="raw">(not loaded)</pre>
+    </section>
+  </main>
+
+<script>
+  const GAME_ORIGIN = (location.hostname === '127.0.0.1' || location.hostname === 'localhost') ? 'http://127.0.0.1:8098' /* LOCAL_DEV_ONLY */ : location.origin;
+  function $(id){ return document.getElementById(id); }
+  function setMsg(t){ $('msg').textContent = t; }
+
+  async function loadOps(){
+    setMsg('Loading…');
+    $('raw').textContent = '(loading)';
+    try{
+      const url = new URL('/api/game/ops/summary', GAME_ORIGIN).toString();
+      const r = await fetch(url, { method: 'GET' });
+      if (!r.ok){
+        setMsg('HTTP ' + r.status);
+        $('raw').textContent = '(http ' + r.status + ')';
+        return;
+      }
+      const j = await r.json();
+      $('raw').textContent = JSON.stringify(j, null, 2);
+
+      const gov = (j && typeof j === 'object' && j.governance && typeof j.governance === 'object') ? j.governance : {};
+      const patches = (j && typeof j === 'object' && j.patches && typeof j.patches === 'object') ? j.patches : {};
+
+      const p1 = [];
+      p1.push('total=' + String(gov.total || 0));
+      p1.push('open=' + String(gov.open || 0));
+      if (Array.isArray(gov.latest)){
+        p1.push('latest_open_ids=' + gov.latest.map(x => String(x||'')).filter(Boolean).slice(0,5).join(', '));
+      }
+      $('proposals').textContent = p1.join('\n');
+
+      const p2 = [];
+      p2.push('count=' + String(patches.count || 0));
+      if (patches.latest && typeof patches.latest === 'object'){
+        p2.push('latest_file=' + String(patches.latest.file || ''));
+        p2.push('patch_id=' + String(patches.latest.patch_id || ''));
+        p2.push('proposal_id=' + String(patches.latest.proposal_id || ''));
+        p2.push('apply_tick=' + String(patches.latest.apply_tick || 0));
+      }
+      $('patches').textContent = p2.join('\n');
+
+      setMsg('OK');
+    } catch (e){
+      setMsg('Error: ' + String(e||'error'));
+      $('raw').textContent = '(error)';
+    }
+  }
+
+  $('btn_refresh').addEventListener('click', loadOps);
+  loadOps();
+</script>
+</body>
+</html>

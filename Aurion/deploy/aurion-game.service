@@ -1,0 +1,24 @@
+# LEGACY variant (binds 0.0.0.0 directly). CANONICAL production unit:
+# deploy/linux/systemd/aurion-game.service (127.0.0.1:18098 behind Caddy).
+# Port aligned to canonical production: 18098.
+[Unit]
+Description=Aurion Game API Server
+After=network.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=aurion
+WorkingDirectory=/opt/aurion
+EnvironmentFile=/opt/aurion/.env
+ExecStart=/opt/aurion/venv/bin/python -m clients.game_api \
+    --host 0.0.0.0 \
+    --port 18098 \
+    --work-root /var/aurion/data
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,75 @@
+# Aurion — single-domain production routing (Online Operating Baseline).
+#
+# CANONICAL production reverse proxy. One public domain, three surfaces behind a
+# reverse proxy. Game and Studio are separate services joined by the proxy, NOT
+# by imports. The portal is static.
+#
+# Canonical production ports (see deploy/linux/systemd/*):
+#   Game service   127.0.0.1:18098
+#   Studio service 127.0.0.1:18080
+#
+# Route map (what the public sees -> what the backend receives):
+#   /            -> Portal (static aurion_web)
+#   /game, /game/*  -> Game service  /     (prefix STRIPPED via handle_path)
+#   /api/*          -> Game service  /api/*(prefix KEPT — the service routes on /api/...)
+#   /studio, /studio/* -> Studio service /  (prefix STRIPPED via handle_path)
+#   /status/*    -> Portal status pages  (static)
+#   /reports/*   -> public proof/evidence files (read-only)
+#   /proofs      -> proof hub page
+#   /api/ops/*   -> Game ops, protected by AURION_OPS_API_KEY in the service
+#
+# Why strip /game and /studio: the Game and Studio services serve their UI at
+# their own root ("/"), they do NOT know the public prefixes /game or /studio.
+# handle_path removes the matched prefix before proxying. /api/* must KEEP its
+# prefix because the Game service genuinely routes on /api/...
+#
+# Replace your-domain.example with your real domain before deploying.
+
+your-domain.example {
+
+	encode gzip
+
+	log {
+		output file /var/log/aurion/caddy_access.log
+	}
+
+	# Basic hardening headers.
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+
+	# --- Game API: keep the /api prefix (the service routes on /api/... + /api/ops/*) ---
+	handle /api/* {
+		reverse_proxy 127.0.0.1:18098
+	}
+
+	# --- Game web UI: strip /game so the service sees its own root ("/") ---
+	handle_path /game* {
+		reverse_proxy 127.0.0.1:18098
+	}
+
+	# --- Studio service: strip /studio so the service sees its own root ("/") ---
+	handle_path /studio* {
+		reverse_proxy 127.0.0.1:18080
+	}
+	handle /stripe/webhook {
+		reverse_proxy 127.0.0.1:18080
+	}
+
+	# --- Public proof / evidence surface (read-only JSON + Markdown) ---
+	handle /reports/* {
+		root * /opt/aurion/app
+		file_server {
+			precompressed gzip
+		}
+	}
+	redir /proofs /status/proofs.html
+
+	# --- Portal + status pages (static site) at / and /status/* ---
+	handle {
+		root * /opt/aurion/app/aurion_web
+		file_server
+	}
+}

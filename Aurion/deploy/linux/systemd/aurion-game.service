@@ -1,0 +1,18 @@
+[Unit]
+Description=Aurion Game API + Web UI
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/aurion
+Environment=PYTHONHASHSEED=0
+# Loads the hardened public posture (AURION_PUBLIC_MODE/DEV_MODE/OPS_API_KEY/ADMIN_TOKEN).
+# Create it from deploy/.env.production (chmod 600). Service fails to start if absent —
+# intentional: never run the public Game API without the secrets (would leak admin/ops/debug).
+EnvironmentFile=/opt/aurion/.env
+ExecStart=/usr/bin/python3 -m clients.game_api.service --workdir /var/lib/aurion/game_work --host 127.0.0.1 --port 18098 --web-root /opt/aurion/clients/game_api/web_ui
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

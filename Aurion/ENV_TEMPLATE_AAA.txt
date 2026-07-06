@@ -1,0 +1,22 @@
+# AAA E2E ENV template (PowerShell)
+# Copy into your terminal or into a local script.
+
+# Core
+$env:AURION_MODE="prod"
+$env:AURION_AUTONOMY="1"
+
+# Data dir (recommended; stores sessions/config outside repo)
+# $env:AURION_DATA_DIR="C:\AurionData"
+
+# Game
+# $env:AURION_GAME_INVITE_CODE="BETA-2026"
+
+# Studio
+# $env:AURION_ORDER_INVITE_CODE="BETA-2026"
+
+# Telegram
+# $env:TELEGRAM_BOT_TOKEN="..."
+# $env:TELEGRAM_WEBAPP_URL="https://your-host/"
+
+# Oracle
+# $env:OPENAI_API_KEY="sk-..."

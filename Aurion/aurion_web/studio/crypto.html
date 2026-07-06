@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Aurion Studio — Crypto Payment</title>
+  <link rel="stylesheet" href="/style.css" />
+  <style>
+    .address-box { font-family:monospace; background:#0d0d1a; border:1px solid #2a2a3a;
+                   border-radius:8px; padding:14px 16px; word-break:break-all;
+                   font-size:14px; color:#7ec8e3; line-height:1.5; }
+    .copy-btn { margin-left:10px; padding:3px 10px; font-size:12px; }
+    .qr-placeholder { width:160px; height:160px; background:#14142a; border-radius:8px;
+                      display:flex; align-items:center; justify-content:center;
+                      color:#555; font-size:12px; text-align:center; padding:10px;
+                      border:1px dashed #333; }
+    .amount-big { font-size:36px; font-weight:700; color:#ffd866; }
+    .amount-label { color:#888; font-size:13px; margin-bottom:4px; }
+    .status-pill { display:inline-block; padding:4px 14px; border-radius:20px;
+                   font-size:13px; font-weight:600; }
+    .status-AWAITING { background:#1a2a1a; color:#4adb8a; border:1px solid #2a5a2a; }
+    .status-PAID     { background:#1a3a1a; color:#4adb8a; border:1px solid #3a8a3a; }
+    .status-PENDING  { background:#2a2a1a; color:#ffd866; border:1px solid #5a5a1a; }
+    .status-ERROR    { background:#2a1a1a; color:#e36b7e; border:1px solid #5a2a2a; }
+    .memo-box { font-family:monospace; font-size:18px; letter-spacing:3px;
+                color:#ffd866; font-weight:700; }
+    #check-result { margin-top:10px; font-size:13px; font-family:monospace; }
+    .steps { counter-reset:step; list-style:none; padding:0; }
+    .steps li { counter-increment:step; display:flex; gap:14px; align-items:flex-start; margin-bottom:12px; }
+    .steps li::before { content:counter(step); background:#1e1e3a; border-radius:50%;
+                        width:26px; height:26px; display:flex; align-items:center;
+                        justify-content:center; font-size:13px; font-weight:700;
+                        color:#7ec8e3; flex-shrink:0; }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/">Aurion</a>
+    <nav class="nav">
+      <a href="/">Aurion</a>
+      <a class="active" href="/studio/">Studio</a>
+      <a href="/game/">Game</a>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <h1>Crypto Payment</h1>
+    <p class="muted">Pay for your Studio order with USDC, ETH, or any supported EVM token.</p>
+
+    <section class="card" id="intent-section" style="display:none">
+      <h2>Payment Details</h2>
+      <div style="display:flex; gap:24px; flex-wrap:wrap; align-items:flex-start;">
+        <div class="qr-placeholder" id="qr-box">QR code generated<br>from address +<br>memo</div>
+        <div style="flex:1; min-width:220px;">
+          <div class="amount-label">Amount due</div>
+          <div class="amount-big"><span id="amount-display">—</span> <span id="token-display" style="font-size:18px; color:#aaa;">USDC</span></div>
+          <div style="margin-top:4px;" class="muted" id="usd-display"></div>
+
+          <div style="margin-top:16px;">
+            <div class="amount-label">Status</div>
+            <span class="status-pill status-PENDING" id="status-pill">Loading…</span>
+          </div>
+
+          <div style="margin-top:16px;">
+            <div class="amount-label">Network</div>
+            <span id="network-display" style="color:#ddd;">—</span>
+          </div>
+
+          <div style="margin-top:16px;">
+            <div class="amount-label">Memo / Reference (include in transaction)</div>
+            <div class="memo-box" id="memo-display">—</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:20px;">
+        <div class="amount-label">Send to address</div>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <div class="address-box" id="address-display" style="flex:1;">—</div>
+          <button class="btn copy-btn" id="btn-copy-addr">Copy</button>
+        </div>
+      </div>
+
+      <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+        <button class="btn" id="btn-check">Check Payment Status</button>
+        <button class="btn secondary" id="btn-refresh">Refresh</button>
+        <span id="check-result" class="muted"></span>
+      </div>
+
+      <div style="margin-top:12px;" class="muted" id="tx-input-wrap" style="display:none">
+        <label>Paste TX hash to verify manually:</label>
+        <div style="display:flex; gap:8px; margin-top:6px;">
+          <input id="tx-hash-input" class="input" placeholder="0x..." style="flex:1;" />
+          <button class="btn" id="btn-verify-tx">Verify</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="no-intent-section">
+      <h2>No pending payment</h2>
+      <p class="muted">To create a crypto payment, place a Studio order and choose <b>Crypto</b> as the payment method.</p>
+      <div style="margin-top:12px;">
+        <a class="btn" href="/studio/ui/products.html">Browse Products</a>
+        <a class="btn secondary" href="/studio/">Studio Home</a>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>How crypto payment works</h2>
+      <ol class="steps">
+        <li><span>Place a Studio order and select <b>Crypto</b> payment. You'll receive a wallet address, token amount, and a unique memo/reference.</span></li>
+        <li><span>Open your wallet (MetaMask, Trust Wallet, etc.) and send the <b>exact amount</b> to the displayed address. Include the memo in the transaction data field if your wallet supports it.</span></li>
+        <li><span>Click <b>Check Payment Status</b> or paste your TX hash for instant verification.</span></li>
+        <li><span>Once confirmed on-chain, your order is automatically marked as paid and your Studio export is unlocked.</span></li>
+      </ol>
+      <p class="muted" style="margin-top:8px;">Supported networks: Polygon (USDC), Ethereum (ETH/USDC), and other EVM-compatible chains.</p>
+    </section>
+  </main>
+
+<script>
+(function () {
+  "use strict";
+
+  // Local portal runs Studio on 8080; production nginx proxies /studio/ → studio API.
+  const STUDIO_API = (location.protocol === "file:" || ["7070", "7777"].includes(location.port))
+    ? "http://127.0.0.1:8080" /* LOCAL_DEV_ONLY */ : "/studio";
+  const SESSION_KEY = "aurion_studio_token";
+  const ORDER_KEY   = "aurion_studio_last_order";
+
+  function getToken() {
+    try { return localStorage.getItem(SESSION_KEY) || ""; } catch (_) { return ""; }
+  }
+  function getOrderId() {
+    try {
+      const raw = localStorage.getItem(ORDER_KEY);
+      if (!raw) return null;
+      const obj = JSON.parse(raw);
+      return (obj && obj.order_id) ? obj.order_id : null;
+    } catch (_) { return null; }
+  }
+  function qs(id) { return document.getElementById(id); }
+
+  function setStatus(text, cls) {
+    const el = qs("status-pill");
+    el.textContent = text;
+    el.className = "status-pill status-" + (cls || "PENDING");
+  }
+  function setResult(text, color) {
+    const el = qs("check-result");
+    el.textContent = text;
+    el.style.color = color || "#aaa";
+  }
+
+  function showIntent(intent) {
+    qs("no-intent-section").style.display = "none";
+    qs("intent-section").style.display = "";
+
+    const amountTokenUnits = intent.amount_token_units || 0;
+    const decimals = intent.decimals || 6;
+    const amount = (amountTokenUnits / Math.pow(10, decimals)).toFixed(decimals <= 6 ? 2 : 6);
+    qs("amount-display").textContent = amount;
+    qs("token-display").textContent  = intent.token || "USDC";
+    qs("network-display").textContent = intent.network || "—";
+    qs("memo-display").textContent   = intent.memo || "—";
+    qs("address-display").textContent = intent.address || "—";
+    if (intent.amount_cents) {
+      qs("usd-display").textContent = "≈ $" + (intent.amount_cents / 100).toFixed(2) + " USD";
+    }
+
+    const st = intent.status || "AWAITING_PAYMENT";
+    const stMap = { "AWAITING_PAYMENT": ["Awaiting Payment", "AWAITING"], "PAID": ["Paid", "PAID"], "PENDING": ["Pending", "PENDING"] };
+    const [label, cls] = stMap[st] || [st, "PENDING"];
+    setStatus(label, cls);
+
+    // Generate simple text QR representation (real QR needs a library)
+    qs("qr-box").innerHTML = "<div style='font-size:10px; word-break:break-all; color:#7ec8e3; line-height:1.4;'>"
+      + (intent.address || "").slice(0, 20) + "…<br><br>"
+      + "<span style='color:#ffd866'>Memo: " + (intent.memo || "") + "</span><br><br>"
+      + "<span style='color:#aaa; font-size:9px;'>Scan with Web3 wallet</span></div>";
+  }
+
+  async function loadIntent(orderId) {
+    if (!orderId) { setResult("No order ID found.", "#e36b7e"); return; }
+    const token = getToken();
+    const headers = { "Content-Type": "application/json" };
+    if (token) headers["Authorization"] = "Bearer " + token;
+    try {
+      const resp = await fetch(STUDIO_API + "/studio/order/" + encodeURIComponent(orderId), { headers, cache: "no-store" });
+      if (!resp.ok) { setResult("Order not found (HTTP " + resp.status + ").", "#e36b7e"); return; }
+      const data = await resp.json();
+      const intent = data.crypto_intent || data.payment_intent || data;
+      if (intent && (intent.address || intent.memo)) { showIntent(intent); }
+      else { setResult("Order found but no crypto payment intent.", "#ffd866"); }
+    } catch (e) {
+      setResult("Studio API unreachable — is it running on port 8099?", "#e36b7e");
+    }
+  }
+
+  async function checkPayment(orderId, txHash) {
+    if (!orderId) { setResult("No order ID.", "#e36b7e"); return; }
+    setResult("Checking…", "#aaa");
+    const token = getToken();
+    const headers = { "Content-Type": "application/json" };
+    if (token) headers["Authorization"] = "Bearer " + token;
+    const body = { order_id: orderId };
+    if (txHash) body.tx_hash = txHash;
+    try {
+      const resp = await fetch(STUDIO_API + "/crypto/payment_notify", {
+        method: "POST", headers, cache: "no-store", body: JSON.stringify(body)
+      });
+      const data = await resp.json();
+      if (data.ok || data.status === "PAID" || data.status === "ALREADY_PAID") {
+        setStatus("Paid", "PAID");
+        setResult("Payment confirmed! Your export is unlocked.", "#4adb8a");
+      } else {
+        setResult("Not confirmed yet: " + (data.status || data.reason || "pending"), "#ffd866");
+      }
+    } catch (e) {
+      setResult("Check failed — make sure Studio API is running.", "#e36b7e");
+    }
+  }
+
+  // ---- Wire up ----
+  const orderId = getOrderId() || new URLSearchParams(window.location.search).get("order_id");
+
+  qs("btn-copy-addr").addEventListener("click", function () {
+    const addr = qs("address-display").textContent;
+    if (addr && addr !== "—") {
+      navigator.clipboard.writeText(addr).then(() => setResult("Address copied!", "#4adb8a")).catch(() => {});
+    }
+  });
+
+  qs("btn-check").addEventListener("click", function () {
+    const tx = qs("tx-hash-input") && qs("tx-hash-input").value.trim();
+    checkPayment(orderId, tx || null);
+  });
+
+  qs("btn-refresh").addEventListener("click", function () {
+    loadIntent(orderId);
+  });
+
+  qs("btn-verify-tx") && qs("btn-verify-tx").addEventListener("click", function () {
+    const tx = (qs("tx-hash-input").value || "").trim();
+    checkPayment(orderId, tx || null);
+  });
+
+  // Show the TX input row always
+  if (qs("tx-input-wrap")) qs("tx-input-wrap").style.display = "";
+
+  // Load on start
+  if (orderId) { loadIntent(orderId); }
+  else { /* keep no-intent-section visible */ }
+})();
+</script>
+</body>
+</html>

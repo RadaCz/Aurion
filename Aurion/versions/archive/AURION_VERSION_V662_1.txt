@@ -1,0 +1,35 @@
+AURION V662.1 — FIRST HOUR depth (Stage 2: chain advances through systems, NO golden change)
+
+Report findings addressed: "60min loop passes BUT raids can repeat too much; quest chain doesn't
+advance deep enough; advanced systems aren't fully player-facing." Backend is strong + the first loop
+holds; this gives the first hour content DEPTH.
+
+The player_flow now FOLLOWS THE ACTIVE QUEST'S specific objective (not a generic build->train->raid
+heuristic that stalled the chain at quest 3):
+
+  - BUILD quests: build exactly what the chain asks for, in order (farm -> warehouse -> barracks).
+    Before, the heuristic built one producer then trained, so quests 3-4 (warehouse/barracks) never
+    completed and the active pointer stalled.
+  - TERRITORY: new pure module game/mvp/claim_suggestion_v1.py computes the nearest FREE frontier tile
+    (Manhattan-1 to the village/owned, unowned, not occupied by a village; CLAIM_TILE is free).
+    status_cli surfaces `claim_suggestion`; player_flow drives a one-click CLAIM_TILE for the
+    claim-tile quests -> a non-raid objective = target variety + a real sense of growth.
+  - The autoplayer (ideal client) learned NOT to fire an unaffordable build (waits for resources via
+    economy_costs.build_cost) so the richer chain runs REJECTION-FREE.
+
+PROVEN (autoplayer, 90 steps):
+  quests_advanced 1 -> 7 ; tiles_claimed 0 -> 5 ; rewards_claimed 7 -> 11 ;
+  command_rejections 10 -> 0 ; raid_count 1 (no farm) ; idle_steps 0.
+
+The first hour is now economy -> territory -> combat DEEP: build farm/warehouse/barracks + claim ~5
+frontier tiles BEFORE the first raid (~tick 51, ~<2 min at a 2s ticker). That is intentional growth
+pacing, so the balance probe was re-paced (first-train 16->34, scout/raid relaxed) and now ALSO gates
+DEPTH: min_quests_advanced 5, min_tiles_claimed 3, min_rewards_claimed 5, max_raid_count 10. The
+autoplayer CI test asserts the same depth, so a regression back to a shallow first-loop fails the gate.
+
+Read-path only (player_flow / status_cli / quests_v1 / claim_suggestion) -> golden byte-identical.
+No service.py change (freeze/size unaffected).
+
+NEXT (Stage 3): one-click flow actions for MARKET (create/accept offer) and DUNGEON (expedition/raid)
+so the chain advances past the tile/combat block into the trade + dungeon systems (quests 12-18).
+Optionally make target_deck cooldown-aware (belt-and-suspenders anti-farm).

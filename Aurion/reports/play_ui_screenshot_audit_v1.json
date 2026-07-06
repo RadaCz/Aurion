@@ -1,0 +1,46 @@
+{
+  "checks": [
+    {
+      "detail": "RAID_RESULT Victory only",
+      "name": "victory_truth_from_feed",
+      "ok": true
+    },
+    {
+      "detail": "no phaseTransition shortcut",
+      "name": "no_victory_on_defeat",
+      "ok": true
+    },
+    {
+      "detail": "dock/chip hidden",
+      "name": "victory_hides_competing_cta",
+      "ok": true
+    },
+    {
+      "detail": "compact dock toggle",
+      "name": "view_toggle_compact",
+      "ok": true
+    },
+    {
+      "detail": "skeleton grid on load",
+      "name": "map_skeleton",
+      "ok": true
+    },
+    {
+      "detail": "one buildQueueDock rule",
+      "name": "single_build_queue_css",
+      "ok": true
+    },
+    {
+      "detail": "chip defers to overlay",
+      "name": "overlay_blocks_chip",
+      "ok": true
+    },
+    {
+      "detail": "bottom nav hidden on victory",
+      "name": "victory_hides_dock",
+      "ok": true
+    }
+  ],
+  "failed_checks": [],
+  "verdict": "PLAY_UI_AUDIT_PASS"
+}

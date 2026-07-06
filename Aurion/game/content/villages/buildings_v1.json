@@ -1,0 +1,134 @@
+{
+  "schema": "buildings_v1",
+  "schema_version": 1,
+  "buildings": {
+    "hq": {
+      "max_level": 20,
+      "build_time_ticks": 20,
+      "costs_note": "Costs are enforced by economy_costs.build_cost; this catalog gates keys + prereqs.",
+      "costs": {"wood": 1, "clay": 1, "iron": 1, "food": 1},
+      "prereq": {},
+      "effects": {}
+    },
+    "farm": {
+      "max_level": 20,
+      "build_time_ticks": 10,
+      "costs_note": "Costs are enforced by economy_costs.build_cost; this catalog gates keys + prereqs.",
+      "costs": {"wood": 1, "clay": 1, "iron": 1, "food": 1},
+      "prereq": {},
+      "effects": {"food_cap_bonus": 0}
+    },
+    "barracks": {
+      "max_level": 20,
+      "build_time_ticks": 20,
+      "costs_note": "Costs are enforced by economy_costs.build_cost; this catalog gates keys + prereqs.",
+      "costs": {"wood": 1, "clay": 1, "iron": 1, "food": 1},
+      "prereq": {"hq": 1},
+      "effects": {}
+    },
+    "warehouse": {
+      "max_level": 20,
+      "build_time_ticks": 12,
+      "costs_note": "Costs are enforced by economy_costs.build_cost; this catalog gates keys + prereqs.",
+      "costs": {"wood": 1, "clay": 1, "iron": 1, "food": 1},
+      "prereq": {},
+      "effects": {"resource_cap_bonus": 0}
+    },
+    "wall": {
+      "max_level": 20,
+      "build_time_ticks": 14,
+      "costs_note": "Costs are enforced by economy_costs.build_cost; this catalog gates keys + prereqs.",
+      "costs": {"wood": 1, "clay": 1, "iron": 1, "food": 1},
+      "prereq": {"hq": 1},
+      "effects": {"defense_bonus": 0}
+    },
+    "scout_hut": {
+      "max_level": 10,
+      "build_time_ticks": 12,
+      "costs_note": "Costs are enforced by economy_costs.build_cost; this catalog gates keys + prereqs.",
+      "costs": {"wood": 1, "clay": 1, "iron": 1, "food": 1},
+      "prereq": {"hq": 1},
+      "effects": {}
+    },
+    "lumberyard": {
+      "max_level": 20,
+      "build_time_ticks": 8,
+      "costs_note": "Costs are enforced by economy_costs.build_cost; this catalog gates keys + prereqs.",
+      "costs": {"wood": 1, "clay": 1, "iron": 1, "food": 1},
+      "prereq": {},
+      "effects": {"prod_mult": {"wood": 0}}
+    },
+    "clay_pit": {
+      "max_level": 20,
+      "build_time_ticks": 8,
+      "costs_note": "Costs are enforced by economy_costs.build_cost; this catalog gates keys + prereqs.",
+      "costs": {"wood": 1, "clay": 1, "iron": 1, "food": 1},
+      "prereq": {},
+      "effects": {"prod_mult": {"clay": 0}}
+    },
+    "iron_mine": {
+      "max_level": 20,
+      "build_time_ticks": 8,
+      "costs_note": "Costs are enforced by economy_costs.build_cost; this catalog gates keys + prereqs.",
+      "costs": {"wood": 1, "clay": 1, "iron": 1, "food": 1},
+      "prereq": {},
+      "effects": {"prod_mult": {"iron": 0}}
+    },
+    "crop_field": {
+      "max_level": 20,
+      "build_time_ticks": 8,
+      "costs_note": "Costs are enforced by economy_costs.build_cost; this catalog gates keys + prereqs.",
+      "costs": {"wood": 1, "clay": 1, "iron": 1, "food": 1},
+      "prereq": {},
+      "effects": {"prod_mult": {"food": 0}}
+    },
+    "workshop": {
+      "max_level": 20,
+      "build_time_ticks": 18,
+      "costs_note": "Costs are enforced by economy_costs.build_cost; this catalog gates keys + prereqs.",
+      "costs": {"wood": 1, "clay": 1, "iron": 1, "food": 1},
+      "prereq": {"hq": 2},
+      "effects": {}
+    },
+    "mafia_hq": {
+      "max_level": 5,
+      "build_time_ticks": 25,
+      "costs_note": "Costs are enforced by economy_costs.build_cost; this catalog gates keys + prereqs.",
+      "costs": {"wood": 1, "clay": 1, "iron": 1, "food": 1},
+      "prereq": {"hq": 5},
+      "effects": {}
+    },
+    "research_lab": {
+      "max_level": 20,
+      "build_time_ticks": 20,
+      "costs_note": "Costs are enforced by economy_costs.build_cost; this catalog gates keys + prereqs.",
+      "costs": {"wood": 1, "clay": 1, "iron": 1, "food": 1},
+      "prereq": {"hq": 3},
+      "effects": {}
+    },
+    "library": {
+      "max_level": 20,
+      "build_time_ticks": 16,
+      "costs_note": "Costs are enforced by economy_costs.build_cost; this catalog gates keys + prereqs.",
+      "costs": {"wood": 1, "clay": 1, "iron": 1, "food": 1},
+      "prereq": {"research_lab": 1},
+      "effects": {}
+    },
+    "forge": {
+      "max_level": 20,
+      "build_time_ticks": 18,
+      "costs_note": "Costs are enforced by economy_costs.build_cost; this catalog gates keys + prereqs.",
+      "costs": {"wood": 1, "clay": 1, "iron": 1, "food": 1},
+      "prereq": {"barracks": 1},
+      "effects": {}
+    },
+    "armory": {
+      "max_level": 20,
+      "build_time_ticks": 18,
+      "costs_note": "Costs are enforced by economy_costs.build_cost; this catalog gates keys + prereqs.",
+      "costs": {"wood": 1, "clay": 1, "iron": 1, "food": 1},
+      "prereq": {"barracks": 1},
+      "effects": {}
+    }
+  }
+}

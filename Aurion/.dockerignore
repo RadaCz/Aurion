@@ -1,0 +1,58 @@
+# Aurion .dockerignore
+# Keep the image small and free of dev/test artifacts.
+
+# Python cache
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+*.egg-info/
+.eggs/
+
+# Test and CI artifacts
+.pytest_cache/
+htmlcov/
+.coverage
+*.coverage
+reports/
+_bot_lane_wr/
+
+# Dev data directories (mounted as volumes at runtime)
+data/
+gold/
+work/
+_aurion_work_root*/
+*.workroot/
+
+# Git
+.git/
+.gitignore
+.gitattributes
+
+# Secrets (never bake into image)
+.env
+.env.*
+!.env.production   # keep the template (no real secrets)
+*.key
+*.pem
+*.secret
+
+# IDE and OS
+.vscode/
+.idea/
+*.DS_Store
+Thumbs.db
+
+# Large non-essential assets
+versions/
+RELEASE/
+queue/
+logs/
+
+# Windows batch scripts (not needed in Linux containers)
+*.cmd
+*.bat
+*.ps1
+
+# Documentation
+docs/
+roadmaps/

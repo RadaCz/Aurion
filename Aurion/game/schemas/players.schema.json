@@ -1,0 +1,4 @@
+{
+  "schema": "players_v0",
+  "structure": "{player_id: {name:str, created_tick:int}}"
+}

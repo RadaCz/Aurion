@@ -1,0 +1,12 @@
+AURION BUILD NOTE — V185
+
+Focus: Game belief layer (balance)
+
+Changes
+- Proof strip now includes a "Next step" recommendation (1 primary + 1 safe fallback)
+  based on the most recent report metadata (UI-only).
+- Proof strip refresh clears next-step buttons deterministically.
+- Belief tests updated to lock the Next step anchors and action strings.
+
+Notes
+- UI-only change; deterministic truth scope unchanged.

@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Aurion Studio — Operator Approval Queue</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root{
+      --bg:#0a0e1a;--bg-dark:#050810;
+      --card:rgba(20,28,42,.95);
+      --border:rgba(255,255,255,.12);
+      --text:#f0f4f8;--muted:#8b9dc3;
+      --accent:#4ade80;--accent2:#60a5fa;
+      --danger:#f87171;--warning:#fbbf24;
+      --shadow:0 8px 32px rgba(0,0,0,.5);
+    }
+    *{box-sizing:border-box;}
+    body{
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      margin:0;padding:18px;max-width:1200px;color:var(--text);
+      background:
+        radial-gradient(ellipse 1200px 700px at 20% -5%,rgba(96,165,250,.16),transparent 50%),
+        linear-gradient(180deg,var(--bg) 0%,var(--bg-dark) 100%);
+      background-attachment:fixed;min-height:100vh;
+    }
+    h1{margin:0 0 4px;font-size:22px;}
+    .kicker{font-size:12px;color:var(--muted);margin-bottom:14px;}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:14px;box-shadow:var(--shadow);}
+    label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px;}
+    input{font:inherit;padding:9px 11px;border-radius:10px;border:1px solid var(--border);background:rgba(10,14,26,.55);color:var(--text);max-width:100%;}
+    button{font:inherit;cursor:pointer;padding:9px 14px;border-radius:10px;border:1px solid var(--border);background:rgba(0,0,0,.25);color:var(--text);}
+    .btn-primary{border-color:rgba(74,222,128,.6);background:rgba(74,222,128,.18);font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:12px;}
+    .btn-primary:disabled{opacity:.4;cursor:not-allowed;}
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:end;}
+    .summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:12px;}
+    .stat{background:rgba(0,0,0,.2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;text-align:center;}
+    .stat b{display:block;font-size:22px;}
+    .stat span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;}
+    .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;}
+    .filters button[aria-pressed="true"]{border-color:rgba(96,165,250,.7);background:rgba(96,165,250,.18);}
+    .qhead,.qrow{display:grid;grid-template-columns:1.1fr 1.3fr 1fr 1fr .7fr 1.2fr 1fr;gap:8px;align-items:center;padding:8px 10px;}
+    .qhead{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid var(--border);}
+    .qrow{border-bottom:1px solid rgba(255,255,255,.05);font-size:13px;cursor:pointer;border-radius:8px;}
+    .qrow:hover{background:rgba(96,165,250,.08);}
+    .pill{display:inline-block;padding:2px 8px;border-radius:999px;border:1px solid var(--border);font-size:11px;background:rgba(0,0,0,.18);}
+    .pill.ok{border-color:rgba(74,222,128,.6);color:var(--accent);}
+    .pill.warn{border-color:rgba(251,191,36,.6);color:var(--warning);}
+    .pill.bad{border-color:rgba(248,113,113,.6);color:var(--danger);}
+    .muted{color:var(--muted);}
+    .hint{font-size:12px;color:var(--muted);margin-top:6px;min-height:16px;}
+    /* Detail drawer: centered modal on desktop, bottom sheet on mobile. */
+    #drawer_backdrop{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;z-index:40;}
+    #drawer{position:fixed;z-index:50;display:none;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);
+      left:50%;top:50%;transform:translate(-50%,-50%);width:min(640px,94vw);max-height:86vh;overflow:auto;border-radius:14px;padding:16px;}
+    #drawer h2{margin:0 0 8px;font-size:16px;}
+    .kv{display:grid;grid-template-columns:150px 1fr;gap:4px 10px;font-size:13px;margin:10px 0;}
+    .kv dt{color:var(--muted);}
+    .kv dd{margin:0;word-break:break-all;}
+    .drawer-actions{display:flex;gap:10px;align-items:center;margin-top:12px;padding-bottom:4px;}
+    #review_sections details{border:1px solid var(--border);border-radius:10px;margin:8px 0;background:rgba(0,0,0,.15);}
+    #review_sections summary{cursor:pointer;padding:9px 12px;font-size:13px;font-weight:600;color:var(--accent2);}
+    #review_sections .sec-body{padding:0 12px 10px;font-size:13px;}
+    #review_sections pre{white-space:pre-wrap;word-break:break-word;font-family:inherit;margin:0;color:var(--text);}
+    #review_sections ul{margin:4px 0;padding-left:18px;}
+    @media (max-width:700px){
+      body{padding:12px;}
+      .qhead{display:none;}
+      .qrow{grid-template-columns:1fr 1fr;gap:4px 8px;padding:10px;}
+      .qrow .cell-owner::before{content:"Owner: ";color:var(--muted);}
+      .qrow .cell-order::before{content:"Order: ";color:var(--muted);}
+      .qrow .cell-phase::before{content:"Phase: ";color:var(--muted);}
+      .qrow .cell-pay::before{content:"Payment: ";color:var(--muted);}
+      .qrow .cell-next::before{content:"Next: ";color:var(--muted);}
+      #drawer{left:0;top:auto;bottom:0;transform:none;width:100vw;max-height:78vh;border-radius:14px 14px 0 0;}
+      .drawer-actions{position:sticky;bottom:0;background:var(--card);padding-top:8px;}
+    }
+  </style>
+</head>
+<body>
+  <h1>Operator Approval Queue</h1>
+  <div class="kicker">Client Intake Agent orders across all customers · admin only · UI: <a href="./admin.html">Admin</a> · <a href="./customer.html">Customer</a></div>
+
+  <form class="card" id="login_box" autocomplete="on" onsubmit="return false;">
+    <div class="row">
+      <div><label>Operator user</label><input id="login_user" placeholder="admin user id" /></div>
+      <div><label>Password</label><input id="login_pass" type="password" placeholder="password" /></div>
+      <div><button id="login_btn" type="button">Login</button>
+           <button id="logout_btn" type="button" style="display:none;">Logout</button></div>
+    </div>
+    <div class="hint" id="auth_state"></div>
+  </form>
+
+  <div class="card" id="queue_card" style="display:none;">
+    <div class="summary">
+      <div class="stat"><b id="stat_pending">0</b><span>Pending</span></div>
+      <div class="stat"><b id="stat_escalated">0</b><span>Escalated</span></div>
+      <div class="stat"><b id="stat_approved">0</b><span>Approved</span></div>
+      <div class="stat"><b id="stat_blocked">0</b><span>Blocked</span></div>
+    </div>
+    <div id="partial_banner" style="display:none;border:1px solid rgba(251,191,36,.6);color:var(--warning);border-radius:10px;padding:8px 12px;margin-bottom:10px;font-size:13px;"></div>
+    <div class="filters" role="group" aria-label="Queue filters">
+      <button data-filter="pending" aria-pressed="true">Pending</button>
+      <button data-filter="escalated" aria-pressed="false">Escalated</button>
+      <button data-filter="approved" aria-pressed="false">Approved</button>
+      <button data-filter="all" aria-pressed="false">All</button>
+      <button id="refresh_btn" style="margin-left:auto;">Refresh</button>
+    </div>
+    <div class="qhead">
+      <div>Owner</div><div>Order</div><div>Verdict</div><div>Risk / Phase</div><div>Paid</div><div>Next action</div><div>Approval</div>
+    </div>
+    <div id="queue_rows"></div>
+    <div class="hint" id="queue_hint"></div>
+  </div>
+
+  <div id="drawer_backdrop"></div>
+  <div id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer_title">
+    <h2 id="drawer_title">Order detail</h2>
+    <dl class="kv" id="drawer_kv"></dl>
+    <div id="review_sections"></div>
+    <div class="drawer-actions" style="flex-wrap:wrap;">
+      <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text);margin:0;width:100%;">
+        <input type="checkbox" id="review_ack" style="min-width:16px;width:16px;height:16px;" disabled />
+        <span>I reviewed this run and its generated deliverables.</span>
+      </label>
+      <button id="approve_btn" class="btn-primary" type="button" disabled>Approve this run</button>
+      <button id="retry_action_btn" type="button" style="display:none;">Retry delivery</button>
+      <button id="close_btn" type="button">Close</button>
+    </div>
+    <div class="hint" id="drawer_hint"></div>
+  </div>
+
+  <script>
+    // Operator workspace. All server data is rendered via textContent only.
+    const STUDIO_BASE = (String(location.port || '') === '8080') ? '' : '/studio';
+    function studioURL(p){ p = String(p == null ? '' : p); if (p.charAt(0) === '/') return location.origin + STUDIO_BASE + p; return p; }
+    const $ = (id) => document.getElementById(id);
+    const state = { token: sessionStorage.getItem('aurion_operator_token') || null,
+                    authEnabled: false, items: [], filter: 'pending', selected: null };
+
+    const VERDICT_LABELS = {
+      AGENT_RUN_PASS: ['Ready for approval', 'ok'],
+      AGENT_RUN_ESCALATED: ['Escalated', 'warn'],
+      AGENT_RUN_BLOCKED_INPUT: ['Waiting for customer input', 'warn'],
+      AGENT_RUN_FAILED: ['Failed', 'bad'],
+      '': ['No run yet', '']
+    };
+    const NEXT_LABELS = {
+      approve: 'Approve',
+      review_escalation: 'Review escalation, then approve',
+      waiting_for_customer: 'Waiting for customer',
+      investigate: 'Investigate',
+      awaiting_payment: 'Awaiting payment',
+      finalize: 'Finalize delivery',
+      delivered: 'Delivered',
+      none: '—'
+    };
+    const BLOCKED_LABELS = {
+      '': '—',
+      run_required: 'No run yet',
+      approval_required: 'Waiting for human approval',
+      payment_required: 'Payment required',
+      verdict_not_deliverable: 'Run not deliverable',
+      authority_attention_required: 'Needs operator attention',
+      not_finalized: 'Not finalized'
+    };
+
+    function authHeaders(extra){
+      const h = Object.assign({'Content-Type': 'application/json'}, extra || {});
+      if (state.token) h['Authorization'] = 'Bearer ' + state.token;
+      return h;
+    }
+    async function api(path, opts){
+      const o = Object.assign({}, opts || {});
+      o.headers = authHeaders(o.headers);
+      const r = await fetch(studioURL(path), o);
+      if (r.status === 401 && state.token) {
+        // Stale/invalid token must not linger in sessionStorage.
+        state.token = null;
+        sessionStorage.removeItem('aurion_operator_token');
+      }
+      let body = null;
+      try { body = await r.json(); } catch (_e) { body = null; }
+      return { status: r.status, body };
+    }
+
+    async function probeAuth(){
+      const r = await fetch(studioURL('/auth/whoami'));
+      const j = await r.json().catch(() => ({}));
+      state.authEnabled = !!(j && j.auth_enabled);
+      if (!state.authEnabled) {
+        $('login_box').style.display = 'none';
+        $('auth_state').textContent = 'Auth is OFF — acting as local operator on the base workspace.';
+        $('queue_card').style.display = 'block';
+        await refreshQueue();
+        return;
+      }
+      if (state.token) { await afterLogin(); }
+      else { $('auth_state').textContent = 'Login with an admin account to open the queue.'; }
+    }
+
+    async function afterLogin(){
+      const r = await api('/agent/operator/approval-queue?limit=1');
+      if (r.status === 200) {
+        $('auth_state').textContent = 'Logged in as operator.';
+        $('logout_btn').style.display = 'inline-block';
+        $('queue_card').style.display = 'block';
+        await refreshQueue();
+      } else if (r.status === 403) {
+        $('auth_state').textContent = 'This account has no operator (admin) access.';
+        $('queue_card').style.display = 'none';
+      } else {
+        $('auth_state').textContent = 'Login required.';
+        $('queue_card').style.display = 'none';
+      }
+    }
+
+    async function login(){
+      const password = $('login_pass').value;
+      $('login_pass').value = '';  // never keep the password in the DOM after the attempt
+      const r = await api('/auth/login', { method: 'POST',
+        body: JSON.stringify({ user_id: $('login_user').value, password: password }) });
+      if (r.status === 200 && r.body && r.body.token) {
+        state.token = r.body.token;
+        sessionStorage.setItem('aurion_operator_token', state.token);
+        await afterLogin();
+      } else {
+        $('auth_state').textContent = 'Login failed.';
+      }
+    }
+    function logout(){
+      state.token = null;
+      sessionStorage.removeItem('aurion_operator_token');
+      $('logout_btn').style.display = 'none';
+      $('queue_card').style.display = 'none';
+      $('auth_state').textContent = 'Logged out.';
+    }
+
+    function rowMatchesFilter(it){
+      const awaiting = it.workflow_phase === 'AWAITING_HUMAN_APPROVAL' && !it.approved;
+      if (state.filter === 'pending') return awaiting;
+      if (state.filter === 'escalated') return awaiting && it.verdict === 'AGENT_RUN_ESCALATED';
+      if (state.filter === 'approved') return !!it.approved;
+      return true;
+    }
+
+    function pill(text, cls){
+      const s = document.createElement('span');
+      s.className = 'pill' + (cls ? ' ' + cls : '');
+      s.textContent = text;
+      return s;
+    }
+
+    function renderQueue(){
+      const box = $('queue_rows');
+      box.textContent = '';
+      const visible = state.items.filter(rowMatchesFilter);
+      visible.forEach((it) => {
+        const row = document.createElement('div');
+        row.className = 'qrow';
+        row.setAttribute('role', 'button');
+        row.tabIndex = 0;
+
+        const owner = document.createElement('div'); owner.className = 'cell-owner'; owner.textContent = it.owner_id;
+        const order = document.createElement('div'); order.className = 'cell-order'; order.textContent = it.order_id;
+        const verdict = document.createElement('div');
+        const vl = VERDICT_LABELS[it.verdict] || ['Escalated for review', 'warn'];
+        verdict.appendChild(pill(vl[0], vl[1]));
+        const phase = document.createElement('div'); phase.className = 'cell-phase';
+        phase.textContent = (it.risk_level || '—') + ' · ' + it.workflow_phase;
+        const pay = document.createElement('div'); pay.className = 'cell-pay';
+        pay.appendChild(pill(it.paid ? 'paid' : 'unpaid', it.paid ? 'ok' : ''));
+        const next = document.createElement('div'); next.className = 'cell-next';
+        next.textContent = NEXT_LABELS[it.next_action] || '—';
+        const appr = document.createElement('div');
+        appr.appendChild(pill(it.approved ? 'approved' : 'pending', it.approved ? 'ok' : 'warn'));
+
+        row.appendChild(owner); row.appendChild(order); row.appendChild(verdict);
+        row.appendChild(phase); row.appendChild(pay); row.appendChild(next); row.appendChild(appr);
+        row.addEventListener('click', () => openDetail(it));
+        row.addEventListener('keydown', (e) => { if (e.key === 'Enter') openDetail(it); });
+        box.appendChild(row);
+      });
+      $('queue_hint').textContent = visible.length ? '' : 'Nothing in this view.';
+    }
+
+    async function refreshQueue(){
+      const r = await api('/agent/operator/approval-queue?limit=200');
+      if (r.status !== 200 || !r.body) { $('queue_hint').textContent = 'Queue unavailable.'; return; }
+      state.items = r.body.items || [];
+      const banner = $('partial_banner');
+      if (r.body.partial) {
+        const n = Number(r.body.tenant_attention_count || 0);
+        banner.textContent = `Queue is incomplete — ${n} customer workspace${n === 1 ? '' : 's'} could not be read and need operator attention.`;
+        banner.style.display = 'block';
+      } else {
+        banner.style.display = 'none';
+        banner.textContent = '';
+      }
+      const c = r.body.counts || {};
+      $('stat_pending').textContent = String(c.pending || 0);
+      $('stat_escalated').textContent = String(c.escalated || 0);
+      $('stat_approved').textContent = String(c.approved || 0);
+      $('stat_blocked').textContent = String(c.blocked || 0);
+      renderQueue();
+    }
+
+    function kvRow(dl, key, value){
+      const dt = document.createElement('dt'); dt.textContent = key;
+      const dd = document.createElement('dd'); dd.textContent = value;
+      dl.appendChild(dt); dl.appendChild(dd);
+    }
+
+    const AI_MODE_LABELS = {
+      deterministic_local: 'Deterministic local (no external AI)',
+      optional_ai_adapter: 'Optional AI adapter (human-reviewed)',
+      unknown: 'Unknown — needs operator attention'
+    };
+
+    function reviewSection(title, open){
+      const det = document.createElement('details');
+      if (open) det.open = true;
+      const sum = document.createElement('summary');
+      sum.textContent = title;
+      const body = document.createElement('div');
+      body.className = 'sec-body';
+      det.appendChild(sum);
+      det.appendChild(body);
+      $('review_sections').appendChild(det);
+      return body;
+    }
+    function sectionText(title, text, open){
+      const body = reviewSection(title, open);
+      const pre = document.createElement('pre');
+      pre.textContent = (text == null || text === '') ? '(not available)' : text;
+      body.appendChild(pre);
+    }
+    function sectionList(title, items, emptyLabel){
+      const body = reviewSection(title, false);
+      if (!items || !items.length) {
+        const p = document.createElement('pre');
+        p.textContent = emptyLabel;
+        body.appendChild(p);
+        return;
+      }
+      const ul = document.createElement('ul');
+      items.forEach((t) => {
+        const li = document.createElement('li');
+        li.textContent = String(t);
+        ul.appendChild(li);
+      });
+      body.appendChild(ul);
+    }
+
+    function setApproveGate(){
+      const p = state.packet;
+      const ready = !!(p && p.approvable);
+      $('review_ack').disabled = !ready;
+      $('approve_btn').disabled = !(ready && $('review_ack').checked);
+    }
+
+    async function openDetail(it){
+      state.selected = it;
+      state.packet = null;
+      const drawer = $('drawer'); const dl = $('drawer_kv');
+      dl.textContent = ''; $('drawer_hint').textContent = '';
+      $('review_sections').textContent = '';
+      $('review_ack').checked = false;
+      setApproveGate();
+
+      // The review packet is the ONLY basis for approval: the POST sends the
+      // exact binding loaded here, and the server re-checks it under lock.
+      const r = await api(`/agent/operator/orders/${encodeURIComponent(it.owner_id)}/${encodeURIComponent(it.order_id)}/review`);
+      if (r.status !== 200 || !r.body) { $('queue_hint').textContent = 'Review packet unavailable.'; return; }
+      const p = r.body;
+      state.packet = p;
+
+      $('drawer_title').textContent = `${p.owner_id} / ${p.order_id}`;
+      const vl = VERDICT_LABELS[p.verdict] || ['Escalated for review'];
+      kvRow(dl, 'Agent', p.agent_id);
+      kvRow(dl, 'Verdict', vl[0]);
+      kvRow(dl, 'Risk level', (p.risk && p.risk.level) || '—');
+      kvRow(dl, 'AI mode', AI_MODE_LABELS[p.ai_mode] || AI_MODE_LABELS.unknown);
+      kvRow(dl, 'Payment', it.paid ? 'paid' : 'unpaid');
+      kvRow(dl, 'Run', p.run_id || '—');
+      kvRow(dl, 'Contract SHA-256', p.contract_sha256 || '—');
+      kvRow(dl, 'Outputs SHA-256', p.outputs_manifest_sha256 || '—');
+      if (p.attention_codes && p.attention_codes.length) {
+        kvRow(dl, 'Attention', 'This order needs operator attention and cannot be approved as-is.');
+      }
+
+      const docs = p.documents || {};
+      sectionText('1 · Scope', docs.scope, true);
+      sectionText('2 · Proposed client reply', docs.client_reply_draft, false);
+      sectionText('3 · Project checklist', docs.project_checklist, false);
+      const mi = p.missing_information || {};
+      sectionList('4 · Missing information / questions',
+        [].concat(mi.missing_fields || [], mi.questions || [], (mi.ambiguous_fields || []).map((f) => 'Ambiguous: ' + f)),
+        'Nothing outstanding.');
+      const esc = p.escalation || {};
+      sectionList('5 · Escalations', esc.escalations, 'No escalations recorded.');
+      sectionList('6 · Limitations (from the agent contract)', p.limitations, '(not available)');
+      const risk = p.risk || {};
+      sectionList('7 · Risk signals', risk.reasons, 'No risk signals matched.');
+
+      await renderActionDetail(it);
+      setApproveGate();
+      $('drawer_backdrop').style.display = 'block';
+      drawer.style.display = 'block';
+    }
+
+    const ACTION_STATE_LABELS = {
+      QUEUED: 'Queued', DELIVERING: 'Delivering', DELIVERED: 'Delivered',
+      FAILED_RETRYABLE: 'Failed (retryable)', FAILED_FINAL: 'Failed (final)', MALFORMED: 'Needs attention'
+    };
+    const ACTION_CODE_LABELS = {
+      delivered: 'Delivered', delivered_duplicate: 'Delivered (duplicate)',
+      configuration_required: 'Connector not configured',
+      connector_unreachable: 'Connector unreachable', connector_error: 'Connector error',
+      connector_rejected: 'Connector rejected', connector_malformed_response: 'Connector bad response',
+      connector_result_mismatch: 'Connector answered for a different action',
+      attempts_exhausted: 'Retries exhausted', '': '—'
+    };
+
+    async function renderActionDetail(it){
+      const r = await api(`/agent/operator/orders/${encodeURIComponent(it.owner_id)}/${encodeURIComponent(it.order_id)}/action`);
+      const dl = $('drawer_kv');
+      const btn = $('retry_action_btn');
+      btn.style.display = 'none';
+      if (r.status !== 200 || !r.body || !r.body.present) { return; }
+      const a = r.body;
+      kvRow(dl, 'Automation action', a.action_id || '—');
+      kvRow(dl, 'Action state', ACTION_STATE_LABELS[a.state] || a.state);
+      kvRow(dl, 'Attempts', String(a.attempts));
+      kvRow(dl, 'Last result', ACTION_CODE_LABELS[a.last_result_code] || 'Attention needed');
+      if (a.business_outcome) { kvRow(dl, 'Business outcome', a.business_outcome); }
+      const cr = a.connector_result || {};
+      if (cr.record_id) { kvRow(dl, 'Inquiry record', 'Stored (' + cr.record_id + (cr.duplicate ? ', duplicate replay' : '') + ')'); }
+      if (cr.draft_id) {
+        kvRow(dl, 'Email draft', cr.draft_mode === 'artifact_pending_gmail_oauth'
+          ? 'Created — waiting for Gmail connection'
+          : 'Created (' + cr.draft_id + ')');
+      }
+      if (a.retryable) { btn.style.display = 'inline-block'; }
+    }
+
+    async function retryAction(){
+      const it = state.selected;
+      if (!it) return;
+      $('retry_action_btn').disabled = true;
+      const r = await api(`/agent/operator/orders/${encodeURIComponent(it.owner_id)}/${encodeURIComponent(it.order_id)}/retry-action`, { method: 'POST', body: '{}' });
+      $('retry_action_btn').disabled = false;
+      $('drawer_hint').textContent = (r.status === 200)
+        ? 'Retry attempted — refresh the detail to see the new state.'
+        : 'Retry was not accepted.';
+    }
+
+    function closeDetail(){
+      $('drawer').style.display = 'none';
+      $('drawer_backdrop').style.display = 'none';
+      state.selected = null;
+      state.packet = null;
+    }
+
+    async function approveSelected(){
+      const it = state.selected; const p = state.packet;
+      if (!it || !p || !p.approvable || !$('review_ack').checked) return;
+      $('approve_btn').disabled = true;
+      const body = JSON.stringify({
+        review_ack: true,
+        expected_run_id: p.run_id,
+        expected_contract_sha256: p.contract_sha256,
+        expected_outputs_manifest_sha256: p.outputs_manifest_sha256
+      });
+      const r = await api(`/agent/operator/orders/${encodeURIComponent(it.owner_id)}/${encodeURIComponent(it.order_id)}/approve`, { method: 'POST', body });
+      if (r.status === 200 && r.body && r.body.approved) {
+        $('drawer_hint').textContent = `Approved run ${p.run_id}. The approval is bound to exactly the artifacts you reviewed.`;
+        await refreshQueue();
+      } else if (r.status === 409 && r.body && r.body.code === 'review_stale') {
+        // The order changed while it was being reviewed: close the approval
+        // path until the operator loads a fresh packet.
+        state.packet = null;
+        $('review_ack').checked = false;
+        setApproveGate();
+        $('drawer_hint').textContent = 'This order changed while you were reviewing it. Nothing was approved — close the detail and open it again to review the current run.';
+      } else {
+        $('drawer_hint').textContent = 'Approval was not accepted (state may have changed) — refresh and review again.';
+        setApproveGate();
+      }
+    }
+
+    document.querySelectorAll('.filters button[data-filter]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.filter = btn.getAttribute('data-filter');
+        document.querySelectorAll('.filters button[data-filter]').forEach((b) =>
+          b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+        renderQueue();
+      });
+    });
+    $('refresh_btn').addEventListener('click', refreshQueue);
+    $('login_btn').addEventListener('click', login);
+    $('logout_btn').addEventListener('click', logout);
+    $('approve_btn').addEventListener('click', approveSelected);
+    $('retry_action_btn').addEventListener('click', retryAction);
+    $('review_ack').addEventListener('change', setApproveGate);
+    $('close_btn').addEventListener('click', closeDetail);
+    $('drawer_backdrop').addEventListener('click', closeDetail);
+
+    probeAuth().catch(() => { $('auth_state').textContent = 'Studio API unavailable.'; });
+  </script>
+</body>
+</html>

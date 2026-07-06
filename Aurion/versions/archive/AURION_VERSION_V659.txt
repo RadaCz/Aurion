@@ -1,0 +1,32 @@
+AURION V659 (version marker) — 60min Autoplayer + Build-Economy-First Flow Fix (plan block v659)
+
+No truth change (game_golden_baseline byte-identical). Read-path only
+(game/mvp/player_flow_v1.py + game/mvp/status_cli.py).
+
+tools/player_60min_autoplayer_v1.py — an ideal client / integration proof of the whole player_flow
+loop. Each step: GET the SERVER player_flow, execute the recommended action VERBATIM (no client
+heuristics), advance the world deterministically (run_tick), measure. If the flow ever leaves an
+existing player with no enabled action, that is an anti-idle FREEZE and fails the gate.
+
+Result (PLAYER_60MIN_LOOP_PASS): build (tick 1) -> train (tick 11) -> scout (tick 14), idle_steps = 0
+(anti-idle holds), completion feed populated, a quest advanced. Metrics: time_to_first_{build,train,
+scout,raid}, raid_count, command_rejections, feed_results_count, quests_advanced, idle_steps.
+
+Flow gap CAUGHT + FIXED: the flow trained before building because a fresh village's food production
+(~15) means economy_pressure.food_limits_army never fires HIGH, so building_economy was never entered
+for a fresh guest -> it trained first, contradicting the goal_stack (stabilize_food -> build_wood_income
+-> ... -> train_first_army). Fix: game/mvp/player_flow_v1._ECONOMY_FIRST_BUILDINGS = 1 — a fresh village
+builds ONE core economy building (a producer/storage) before prioritizing the army; subsequent builds
+are driven by REAL bottlenecks (economy_pressure), not a forced sequence. status_cli now passes
+village.buildings into build_player_flow. Tests updated: test_player_flow_contract_v1
+(test_fresh_village_builds_economy_before_army), test_player_flow_first_hour_v1.
+
+CI guard: tests/test_player_60min_autoplayer_v1.py (short run; asserts idle_steps == 0 + built + trained
++ populated feed). Added to tools/release_candidate_gate_v1 curated list.
+
+KNOWN BALANCE ITEM (v660, NOT a freeze): the early army cannot yet beat the single starter NPC (army size
++ food economy vs NPC tier), so a successful RAID is not reached inside the first hour. This needs
+first-hour balance tuning (weak first camp / faster army growth / food economy), tracked for v660. The
+loop itself is alive, server-driven, and non-idle.
+
+Golden loop v1/v2 PASS; 148-test player_flow/status regression green; ruff + golden baseline clean.

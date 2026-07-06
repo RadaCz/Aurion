@@ -1,0 +1,658 @@
+{
+  "nodes": {
+    "abandoned_cart": {
+      "choices": {
+        "A": {
+          "effects": [
+            {
+              "item_id": "bandage",
+              "kind": "MINT_ITEM",
+              "qty": 1
+            }
+          ],
+          "text": "Prohledat bedny"
+        },
+        "B": {
+          "effects": [
+            {
+              "amount": 2,
+              "kind": "GIVE_GOLD"
+            }
+          ],
+          "text": "Vzít mince"
+        },
+        "C": {
+          "effects": [
+            {
+              "kind": "NOOP"
+            }
+          ],
+          "text": "Odejít"
+        }
+      },
+      "text": "U cesty stojí opuštěný povoz. Kola jsou rozbitá."
+    },
+    "ancient_lock": {
+      "choices": {
+        "A": {
+          "effects": [
+            {
+              "item_id": "key/dungeon_t3",
+              "kind": "MINT_ITEM",
+              "qty": 1
+            }
+          ],
+          "text": "Zkusit otevřít"
+        },
+        "B": {
+          "effects": [
+            {
+              "amount": 1,
+              "kind": "ADD_HERO_PERK_POINTS"
+            }
+          ],
+          "text": "Studovat mechanismus"
+        },
+        "C": {
+          "effects": [
+            {
+              "kind": "NOOP"
+            }
+          ],
+          "text": "Odejít"
+        }
+      },
+      "text": "Narazíš na starý zámek bez dveří. Někdo ho tu nechal schválně."
+    },
+    "bandit_stash": {
+      "choices": {
+        "A": {
+          "effects": [
+            {
+              "amount": 6,
+              "kind": "GIVE_GOLD"
+            }
+          ],
+          "text": "Otevřít truhlu"
+        },
+        "B": {
+          "effects": [
+            {
+              "item_id": "key/dungeon_t3",
+              "kind": "MINT_ITEM",
+              "qty": 1
+            }
+          ],
+          "text": "Vzít jen klíč"
+        },
+        "C": {
+          "effects": [
+            {
+              "amount": 1,
+              "kind": "ADD_HERO_PERK_POINTS"
+            }
+          ],
+          "text": "Nahlásit a odejít"
+        }
+      },
+      "text": "Narazíš na skrytý banditský úkryt s truhlou."
+    },
+    "campfire_story": {
+      "choices": {
+        "A": {
+          "effects": [
+            {
+              "amount": 1,
+              "kind": "ADD_HERO_PERK_POINTS"
+            }
+          ],
+          "text": "Vyptávat se"
+        },
+        "B": {
+          "effects": [
+            {
+              "amount": 0,
+              "kind": "GIVE_GOLD"
+            }
+          ],
+          "text": "Zaplatit za info"
+        },
+        "C": {
+          "effects": [
+            {
+              "kind": "NOOP"
+            }
+          ],
+          "text": "Odejít"
+        }
+      },
+      "text": "U ohně slyšíš příběh o pokladu a klíči z expedice."
+    },
+    "cave_mushrooms": {
+      "choices": {
+        "A": {
+          "effects": [
+            {
+              "item_id": "alchemy/mushroom",
+              "kind": "MINT_ITEM",
+              "qty": 2
+            }
+          ],
+          "text": "Sebrat houby"
+        },
+        "B": {
+          "effects": [
+            {
+              "amount": 1,
+              "kind": "ADD_HERO_PERK_POINTS"
+            }
+          ],
+          "text": "Jen ochutnat"
+        },
+        "C": {
+          "effects": [
+            {
+              "kind": "NOOP"
+            }
+          ],
+          "text": "Ignorovat"
+        }
+      },
+      "text": "V jeskyni rostou zvláštní houby."
+    },
+    "cliff_cairn": {
+      "choices": {
+        "A": {
+          "effects": [
+            {
+              "amount": 3,
+              "kind": "GIVE_GOLD"
+            }
+          ],
+          "text": "Rozebrat mohylu"
+        },
+        "B": {
+          "effects": [
+            {
+              "amount": 1,
+              "kind": "ADD_HERO_PERK_POINTS"
+            }
+          ],
+          "text": "Zanechat značku"
+        },
+        "C": {
+          "effects": [
+            {
+              "kind": "NOOP"
+            }
+          ],
+          "text": "Odejít"
+        }
+      },
+      "text": "Na útesu je kamenná mohyla. Vítr kvílí."
+    },
+    "fallen_knight": {
+      "choices": {
+        "A": {
+          "effects": [
+            {
+              "amount": 4,
+              "kind": "GIVE_GOLD"
+            }
+          ],
+          "text": "Vzít váček"
+        },
+        "B": {
+          "effects": [
+            {
+              "item_id": "trinket/amulet_bone",
+              "kind": "MINT_ITEM",
+              "qty": 1
+            }
+          ],
+          "text": "Vzít amulet"
+        },
+        "C": {
+          "effects": [
+            {
+              "amount": 1,
+              "kind": "ADD_HERO_PERK_POINTS"
+            }
+          ],
+          "text": "Pohřbít ho"
+        }
+      },
+      "text": "Najdeš padlého rytíře. U opasku má váček."
+    },
+    "forest_ambush": {
+      "choices": {
+        "A": {
+          "effects": [
+            {
+              "amount": 5,
+              "kind": "GIVE_GOLD"
+            }
+          ],
+          "text": "Bojovat"
+        },
+        "B": {
+          "effects": [
+            {
+              "amount": 1,
+              "kind": "GIVE_SHARD_TOKEN",
+              "token": "uncommon_shard"
+            }
+          ],
+          "text": "Proplížit se"
+        },
+        "C": {
+          "effects": [
+            {
+              "kind": "NOOP"
+            }
+          ],
+          "text": "Ustoupit"
+        }
+      },
+      "text": "Na cestě lesem tě zastaví tlupa banditů. Co uděláš?"
+    },
+    "hidden_cache_small": {
+      "choices": {
+        "A": {
+          "effects": [
+            {
+              "amount": 2,
+              "kind": "GIVE_GOLD"
+            },
+            {
+              "amount": 1,
+              "kind": "GIVE_SHARD_TOKEN",
+              "token": "common_shard"
+            }
+          ],
+          "text": "Vzít vše"
+        },
+        "B": {
+          "effects": [
+            {
+              "amount": 1,
+              "kind": "ADD_HERO_PERK_POINTS"
+            }
+          ],
+          "text": "Nechat vzkaz"
+        },
+        "C": {
+          "effects": [
+            {
+              "kind": "NOOP"
+            }
+          ],
+          "text": "Ignorovat"
+        }
+      },
+      "text": "Za kamenem je malá skrýš. Není jisté, kdo ji tu nechal."
+    },
+    "lost_scout": {
+      "choices": {
+        "A": {
+          "effects": [
+            {
+              "amount": 1,
+              "kind": "ADD_HERO_PERK_POINTS"
+            }
+          ],
+          "text": "Pomoct"
+        },
+        "B": {
+          "effects": [
+            {
+              "item_id": "intel/encoded_note",
+              "kind": "MINT_ITEM",
+              "qty": 1
+            }
+          ],
+          "text": "Vzít šifru"
+        },
+        "C": {
+          "effects": [
+            {
+              "kind": "NOOP"
+            }
+          ],
+          "text": "Odejít"
+        }
+      },
+      "text": "Potkáš ztraceného zvěda. Nabízí ti šifru za pomoc."
+    },
+    "old_watchtower": {
+      "choices": {
+        "A": {
+          "effects": [
+            {
+              "item_id": "scroll_fortify",
+              "kind": "MINT_ITEM",
+              "qty": 1
+            }
+          ],
+          "text": "Vylézt nahoru"
+        },
+        "B": {
+          "effects": [
+            {
+              "amount": 3,
+              "kind": "GIVE_GOLD"
+            }
+          ],
+          "text": "Prohledat přízemí"
+        },
+        "C": {
+          "effects": [
+            {
+              "kind": "NOOP"
+            }
+          ],
+          "text": "Nechat být"
+        }
+      },
+      "text": "Starý strážní věž se hroutí, ale nahoře něco leží."
+    },
+    "river_ford": {
+      "choices": {
+        "A": {
+          "effects": [
+            {
+              "amount": 1,
+              "kind": "GIVE_SHARD_TOKEN",
+              "token": "uncommon_shard"
+            }
+          ],
+          "text": "Přejít"
+        },
+        "B": {
+          "effects": [
+            {
+              "amount": 1,
+              "kind": "ADD_HERO_PERK_POINTS"
+            }
+          ],
+          "text": "Najít mělčinu"
+        },
+        "C": {
+          "effects": [
+            {
+              "kind": "NOOP"
+            }
+          ],
+          "text": "Vzdát to"
+        }
+      },
+      "text": "Řeka je rozvodněná. Přechod je risk."
+    },
+    "roadside_merchant": {
+      "choices": {
+        "A": {
+          "effects": [
+            {
+              "item_id": "map_fragment",
+              "kind": "MINT_ITEM",
+              "qty": 1
+            }
+          ],
+          "text": "Koupit mapku"
+        },
+        "B": {
+          "effects": [
+            {
+              "amount": 1,
+              "kind": "GIVE_GOLD"
+            }
+          ],
+          "text": "Smlouvat"
+        },
+        "C": {
+          "effects": [
+            {
+              "kind": "NOOP"
+            }
+          ],
+          "text": "Odejít"
+        }
+      },
+      "text": "Potkáš potulného obchodníka. Chce vyměnit mapku za pár mincí."
+    },
+    "ruins_cache": {
+      "choices": {
+        "A": {
+          "effects": [
+            {
+              "amount": 3,
+              "kind": "GIVE_GOLD"
+            },
+            {
+              "amount": 1,
+              "kind": "ADD_HERO_PERK_POINTS"
+            },
+            {
+              "item_id": "key/dungeon_t3",
+              "kind": "MINT_ITEM",
+              "qty": 1
+            }
+          ],
+          "text": "Vypáčit víko"
+        },
+        "B": {
+          "effects": [
+            {
+              "kind": "NOOP"
+            }
+          ],
+          "text": "Nechat to být"
+        },
+        "C": {
+          "effects": [
+            {
+              "amount": 1,
+              "kind": "GIVE_SHARD_TOKEN",
+              "token": "common_shard"
+            }
+          ],
+          "text": "Hledat kolem"
+        }
+      },
+      "text": "V ruinách najdeš zapečetěnou skrýš. Víko je těžké a rezavé."
+    },
+    "ruins_script": {
+      "choices": {
+        "A": {
+          "effects": [
+            {
+              "amount": 1,
+              "kind": "ADD_HERO_PERK_POINTS"
+            }
+          ],
+          "text": "Přepsat nápis"
+        },
+        "B": {
+          "effects": [
+            {
+              "amount": 1,
+              "kind": "GIVE_SHARD_TOKEN",
+              "token": "common_shard"
+            }
+          ],
+          "text": "Odloupnout kus kamene"
+        },
+        "C": {
+          "effects": [
+            {
+              "kind": "NOOP"
+            }
+          ],
+          "text": "Odejít"
+        }
+      },
+      "text": "Na zdi ruin je starý nápis. Něco z něj dává smysl."
+    },
+    "stone_circle": {
+      "choices": {
+        "A": {
+          "effects": [
+            {
+              "amount": 1,
+              "kind": "GIVE_SHARD_TOKEN",
+              "token": "uncommon_shard"
+            }
+          ],
+          "text": "Prohlédnout prasklinu"
+        },
+        "B": {
+          "effects": [
+            {
+              "amount": 1,
+              "kind": "ADD_HERO_PERK_POINTS"
+            }
+          ],
+          "text": "Očistit znaky"
+        },
+        "C": {
+          "effects": [
+            {
+              "kind": "NOOP"
+            }
+          ],
+          "text": "Nechat být"
+        }
+      },
+      "text": "Kamený kruh je pokrytý mechem. Uprostřed je prasklina."
+    },
+    "swamp_reeds": {
+      "choices": {
+        "A": {
+          "effects": [
+            {
+              "item_id": "metal_scrap",
+              "kind": "MINT_ITEM",
+              "qty": 2
+            }
+          ],
+          "text": "Vylovit"
+        },
+        "B": {
+          "effects": [
+            {
+              "amount": 2,
+              "kind": "GIVE_GOLD"
+            }
+          ],
+          "text": "Hledat jinudy"
+        },
+        "C": {
+          "effects": [
+            {
+              "kind": "NOOP"
+            }
+          ],
+          "text": "Ignorovat"
+        }
+      },
+      "text": "V bažině šustí rákosí. Něco se tam leskne."
+    },
+    "woods_hollow": {
+      "choices": {
+        "A": {
+          "effects": [
+            {
+              "item_id": "scroll_siphon",
+              "kind": "MINT_ITEM",
+              "qty": 1
+            }
+          ],
+          "text": "Otevřít vak"
+        },
+        "B": {
+          "effects": [
+            {
+              "amount": 4,
+              "kind": "GIVE_GOLD"
+            }
+          ],
+          "text": "Vzít jen mince"
+        },
+        "C": {
+          "effects": [
+            {
+              "kind": "NOOP"
+            }
+          ],
+          "text": "Nechat být"
+        }
+      },
+      "text": "Najdeš dutý strom. Někdo do něj schoval vak."
+    },
+    "woods_shrine": {
+      "choices": {
+        "A": {
+          "effects": [
+            {
+              "amount": 2,
+              "kind": "GIVE_SHARD_TOKEN",
+              "token": "common_shard"
+            }
+          ],
+          "text": "Položit obětinu"
+        },
+        "B": {
+          "effects": [
+            {
+              "amount": 1,
+              "kind": "ADD_HERO_PERK_POINTS"
+            }
+          ],
+          "text": "Opsat znaky"
+        },
+        "C": {
+          "effects": [
+            {
+              "amount": 1,
+              "kind": "GIVE_GOLD"
+            }
+          ],
+          "text": "Rozbít oltář"
+        }
+      },
+      "text": "Na mýtině stojí kamenný oltář s vyrytými znaky."
+    },
+    "woods_tracks": {
+      "choices": {
+        "A": {
+          "effects": [
+            {
+              "amount": 2,
+              "kind": "GIVE_GOLD"
+            }
+          ],
+          "text": "Sledovat stopy"
+        },
+        "B": {
+          "effects": [
+            {
+              "amount": 1,
+              "kind": "ADD_HERO_PERK_POINTS"
+            }
+          ],
+          "text": "Zamaskovat vlastní stopu"
+        },
+        "C": {
+          "effects": [
+            {
+              "kind": "NOOP"
+            }
+          ],
+          "text": "Ignorovat"
+        }
+      },
+      "text": "V blátě jsou čerstvé stopy. Vedou do houští."
+    }
+  },
+  "schema": "expeditions_v1"
+}

@@ -1,0 +1,42 @@
+AURION V641 — Truthful Completion Feed + Train Transparency + Studio AI Fail-Soft
+(Blok 641 + P0.8 + P0.10)
+
+No engine/truth path changed. tick_runner.py untouched (golden baseline unaffected).
+service.py untouched (freeze verify unaffected). Read-path projection + Studio layer only.
+
+Blok 641 — PLAYER_FEED (one truthful, completion-aware activity feed):
+  - NEW game/mvp/player_feed_v1.py (pure, testable) projects the append-only event log +
+    the already-computed recent reports into ONE chronological feed of meaningful outcomes:
+        BUILD_FINISHED   -> "✅ Stavba {building} Lv{level} dokončena."
+        TRAIN_COMPLETE   -> "✅ Trénink hotov: +{amount} {unit}."   (amount = ACTUALLY trained)
+        SCOUT_REPORT     -> "🔭 Scout dorazil na (x,y): {terrain}, {occupied}…"
+        COMMAND_REJECTED -> "⛔ {cmd} zamítnuto: {human_hint}"      (status=failed)
+        + battle reports -> "⚔️ Nájezd výhra/prohra, loot N"
+    Each item is tagged status = completed | failed; attribution by player_id OR owned
+    village_id OR attacker_id; newest-first; deduped.
+  - game/mvp/status_cli.read_status_summary now returns status.player_feed (READ-ONLY).
+  - aurion_web/play.html Reports tab renders it as "📜 Co se stalo" with lifecycle color.
+  - Proven LIVE on the single-origin stack (BUILD_FINISHED + "+3 militia" TRAIN_FINISHED) and
+    asserted by tools/play_html_golden_loop_gate_v1 (new step player_feed_completions).
+
+P0.8 — Train transparency (engine is ALL-OR-NOTHING):
+  - Confirmed in tick_runner: TRAIN rejects the whole command if unaffordable (line ~7047,
+    `if not _can_pay(full cost): COMMAND_REJECTED`) — it never partial-accepts. So the "1/5"
+    partial cannot occur; the truthful states are full success (feed: +N) or rejection
+    (feed/last_rejected: failed). The accepted report now carries lifecycle:"accepted" +
+    requested_count, and the completion feed is the source of truth for the real count.
+
+P0.10 — Studio custom_ai AI fail-soft + transparency:
+  - studio/generators._gen_custom_ai resolves an AI mode:
+      no ANTHROPIC_API_KEY            -> deterministic_fallback (scaffold)
+      key set + `anthropic` missing   -> explicit RuntimeError("ai_config_error: …")  (NOT a half order)
+      live AI call fails              -> fallback_after_ai_error (transparent scaffold + recorded reason)
+  - Every custom_ai deliverable now stamps ai_mode.json {schema, ai_mode, detail, model} so the
+    Studio UI can show an honest "AI mode" badge.
+
+Tests: test_player_feed_v1, test_status_last_rejected_v1, test_last_action_report_helper_v1 (extended
+with lifecycle + requested_count), test_studio_custom_ai_fail_soft_v1. 284 targeted tests green.
+
+Open next: Studio UI AI-mode badge rendering (data now available via ai_mode.json); Studio->Game
+add_studio_revenue import boundary (P1.1); real Stripe production proof (P1.3); deeper game depth
+(economy-pressure panel, scout intel, raid troop-choice, quest rail, unified player_flow endpoint).

@@ -1,0 +1,17 @@
+AURION V678 — UI reset: warm Travian shell
+
+Build: v678
+
+## Since v677
+
+- Full play.html structural reset: aurionApp / aurionHud / aurionStage / aurionDock
+- aurion-shell.css — warm strategy viewport (top HUD, bottom dock, full stage)
+- play-travian.css delegates to aurion-shell; play-premium.css juice-only
+- Next-action chip fixed above bottom dock
+- All JS hook IDs preserved for runtime and tests
+
+## Gates
+
+```powershell
+pytest tests/test_aurion_ui_reset_v1.py tests/test_travian_shell_v1.py tests/test_play_premium_wiring_v1.py tests/test_immersion_v7_v1.py -q
+```

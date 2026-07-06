@@ -1,0 +1,29 @@
+{
+  "schema": "expedition_key_drops_v1",
+  "notes": {
+    "unit": "weights",
+    "scale": "per_10000",
+    "meaning": "Expedition key drop policy (SSOT). Keys can only be minted from expeditions/dungeons.",
+    "source": "expedition",
+    "enforcement": "minting.py gate"
+  },
+  "drops": {
+    "tier_1_expedition": [
+      {"weight": 9000, "item_id": null},
+      {"weight": 1000, "item_id": "key/dungeon_t2"}
+    ],
+    "tier_2_expedition": [
+      {"weight": 8500, "item_id": null},
+      {"weight": 1500, "item_id": "key/dungeon_t3"}
+    ],
+    "tier_3_expedition": [
+      {"weight": 9500, "item_id": null},
+      {"weight": 500, "item_id": "key/dungeon_t3"}
+    ]
+  },
+  "policy": {
+    "keys_only_from_expeditions": true,
+    "allowed_sources": ["expedition", "dungeon", "dungeon_raid", "pve"],
+    "enforcement": "minting.py gate"
+  }
+}

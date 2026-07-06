@@ -1,0 +1,25 @@
+AURION V673 — Travian Immersion v3 + shell test fixes
+
+Build: v673 · Status: Travian shell v2 + immersion pass
+
+## Current truth
+
+- VERSION.txt = v673
+- Player UI: aurion_web/play.html (Travian shell: fullscreen scenes, center modals)
+- play-travian.css: viewport-scaled village/map, reports feed, map chrome diet
+
+## Since v672
+
+- Village/interior ring scales with viewport (villageSceneMetrics)
+- Map: hidden coord rulers/minimap/legend in game-play
+- Reports: full-bleed reports-feed (no centered panel box)
+- Larger field/building sprites in game-play
+- TEST_MANIFEST refreshed; version snapshot v673
+
+## Gates
+
+```powershell
+AURION.cmd verify
+pytest -n auto -q
+python -m tools.play_launcher_v1 --no-browser
+```

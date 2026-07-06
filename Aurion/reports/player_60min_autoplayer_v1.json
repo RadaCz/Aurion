@@ -1,0 +1,28 @@
+{
+  "metrics": {
+    "actions_executed": 17,
+    "command_rejections": 0,
+    "craft_actions": 0,
+    "dungeon_actions": 0,
+    "feed_results_count": 10,
+    "idle_steps": 0,
+    "market_actions": 0,
+    "quests_advanced": 4,
+    "raid_count": 0,
+    "rewards_claimed": 7,
+    "salvage_actions": 0,
+    "steps": 120,
+    "tiles_claimed": 0,
+    "time_to_first_build": 1,
+    "time_to_first_claim": 16,
+    "time_to_first_raid": null,
+    "time_to_first_scout": null,
+    "time_to_first_tile": null,
+    "time_to_first_train": 28
+  },
+  "notes": [],
+  "ok": false,
+  "reason": "never reached a first raid (combat loop did not close)",
+  "schema": "player_60min_autoplayer_v1",
+  "verdict": "PLAYER_60MIN_LOOP_FAIL"
+}

@@ -1,0 +1,16 @@
+{
+  "schema": "alpha_feedback_v1",
+  "tester": "friend_001",
+  "area": "game",
+  "severity": "P2",
+  "title": "Sample report — village suggested action wording unclear",
+  "steps": [
+    "Open the portal at 127.0.0.1:7070",
+    "Click Play Now",
+    "Click Beta Start",
+    "Read the village panel suggested action"
+  ],
+  "expected": "The suggested next action is written in plain language",
+  "actual": "It is understandable, but a first-time player might want one extra hint",
+  "evidence": "reports/product_demo_632.md"
+}

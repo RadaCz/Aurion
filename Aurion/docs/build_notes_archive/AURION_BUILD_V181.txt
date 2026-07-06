@@ -1,0 +1,14 @@
+AURION BUILD NOTE — V181
+
+Focus: Studio S-tier trust UX (canonical featured template)
+
+Changes
+- Studio UI index.html
+  - Uses featured_template_id from /catalog as the default template selection
+  - Marks the featured template as RECOMMENDED in the template dropdown
+  - Shows a RECOMMENDED badge on the matching Featured Catalog card
+- Studio UI product.html (One-Product)
+  - Uses featured_template_id from /catalog as the default template when the page has no template_id query parameter
+  - Keeps backward compatibility: if templates contain a featured=true flag, it is used deterministically after featured_template_id matching
+- Tests
+  - Updates Studio UI belief tests to lock featured_template_id usage

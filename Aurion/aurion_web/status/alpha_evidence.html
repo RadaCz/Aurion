@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aurion — Closed Alpha Evidence Dashboard</title>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    .ev-row { display:flex; align-items:flex-start; gap:12px; margin:8px 0; padding:12px 14px; border:1px solid rgba(255,255,255,.08); border-radius:10px; background:rgba(18,24,32,.45); }
+    .ev-icon { font-size:20px; flex-shrink:0; margin-top:2px; }
+    .ev-label { font-weight:700; font-size:14px; }
+    .ev-meta { font-size:12px; opacity:.7; margin-top:3px; }
+    .ev-badge { display:inline-block; padding:2px 8px; border-radius:4px; font-size:11px; font-weight:700; margin-left:8px; }
+    .badge-pass { background:rgba(74,222,128,.15); color:#4ade80; border:1px solid rgba(74,222,128,.3); }
+    .badge-pending { background:rgba(251,191,36,.12); color:#fbbf24; border:1px solid rgba(251,191,36,.3); }
+    .badge-fail { background:rgba(248,113,113,.12); color:#f87171; border:1px solid rgba(248,113,113,.3); }
+    .section-title { font-size:16px; font-weight:700; color:#60a5fa; margin:20px 0 8px; }
+    .summary-box { background:rgba(74,222,128,.06); border:1px solid rgba(74,222,128,.2); border-radius:10px; padding:14px 16px; margin-bottom:20px; }
+    .summary-box h2 { margin:0 0 6px; font-size:18px; color:#4ade80; }
+    .muted { color:#8b9dc3; }
+    .gate-grid { display:grid; grid-template-columns: repeat(auto-fill,minmax(220px,1fr)); gap:10px; margin-bottom:20px; }
+    .gate-card { background:rgba(20,28,42,.8); border:1px solid rgba(255,255,255,.08); border-radius:10px; padding:12px 14px; }
+    .gate-card .name { font-size:13px; font-weight:600; margin-bottom:4px; }
+    .gate-card .status { font-size:22px; font-weight:800; }
+    .status-pass { color:#4ade80; }
+    .status-pending { color:#fbbf24; }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <h1>Closed Alpha Evidence Dashboard</h1>
+    <p class="muted">Patch 687 — Read from <code>reports/*.json</code> | Static page for alpha reviewers</p>
+
+    <div class="summary-box" id="summaryBox">
+      <h2>Overall Status</h2>
+      <div id="summaryText" class="muted">Loading reports…</div>
+    </div>
+
+    <div class="section-title">Key Gates</div>
+    <div class="gate-grid" id="gateGrid">
+      <!-- filled by JS -->
+    </div>
+
+    <div class="section-title">Evidence Items (Patches 631–690)</div>
+    <div id="evidenceList">
+      <div class="ev-row">
+        <div class="ev-icon">🏛️</div>
+        <div>
+          <div class="ev-label">Beta Readiness Matrix (631) <span class="ev-badge badge-pending" id="badge-beta">—</span></div>
+          <div class="ev-meta">37-item check across infra/game/studio/portal/demo — <code>reports/beta_readiness_matrix_v1.json</code></div>
+        </div>
+      </div>
+      <div class="ev-row">
+        <div class="ev-icon">🎮</div>
+        <div>
+          <div class="ev-label">Product Demo (632) <span class="ev-badge badge-pending" id="badge-demo">—</span></div>
+          <div class="ev-meta">Full Game + Studio + Portal journey — <code>reports/product_demo_632.json</code></div>
+        </div>
+      </div>
+      <div class="ev-row">
+        <div class="ev-icon">🔐</div>
+        <div>
+          <div class="ev-label">Closed Alpha Gate (640) <span class="ev-badge badge-pending" id="badge-gate">—</span></div>
+          <div class="ev-meta">6-step gate: manifest → matrix → demo×2 → reset → evidence — <code>reports/closed_alpha_gate_v1.json</code></div>
+        </div>
+      </div>
+      <div class="ev-row">
+        <div class="ev-icon">🗺️</div>
+        <div>
+          <div class="ev-label">Game MVP Matrix (650) <span class="ev-badge badge-pending" id="badge-mvp">—</span></div>
+          <div class="ev-meta">9 game systems wired: village/research/crafting/hero/gear/dungeon/pvp/mafia/dao — <code>reports/game_mvp_matrix_650.json</code></div>
+        </div>
+      </div>
+      <div class="ev-row">
+        <div class="ev-icon">🏭</div>
+        <div>
+          <div class="ev-label">Studio SaaS Matrix (671) <span class="ev-badge badge-pending" id="badge-saas">—</span></div>
+          <div class="ev-meta">Studio catalog + order + admin + payment stub — <code>reports/studio_saas_matrix_671.json</code></div>
+        </div>
+      </div>
+      <div class="ev-row">
+        <div class="ev-icon">🔍</div>
+        <div>
+          <div class="ev-label">Layer Separation (685) <span class="ev-badge badge-pending" id="badge-layer">—</span></div>
+          <div class="ev-meta">No cross-layer imports: game/studio/core independent — <code>reports/layer_separation_685.json</code></div>
+        </div>
+      </div>
+      <div class="ev-row">
+        <div class="ev-icon">📦</div>
+        <div>
+          <div class="ev-label">Proof Registry (683) <span class="ev-badge badge-pending" id="badge-registry">—</span></div>
+          <div class="ev-meta">Index of all proof files with SHA256 — <code>reports/proof_registry_683.json</code></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">Known Limitations</div>
+    <div class="muted" style="line-height:2;font-size:13px">
+      <div>• PvP: battle resolver wired, matchmaking not yet</div>
+      <div>• DAO: param vote wired, governance UI not yet</div>
+      <div>• Studio: demo mode only, no real payments</div>
+      <div>• Hero: HERO_CREATE wired, class abilities in progress</div>
+      <div>• Mafia: extort/sabotage wired, counterplay not yet</div>
+      <div>• Telegram: MVP parity in progress, Game UI is primary</div>
+      <div>• No public launch — authorized testers only</div>
+    </div>
+
+    <div class="section-title">Tester Resources (Patch 707)</div>
+    <div id="testerResources" class="muted" style="line-height:2;font-size:13px">
+      <div>📘 <a href="/FRIEND_TESTER_GUIDE.md">Friend Tester Guide</a> — what to open, click, and send back</div>
+      <div>🛠️ <a href="/OPERATOR_RUNBOOK_ALPHA.md">Operator Runbook</a> — install / run / reset / test / package</div>
+      <div>⚠️ <a href="/reports/KNOWN_LIMITATIONS_ALPHA.md">Known Limitations</a> — what is intentionally limited</div>
+      <div>🐞 <a href="/reports/alpha_feedback/README.md">Feedback Intake</a> — how to file a bug report</div>
+      <div>🔒 <a href="/reports/ALPHA_REGRESSION_LEDGER.md">Regression Ledger</a> — P0/P1 fixes and their tests</div>
+    </div>
+
+    <div style="margin-top:24px">
+      <a href="../index.html" class="muted" style="font-size:13px">← Back to Portal</a>
+      &nbsp;&nbsp;
+      <a href="./proofs.html" class="muted" style="font-size:13px">Proof Hub →</a>
+    </div>
+  </main>
+
+  <script>
+    const REPORTS = {
+      'beta':     '/reports/beta_readiness_matrix_v1.json',
+      'demo':     '/reports/product_demo_632.json',
+      'gate':     '/reports/closed_alpha_gate_v1.json',
+      'mvp':      '/reports/game_mvp_matrix_650.json',
+      'saas':     '/reports/studio_saas_matrix_671.json',
+      'layer':    '/reports/layer_separation_685.json',
+      'registry': '/reports/proof_registry_683.json',
+    };
+
+    async function tryLoad(url) {
+      try {
+        const r = await fetch(url);
+        if (!r.ok) return null;
+        return await r.json();
+      } catch { return null; }
+    }
+
+    function setBadge(id, data) {
+      const el = document.getElementById('badge-' + id);
+      if (!el) return;
+      if (data === null) {
+        el.textContent = 'NOT RUN';
+        el.className = 'ev-badge badge-pending';
+      } else if (data.ok === true) {
+        el.textContent = 'PASS';
+        el.className = 'ev-badge badge-pass';
+      } else {
+        el.textContent = 'FAIL';
+        el.className = 'ev-badge badge-fail';
+      }
+    }
+
+    async function loadAll() {
+      const results = {};
+      await Promise.all(Object.entries(REPORTS).map(async ([k, url]) => {
+        results[k] = await tryLoad(url);
+        setBadge(k, results[k]);
+      }));
+
+      // Gate grid
+      const gates = [
+        { id: 'gate',     label: 'Closed Alpha Gate (640)' },
+        { id: 'mvp',      label: 'Game MVP Matrix (650)' },
+        { id: 'saas',     label: 'Studio SaaS Matrix (671)' },
+        { id: 'layer',    label: 'Layer Separation (685)' },
+      ];
+      const grid = document.getElementById('gateGrid');
+      grid.innerHTML = gates.map(g => {
+        const d = results[g.id];
+        const status = d === null ? '?' : (d.ok ? '✓' : '✗');
+        const cls = d === null ? 'status-pending' : (d.ok ? 'status-pass' : 'status-pending');
+        return `<div class="gate-card"><div class="name">${g.label}</div><div class="status ${cls}">${status}</div></div>`;
+      }).join('');
+
+      // Summary
+      const allRun = Object.values(results).filter(r => r !== null);
+      const allPass = allRun.filter(r => r.ok === true);
+      const summaryEl = document.getElementById('summaryText');
+      if (allRun.length === 0) {
+        summaryEl.textContent = 'No reports found. Run the gates first: RUN_CLOSED_ALPHA_GATE.cmd';
+      } else {
+        summaryEl.textContent = `${allPass.length}/${Object.keys(REPORTS).length} key gates PASS. ` +
+          (allPass.length === Object.keys(REPORTS).length ? 'All green — Closed Alpha evidence complete.' : 'Some gates pending or failed.');
+      }
+    }
+
+    loadAll();
+  </script>
+</body>
+</html>

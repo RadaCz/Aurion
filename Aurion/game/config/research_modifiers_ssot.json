@@ -1,0 +1,150 @@
+{
+  "schema": "research_modifiers_ssot_v1",
+  "notes": {
+    "purpose": "SSOT modifiers table for research identity effects (combat/craft/intel)",
+    "version": "1.0"
+  },
+  "modifiers": {
+    "combat": {
+      "attack_bonus_milli": {
+        "description": "Attack bonus multiplier (milli-based, 1000 = 1.0x)",
+        "default": 1000,
+        "min": 500,
+        "max": 2000
+      },
+      "defense_bonus_milli": {
+        "description": "Defense bonus multiplier (milli-based, 1000 = 1.0x)",
+        "default": 1000,
+        "min": 500,
+        "max": 2000
+      },
+      "defense_first_strike": {
+        "description": "Enable defense-first-strike ability",
+        "default": false,
+        "type": "boolean"
+      },
+      "first_strike_bonus": {
+        "description": "Enable first-strike bonus",
+        "default": false,
+        "type": "boolean"
+      }
+    },
+    "craft": {
+      "craft_item_quality_bonus_milli": {
+        "description": "Craft item quality bonus (milli-based, 1000 = 1.0x)",
+        "default": 1000,
+        "min": 500,
+        "max": 2000
+      },
+      "craft_speed_mult_milli": {
+        "description": "Craft speed multiplier (milli-based, 1000 = 1.0x)",
+        "default": 1000,
+        "min": 500,
+        "max": 2000
+      },
+      "blueprint_success_chance_milli": {
+        "description": "Blueprint crafting success chance bonus (milli-based, 1000 = 1.0x)",
+        "default": 1000,
+        "min": 500,
+        "max": 2000
+      }
+    },
+    "intel": {
+      "scout_travel_reduction_ticks": {
+        "description": "Scout travel time reduction in ticks",
+        "default": 0,
+        "min": 0,
+        "max": 10
+      },
+      "expedition_stat_mod": {
+        "description": "Expedition stat modifier",
+        "default": 0,
+        "min": -5,
+        "max": 10
+      },
+      "dungeon_stat_mod": {
+        "description": "Dungeon stat modifier",
+        "default": 0,
+        "min": -5,
+        "max": 10
+      },
+      "map_visibility_radius": {
+        "description": "Map visibility radius bonus",
+        "default": 0,
+        "min": 0,
+        "max": 5
+      }
+    },
+    "market": {
+      "accept_offer_fee_reduction_bp": {
+        "description": "Market offer fee reduction in basis points",
+        "default": 0,
+        "min": 0,
+        "max": 1000
+      },
+      "bulk_trade_unlock": {
+        "description": "Enable bulk trade operations",
+        "default": false,
+        "type": "boolean"
+      },
+      "trade_travel_reduction_ticks": {
+        "description": "Trade travel time reduction in ticks",
+        "default": 0,
+        "min": 0,
+        "max": 10
+      }
+    },
+    "pve": {
+      "expedition_loot_mult_milli": {
+        "description": "Expedition loot multiplier (milli-based, 1000 = 1.0x)",
+        "default": 1000,
+        "min": 500,
+        "max": 2000
+      },
+      "dungeon_clear_bonus_milli": {
+        "description": "Dungeon clear bonus (milli-based, 1000 = 1.0x)",
+        "default": 1000,
+        "min": 500,
+        "max": 2000
+      },
+      "key_drop_chance_milli": {
+        "description": "Key drop chance bonus (milli-based, 1000 = 1.0x)",
+        "default": 1000,
+        "min": 500,
+        "max": 2000
+      },
+      "dungeon_key_drop_chance_milli": {
+        "description": "Dungeon key drop chance bonus (milli-based, 1000 = 1.0x)",
+        "default": 1000,
+        "min": 500,
+        "max": 2000
+      }
+    },
+    "dao": {
+      "voting_power_mult_milli": {
+        "description": "DAO voting power multiplier (milli-based, 1000 = 1.0x)",
+        "default": 1000,
+        "min": 500,
+        "max": 2000
+      },
+      "proposal_cost_reduction_bp": {
+        "description": "Proposal submission cost reduction in basis points",
+        "default": 0,
+        "min": 0,
+        "max": 1000
+      }
+    }
+  },
+  "season_policy": {
+    "reset_on_season_end": [
+      "active_research",
+      "research_progress"
+    ],
+    "carry_over_on_season_end": [
+      "branches",
+      "completed_research",
+      "identity_impact"
+    ],
+    "notes": "Branches and identity impact carry over between seasons. Active research and progress reset."
+  }
+}

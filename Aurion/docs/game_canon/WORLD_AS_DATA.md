@@ -1,0 +1,7 @@
+world.json — tick, seed, season (tick, DAO)
+players.json — players, heroes (commands, tick)
+villages.json — state, queues (tick, commands)
+map.json — seed layout (init, DAO)
+commands.jsonl — append-only (player)
+events.jsonl — scheduled (tick, DAO)
+reports/ — results (tick only)

@@ -1,0 +1,78 @@
+{
+  "failed_steps": [],
+  "ok": true,
+  "schema": "play_html_golden_loop_v1",
+  "steps": [
+    {
+      "detail": "st=200 markers=True",
+      "name": "play_html_served",
+      "ok": true
+    },
+    {
+      "detail": "st=200 player=guest_00001",
+      "name": "beta_start",
+      "ok": true
+    },
+    {
+      "detail": "st=200",
+      "name": "build_accepted",
+      "ok": true
+    },
+    {
+      "detail": "farm_level=1",
+      "name": "build_completed",
+      "ok": true
+    },
+    {
+      "detail": "st=200",
+      "name": "train_accepted",
+      "ok": true
+    },
+    {
+      "detail": "militia 2 -> 5",
+      "name": "train_credited",
+      "ok": true
+    },
+    {
+      "detail": "st=200 to=(1,0)",
+      "name": "scout_accepted",
+      "ok": true
+    },
+    {
+      "detail": "st=200 npc=(5,0)",
+      "name": "raid_accepted",
+      "ok": true
+    },
+    {
+      "detail": "recent=1 last_action=True",
+      "name": "reports_present",
+      "ok": true
+    },
+    {
+      "detail": "feed=4 kinds=['BUILD_FINISHED', 'RAID_RESULT', 'SCOUT_RESULT', 'TRAIN_FINISHED']",
+      "name": "player_feed_completions",
+      "ok": true
+    },
+    {
+      "detail": "phase=building_economy goal=t2_build_warehouse",
+      "name": "player_flow_present",
+      "ok": true
+    },
+    {
+      "detail": "latest=['BUILD_FINISHED', 'RAID_RESULT', 'SCOUT_RESULT', 'TRAIN_FINISHED']",
+      "name": "player_flow_results_has_train",
+      "ok": true
+    },
+    {
+      "detail": "militia=4 actions=['build_barracks', 'build_warehouse', 'claim_reward']",
+      "name": "player_flow_recommends_raid",
+      "ok": true
+    },
+    {
+      "detail": "st=200",
+      "name": "player_flow_endpoint",
+      "ok": true
+    }
+  ],
+  "verdict": "PLAY_HTML_GOLDEN_LOOP_PASS"
+}

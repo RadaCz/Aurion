@@ -1,0 +1,52 @@
+{
+  "contract": {
+    "schema": "game_loot_tables_contract_v1",
+    "path": "game/contracts/game_loot_tables_contract_v1.json"
+  },
+  "hero_gear_drops": {
+    "dungeon_tier_tables": {
+      "1": {
+        "rarity_weights": {
+          "common": 100
+        }
+      },
+      "2": {
+        "rarity_weights": {
+          "common": 75,
+          "rare": 25
+        }
+      },
+      "3": {
+        "rarity_weights": {
+          "common": 20,
+          "epic": 30,
+          "rare": 50
+        }
+      }
+    }
+  },
+  "squad_blueprint_drops": {
+    "dungeon_tier_tables": {
+      "1": {
+        "blueprint_weights": {
+          "bp_wall_spikes": 60,
+          "bp_unit_archer_t1": 40
+        }
+      },
+      "2": {
+        "blueprint_weights": {
+          "bp_unit_archer_t2": 55,
+          "bp_unit_hoplite_t2": 45
+        }
+      },
+      "3": {
+        "blueprint_weights": {
+          "bp_unit_archer_t3": 40,
+          "bp_unit_hoplite_t3": 35,
+          "bp_unit_berserker_t3": 25
+        }
+      }
+    }
+  },
+  "schema": "loot_tables_v1"
+}

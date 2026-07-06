@@ -1,0 +1,22 @@
+{
+  "schema": "game_artifact_index_contract_v1",
+  "schema_version": 1,
+  "required": {
+    "top_level_fields": [
+      "schema",
+      "schema_version",
+      "generated_by",
+      "inputs_hash",
+      "index"
+    ],
+    "index_item_fields": [
+      "path",
+      "sha256",
+      "bytes"
+    ]
+  },
+  "rules": {
+    "paths": "All index paths must be relative POSIX paths and must be lexicographically sorted.",
+    "no_timestamps": true
+  }
+}

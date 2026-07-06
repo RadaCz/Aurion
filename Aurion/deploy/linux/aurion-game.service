@@ -1,0 +1,38 @@
+# LEGACY variant. CANONICAL production unit: deploy/linux/systemd/aurion-game.service
+# Port aligned to canonical production: 18098.
+[Unit]
+Description=Aurion Game API (port 18098)
+Documentation=https://github.com/aurion/aurion
+After=network.target
+Wants=network.target
+
+[Service]
+Type=simple
+User=aurion
+Group=aurion
+WorkingDirectory=/opt/aurion/app
+EnvironmentFile=/opt/aurion/app/.env
+
+ExecStart=/opt/aurion/venv/bin/python -m clients.game_api.service \
+    --workdir /var/lib/aurion/work \
+    --host 127.0.0.1 \
+    --port 18098
+
+Restart=on-failure
+RestartSec=5
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+# Logging (systemd captures stdout/stderr into journald)
+StandardOutput=append:/var/lib/aurion/logs/game.log
+StandardError=append:/var/lib/aurion/logs/game.err.log
+
+# Security hardening
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=full
+ProtectHome=yes
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

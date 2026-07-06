@@ -1,0 +1,359 @@
+{
+  "schema": "units_v1",
+  "units": {
+    "spear_t1": {
+      "unit_id": "spear_t1",
+      "tier": 1,
+      "role": "infantry",
+      "base_stats_milli": {
+        "attack": 900,
+        "defense": 1250,
+        "speed": 900,
+        "power": 12,
+        "upkeep_food": 2
+      },
+      "tags": ["infantry", "spear", "anti_cav"],
+      "unitgear_id": "unitgear/spear_t1"
+    },
+    "sword_t1": {
+      "unit_id": "sword_t1",
+      "tier": 1,
+      "role": "infantry",
+      "base_stats_milli": {
+        "attack": 1100,
+        "defense": 1050,
+        "speed": 900,
+        "power": 13,
+        "upkeep_food": 2
+      },
+      "tags": ["infantry", "sword", "anti_infantry"],
+      "unitgear_id": "unitgear/sword_t1"
+    },
+    "archer_t1": {
+      "unit_id": "archer_t1",
+      "tier": 1,
+      "role": "ranged",
+      "base_stats_milli": {
+        "attack": 1050,
+        "defense": 850,
+        "speed": 950,
+        "power": 12,
+        "upkeep_food": 2
+      },
+      "tags": ["ranged", "archer", "anti_infantry"],
+      "unitgear_id": "unitgear/archer_t1"
+    },
+    "skirmisher_t1": {
+      "unit_id": "skirmisher_t1",
+      "tier": 1,
+      "role": "ranged",
+      "base_stats_milli": {
+        "attack": 900,
+        "defense": 900,
+        "speed": 1100,
+        "power": 11,
+        "upkeep_food": 2
+      },
+      "tags": ["ranged", "skirmisher", "anti_ranged", "fast"],
+      "unitgear_id": "unitgear/skirmisher_t1"
+    },
+    "light_cav_t1": {
+      "unit_id": "light_cav_t1",
+      "tier": 1,
+      "role": "cavalry",
+      "base_stats_milli": {
+        "attack": 1100,
+        "defense": 900,
+        "speed": 1300,
+        "power": 16,
+        "upkeep_food": 3
+      },
+      "tags": ["cavalry", "light_cav", "anti_ranged", "raider"],
+      "unitgear_id": "unitgear/light_cav_t1"
+    },
+    "heavy_cav_t1": {
+      "unit_id": "heavy_cav_t1",
+      "tier": 1,
+      "role": "cavalry",
+      "base_stats_milli": {
+        "attack": 1150,
+        "defense": 1100,
+        "speed": 1150,
+        "power": 18,
+        "upkeep_food": 4
+      },
+      "tags": ["cavalry", "heavy_cav", "anti_infantry", "armored"],
+      "unitgear_id": "unitgear/heavy_cav_t1"
+    },
+    "ram_t1": {
+      "unit_id": "ram_t1",
+      "tier": 1,
+      "role": "siege",
+      "base_stats_milli": {
+        "attack": 850,
+        "defense": 1200,
+        "speed": 700,
+        "power": 20,
+        "upkeep_food": 4
+      },
+      "tags": ["siege", "ram", "anti_wall", "slow"],
+      "unitgear_id": "unitgear/ram_t1",
+      "requires_building": {
+        "workshop": 1
+      }
+    },
+    "catapult_t1": {
+      "unit_id": "catapult_t1",
+      "tier": 1,
+      "role": "siege",
+      "base_stats_milli": {
+        "attack": 900,
+        "defense": 950,
+        "speed": 650,
+        "power": 22,
+        "upkeep_food": 4
+      },
+      "tags": ["siege", "catapult", "anti_defense_structures", "slow"],
+      "unitgear_id": "unitgear/catapult_t1",
+      "requires_building": {
+        "workshop": 1
+      }
+    },
+    "spear_t2": {
+      "unit_id": "spear_t2",
+      "tier": 2,
+      "role": "infantry",
+      "base_stats_milli": {
+        "attack": 1050,
+        "defense": 1450,
+        "speed": 950,
+        "power": 20,
+        "upkeep_food": 3
+      },
+      "tags": ["infantry", "spear", "anti_cav"],
+      "unitgear_id": "unitgear/spear_t2"
+    },
+    "sword_t2": {
+      "unit_id": "sword_t2",
+      "tier": 2,
+      "role": "infantry",
+      "base_stats_milli": {
+        "attack": 1350,
+        "defense": 1250,
+        "speed": 950,
+        "power": 21,
+        "upkeep_food": 3
+      },
+      "tags": ["infantry", "sword", "anti_infantry"],
+      "unitgear_id": "unitgear/sword_t2"
+    },
+    "archer_t2": {
+      "unit_id": "archer_t2",
+      "tier": 2,
+      "role": "ranged",
+      "base_stats_milli": {
+        "attack": 1300,
+        "defense": 1000,
+        "speed": 1000,
+        "power": 19,
+        "upkeep_food": 3
+      },
+      "tags": ["ranged", "archer", "anti_infantry"],
+      "unitgear_id": "unitgear/archer_t2"
+    },
+    "skirmisher_t2": {
+      "unit_id": "skirmisher_t2",
+      "tier": 2,
+      "role": "ranged",
+      "base_stats_milli": {
+        "attack": 1100,
+        "defense": 1050,
+        "speed": 1200,
+        "power": 18,
+        "upkeep_food": 3
+      },
+      "tags": ["ranged", "skirmisher", "anti_ranged", "fast"],
+      "unitgear_id": "unitgear/skirmisher_t2"
+    },
+    "light_cav_t2": {
+      "unit_id": "light_cav_t2",
+      "tier": 2,
+      "role": "cavalry",
+      "base_stats_milli": {
+        "attack": 1400,
+        "defense": 1100,
+        "speed": 1400,
+        "power": 26,
+        "upkeep_food": 5
+      },
+      "tags": ["cavalry", "light_cav", "anti_ranged", "raider"],
+      "unitgear_id": "unitgear/light_cav_t2"
+    },
+    "heavy_cav_t2": {
+      "unit_id": "heavy_cav_t2",
+      "tier": 2,
+      "role": "cavalry",
+      "base_stats_milli": {
+        "attack": 1450,
+        "defense": 1350,
+        "speed": 1250,
+        "power": 30,
+        "upkeep_food": 6
+      },
+      "tags": ["cavalry", "heavy_cav", "anti_infantry", "armored"],
+      "unitgear_id": "unitgear/heavy_cav_t2"
+    },
+    "ram_t2": {
+      "unit_id": "ram_t2",
+      "tier": 2,
+      "role": "siege",
+      "base_stats_milli": {
+        "attack": 1000,
+        "defense": 1450,
+        "speed": 750,
+        "power": 34,
+        "upkeep_food": 7
+      },
+      "tags": ["siege", "ram", "anti_wall", "slow"],
+      "unitgear_id": "unitgear/ram_t2",
+      "requires_building": {
+        "workshop": 2
+      }
+    },
+    "catapult_t2": {
+      "unit_id": "catapult_t2",
+      "tier": 2,
+      "role": "siege",
+      "base_stats_milli": {
+        "attack": 1100,
+        "defense": 1200,
+        "speed": 700,
+        "power": 36,
+        "upkeep_food": 7
+      },
+      "tags": ["siege", "catapult", "anti_defense_structures", "slow"],
+      "unitgear_id": "unitgear/catapult_t2",
+      "requires_building": {
+        "workshop": 2
+      }
+    },
+    "spear_t3": {
+      "unit_id": "spear_t3",
+      "tier": 3,
+      "role": "infantry",
+      "base_stats_milli": {
+        "attack": 1250,
+        "defense": 1750,
+        "speed": 1000,
+        "power": 32,
+        "upkeep_food": 5
+      },
+      "tags": ["infantry", "spear", "anti_cav"],
+      "unitgear_id": "unitgear/spear_t3"
+    },
+    "sword_t3": {
+      "unit_id": "sword_t3",
+      "tier": 3,
+      "role": "infantry",
+      "base_stats_milli": {
+        "attack": 1700,
+        "defense": 1500,
+        "speed": 1000,
+        "power": 34,
+        "upkeep_food": 5
+      },
+      "tags": ["infantry", "sword", "anti_infantry"],
+      "unitgear_id": "unitgear/sword_t3"
+    },
+    "archer_t3": {
+      "unit_id": "archer_t3",
+      "tier": 3,
+      "role": "ranged",
+      "base_stats_milli": {
+        "attack": 1650,
+        "defense": 1200,
+        "speed": 1050,
+        "power": 30,
+        "upkeep_food": 5
+      },
+      "tags": ["ranged", "archer", "anti_infantry"],
+      "unitgear_id": "unitgear/archer_t3"
+    },
+    "skirmisher_t3": {
+      "unit_id": "skirmisher_t3",
+      "tier": 3,
+      "role": "ranged",
+      "base_stats_milli": {
+        "attack": 1400,
+        "defense": 1300,
+        "speed": 1300,
+        "power": 28,
+        "upkeep_food": 5
+      },
+      "tags": ["ranged", "skirmisher", "anti_ranged", "fast"],
+      "unitgear_id": "unitgear/skirmisher_t3"
+    },
+    "light_cav_t3": {
+      "unit_id": "light_cav_t3",
+      "tier": 3,
+      "role": "cavalry",
+      "base_stats_milli": {
+        "attack": 1850,
+        "defense": 1400,
+        "speed": 1500,
+        "power": 42,
+        "upkeep_food": 8
+      },
+      "tags": ["cavalry", "light_cav", "anti_ranged", "raider"],
+      "unitgear_id": "unitgear/light_cav_t3"
+    },
+    "heavy_cav_t3": {
+      "unit_id": "heavy_cav_t3",
+      "tier": 3,
+      "role": "cavalry",
+      "base_stats_milli": {
+        "attack": 1900,
+        "defense": 1700,
+        "speed": 1300,
+        "power": 48,
+        "upkeep_food": 10
+      },
+      "tags": ["cavalry", "heavy_cav", "anti_infantry", "armored"],
+      "unitgear_id": "unitgear/heavy_cav_t3"
+    },
+    "ram_t3": {
+      "unit_id": "ram_t3",
+      "tier": 3,
+      "role": "siege",
+      "base_stats_milli": {
+        "attack": 1250,
+        "defense": 1900,
+        "speed": 800,
+        "power": 58,
+        "upkeep_food": 12
+      },
+      "tags": ["siege", "ram", "anti_wall", "slow"],
+      "unitgear_id": "unitgear/ram_t3",
+      "requires_building": {
+        "workshop": 3
+      }
+    },
+    "catapult_t3": {
+      "unit_id": "catapult_t3",
+      "tier": 3,
+      "role": "siege",
+      "base_stats_milli": {
+        "attack": 1450,
+        "defense": 1500,
+        "speed": 750,
+        "power": 60,
+        "upkeep_food": 12
+      },
+      "tags": ["siege", "catapult", "anti_defense_structures", "slow"],
+      "unitgear_id": "unitgear/catapult_t3",
+      "requires_building": {
+        "workshop": 3
+      }
+    }
+  }
+}

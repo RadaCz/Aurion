@@ -1,0 +1,26 @@
+AURION V674 — Immersion v4 game feel
+
+Build: v674 · Status: Travian shell + screenshot-driven polish
+
+## Current truth
+
+- VERSION.txt = v674
+- Player UI: aurion_web/play.html (HUD diet, map fill, structured modals)
+- play-travian.css: map viewport grid, reports modal, soft scaffold
+
+## Since v673
+
+- Hide first-day checklist + onboard banner in game-play (quests via modal only)
+- Map grid fills viewport; dynamic radius; terrain backdrop
+- mapTileModalHtml: sections + single primary CTA (no duplicate scout)
+- Reports tab opens modal overlay; scene stays visible
+- Village: scale cap 2.4, softer scaffold overlay, fields_bg polish
+- test_immersion_v4_v1.py + manifest refresh
+
+## Gates
+
+```powershell
+AURION.cmd verify
+pytest tests/test_immersion_v4_v1.py tests/test_travian_shell_v1.py tests/test_closed_alpha_gate_v1.py -q
+python -m tools.play_launcher_v1 --no-browser
+```

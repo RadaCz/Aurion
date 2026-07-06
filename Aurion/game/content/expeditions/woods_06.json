@@ -1,0 +1,139 @@
+{
+  "key": "woods_06",
+  "rewards": {
+    "fail": {
+      "fatigue": 11,
+      "injury_ticks": 0,
+      "loot": [
+        {
+          "loot": {
+            "wood": 7
+          },
+          "weight": 2
+        },
+        {
+          "loot": {
+            "clay": 7
+          },
+          "weight": 1
+        }
+      ],
+      "xp": 3
+    },
+    "success": {
+      "drops": [
+        {
+          "items": {
+            "book/basic": 1
+          },
+          "weight": 10000
+        }
+      ],
+      "key_drop_table": "tier_1",
+      "loot": [
+        {
+          "loot": {
+            "wood": 20
+          },
+          "weight": 3
+        },
+        {
+          "loot": {
+            "clay": 20
+          },
+          "weight": 2
+        },
+        {
+          "loot": {
+            "iron": 12
+          },
+          "weight": 1
+        }
+      ],
+      "xp": 12
+    }
+  },
+  "schema": "expedition_template_v1",
+  "steps": [
+    {
+      "choices": [
+        {
+          "dc": 4,
+          "id": "boots",
+          "label": "Follow the boot marks",
+          "next_step_id": "s1",
+          "stat": "int"
+        },
+        {
+          "dc": 4,
+          "id": "wheels",
+          "label": "Follow the wheel ruts",
+          "next_step_id": "s2",
+          "stat": "dex"
+        }
+      ],
+      "id": "s0",
+      "text": "A split trail runs along a shallow ravine. One side is worn by boots; the other by wheels."
+    },
+    {
+      "choices": [
+        {
+          "dc": 5,
+          "id": "count",
+          "label": "Count footprints around the fire",
+          "next_step_id": "s3_end",
+          "stat": "int"
+        },
+        {
+          "dc": 5,
+          "id": "circle",
+          "label": "Circle wide to avoid notice",
+          "next_step_id": "s3_end",
+          "stat": "dex"
+        }
+      ],
+      "id": "s1",
+      "text": "The path narrows and you find fresh ash. Someone camped here recently."
+    },
+    {
+      "choices": [
+        {
+          "dc": 5,
+          "id": "pry",
+          "label": "Pry it loose",
+          "next_step_id": "s3_end",
+          "stat": "str"
+        },
+        {
+          "dc": 5,
+          "id": "search",
+          "label": "Search the surrounding brush",
+          "next_step_id": "s3_end",
+          "stat": "dex"
+        }
+      ],
+      "id": "s2",
+      "text": "The ruts end at a fallen cart. Most of the load is gone, but something is wedged under the axle."
+    },
+    {
+      "choices": [
+        {
+          "dc": 3,
+          "id": "take",
+          "label": "Take the bundle",
+          "stat": "int"
+        },
+        {
+          "dc": 3,
+          "id": "leave",
+          "label": "Leave it for safety",
+          "stat": "dex"
+        }
+      ],
+      "id": "s3_end",
+      "is_end": true,
+      "text": "You recover a wrapped bundle. It is not much, but it is enough to justify the trip."
+    }
+  ],
+  "travel_ticks": 4
+}

@@ -1,0 +1,20 @@
+AURION V680 — Open beta roadmap slice (Phases A–D foundations)
+
+Build: v680
+
+## Since v679
+
+- Army/Rally dock tab + fullscreen army scene + rally hub panel
+- Post-combat victory replay auto-prompt
+- Market create/accept (suggested + NPC + player offers)
+- Map claim tile CTA from claim_suggestion
+- Worker allocation corner on village fields
+- Alliance hub + Season hub modals (HUD pills)
+- Expedition week-1 arc banner
+- Modal backdrop polish (lighter blur)
+
+## Gates
+
+```powershell
+pytest tests/test_roadmap_open_beta_v1.py tests/test_ui_kingdoms_v1.py tests/test_travian_shell_v1.py -q
+```

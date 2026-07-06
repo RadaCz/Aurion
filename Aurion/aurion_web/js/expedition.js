@@ -1,0 +1,439 @@
+"use strict";
+/* ---------------- EXPEDITION: hero travel + text adventure + dungeon keys (v11) ---------------- */
+const EXP_LAST_ARRIVAL_KEY = "aurion.expedition.last_arrival";
+const EXP_LAST_KEY_TOAST_KEY = "aurion.expedition.last_key_toast";
+
+function expeditionKeyCount(){
+  const st=S.status||{};
+  let n=Number(st.dungeon_keys||0);
+  if(!n&&st.keys_owned&&typeof st.keys_owned==="object"){
+    n=Object.values(st.keys_owned).reduce((a,v)=>a+Math.max(0,Number(v||0)),0);
+  }
+  return Math.max(0,Math.floor(n));
+}
+
+function expeditionHeroId(){
+  const hero=(S.status&&S.status.hero)||{};
+  if(hero.id) return String(hero.id);
+  return "hero_"+pid();
+}
+
+function heroRegisteredForExpedition(){
+  const hero=(S.status&&S.status.hero)||{};
+  if(hero.registered===true) return true;
+  if(hero.registered===false) return false;
+  return !!(hero.awakened&&hero.class);
+}
+
+function heroExpeditionState(){
+  if(travelingExpedition()) return "traveling";
+  if(arrivedExpedition()) return "arrived";
+  if(inProgressExpedition()) return "in_progress";
+  if(resolvedUnclaimedExpedition()) return "claim";
+  return heroRegisteredForExpedition()?"ready":"dormant";
+}
+
+function promptAwakenHeroForExpedition(){
+  toast(t("expedition.needHero"), true);
+  switchTab("army");
+  setTimeout(()=>{
+    const btn=document.querySelector('[data-testid="army-awaken-hero"]');
+    if(btn) btn.scrollIntoView({block:"nearest",behavior:"smooth"});
+  }, 200);
+}
+
+function expeditionVillageId(){
+  const st=S.status||{};
+  return String(st.village_id||(st.village&&st.village.id)||(S.sess&&S.sess.village_id)||"");
+}
+
+function defaultExpeditionKey(){
+  if(expeditionKeyCount()<=0) return "tutorial_keyrun";
+  return "ruins_01";
+}
+
+function expeditionSidePanelVisible(tile, guide){
+  const g=guide||((S.status&&S.status.map_guidance)||{}).recommended_target||null;
+  const gKind=String((g&&g.kind)||"").toLowerCase();
+  if(gKind.includes("expedition")) return true;
+  if(tile&&g&&g.tile&&Number(tile.x)===Number(g.tile.x)&&Number(tile.y)===Number(g.tile.y)&&gKind.includes("expedition")) return true;
+  const items=(S.expeditions&&S.expeditions.items)||[];
+  return items.some(it=>it&&["SENT","ARRIVED","IN_PROGRESS"].includes(String(it.status||"")));
+}
+
+async function fetchExpeditionsList(){
+  try{
+    const d=await apiGet("/api/game/expeditions");
+    S.expeditions=d||{items:[]};
+    return S.expeditions;
+  }catch(_e){
+    S.expeditions={items:[]};
+    return S.expeditions;
+  }
+}
+
+function syncExpeditionsFromStatus(){
+  const st=S.status||{};
+  if(!Object.prototype.hasOwnProperty.call(st,"active_expeditions")) return false;
+  const projected=st.active_expeditions;
+  S.expeditions=(projected&&typeof projected==="object")?projected:{schema:"active_expeditions_v1",items:[]};
+  return true;
+}
+
+async function fetchExpeditionDetail(expeditionId){
+  const id=String(expeditionId||"").trim();
+  if(!id) return null;
+  try{
+    return await apiGet("/api/game/expeditions/"+encodeURIComponent(id));
+  }catch(_e){ return null; }
+}
+
+function activeExpeditionInstances(){
+  const items=(S.expeditions&&S.expeditions.items)||[];
+  return items.filter(it=>it&&typeof it==="object"&&["SENT","ARRIVED","IN_PROGRESS","RESOLVED"].includes(String(it.status||"")));
+}
+
+function travelingExpedition(){
+  return activeExpeditionInstances().find(it=>String(it.status||"")==="SENT")||null;
+}
+
+function arrivedExpedition(){
+  return activeExpeditionInstances().find(it=>String(it.status||"")==="ARRIVED")||null;
+}
+
+function inProgressExpedition(){
+  return activeExpeditionInstances().find(it=>String(it.status||"")==="IN_PROGRESS")||null;
+}
+
+function resolvedUnclaimedExpedition(){
+  return activeExpeditionInstances().find(it=>String(it.status||"")==="RESOLVED"&&!it.claimed)||null;
+}
+
+function expeditionChoiceLabel(choice){
+  if(!choice||typeof choice!=="object") return "";
+  if(choice.label_key){
+    const lk=t(choice.label_key, choice.label_params||{});
+    if(lk&&lk!==choice.label_key) return lk;
+  }
+  return String(choice.label||choice.text||choice.id||"");
+}
+
+function renderExpeditionSidePanelHtml(tile, guide, opts){
+  if(!statusHasVillage()) return "";
+  if(!expeditionSidePanelVisible(tile, guide)) return "";
+  const btnCls=(opts&&opts.secondaryOnly)?"btn sm":"btn gold sm";
+  const trav=travelingExpedition();
+  const arr=arrivedExpedition();
+  const prog=inProgressExpedition();
+  const expKey=defaultExpeditionKey();
+  const travelTicks=Number(((S.status&&S.status.world)||{}).expedition_travel_ticks||2);
+  let h=`<div class="card expedition-side-card" data-testid="expedition-side-panel" style="border-color:var(--gold);margin-top:10px">
+    <h3 style="color:var(--gold)">${t("expedition.panelTitle")}</h3>`;
+  if(trav){
+    const eta=Math.max(0,Number(trav.eta_ticks||trav.arrive_tick||0)-Number((S.status&&S.status.tick)||0));
+    h+=`<div class="k"><span>${t("expedition.heroTraveling")}</span><b>${t("common.ticks",{n:eta||"?"})}</b></div>`;
+    h+=`<div class="k" style="font-size:11px;color:var(--ink3)">${escHtml(String(trav.expedition_key||""))}</div>`;
+  } else if(arr){
+    h+=`<div class="k" style="color:var(--gold)">${t("expedition.readyToStart")}</div>`;
+    h+=`<button type="button" class="${btnCls}" style="width:100%;margin-top:8px" data-testid="expedition-start-btn" onclick="doExpeditionStart('${escHtml(String(arr.expedition_id||""))}')">${t("expedition.startBtn")}</button>`;
+  } else if(prog){
+    h+=`<div class="k">${t("expedition.inProgress")}</div>`;
+    h+=`<button type="button" class="${btnCls}" style="width:100%;margin-top:8px" data-testid="expedition-continue-btn" onclick="openActiveExpeditionModal()">${t("expedition.continueBtn")}</button>`;
+  } else {
+    h+=`<div class="k" style="font-size:11px;color:var(--ink3);line-height:1.4">${t("expedition.sendHint")}</div>`;
+    h+=`<div class="k"><span>${t("expedition.route")}</span><b>${escHtml(expKey)}</b></div>`;
+    h+=`<div class="k"><span>${t("expedition.travelEta")}</span><b>${t("common.ticks",{n:travelTicks})}</b></div>`;
+    if(!heroRegisteredForExpedition()){
+      h+=`<div class="k" style="color:var(--amber);font-size:11px;line-height:1.4">${t("expedition.awakenFirst")}</div>`;
+      h+=`<button type="button" class="${btnCls}" style="width:100%;margin-top:8px" data-testid="expedition-awaken-btn" onclick="promptAwakenHeroForExpedition()">${t("army.awakenHero")}</button>`;
+    } else {
+      h+=`<button type="button" class="${btnCls}" style="width:100%;margin-top:8px" data-testid="expedition-send-btn" onclick="doExpeditionSend('${escHtml(expKey)}')">${t("expedition.sendBtn")}</button>`;
+    }
+  }
+  h+=`</div>`;
+  return h;
+}
+
+async function doExpeditionSend(expeditionKey){
+  if(!statusHasVillage()){ toast(t("common.needVillageFirst"),true); return; }
+  if(!heroRegisteredForExpedition()){ promptAwakenHeroForExpedition(); return; }
+  if(S.busy) return; S.busy=true;
+  try{
+    const key=String(expeditionKey||defaultExpeditionKey()).trim();
+    const r=await apiPostConfirm("/api/game/command",{
+      type:"EXPEDITION_SEND",
+      payload:{
+        hero_id:expeditionHeroId(),
+        expedition_key:key,
+        from_village_id:expeditionVillageId()
+      }
+    });
+    if(r&&r.ok){
+      toast(t("expedition.sentToast",{key}));
+      await fetchExpeditionsList();
+      setTimeout(()=>refresh(true),1400);
+    }
+  }catch(e){ toast(t("expedition.sendErr",{msg:rejectReasonLabel({reason:e.message})}),true); }
+  finally{ S.busy=false; }
+}
+
+async function doExpeditionStart(expeditionId){
+  if(S.busy) return; S.busy=true;
+  try{
+    const r=await apiPostConfirm("/api/game/command",{
+      type:"EXPEDITION_START",
+      payload:{expedition_id:String(expeditionId||"")}
+    });
+    if(r&&r.ok){
+      toast(t("expedition.startedToast"));
+      dismissExpeditionArrivalBanner();
+      await fetchExpeditionsList();
+      setTimeout(async()=>{
+        await refresh(true);
+        await openActiveExpeditionModal();
+      },1600);
+    }
+  }catch(e){ toast(t("expedition.startErr",{msg:rejectReasonLabel({reason:e.message})}),true); }
+  finally{ S.busy=false; }
+}
+
+async function doExpeditionChoose(expeditionId, choiceId){
+  if(S.busy) return; S.busy=true;
+  try{
+    const r=await apiPostConfirm("/api/game/command",{
+      type:"EXPEDITION_CHOOSE",
+      payload:{expedition_id:String(expeditionId||""), choice_id:String(choiceId||"")}
+    });
+    if(r&&r.ok){
+      await fetchExpeditionsList();
+      const det=await fetchExpeditionDetail(expeditionId);
+      const exp=(det&&det.expedition)||{};
+      if(String(exp.status||"")==="RESOLVED"){
+        closeExpeditionModal();
+        await doExpeditionClaim(expeditionId);
+      } else {
+        await openExpeditionModalFromDetail(det);
+      }
+      setTimeout(()=>refresh(true),1200);
+    }
+  }catch(e){ toast(t("expedition.chooseErr",{msg:rejectReasonLabel({reason:e.message})}),true); }
+  finally{ S.busy=false; }
+}
+
+async function doExpeditionClaim(expeditionId){
+  try{
+    const keysBefore=expeditionKeyCount();
+    await apiPostConfirm("/api/game/command",{
+      type:"EXPEDITION_CLAIM",
+      payload:{expedition_id:String(expeditionId||"")}
+    });
+    await refresh(true);
+    const keysAfter=expeditionKeyCount();
+    if(keysAfter>keysBefore){
+      toast(t("expedition.keyEarnedToast",{n:keysAfter-keysBefore}));
+      if(typeof animateKeyEarned==="function") animateKeyEarned();
+      try{ sessionStorage.setItem(EXP_LAST_KEY_TOAST_KEY,String(keysAfter)); }catch(_e){}
+    } else {
+      toast(t("expedition.completeToast"));
+    }
+  }catch(_e){}
+}
+
+function ensureExpeditionModalShell(){
+  let ov=$("#expeditionModalOverlay");
+  if(!ov){
+    ov=document.createElement("div");
+    ov.id="expeditionModalOverlay";
+    ov.className="combat-modal-overlay expedition-modal-overlay expedition-modal-fullscreen";
+    ov.style.display="none";
+    ov.dataset.testid="expedition-modal-overlay";
+    ov.onclick=(e)=>{ if(e.target===ov) closeExpeditionModal(); };
+    document.body.appendChild(ov);
+  }
+  return ov;
+}
+
+function closeExpeditionModal(){
+  const ov=$("#expeditionModalOverlay");
+  if(ov){ ov.style.display="none"; ov.innerHTML=""; }
+}
+
+function expeditionSceneArtClass(scene){
+  const sid=String((scene&&scene.step_id)||(scene&&scene.id)||"").toLowerCase();
+  if(sid.includes("end")||sid.includes("cache")||sid.includes("s3")) return "scene-cache";
+  if(sid.includes("corridor")||sid.startsWith("s1")||sid.startsWith("s2")) return "scene-corridor";
+  return "scene-ruin";
+}
+
+async function openExpeditionModalFromDetail(det){
+  if(!det) return;
+  const exp=det.expedition||{};
+  const scene=det.current_scene||null;
+  const expId=String(exp.expedition_id||"");
+  if(String(exp.status||"")==="RESOLVED"){
+    await doExpeditionClaim(expId);
+    return;
+  }
+  if(!scene||!expId) return;
+  const ov=ensureExpeditionModalShell();
+  ov.style.display="flex";
+  const choices=Array.isArray(scene.choices)?scene.choices:[];
+  let choiceHtml="";
+  choices.forEach(ch=>{
+    const cid=String((ch&&ch.id)||"");
+    const lbl=escHtml(expeditionChoiceLabel(ch));
+    choiceHtml+=`<button type="button" class="btn sm expedition-choice-btn" data-testid="expedition-choice-${escHtml(cid)}" onclick="doExpeditionChoose('${expId.replace(/'/g,"\\'")}','${cid.replace(/'/g,"\\'")}')">${lbl}</button>`;
+  });
+  ov.innerHTML=`<div class="combat-modal panel expedition-modal parchment-modal" data-testid="expedition-modal" role="dialog">
+    <div class="panelhead"><h2>${t("expedition.modalTitle")}</h2><span class="hint">${escHtml(String(exp.expedition_key||""))}</span></div>
+    <div class="expedition-scene-art ${expeditionSceneArtClass(scene)}" data-testid="expedition-scene-art" aria-hidden="true"></div>
+    <div class="expedition-scene-text lead">${escHtml(String(scene.text||"")).replace(/\n/g,"<br>")}</div>
+    <div class="expedition-choice-grid">${choiceHtml||`<div class="hint">${t("expedition.noChoices")}</div>`}</div>
+    <div class="combat-modal-actions">
+      <button type="button" class="btn sm" data-testid="expedition-modal-close" onclick="closeExpeditionModal()">${t("expedition.closeBtn")}</button>
+    </div>
+  </div>`;
+}
+
+async function openActiveExpeditionModal(){
+  const prog=inProgressExpedition();
+  if(!prog){ return; }
+  const det=await fetchExpeditionDetail(prog.expedition_id);
+  await openExpeditionModalFromDetail(det);
+}
+
+function renderExpeditionArrivalBanner(){
+  let el=$("#expeditionArrivalBanner");
+  const arr=arrivedExpedition();
+  if(!arr){
+    if(el) el.style.display="none";
+    return;
+  }
+  if(!el){
+    el=document.createElement("div");
+    el.id="expeditionArrivalBanner";
+    el.className="world-progress-banner expedition-arrival-banner";
+    el.dataset.testid="expedition-arrival-banner";
+    const host=$("#worldProgressBanner");
+    if(host&&host.parentNode) host.parentNode.insertBefore(el, host.nextSibling);
+    else document.body.insertBefore(el, document.body.firstChild);
+  }
+  el.style.display="flex";
+  const expId=String(arr.expedition_id||"");
+  el.innerHTML=`<span class="wp-icon" aria-hidden="true">🧭</span>
+    <span>${escHtml(t("expedition.arrivalBanner"))}</span>
+    <button type="button" class="btn gold sm" data-testid="expedition-arrival-start" onclick="doExpeditionStart('${expId.replace(/'/g,"\\'")}')">${t("expedition.startBtn")}</button>`;
+}
+
+function dismissExpeditionArrivalBanner(){
+  const el=$("#expeditionArrivalBanner");
+  if(el) el.style.display="none";
+}
+
+function detectExpeditionFeedEvents(){
+  const feed=(S.status&&S.status.player_feed)||[];
+  feed.forEach(it=>{
+    if(!it||typeof it!=="object") return;
+    const kind=String(it.kind||"").toUpperCase();
+    if(kind!=="EXPEDITION_ARRIVED") return;
+    const id=String((it.detail&&it.detail.expedition_id)||it.expedition_id||it.id||"");
+    let seen=null;
+    try{ seen=sessionStorage.getItem(EXP_LAST_ARRIVAL_KEY); }catch(_e){}
+    if(id&&seen===id) return;
+    try{ if(id) sessionStorage.setItem(EXP_LAST_ARRIVAL_KEY,id); }catch(_e){}
+    toast(t("expedition.arrivedToast"));
+  });
+}
+
+function renderDungeonKeyHud(){
+  if(!statusHasVillage()) return;
+  const n=expeditionKeyCount();
+  let badge=$("#dungeonKeyHud");
+  if(typeof isTravianShell==="function"&&isTravianShell()&&typeof shouldShowKingdomMeta==="function"&&!shouldShowKingdomMeta()){
+    if(badge) badge.style.display="none";
+    return;
+  }
+  if(!badge){
+    badge=el("button","pill meta-hud-pill dungeon-key-hud");
+    badge.type="button";
+    badge.id="dungeonKeyHud";
+    badge.dataset.testid="dungeon-key-hud";
+    const topRow=$("#topRow");
+    const hero=$("#heroPortraitHud");
+    if(topRow&&hero) topRow.insertBefore(badge, hero.nextSibling||null);
+    else if(topRow) topRow.appendChild(badge);
+  }
+  badge.style.cursor="pointer";
+  badge.style.display="flex";
+  badge.title=n>0?t("map.dungeonKeyHint",{n}):t("dungeon.hubModalTitle");
+  badge.textContent=n>0?`🗝️ ${n}`:`🗝️ ${t("kingdom.cardDungeonShort")}`;
+  badge.onclick=(e)=>{
+    e.stopPropagation();
+    if(typeof openDungeonHubModal==="function") openDungeonHubModal();
+  };
+}
+
+async function refreshExpeditionUi(){
+  if(!statusHasVillage()) return;
+  if(!syncExpeditionsFromStatus()) await fetchExpeditionsList();
+  detectExpeditionFeedEvents();
+  renderExpeditionArrivalBanner();
+  renderDungeonKeyHud();
+  const resolved=resolvedUnclaimedExpedition();
+  if(resolved) await doExpeditionClaim(resolved.expedition_id);
+  const prog=inProgressExpedition();
+  if(prog&&S._autoOpenExpedition){
+    S._autoOpenExpedition=false;
+    await openActiveExpeditionModal();
+  }
+}
+
+function renderDungeonSidePanelHtml(x,y,tier,mil){
+  const keyCount=expeditionKeyCount();
+  const needsKey=Number(tier||1)>=3;
+  const locked=needsKey&&keyCount<=0;
+  let h=`<div class="card" style="border-color:var(--violet)" data-testid="dungeon-side-panel">
+    <h3 style="color:var(--violet)">${t("map.dungeon",{tier})}</h3>`;
+  if(locked){
+    h+=`<div class="k" style="color:var(--amber);font-size:11px;line-height:1.4">${t("expedition.dungeonLocked")}</div>`;
+    h+=`<div class="k" style="font-size:11px;color:var(--ink3)">${t("map.reason.get_dungeon_key")}</div>`;
+  } else {
+    h+=`<div class="k"><span>${t("map.yourMilitia")}</span><b>${mil}</b></div>`;
+    if(keyCount>0) h+=`<div class="k"><span>🗝️</span><b>${t("expedition.keysHeld",{n:keyCount})}</b></div>`;
+    h+=`<div class="k" style="color:var(--ink3);font-size:11px;line-height:1.4">${t("map.dungeonDesc")}</div>`;
+    h+=`<button class="btn gold sm" style="margin-top:9px;width:100%" ${mil<=0?"disabled":""} data-testid="dungeon-enter-btn" onclick="doDungeonEnter(${x},${y},${tier})">${t("expedition.enterDungeon")}</button>`;
+    if(mil<=0) h+=`<div class="k" style="color:var(--bad);font-size:11px;margin-top:6px">${t("army.needMilitiaTab")}</div>`;
+  }
+  h+=`</div>`;
+  return h;
+}
+
+async function doDungeonEnter(x,y,tier){
+  if(!statusHasVillage()){ toast(t("common.needVillageFirst"),true); return; }
+  const needsKey=Number(tier||1)>=3;
+  if(needsKey&&expeditionKeyCount()<=0){
+    toast(t("expedition.needKey"),true);
+    return;
+  }
+  if(typeof openDungeonRaidModal==="function"){
+    openDungeonRaidModal(x,y,tier);
+    return;
+  }
+  if(typeof doRaid==="function") await doRaid(x,y);
+}
+
+window.doExpeditionSend=doExpeditionSend;
+window.promptAwakenHeroForExpedition=promptAwakenHeroForExpedition;
+window.heroRegisteredForExpedition=heroRegisteredForExpedition;
+window.heroExpeditionState=heroExpeditionState;
+window.doExpeditionStart=doExpeditionStart;
+window.doExpeditionChoose=doExpeditionChoose;
+window.doExpeditionClaim=doExpeditionClaim;
+window.openActiveExpeditionModal=openActiveExpeditionModal;
+window.closeExpeditionModal=closeExpeditionModal;
+window.renderExpeditionSidePanelHtml=renderExpeditionSidePanelHtml;
+window.renderDungeonSidePanelHtml=renderDungeonSidePanelHtml;
+window.refreshExpeditionUi=refreshExpeditionUi;
+window.doDungeonEnter=doDungeonEnter;
+window.expeditionKeyCount=expeditionKeyCount;
+window.syncExpeditionsFromStatus=syncExpeditionsFromStatus;

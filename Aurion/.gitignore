@@ -1,0 +1,68 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+.Python
+*.egg-info/
+.eggs/
+dist/
+build/
+*.egg
+
+# Test / lint caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+.hypothesis/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Local runtime (never commit)
+_pid.txt
+_beta.json
+*.pid
+_aurion_work_root/
+../_aurion_work_root/
+
+# Logs at repo root
+pytest-*.log
+*.log
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Env secrets
+.env
+.env.local
+*.pem
+*.key
+
+# Playwright / browser gates (regenerated)
+.playwright/
+
+# Optional local workdirs (outside repo preferred)
+workdir/
+game_work/
+studio_work/
+reports/_gate_tmp*/
+reports/**/game_work/
+
+# Scratch / debug dirs (regenerated, never source of truth)
+_tmp_dbg/
+_tmp_gate/
+_tmp_work/
+tmp/
+logs/
+
+# Local auth store (contains user records — never commit)
+_auth/

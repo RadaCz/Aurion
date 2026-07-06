@@ -1,0 +1,188 @@
+{
+  "schema": "gear_v1",
+  "schema_version": 1,
+  "rarities": {
+    "common": {
+      "name": "Common",
+      "color": "#888",
+      "drop_chance_multiplier": 1.0
+    },
+    "uncommon": {
+      "name": "Uncommon",
+      "color": "#6a6",
+      "drop_chance_multiplier": 0.6
+    },
+    "rare": {
+      "name": "Rare",
+      "color": "#4a9",
+      "drop_chance_multiplier": 0.3
+    },
+    "epic": {
+      "name": "Epic",
+      "color": "#a4a",
+      "drop_chance_multiplier": 0.1
+    }
+  },
+  "slots": {
+    "head": {
+      "name": "Head",
+      "items": ["helmet", "cap", "crown"]
+    },
+    "body": {
+      "name": "Body",
+      "items": ["armor", "robe", "vest"]
+    },
+    "weapon": {
+      "name": "Weapon",
+      "items": ["sword", "bow", "staff"]
+    }
+  },
+  "affixes": {
+    "loot_boost": {
+      "name": "+Loot",
+      "description": "Increases loot gained",
+      "value": 10,
+      "type": "loot"
+    },
+    "loss_reduction": {
+      "name": "-Loss",
+      "description": "Reduces unit losses",
+      "value": 5,
+      "type": "loss"
+    },
+    "damage_boost": {
+      "name": "+Damage",
+      "description": "Increases damage dealt",
+      "value": 8,
+      "type": "damage"
+    }
+  },
+  "gear_templates": [
+    {
+      "id": "helmet_common",
+      "slot": "head",
+      "rarity": "common",
+      "name": "Leather Cap",
+      "affix": null
+    },
+    {
+      "id": "helmet_uncommon",
+      "slot": "head",
+      "rarity": "uncommon",
+      "name": "Studded Cap",
+      "affix": "loss_reduction"
+    },
+    {
+      "id": "helmet_rare",
+      "slot": "head",
+      "rarity": "rare",
+      "name": "Iron Helmet",
+      "affix": "loss_reduction"
+    },
+    {
+      "id": "helmet_epic",
+      "slot": "head",
+      "rarity": "epic",
+      "name": "Crown of Kings",
+      "affix": "loot_boost"
+    },
+    {
+      "id": "armor_common",
+      "slot": "body",
+      "rarity": "common",
+      "name": "Leather Armor",
+      "affix": null
+    },
+    {
+      "id": "armor_uncommon",
+      "slot": "body",
+      "rarity": "uncommon",
+      "name": "Reinforced Vest",
+      "affix": "damage_boost"
+    },
+    {
+      "id": "armor_rare",
+      "slot": "body",
+      "rarity": "rare",
+      "name": "Chainmail",
+      "affix": "loss_reduction"
+    },
+    {
+      "id": "armor_epic",
+      "slot": "body",
+      "rarity": "epic",
+      "name": "Dragon Scale",
+      "affix": "damage_boost"
+    },
+    {
+      "id": "sword_common",
+      "slot": "weapon",
+      "rarity": "common",
+      "name": "Iron Sword",
+      "affix": null
+    },
+    {
+      "id": "sword_uncommon",
+      "slot": "weapon",
+      "rarity": "uncommon",
+      "name": "Tempered Blade",
+      "affix": "damage_boost"
+    },
+    {
+      "id": "sword_rare",
+      "slot": "weapon",
+      "rarity": "rare",
+      "name": "Steel Blade",
+      "affix": "damage_boost"
+    },
+    {
+      "id": "sword_epic",
+      "slot": "weapon",
+      "rarity": "epic",
+      "name": "Excalibur",
+      "affix": "loot_boost"
+    },
+    {
+      "id": "helmet_legendary",
+      "slot": "head",
+      "rarity": "legendary",
+      "name": "Crown of Legends",
+      "affix": "loot_boost"
+    },
+    {
+      "id": "armor_legendary",
+      "slot": "body",
+      "rarity": "legendary",
+      "name": "Plate of the Valiant",
+      "affix": "damage_boost"
+    },
+    {
+      "id": "sword_legendary",
+      "slot": "weapon",
+      "rarity": "legendary",
+      "name": "Blade of Doom",
+      "affix": "damage_boost"
+    },
+    {
+      "id": "helmet_mythic",
+      "slot": "head",
+      "rarity": "mythic",
+      "name": "Aegis Diadem",
+      "affix": "loot_boost"
+    },
+    {
+      "id": "armor_mythic",
+      "slot": "body",
+      "rarity": "mythic",
+      "name": "Voidcarap",
+      "affix": "damage_boost"
+    },
+    {
+      "id": "sword_mythic",
+      "slot": "weapon",
+      "rarity": "mythic",
+      "name": "Worldender",
+      "affix": "loot_boost"
+    }
+  ]
+}

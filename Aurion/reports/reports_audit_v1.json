@@ -1,0 +1,362 @@
+{
+  "actions": {
+    "desk_build": {
+      "json": {
+        "command_id": "7edc13af19049bec",
+        "deduped": false,
+        "queued": true,
+        "status": "ok",
+        "tick": 14
+      },
+      "ok": true,
+      "status": 200
+    },
+    "desk_scout": {
+      "json": {
+        "command_id": "70ac68eb3a66a25a",
+        "deduped": false,
+        "queued": true,
+        "status": "ok",
+        "tick": 8
+      },
+      "ok": true,
+      "status": 200
+    },
+    "mob360_build": {
+      "json": {
+        "command_id": "0e669c9766883d9c",
+        "deduped": false,
+        "queued": true,
+        "status": "ok",
+        "tick": 14
+      },
+      "ok": true,
+      "status": 200
+    },
+    "mob360_scout": {
+      "json": {
+        "command_id": "d72b1d128ea0dc92",
+        "deduped": false,
+        "queued": true,
+        "status": "ok",
+        "tick": 8
+      },
+      "ok": true,
+      "status": 200
+    },
+    "mob_build": {
+      "json": {
+        "command_id": "d52b39519fc6d08e",
+        "deduped": false,
+        "queued": true,
+        "status": "ok",
+        "tick": 13
+      },
+      "ok": true,
+      "status": 200
+    },
+    "mob_scout": {
+      "json": {
+        "command_id": "a9c8de9fc6f068b1",
+        "deduped": false,
+        "queued": true,
+        "status": "ok",
+        "tick": 7
+      },
+      "ok": true,
+      "status": 200
+    }
+  },
+  "ok": true,
+  "schema": "reports_audit_v1",
+  "views": {
+    "desk_empty": {
+      "errors": [],
+      "fails": [],
+      "measure": {
+        "badCodes": [],
+        "cardsWithoutId": 0,
+        "conflict": false,
+        "ctaUnsupported": 0,
+        "dominantCtas": 0,
+        "emptyCtaPresent": true,
+        "hasEmpty": true,
+        "hasResult": false,
+        "overflowX": 0,
+        "proofOpen": false,
+        "resultKind": "",
+        "resultNavOverlap": 0,
+        "resultOutcome": "",
+        "resultVisible": false,
+        "timelineResultOverlap": 0,
+        "vh": 900,
+        "vw": 1280
+      },
+      "screenshot": "D:\\A.U.R.I.O.N\\Aurion_601\\Aurion (9)\\AurionZ_v36\\Aurion\\reports\\open_beta\\reports_desk_empty.png"
+    },
+    "desk_proof": {
+      "errors": [],
+      "fails": [],
+      "measure": {
+        "badCodes": [],
+        "cardsWithoutId": 0,
+        "conflict": false,
+        "ctaUnsupported": 0,
+        "dominantCtas": 1,
+        "emptyCtaPresent": false,
+        "hasEmpty": false,
+        "hasResult": true,
+        "overflowX": 0,
+        "proofOpen": true,
+        "resultKind": "build",
+        "resultNavOverlap": 0,
+        "resultOutcome": "completion",
+        "resultVisible": true,
+        "timelineResultOverlap": 0,
+        "vh": 900,
+        "vw": 1280
+      },
+      "screenshot": "D:\\A.U.R.I.O.N\\Aurion_601\\Aurion (9)\\AurionZ_v36\\Aurion\\reports\\open_beta\\reports_desk_proof.png"
+    },
+    "desk_result": {
+      "errors": [],
+      "fails": [],
+      "measure": {
+        "badCodes": [],
+        "cardsWithoutId": 0,
+        "conflict": false,
+        "ctaUnsupported": 0,
+        "dominantCtas": 1,
+        "emptyCtaPresent": false,
+        "hasEmpty": false,
+        "hasResult": true,
+        "overflowX": 0,
+        "proofOpen": false,
+        "resultKind": "build",
+        "resultNavOverlap": 0,
+        "resultOutcome": "completion",
+        "resultVisible": true,
+        "timelineResultOverlap": 0,
+        "vh": 900,
+        "vw": 1280
+      },
+      "screenshot": "D:\\A.U.R.I.O.N\\Aurion_601\\Aurion (9)\\AurionZ_v36\\Aurion\\reports\\open_beta\\reports_desk_result.png"
+    },
+    "desk_scout": {
+      "errors": [],
+      "fails": [],
+      "measure": {
+        "badCodes": [],
+        "cardsWithoutId": 0,
+        "conflict": false,
+        "ctaUnsupported": 0,
+        "dominantCtas": 1,
+        "emptyCtaPresent": false,
+        "hasEmpty": false,
+        "hasResult": true,
+        "overflowX": 0,
+        "proofOpen": false,
+        "resultKind": "scout",
+        "resultNavOverlap": 0,
+        "resultOutcome": "intel",
+        "resultVisible": true,
+        "timelineResultOverlap": 0,
+        "vh": 900,
+        "vw": 1280
+      },
+      "screenshot": "D:\\A.U.R.I.O.N\\Aurion_601\\Aurion (9)\\AurionZ_v36\\Aurion\\reports\\open_beta\\reports_desk_scout.png"
+    },
+    "mob360_empty": {
+      "errors": [],
+      "fails": [],
+      "measure": {
+        "badCodes": [],
+        "cardsWithoutId": 0,
+        "conflict": false,
+        "ctaUnsupported": 0,
+        "dominantCtas": 0,
+        "emptyCtaPresent": true,
+        "hasEmpty": true,
+        "hasResult": false,
+        "overflowX": 0,
+        "proofOpen": false,
+        "resultKind": "",
+        "resultNavOverlap": 0,
+        "resultOutcome": "",
+        "resultVisible": false,
+        "timelineResultOverlap": 0,
+        "vh": 800,
+        "vw": 360
+      },
+      "screenshot": "D:\\A.U.R.I.O.N\\Aurion_601\\Aurion (9)\\AurionZ_v36\\Aurion\\reports\\open_beta\\reports_mob360_empty.png"
+    },
+    "mob360_proof": {
+      "errors": [],
+      "fails": [],
+      "measure": {
+        "badCodes": [],
+        "cardsWithoutId": 0,
+        "conflict": false,
+        "ctaUnsupported": 0,
+        "dominantCtas": 1,
+        "emptyCtaPresent": false,
+        "hasEmpty": false,
+        "hasResult": true,
+        "overflowX": 0,
+        "proofOpen": true,
+        "resultKind": "build",
+        "resultNavOverlap": 0,
+        "resultOutcome": "completion",
+        "resultVisible": true,
+        "timelineResultOverlap": 0,
+        "vh": 800,
+        "vw": 360
+      },
+      "screenshot": "D:\\A.U.R.I.O.N\\Aurion_601\\Aurion (9)\\AurionZ_v36\\Aurion\\reports\\open_beta\\reports_mob360_proof.png"
+    },
+    "mob360_result": {
+      "errors": [],
+      "fails": [],
+      "measure": {
+        "badCodes": [],
+        "cardsWithoutId": 0,
+        "conflict": false,
+        "ctaUnsupported": 0,
+        "dominantCtas": 1,
+        "emptyCtaPresent": false,
+        "hasEmpty": false,
+        "hasResult": true,
+        "overflowX": 0,
+        "proofOpen": false,
+        "resultKind": "build",
+        "resultNavOverlap": 0,
+        "resultOutcome": "completion",
+        "resultVisible": true,
+        "timelineResultOverlap": 0,
+        "vh": 800,
+        "vw": 360
+      },
+      "screenshot": "D:\\A.U.R.I.O.N\\Aurion_601\\Aurion (9)\\AurionZ_v36\\Aurion\\reports\\open_beta\\reports_mob360_result.png"
+    },
+    "mob360_scout": {
+      "errors": [],
+      "fails": [],
+      "measure": {
+        "badCodes": [],
+        "cardsWithoutId": 0,
+        "conflict": false,
+        "ctaUnsupported": 0,
+        "dominantCtas": 1,
+        "emptyCtaPresent": false,
+        "hasEmpty": false,
+        "hasResult": true,
+        "overflowX": 0,
+        "proofOpen": false,
+        "resultKind": "scout",
+        "resultNavOverlap": 0,
+        "resultOutcome": "intel",
+        "resultVisible": true,
+        "timelineResultOverlap": 0,
+        "vh": 800,
+        "vw": 360
+      },
+      "screenshot": "D:\\A.U.R.I.O.N\\Aurion_601\\Aurion (9)\\AurionZ_v36\\Aurion\\reports\\open_beta\\reports_mob360_scout.png"
+    },
+    "mob_empty": {
+      "errors": [],
+      "fails": [],
+      "measure": {
+        "badCodes": [],
+        "cardsWithoutId": 0,
+        "conflict": false,
+        "ctaUnsupported": 0,
+        "dominantCtas": 0,
+        "emptyCtaPresent": true,
+        "hasEmpty": true,
+        "hasResult": false,
+        "overflowX": 0,
+        "proofOpen": false,
+        "resultKind": "",
+        "resultNavOverlap": 0,
+        "resultOutcome": "",
+        "resultVisible": false,
+        "timelineResultOverlap": 0,
+        "vh": 844,
+        "vw": 390
+      },
+      "screenshot": "D:\\A.U.R.I.O.N\\Aurion_601\\Aurion (9)\\AurionZ_v36\\Aurion\\reports\\open_beta\\reports_mob_empty.png"
+    },
+    "mob_proof": {
+      "errors": [],
+      "fails": [],
+      "measure": {
+        "badCodes": [],
+        "cardsWithoutId": 0,
+        "conflict": false,
+        "ctaUnsupported": 0,
+        "dominantCtas": 1,
+        "emptyCtaPresent": false,
+        "hasEmpty": false,
+        "hasResult": true,
+        "overflowX": 0,
+        "proofOpen": true,
+        "resultKind": "build",
+        "resultNavOverlap": 0,
+        "resultOutcome": "completion",
+        "resultVisible": true,
+        "timelineResultOverlap": 0,
+        "vh": 844,
+        "vw": 390
+      },
+      "screenshot": "D:\\A.U.R.I.O.N\\Aurion_601\\Aurion (9)\\AurionZ_v36\\Aurion\\reports\\open_beta\\reports_mob_proof.png"
+    },
+    "mob_result": {
+      "errors": [],
+      "fails": [],
+      "measure": {
+        "badCodes": [],
+        "cardsWithoutId": 0,
+        "conflict": false,
+        "ctaUnsupported": 0,
+        "dominantCtas": 1,
+        "emptyCtaPresent": false,
+        "hasEmpty": false,
+        "hasResult": true,
+        "overflowX": 0,
+        "proofOpen": false,
+        "resultKind": "build",
+        "resultNavOverlap": 0,
+        "resultOutcome": "completion",
+        "resultVisible": true,
+        "timelineResultOverlap": 0,
+        "vh": 844,
+        "vw": 390
+      },
+      "screenshot": "D:\\A.U.R.I.O.N\\Aurion_601\\Aurion (9)\\AurionZ_v36\\Aurion\\reports\\open_beta\\reports_mob_result.png"
+    },
+    "mob_scout": {
+      "errors": [],
+      "fails": [],
+      "measure": {
+        "badCodes": [],
+        "cardsWithoutId": 0,
+        "conflict": false,
+        "ctaUnsupported": 0,
+        "dominantCtas": 1,
+        "emptyCtaPresent": false,
+        "hasEmpty": false,
+        "hasResult": true,
+        "overflowX": 0,
+        "proofOpen": false,
+        "resultKind": "scout",
+        "resultNavOverlap": 0,
+        "resultOutcome": "intel",
+        "resultVisible": true,
+        "timelineResultOverlap": 0,
+        "vh": 844,
+        "vw": 390
+      },
+      "screenshot": "D:\\A.U.R.I.O.N\\Aurion_601\\Aurion (9)\\AurionZ_v36\\Aurion\\reports\\open_beta\\reports_mob_scout.png"
+    }
+  }
+}

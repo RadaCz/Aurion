@@ -1,0 +1,17 @@
+AURION V677 — Immersion v7 map + spawn + replay
+
+Build: v677
+
+## Since v676
+
+- Map drag pan + wheel zoom + reset button
+- REG1 spawn overlay: name, village, faction picker → /api/game/register
+- Replay unit SVG sprites (militia, archer, defender)
+- combatCatalogFromStatus() — tactics SSOT before tile_explain round-trip
+- Onboard step 1 highlights next-action chip
+
+## Gates
+
+```powershell
+pytest tests/test_immersion_v7_v1.py tests/test_immersion_v6_v1.py -q
+```

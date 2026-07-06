@@ -1,0 +1,36 @@
+AURION V655 (version marker) — Combat Loop Depth + Real Browser Gate + Studio AI Badge
+(implements plan blocks v650 / v652 / v653)
+
+No tick_runner.py / truth change (game_golden_baseline unchanged). service.py swapped the raid helper
+(no size growth, 14523 <= 14523) -> docs/GOLD_0.md regenerated.
+
+v650 — Combat loop depth:
+  - clients/game_api/quick_raid.resolve_raid_troops: a raid commits the WHOLE multi-unit army
+    (militia + archers), each unit clamped to available; requested per-unit honored; scouts stay recon.
+    /api/game/quick/raid uses it (the ATTACK engine already accepts multi-unit troops).
+  - game/mvp/status_cli battle-report meta now carries attacker_losses + survivors (units_after) + loot.
+  - game/mvp/player_feed RAID_RESULT: "⚔️ Nájezd výhra/prohra, loot N, ztráty …·přežilo …" with an
+    outcome-aware next_hint (win -> escalate; loss -> train more).
+  - Tests: tests/test_combat_loop_depth_v1.py (5).
+
+v652 — Real browser DOM-click gate:
+  - tools/play_html_browser_gate_v1.py boots the single-origin stack (game API + reverse proxy + 1s
+    in-process ticker), opens /play.html in real Chromium (Playwright), and asserts in the ACTUAL DOM:
+    HUD renders, the server Play-Loop-Board shows a goal, the recommended action button clicks, the
+    world tick advances live, and status.player_feed populates. Verdict PLAY_HTML_BROWSER_LOOP_PASS.
+  - aurion_web/play.html exposes window.S = S (read-only) for browser tooling.
+  - CI wrapper tests/test_play_html_browser_click_loop_v1.py skips cleanly when Chromium is absent.
+
+v653 — Studio AI-mode badge:
+  - studio/ai_mode_status.read_ai_mode reads the ai_mode.json stamped into each custom_ai deliverable.
+  - /studio/order/status now returns ai_mode {mode, detail, model}.
+  - studio/ui/customer.html renders a truthful badge (deterministic_fallback / live_ai / config_error /
+    fallback_after_ai_error) next to the download — never claims live AI when the scaffold ran.
+  - Tests: tests/test_studio_ai_mode_badge_v1.py (3).
+
+Ruff (E9+F) + forbidden-patterns + golden baseline + freeze + closed-alpha all green.
+
+REMAINING (plan blocks v655 public deploy / v656 Stripe sandbox / v657 Telegram) are BLOCKED on the
+owner's host/domain/secrets. The public smoke (tools/aurion_online_smoke_v2 --base <domain>) and the
+public-surface exposure gate are ready to run against a real deployment; deploy/linux/ (Caddy + systemd)
+scaffolding exists and points at /play.html.

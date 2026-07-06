@@ -1,0 +1,23 @@
+AURION V692 — Travian-like UX Reset
+
+Build: v692
+
+## Since v691
+
+- Persistent taskmaster dock (current quest + primary CTA, not modal-first)
+- Village fields mode: 4 production cards (level, +/tick, upgrade)
+- Army tab fully locked until Barracks built
+- Alliance/Season/Social HUD hidden until quest depth or Barracks
+- Resource bar shows Need: X for primary action cost
+- player_flow actions: cost, duration_ticks, disabled_reason
+- Map stale-while-revalidate (no blank flash on refresh)
+- Map target_deck + claimable tile badges
+- Scout reports: next_action CTA + proof collapsible
+- Market starter NPC card when empty
+
+## Gates
+
+```powershell
+pytest tests/test_play_html_travian_like_first_screen_v1.py tests/test_player_flow_actions_v692_v1.py -q
+python -m tools.run_dev_tests_v1
+```

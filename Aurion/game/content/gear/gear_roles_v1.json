@@ -1,0 +1,57 @@
+{
+  "roles": {
+    "assassin": {
+      "from_unit": "archer",
+      "gear_key": "scout_lens_t1",
+      "gear_per_unit": 1,
+      "stats": {
+        "atk": 5,
+        "def": 0,
+        "hp": 7,
+        "morale": 2,
+        "speed": 2
+      },
+      "to_unit": "assassin"
+    },
+    "phalanx": {
+      "from_unit": "militia",
+      "gear_key": "wall_spikes_t1",
+      "gear_per_unit": 1,
+      "stats": {
+        "atk": 2,
+        "def": 3,
+        "hp": 12,
+        "morale": 8,
+        "speed": -1
+      },
+      "to_unit": "phalanx"
+    },
+    "ranger": {
+      "from_unit": "archer",
+      "gear_key": "scout_lens_t1",
+      "gear_per_unit": 1,
+      "stats": {
+        "atk": 4,
+        "def": 1,
+        "hp": 8,
+        "morale": 4,
+        "speed": 1
+      },
+      "to_unit": "ranger"
+    },
+    "reaver": {
+      "from_unit": "militia",
+      "gear_key": "gear_token_t1",
+      "gear_per_unit": 1,
+      "stats": {
+        "atk": 4,
+        "def": 1,
+        "hp": 9,
+        "morale": 5,
+        "speed": 1
+      },
+      "to_unit": "reaver"
+    }
+  },
+  "schema": "gear_roles_v1"
+}

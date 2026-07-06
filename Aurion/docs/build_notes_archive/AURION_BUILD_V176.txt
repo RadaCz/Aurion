@@ -1,0 +1,25 @@
+AURION BUILD V176
+
+Focus: human-signal UX + weekly loop foundation (config-gated)
+
+GAME/UI
+- Added Markers panel (NPC/Dungeon/Threat/Rich/Claimed) in Map sidebar.
+  - Stable sorting: priority -> distance -> coordinates (no randomness).
+  - Click marker to auto-select tile (fast next-action loop).
+
+- Added Weekly Chest UI card (hidden unless enabled).
+  - Reads weekly_quest from /api/game/state.
+  - Claims via POST /api/game/weekly/claim.
+
+GAME/BACKEND
+- Weekly Rewards v1 (config-gated via world_config.weekly_rewards.v1_enabled):
+  - weekly_rewards.json claim ledger (idempotent: 1 claim/player/week).
+  - Command CLAIM_WEEKLY_REWARD (truth applied by tick loop).
+  - /api/game/weekly (status) and /api/game/weekly/claim (claim).
+
+- weekly_stats week_id now uses world_config.metrics.week_len via metrics.week_id_from_tick
+  (removes mismatch with fixed constants).
+
+NOTES
+- weekly_rewards defaults to disabled; enable by setting:
+  "weekly_rewards": { "v1_enabled": true, ... } in workdir/world_config.json

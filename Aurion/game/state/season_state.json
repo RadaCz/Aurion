@@ -1,0 +1,10 @@
+{
+  "schema": "season_state_v1",
+  "schema_version": 1,
+  "season_id": "S1",
+  "start_tick": 0,
+  "end_tick": 29,
+  "phase": "ACTIVE",
+  "end_reason": null,
+  "winners": []
+}

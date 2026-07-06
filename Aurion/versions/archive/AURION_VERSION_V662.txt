@@ -1,0 +1,39 @@
+AURION V662 — FIRST HOUR: quest-chain layer in player_flow (Stage 1, NO golden change)
+
+Goal: turn the functional first LOOP (v661.x: weak camp -> win credited -> quest done -> reward
+delivered) into the first HOUR — the player progresses a quest chain, CLAIMS rewards, alternates
+objectives, does NOT farm one camp 42x, and is pointed at the next system to unlock.
+
+Before: player_flow was a fixed build->train->raid ladder that stopped at ready_to_raid and
+recommended raiding the SAME camp forever. The 60-min autoplayer (ideal client) farmed it 42x and
+never claimed a reward.
+
+CHANGE (read-path only; golden byte-identical):
+  - game/mvp/quests_v1.build_quest_rail: now also exposes
+      claimable          = done-but-unclaimed quests (id, label, reward) anywhere in the chain
+      cta                = the active quest's call-to-action
+      first_combat_done  = a NPC_WINS quest is complete (the first-hour combat milestone)
+  - game/mvp/player_flow_v1.build_player_flow (additive layer; inert when no quest_rail, so the
+    existing contract/first-hour tests still pass):
+      * 🎁 CLAIM-REWARD action is inserted as the TOP action whenever a finished quest's reward is
+        waiting -> collecting rewards is part of the loop. current_goal becomes "claim".
+      * ANTI-FARM: once first_combat_done, the raid/scout target action is dropped (the cleared camp
+        is on cooldown) and the flow follows the ACTIVE quest (phase=questing), pointing to the next
+        system (market/dungeon/alliance) via _quest_guidance() cards. Guidance cards are disabled
+        (Stage 2 wires them as one-click actions), but drivable build/train stay enabled so the
+        anti-idle invariant holds (player is never without a next move).
+  - tools/player_60min_autoplayer_v1: the ideal client now credits wins (GET reports/recent after a
+    raid) and claims rewards (executes the claim action). New metrics rewards_claimed +
+    time_to_first_claim. Verdict + CI test now REQUIRE >=1 reward claimed and raid_count <= 10
+    (catches a regression back to camp-farming).
+  - game/content/balance_first_hour_v1.json: first-train threshold 12->16, first-scout 20->22 — early
+    reward claiming (the found-village reward is collected before training) legitimately shifts the
+    timeline a few ticks.
+
+PROVEN (autoplayer, 55 steps): raid_count 42 -> 1 ; rewards_claimed 0 -> 7 ; time_to_first_claim 6 ;
+command_rejections 0 ; idle_steps 0. The ideal client builds -> trains -> raids ONCE -> claims 7
+rewards -> stops farming and the chain pulls it toward the next system.
+
+NEXT (Stage 2): wire one-click flow actions for claim-tile (CLAIM_TILE x,y), market (create/accept),
+and dungeon so the autoplayer auto-completes deeper into the 25-quest chain (currently those are
+guidance cards). Optionally make target_deck cooldown-aware (belt-and-suspenders anti-farm).

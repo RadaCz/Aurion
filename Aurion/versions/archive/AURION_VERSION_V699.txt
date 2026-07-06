@@ -1,0 +1,10 @@
+AURION v699 — Stabilization (truth + noise reduction)
+
+Patches:
+- v699 P0: unit_economy.py SSOT + action_preview_v1.py (production_engine deltas)
+- v699 P0: player_flow_actions wired to preview; tick_runner train costs from SSOT
+- v699 P1: single primary CTA (taskmaster authority; build queue/reports/chip deduped)
+- v699 P1: market GET read-only; NPC offer seeded at beta/start
+- v699 P1: report next_action label_key + i18n; TRAVIAN_CORE_WIRING_PASS gate rename
+
+Gates: TRAVIAN_CORE_WIRING_PASS, ACTION_PREVIEW_PARITY_PASS, SINGLE_PRIMARY_CTA_PASS

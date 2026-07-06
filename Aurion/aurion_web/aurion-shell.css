@@ -1,0 +1,824 @@
+/* Aurion UI v679 — warm Kingdoms strategy shell */
+
+:root{
+  --aurion-sky:#87aecf;
+  --aurion-horizon:#c8d8a8;
+  --aurion-grass:#4a6838;
+  --aurion-grass-dark:#2a3818;
+  --aurion-parchment:#f0e6cc;
+  --aurion-parchment-dark:#d8c8a0;
+  --aurion-wood:#6a5030;
+  --aurion-wood-dark:#3a2810;
+  --aurion-gold:#e8c060;
+  --aurion-gold-bright:#ffe898;
+  --aurion-ink:#2a2010;
+  --aurion-ink-soft:#5a4830;
+  --aurion-shadow:0 12px 40px rgba(20,16,8,.35);
+  --hud-h:54px;
+  --dock-h:68px;
+}
+
+/* Override dark dashboard tokens in game mode */
+body.game-play{
+  --bg0:#1a2410;
+  --bg1:#243018;
+  --panel:rgba(240,230,204,.94);
+  --panel2:#e8dcc0;
+  --line:rgba(106,80,48,.45);
+  --ink:#2a2010;
+  --ink2:#5a4830;
+  --ink3:#8a7858;
+  --gold:#c89830;
+  --shadow:var(--aurion-shadow);
+  overflow:hidden;
+  background:
+    radial-gradient(ellipse 120% 80% at 50% 0%, var(--aurion-sky) 0%, var(--aurion-horizon) 38%, var(--aurion-grass) 72%, var(--aurion-grass-dark) 100%);
+}
+
+body.game-play .topbar,
+body.game-play .game-nav-bar{
+  display:none!important;
+}
+
+body.game-play .wrap.game-wrap,
+body.game-play #aurionApp{
+  max-width:none;
+  width:100%;
+  height:100vh;
+  margin:0;
+  padding:0;
+  overflow:hidden;
+}
+
+body.game-play .foot{display:none!important}
+
+/* ---- HUD ---- */
+.aurion-hud{
+  position:fixed;
+  top:0;left:0;right:0;
+  z-index:50;
+  height:var(--hud-h);
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:0 12px;
+  background:linear-gradient(180deg,rgba(42,32,16,.92),rgba(42,32,16,.78));
+  border-bottom:2px solid rgba(200,168,96,.35);
+  box-shadow:0 4px 20px rgba(0,0,0,.25);
+  backdrop-filter:blur(10px);
+}
+.aurion-hud-brand{
+  font-family:Georgia,"Times New Roman",serif;
+  font-weight:700;
+  font-size:15px;
+  letter-spacing:.12em;
+  color:var(--aurion-gold-bright);
+  text-shadow:0 1px 0 rgba(0,0,0,.4);
+  white-space:nowrap;
+}
+.aurion-hud-brand small{
+  display:block;
+  font-size:8px;
+  letter-spacing:.28em;
+  color:rgba(232,192,96,.65);
+  font-weight:600;
+}
+body.game-play .aurion-hud .resbar{
+  flex:1;
+  display:flex;
+  gap:6px;
+  overflow-x:auto;
+  scrollbar-width:none;
+  min-width:0;
+}
+body.game-play .aurion-hud .resbar::-webkit-scrollbar{display:none}
+body.game-play .aurion-hud .res{
+  min-width:88px;
+  padding:4px 10px;
+  border-radius:999px;
+  background:rgba(0,0,0,.28);
+  border:1px solid rgba(200,168,96,.3);
+  color:#f5ecd8;
+}
+body.game-play .aurion-hud .res .v{font-size:13px;color:#fff}
+body.game-play .aurion-hud .res .sub{display:none}
+body.game-play .aurion-hud .pill{
+  background:rgba(0,0,0,.25);
+  border-color:rgba(200,168,96,.28);
+  color:#e8dcc0;
+  font-size:11px;
+  padding:4px 9px;
+}
+body.game-play .aurion-hud .cta{display:none}
+.aurion-hud #localeSwitch{
+  position:fixed;
+  top:10px;
+  right:12px;
+  z-index:60;
+}
+.aurion-hud .locale-switch{
+  flex-shrink:0;
+}
+body.game-play .aurion-hud .locale-switch{
+  background:rgba(0,0,0,.22);
+  border-color:rgba(200,168,96,.25);
+  flex-shrink:0;
+  position:fixed;
+  top:10px;
+  right:12px;
+  z-index:60;
+}
+body.game-play .hero-portrait-hud{
+  width:40px;height:40px;
+  flex:0 0 40px;
+  border-width:2px;
+}
+
+/* HUD row — horizontal resources (fixes stacked #topRow) */
+body.game-play .aurion-hud #topRow{
+  flex:1;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-width:0;
+}
+body.game-play .aurion-hud .pill{flex-shrink:0}
+body.game-play .aurion-hud #tickPill,
+body.game-play .aurion-hud #mePill,
+body.game-play .aurion-hud #studioCta{
+  display:none!important;
+}
+
+/* ---- Stage ---- */
+.aurion-stage{
+  position:fixed;
+  top:var(--hud-h);
+  left:0;right:0;
+  bottom:var(--dock-h);
+  overflow:hidden;
+}
+body.game-play #gameShell{
+  display:block!important;
+  height:100%;
+  grid-template-columns:none!important;
+}
+body.game-play #primaryScene,
+body.game-play #view{
+  width:100%;
+  height:100%;
+  min-height:0;
+  overflow:hidden;
+  position:relative;
+}
+body.game-play #activityRail,
+body.game-play #attentionRail,
+body.game-play #chromeFab,
+body.game-play .legacy-strips,
+body.game-play #vsProgressWidget,
+body.game-play #firstDayChecklist,
+body.game-play #onboardBanner,
+body.game-play #aurionIdentityStrip{
+  display:none!important;
+}
+
+/* ---- Bottom dock ---- */
+.aurion-dock{
+  position:fixed;
+  bottom:0;left:0;right:0;
+  z-index:50;
+  height:var(--dock-h);
+  display:flex;
+  align-items:stretch;
+  justify-content:center;
+  padding:6px 10px 10px;
+  background:linear-gradient(0deg,rgba(32,24,12,.96),rgba(42,32,16,.88));
+  border-top:2px solid rgba(200,168,96,.4);
+  box-shadow:0 -8px 28px rgba(0,0,0,.3);
+}
+.aurion-dock-inner{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  width:100%;
+  max-width:520px;
+}
+body.game-play .aurion-dock .tabs{
+  margin:0;
+  gap:4px;
+  width:100%;
+  justify-content:space-around;
+}
+body.game-play .aurion-dock .tab{
+  flex:1;
+  max-width:72px;
+  height:52px;
+  flex-direction:column;
+  gap:2px;
+  padding:6px 4px;
+  border-radius:12px;
+  background:rgba(0,0,0,.22);
+  border:1px solid rgba(120,96,56,.45);
+  color:#d8c8a0;
+  font-size:10px;
+  font-weight:600;
+}
+body.game-play .aurion-dock .tab span:not(.ui-ic):not(.badge){
+  display:block;
+  font-size:9px;
+  letter-spacing:.04em;
+  text-transform:uppercase;
+}
+body.game-play .aurion-dock .tab .ui-ic{
+  width:22px;height:22px;
+  opacity:1;
+}
+body.game-play .aurion-dock .tab.on{
+  background:linear-gradient(180deg,rgba(200,152,48,.35),rgba(120,88,32,.25));
+  border-color:var(--aurion-gold);
+  color:var(--aurion-gold-bright);
+  box-shadow:0 0 16px rgba(232,192,96,.25), inset 0 1px 0 rgba(255,255,255,.12);
+}
+body.game-play .aurion-dock .tab .badge{
+  position:absolute;
+  top:4px;right:8px;
+  font-size:9px;
+}
+body.game-play .aurion-dock .tab{position:relative}
+
+/* ---- Scenes ---- */
+body.game-play .village-scene-full,
+body.game-play .map-scene-full{
+  width:100%;
+  height:100%;
+  position:relative;
+}
+body.game-play .village-scene-full .isoStage.travian-stage{
+  width:100%;height:100%;
+  min-height:0;
+  max-width:none;
+  margin:0;
+  border:none;
+  background:transparent;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+body.game-play .village-scene-full .landscape-backdrop{
+  position:absolute;inset:0;
+  background:
+    url("assets/scenes/fields_bg.svg") center/cover no-repeat,
+    radial-gradient(ellipse 85% 55% at 50% 40%, rgba(120,160,80,.5), transparent 70%);
+}
+body.game-play .map-scene-full{
+  background:
+    url("assets/scenes/fields_bg.svg") center/cover no-repeat,
+    radial-gradient(ellipse 85% 55% at 50% 45%, rgba(70,100,55,.45), transparent 72%),
+    linear-gradient(180deg,#3a5028,#1a2410);
+}
+
+/* Map grid fill */
+body.game-play .map-scene-full .map-grid-host-full{
+  width:100%;height:100%;
+  display:flex;flex-direction:column;
+  padding:8px;box-sizing:border-box;
+}
+body.game-play .map-scene-full .maplayout{flex:1;min-height:0;display:flex;flex-direction:column}
+body.game-play .map-scene-full .map-grid-wrap{
+  flex:1;min-height:0;
+  position:relative;overflow:hidden;
+  cursor:grab;
+}
+body.game-play .map-scene-full .mapgrid,
+body.game-play .map-scene-full .mapgrid-iso{
+  flex:1;height:100%;
+  display:grid;grid-auto-rows:1fr;
+  max-width:none!important;width:100%;
+  background:rgba(58,72,48,.35);
+  border:2px solid rgba(106,80,48,.45);
+  border-radius:10px;
+  gap:2px;
+  transform:none;
+}
+body.game-play .map-scene-full .tile{
+  min-height:34px;
+  border-radius:5px;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.15);
+  transition:filter .12s ease,transform .12s ease,box-shadow .12s ease;
+}
+body.game-play .map-scene-full .tile:hover{
+  filter:brightness(1.12);
+  transform:translateY(-1px);
+  z-index:4;
+}
+body.game-play .map-scene-full .map-poi-tile{
+  overflow:visible;
+}
+body.game-play .map-poi-glyph{
+  display:grid;
+  place-items:center;
+  width:24px;
+  height:24px;
+  border-radius:50%;
+  color:#f8e8bd;
+  background:linear-gradient(180deg,rgba(55,42,24,.96),rgba(24,18,11,.94));
+  border:2px solid rgba(232,192,96,.72);
+  box-shadow:0 5px 12px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.18);
+  font-size:13px;
+  font-weight:900;
+  z-index:3;
+}
+body.game-play .map-poi-dungeon .map-poi-glyph{border-color:#a987d8;color:#dcc8ff;background:linear-gradient(180deg,#493a5c,#241d30)}
+body.game-play .map-poi-camp .map-poi-glyph{border-color:#d47763;color:#ffd0c7;background:linear-gradient(180deg,#63362f,#2f1a17)}
+body.game-play .map-poi-mine .map-poi-glyph{border-color:#7bb8cf;color:#c9f2ff;background:linear-gradient(180deg,#315666,#172c35)}
+body.game-play .map-poi-oasis .map-poi-glyph{border-color:#78bd72;color:#d6ffd0;background:linear-gradient(180deg,#355f35,#19321b)}
+body.game-play .map-scene-full .map-tile-iso{transform:none}
+body.game-play .map-scene-full .map-cell-void{
+  visibility:hidden;
+  pointer-events:none;
+  background:transparent!important;
+  border:none!important;
+  box-shadow:none!important;
+}
+body.game-play .map-scene-full .tile.fog-kingdoms,
+body.game-play .map-scene-full .tile.fog-v7{
+  background:linear-gradient(145deg,#5a6848 0%,#4a5838 50%,#3a4828 100%)!important;
+  box-shadow:inset 0 0 12px rgba(42,32,16,.35)!important;
+  opacity:.88;
+}
+body.game-play .map-scene-full .tile.fog-kingdoms::after,
+body.game-play .map-scene-full .tile.fog-v7::after{
+  background:radial-gradient(circle at 50% 50%,rgba(90,104,72,.15),rgba(42,32,16,.45));
+}
+body.game-play .map-scene-full .tile.me{
+  box-shadow:0 0 14px rgba(232,192,96,.6);
+}
+body.game-play .map-coord-rulers,
+body.game-play .map-minimap,
+body.game-play .map-scene-full .legend{display:none!important}
+
+/* Map filter overlay — horizontal pills atop map */
+body.game-play .map-scene-full .map-grid-host-full{
+  position:relative;
+}
+body.game-play .map-filter-bar{
+  position:absolute;
+  top:10px;
+  left:50%;
+  transform:translateX(-50%);
+  z-index:6;
+  display:flex;
+  flex-direction:row;
+  flex-wrap:nowrap;
+  align-items:center;
+  gap:6px;
+  padding:4px 8px;
+  border-radius:999px;
+  background:rgba(42,32,16,.82);
+  border:1px solid rgba(200,168,96,.35);
+  box-shadow:0 4px 16px rgba(0,0,0,.25);
+  backdrop-filter:blur(6px);
+}
+body.game-play .map-filter-btn{
+  padding:5px 12px;
+  border-radius:999px;
+  border:1px solid rgba(120,96,56,.45);
+  background:rgba(0,0,0,.2);
+  color:#d8c8a0;
+  font-size:11px;
+  font-weight:600;
+  cursor:pointer;
+  white-space:nowrap;
+}
+body.game-play .map-filter-btn.on{
+  background:linear-gradient(180deg,rgba(200,152,48,.35),rgba(120,88,32,.25));
+  border-color:var(--aurion-gold);
+  color:var(--aurion-gold-bright);
+}
+body.game-play .map-scene-full .maplayout{
+  padding-top:44px;
+}
+
+/* Modals — parchment style */
+#gameModalRoot{
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:100;
+  align-items:center;
+  justify-content:center;
+  padding:16px;
+  box-sizing:border-box;
+}
+#gameModalRoot.open{display:flex;align-items:center;justify-content:center;padding:12px}
+.game-modal-backdrop{position:absolute;inset:0;background:rgba(20,16,8,.55);backdrop-filter:blur(3px)}
+.game-modal-box{
+  position:relative;
+  z-index:1;
+  overflow:auto;
+  width:min(560px,calc(100vw - 24px));
+  max-height:calc(100vh - var(--hud-h) - var(--dock-h) - 24px);
+  background:linear-gradient(180deg,#f0e6cc 0%,#e0d0b0 8%,#d4c4a0 100%);
+  border:3px solid var(--aurion-wood);
+  border-radius:8px;
+  box-shadow:var(--aurion-shadow), inset 0 0 0 1px rgba(255,255,255,.35);
+  color:var(--aurion-ink);
+}
+.game-modal-box.game-modal-wide{width:min(920px,calc(100vw - 24px))}
+.game-modal-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:12px 16px 8px;
+  border-bottom:1px solid rgba(106,80,48,.35);
+}
+.game-modal-head h2{margin:0;color:var(--aurion-wood-dark);font-family:Georgia,serif;font-size:16px}
+.game-modal-close{
+  background:rgba(106,80,48,.15);
+  border:1px solid rgba(106,80,48,.4);
+  color:var(--aurion-ink);
+  width:32px;height:32px;border-radius:6px;cursor:pointer;font-size:18px;line-height:1;
+}
+.game-modal-body{padding:12px 16px 16px}
+.game-modal-section{padding:10px 0;border-bottom:1px solid rgba(106,80,48,.25)}
+.game-modal-section:last-child{border-bottom:none}
+.game-modal-actions-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.game-modal-body .btn.gold{
+  background:linear-gradient(180deg,#e8c060,#b88828);
+  border-color:#8a6820;
+  color:#2a2010;
+}
+
+/* Combat / replay modals */
+.combat-modal-overlay{background:rgba(20,16,8,.7)}
+.combat-modal{
+  background:linear-gradient(180deg,#f0e6cc,#d8c8a0);
+  border:3px solid var(--aurion-wood);
+  color:var(--aurion-ink);
+}
+.combat-modal .panelhead h2{color:var(--aurion-wood-dark)}
+
+/* Panels inside stage (fallback) */
+body.game-play .panel{
+  background:linear-gradient(180deg,rgba(240,230,204,.96),rgba(224,208,176,.94));
+  border:2px solid rgba(106,80,48,.4);
+  color:var(--aurion-ink);
+  border-radius:10px;
+}
+body.game-play .panelhead h2{color:var(--aurion-wood-dark)}
+
+/* Next action chip — above dock */
+body.game-play .next-action-chip{
+  position:fixed;
+  bottom:calc(var(--dock-h) + 8px);
+  left:50%;
+  transform:translateX(-50%);
+  z-index:40;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  max-width:min(420px,calc(100vw - 24px));
+  padding:10px 14px 10px 12px;
+  border-radius:999px;
+  cursor:pointer;
+  font:inherit;
+  color:var(--aurion-ink);
+  background:linear-gradient(180deg,rgba(58,48,28,.96),rgba(42,32,16,.96));
+  border:2px solid var(--aurion-gold);
+  box-shadow:0 8px 28px rgba(0,0,0,.45),0 0 20px rgba(232,192,96,.15);
+  backdrop-filter:blur(8px);
+}
+body.game-play .next-action-chip:hover{
+  transform:translateX(-50%) translateY(-2px);
+}
+.next-action-chip-icon{font-size:22px;line-height:1;flex:0 0 auto}
+.next-action-chip-body{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0;text-align:left}
+.next-action-chip-label{font-size:13px;font-weight:700;color:var(--aurion-gold-bright);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}
+.next-action-chip-sub{font-size:10px;color:var(--aurion-ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}
+.next-action-chip-go{font-size:12px;color:var(--aurion-gold);opacity:.85;flex:0 0 auto}
+
+/* Spawn overlay */
+.spawn-overlay{
+  position:fixed;inset:0;z-index:200;
+  display:flex;align-items:center;justify-content:center;padding:16px;
+  background:rgba(20,16,8,.85);backdrop-filter:blur(6px);
+}
+.spawn-panel{
+  width:min(480px,calc(100vw - 32px));max-height:90vh;overflow:auto;
+  background:linear-gradient(180deg,#f0e6cc,#d8c8a0);
+  border:3px solid var(--aurion-wood);
+  color:var(--aurion-ink);
+}
+.spawn-faction-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.spawn-faction-card{
+  display:flex;flex-direction:column;gap:4px;padding:10px;text-align:left;
+  border-radius:10px;border:2px solid rgba(106,80,48,.4);background:rgba(0,0,0,.12);
+  cursor:pointer;font:inherit;color:var(--aurion-ink-soft);
+}
+.spawn-faction-card.on{border-color:var(--aurion-gold);background:rgba(232,192,96,.12);color:var(--aurion-gold)}
+.spawn-field{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.spawn-field input{padding:8px 10px;border-radius:8px;border:1px solid rgba(106,80,48,.45);background:rgba(0,0,0,.08);color:var(--aurion-ink);font:inherit}
+
+/* Village juice */
+body.game-play .prod-floater{color:#3a7830;text-shadow:0 1px 3px rgba(255,255,255,.8)}
+body.game-play .slot-build-hint .slot-ring{
+  box-shadow:0 0 20px rgba(232,192,96,.65);
+}
+
+/* Tactic cards */
+.tactic-card.on{
+  border-color:var(--aurion-gold)!important;
+  background:rgba(232,192,96,.15)!important;
+}
+
+/* Toast */
+body.game-play .toast{
+  bottom:calc(var(--dock-h) + 76px);
+  background:rgba(42,32,16,.92);
+  border:1px solid var(--aurion-gold);
+  color:#f5ecd8;
+}
+
+/* Map extras from v7 */
+body.game-play .map-reset-view{
+  bottom:10px;right:10px;
+  background:rgba(42,32,16,.88);
+  border-color:rgba(200,168,96,.4);
+  color:var(--aurion-gold-bright);
+}
+body.game-play .map-march-banner{top:8px}
+body.game-play .tile-recommended{animation:tileRecommendPulse 1.6s ease-in-out infinite}
+@keyframes tileRecommendPulse{
+  0%,100%{filter:brightness(1)}
+  50%{filter:brightness(1.2)}
+}
+body.game-play .march-eta-badge{
+  background:rgba(42,32,16,.9);
+  color:var(--aurion-gold-bright);
+  border-color:rgba(200,168,96,.45);
+}
+
+/* Terrain textures */
+body.game-play .terrain-texture-plains{background:linear-gradient(135deg,#5a8040,#4a7030),url("assets/ui/terrain_plains.svg") center/cover!important}
+body.game-play .terrain-texture-forest{background:linear-gradient(135deg,#3a6030,#2a5020),url("assets/ui/terrain_forest.svg") center/cover!important}
+body.game-play .terrain-texture-hills{background:linear-gradient(135deg,#6a7050,#5a6040),url("assets/ui/terrain_hills.svg") center/cover!important}
+body.game-play .terrain-texture-lake{background:linear-gradient(135deg,#4080a0,#306080),url("assets/ui/terrain_lake.svg") center/cover!important}
+body.game-play .terrain-texture-mountains{background:linear-gradient(135deg,#707880,#505860),url("assets/ui/terrain_mountains.svg") center/cover!important}
+body.game-play .terrain-texture-desert{background:linear-gradient(135deg,#a09060,#807040),url("assets/ui/terrain_desert.svg") center/cover!important}
+
+/* Juice */
+body.game-play .res.res-gain .v{color:#3a7830}
+body.game-play .res.res-pulse .v{animation:resPulse .6s ease}
+@keyframes resPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+
+/* Test contract hooks */
+body.game-play #activityRail{display:none!important}
+body.game-play .game-modal-box{display:block}
+body.game-play .village-scene-full{display:block}
+body.game-play .travian-scene-scaled{transform-origin:center center}
+body.game-play .reports-feed{max-width:100%}
+
+/* ---- Open beta roadmap (v680) ---- */
+body.game-play .game-modal-backdrop{backdrop-filter:blur(2px);background:rgba(20,16,8,.45)}
+body.game-play .map-tile-modal .game-modal-expedition summary{font-size:12px;color:var(--aurion-ink-soft)}
+body.game-play .map-guide-compact{font-size:11px;opacity:.85}
+body.game-play .army-scene-full{
+  width:100%;height:100%;overflow:auto;padding:10px;box-sizing:border-box;
+  background:linear-gradient(180deg,rgba(58,72,48,.35),rgba(42,32,16,.25)),
+    url("assets/scenes/fields_bg.svg") center/cover no-repeat;
+}
+body.game-play .army-panel-full{
+  max-width:720px;margin:0 auto;
+  background:linear-gradient(180deg,rgba(240,230,204,.96),rgba(224,208,176,.94));
+  border:2px solid rgba(106,80,48,.45);border-radius:12px;padding:12px;
+}
+body.game-play .rally-hub-panel{
+  max-width:720px;margin:0 auto 10px;padding:10px 12px;
+  background:rgba(42,32,16,.82);border:1px solid rgba(200,168,96,.35);border-radius:10px;
+}
+body.game-play .rally-hub-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+body.game-play .rally-hub-title{font-weight:700;color:var(--aurion-gold-bright);font-size:13px}
+body.game-play .rally-count{font-size:11px;margin-left:8px;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.25)}
+body.game-play .rally-count.inbound{color:#8ec878}
+body.game-play .rally-count.outbound{color:#87aecf}
+body.game-play .rally-row{
+  display:flex;justify-content:space-between;gap:8px;padding:6px 8px;margin-top:4px;
+  border-radius:8px;background:rgba(0,0,0,.18);cursor:pointer;font-size:12px;
+}
+body.game-play .rally-row.inbound{border-left:3px solid #8ec878}
+body.game-play .rally-row.outbound{border-left:3px solid #87aecf}
+body.game-play .worker-alloc-corner{
+  position:absolute;bottom:12px;right:12px;z-index:8;max-width:280px;
+  background:rgba(42,32,16,.88);border:1px solid rgba(200,168,96,.35);border-radius:10px;padding:10px;
+}
+body.game-play .meta-hud-pill{cursor:pointer;font-size:11px;padding:4px 9px}
+body.game-play .expedition-arc-banner{
+  max-width:720px;margin:0 auto 10px;padding:10px 12px;display:flex;align-items:center;gap:10px;
+  background:rgba(58,48,28,.9);border:1px solid var(--aurion-gold);border-radius:10px;
+}
+body.game-play .expedition-arc-ic{font-size:22px}
+body.game-play .expedition-arc-text{flex:1;min-width:0}
+body.game-play .market-offer{margin-top:8px;padding:8px;border:1px solid rgba(106,80,48,.35);border-radius:8px}
+body.game-play #seasonHudPill{display:flex!important}
+body.game-play .aurion-dock .tab{max-width:64px;font-size:9px}
+body.game-play .isoRing-fields{
+  border:2px dashed rgba(126,201,107,.18);
+  box-shadow:inset 0 0 32px rgba(70,125,64,.08);
+  opacity:.85;
+}
+body.game-play .field-art-asset{
+  min-width:72px;
+  min-height:72px;
+  width:72px;
+  height:72px;
+  filter:drop-shadow(0 6px 10px rgba(0,0,0,.4));
+}
+body.game-play .field-art-asset .field-art-img img,
+body.game-play .field-art-asset .field-art-img svg{
+  width:100%;
+  height:100%;
+  object-fit:contain;
+}
+body.game-play .field-ring-slot.ghost .slot-ring{
+  opacity:0;
+  transition:opacity .2s, box-shadow .2s;
+}
+body.game-play .field-ring-slot.ghost:hover .slot-ring,
+body.game-play .field-ring-slot.ghost.slot-build-hint .slot-ring{
+  opacity:1;
+  box-shadow:0 0 16px rgba(232,192,96,.5);
+}
+body.game-play .village-gate-btn{
+  width:64px;
+  height:64px;
+  padding:6px;
+  border-radius:50%;
+  background:rgba(42,32,16,.55);
+  border:2px solid rgba(200,168,96,.4);
+}
+body.game-play .village-gate-btn .gate-label{
+  display:none;
+}
+body.game-play .village-gate-btn .gate-svg{
+  width:36px;
+  height:36px;
+}
+
+/* ---- Open Beta 1.0 Final (v690) ---- */
+body.game-play .dungeon-hub .dungeon-keys-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+body.game-play .dungeon-poi-row,
+body.game-play .dungeon-recent-row,
+body.game-play .alliance-war-row{
+  margin-top:8px;padding:8px;border-radius:8px;background:rgba(0,0,0,.12);
+}
+body.game-play .dungeon-poi-meta{display:flex;flex-direction:column;gap:2px;margin-bottom:6px}
+body.game-play .dungeon-key-hud{
+  position:static;font-size:11px;padding:4px 9px;cursor:pointer;
+}
+body.game-play .dungeon-suggest-rail .rail-item.clickable{cursor:pointer}
+body.game-play .social-rail-section .rail-item.compact{font-size:11px}
+body.game-play .alliance-wars-section .alliance-war-declare{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+
+/* ---- Kingdom hub (v691) ---- */
+body.game-play .kingdom-hub-grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:4px;
+}
+@media (max-width:520px){
+  body.game-play .kingdom-hub-grid{grid-template-columns:1fr}
+}
+body.game-play .kingdom-hub-card{
+  display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+  padding:10px 12px;border-radius:10px;cursor:pointer;
+  background:linear-gradient(180deg,rgba(240,230,204,.95),rgba(224,208,176,.9));
+  border:2px solid rgba(106,80,48,.4);color:inherit;font:inherit;
+}
+body.game-play .kingdom-hub-card:hover{
+  border-color:rgba(200,168,96,.65);
+  box-shadow:0 4px 14px rgba(0,0,0,.18);
+}
+body.game-play .kingdom-hub-card-icon{font-size:22px;line-height:1;flex:0 0 auto}
+body.game-play .kingdom-hub-card-body{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+body.game-play .kingdom-hub-card-title{font-size:13px;color:var(--aurion-gold-bright)}
+body.game-play .kingdom-hub-card-hint{font-size:10px;color:var(--aurion-ink-soft);line-height:1.3}
+body.game-play .kingdom-hub-card-go{font-size:11px;color:var(--aurion-gold);opacity:.85;flex:0 0 auto}
+
+/* ---- Taskmaster + field cards (v692) ---- */
+body.game-play #taskmasterDock{
+  position:absolute;right:18px;top:92px;width:min(310px,calc(100vw - 36px));z-index:25;pointer-events:auto;
+}
+body.game-play .task-card{
+  background:linear-gradient(180deg,rgba(255,244,205,.96),rgba(218,188,119,.94));
+  border:1px solid rgba(126,92,33,.55);border-radius:18px;
+  box-shadow:0 14px 30px rgba(0,0,0,.32);padding:12px;
+}
+body.game-play .task-kicker{color:#7b5b1f;font-weight:900;font-size:12px;text-transform:uppercase}
+body.game-play .task-title{font-size:17px;font-weight:900;margin-top:3px;color:var(--aurion-ink)}
+body.game-play .task-why{font-size:13px;color:#4f4124;margin-top:6px;line-height:1.35}
+body.game-play .task-reward-row{margin-top:8px;display:flex;gap:5px;flex-wrap:wrap}
+body.game-play .task-reward-chip{background:#11172b;color:#ffd66c;border-radius:8px;padding:3px 7px;font-size:12px;font-weight:900}
+body.game-play .task-cost-row{margin-top:8px;display:flex;flex-wrap:wrap;gap:5px}
+body.game-play .task-cost-chip{font-size:11px;padding:2px 6px;border-radius:6px;background:rgba(0,0,0,.12)}
+body.game-play .task-cost-chip.ok{color:#19844c;font-weight:700}
+body.game-play .task-duration{font-size:11px;color:var(--aurion-ink-soft);margin-top:4px}
+body.game-play .task-actions{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px}
+body.game-play .task-actions .btn.gold{flex:1 1 auto}
+body.game-play .task-card-claim{border-color:rgba(198,142,18,.75);box-shadow:0 14px 30px rgba(198,142,18,.22)}
+body.game-play .task-claim-secondary{flex:0 0 auto}
+body.game-play .task-all-quests{margin-top:8px;width:100%}
+body.game-play .res-need{font-size:10px;font-weight:800;margin-top:2px;color:#b33}
+body.game-play .res-need.ok{color:#19844c}
+body.game-play .village-view-prominent{
+  position:absolute;top:88px;left:50%;transform:translateX(-50%);z-index:22;
+  background:rgba(30,22,8,.55);border:1px solid rgba(229,184,77,.35);border-radius:16px;padding:6px;backdrop-filter:blur(8px);
+}
+body.game-play .field-cards-grid{
+  position:relative;width:min(860px,92vw);height:min(520px,58vh);margin:48px auto 0;
+}
+body.game-play .field-node{
+  position:absolute;width:132px;min-height:108px;
+  background:linear-gradient(180deg,rgba(255,244,205,.94),rgba(216,187,119,.92));
+  border:1px solid rgba(123,89,32,.55);border-radius:18px;
+  box-shadow:0 10px 22px rgba(0,0,0,.28);padding:10px;cursor:pointer;
+  transition:.12s transform,.12s box-shadow;text-align:left;color:inherit;font:inherit;
+}
+body.game-play .field-node:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 14px 28px rgba(0,0,0,.36)}
+body.game-play .field-node .ico{font-size:28px;display:block}
+body.game-play .field-node .name{font-weight:900;margin-top:4px;font-size:13px}
+body.game-play .field-node .meta{font-size:12px;color:#574420}
+body.game-play .field-node .prod{color:#19844c;font-weight:900;font-size:12px;margin-top:4px}
+body.game-play .field-node-cta{display:block;margin-top:6px;font-size:11px;color:var(--aurion-gold);font-weight:800}
+body.game-play .army-locked-panel .lead{max-width:420px;margin:12px 0}
+body.game-play #nextActionChip{bottom:calc(var(--dock-h,72px) + 14px);max-width:min(280px,42vw);font-size:11px}
+body.game-play .map-tile.claimable{border-color:#6cf;box-shadow:0 0 0 2px rgba(102,204,255,.45)}
+body.game-play .map-tile.map-tile-deck{animation:pulseTile 1.4s infinite}
+body.game-play .map-tile-badge{
+  position:absolute;top:4px;left:4px;font-size:10px;background:#11172b;color:#ffd66c;border-radius:8px;padding:2px 5px;z-index:2;
+}
+body.game-play .map-refresh-badge{
+  position:absolute;top:12px;right:12px;z-index:30;font-size:11px;padding:4px 10px;border-radius:999px;
+  background:rgba(20,16,8,.88);border:1px solid rgba(255,206,92,.4);color:var(--aurion-gold);
+}
+@keyframes pulseTile{0%,100%{box-shadow:0 0 0 0 rgba(233,188,76,.35)}50%{box-shadow:0 0 0 4px rgba(233,188,76,.15)}}
+body.game-play .social-rank-hud{font-size:11px;padding:4px 8px}
+body.game-play #navKingdomBtn .ui-ic-tab-kingdom+span{font-size:11px;margin-left:2px}
+
+/* ---- Build queue dock + center cards + construction (v693-v698) ---- */
+body.game-play #buildQueueDock{
+  position:absolute;
+  left:18px;
+  top:92px;
+  width:min(280px,calc(100vw - 36px));
+  z-index:25;
+  pointer-events:auto;
+}
+body.game-play .build-queue-card{
+  background:linear-gradient(180deg,rgba(255,244,205,.94),rgba(218,188,119,.92));
+  border:1px solid rgba(126,92,33,.55);border-radius:14px;padding:10px 12px;
+  box-shadow:0 10px 22px rgba(0,0,0,.28);
+}
+body.game-play .build-queue-title{font-size:11px;font-weight:900;text-transform:uppercase;color:#7b5b1f}
+body.game-play .build-queue-main{font-size:15px;font-weight:900;margin-top:4px}
+body.game-play .build-queue-meta{font-size:12px;color:#4f4124;margin-top:4px}
+body.game-play .build-queue-hint{font-size:12px;color:#4f4124;margin-top:4px}
+body.game-play .build-queue-rec{font-size:11px;color:var(--aurion-gold);margin-top:6px;font-weight:800}
+body.game-play .build-queue-cta{margin-top:8px;width:100%}
+body.game-play .center-cards-grid{
+  position:relative;width:min(860px,92vw);height:min(520px,58vh);margin:48px auto 0;
+}
+body.game-play .center-node{position:absolute;width:140px;min-height:112px}
+body.game-play .action-meta-row{font-size:10px;color:#574420;margin-top:3px;line-height:1.3}
+body.game-play .action-cost-chip{display:inline-block;margin-right:4px;padding:1px 4px;border-radius:4px;background:rgba(0,0,0,.08)}
+body.game-play .action-cost-chip.ok{color:#19844c;font-weight:700}
+body.game-play .action-effect-row{color:#19844c;font-weight:800}
+body.game-play .action-disabled-reason{color:#b33;font-weight:700}
+body.game-play .field-node-disabled{opacity:.72;filter:grayscale(.15)}
+body.game-play .field-node-lv-2,.body.game-play .field-node-lv-3{box-shadow:0 12px 26px rgba(0,0,0,.34)}
+body.game-play .village-construction-site{
+  position:absolute;bottom:12px;left:50%;transform:translateX(-50%);
+  background:rgba(20,16,8,.82);border:1px solid rgba(255,206,92,.45);border-radius:12px;padding:8px 14px;z-index:20;
+}
+body.game-play .construction-workers{font-size:18px;animation:workerBob 1.2s ease-in-out infinite}
+body.game-play .construction-label{font-size:11px;color:var(--aurion-gold);margin-top:4px;text-align:center}
+@keyframes workerBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+body.game-play .map-tile-footer{
+  position:absolute;bottom:2px;left:2px;right:2px;font-size:8px;line-height:1.2;
+  background:rgba(10,8,4,.78);color:#ffd66c;border-radius:4px;padding:2px 3px;z-index:2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+body.game-play .task-effect{font-size:11px;color:#19844c;margin-top:4px;font-weight:800}
+body.game-play .field-worker-hint{
+  opacity:0;
+  transition:opacity .15s;
+}
+body.game-play .field-ring-slot:hover .field-worker-hint{
+  opacity:1;
+}
+body.game-play .slot-quest-target .slot-ring,
+body.game-play .field-node-quest-target{
+  box-shadow:0 0 0 3px rgba(255,206,92,.75), 0 0 22px rgba(255,206,92,.65);
+  animation:ringPulse 1.2s ease-in-out infinite;
+}
+@keyframes ringPulse{
+  0%,100%{box-shadow:0 0 0 3px rgba(255,206,92,.75), 0 0 18px rgba(255,206,92,.45)}
+  50%{box-shadow:0 0 0 3px rgba(255,206,92,.95), 0 0 28px rgba(255,206,92,.75)}
+}

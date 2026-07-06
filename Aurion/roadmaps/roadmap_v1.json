@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "studio-0001",
+      "goal": "STUDIO: Verify Studio oracle bridge schema compliance",
+      "scope": ["studio/"],
+      "forbidden": ["aurion_core/"],
+      "required_tests": ["core_smoke"],
+      "success_criteria": ["test_suite_pass"],
+      "risk_level": "LOW",
+      "retries_max": 3,
+      "tags": ["studio", "roadmap"],
+      "smoke": false
+    },
+    {
+      "id": "studio-0002",
+      "goal": "STUDIO: Ensure templates/manifests are consistent",
+      "scope": ["studio/"],
+      "forbidden": ["aurion_core/"],
+      "required_tests": ["core_smoke"],
+      "success_criteria": ["test_suite_pass"],
+      "risk_level": "LOW",
+      "retries_max": 3,
+      "tags": ["studio", "roadmap"],
+      "smoke": false
+    },
+    {
+      "id": "game-0001",
+      "goal": "GAME: Run game invariant checks and repair if needed",
+      "scope": ["game/"],
+      "forbidden": ["aurion_core/"],
+      "required_tests": ["core_smoke"],
+      "success_criteria": ["test_suite_pass"],
+      "risk_level": "LOW",
+      "retries_max": 3,
+      "tags": ["game", "roadmap"],
+      "smoke": false
+    },
+    {
+      "id": "game-0002",
+      "goal": "GAME: Run deterministic balance checks and adjust config constants if needed",
+      "scope": ["game/"],
+      "forbidden": ["aurion_core/"],
+      "required_tests": ["core_smoke"],
+      "success_criteria": ["test_suite_pass"],
+      "risk_level": "LOW",
+      "retries_max": 3,
+      "tags": ["game", "roadmap"],
+      "smoke": false
+    },
+    {
+      "id": "ops-0001",
+      "goal": "OPS: Scan for banned patterns and harden if needed",
+      "scope": ["aurion/tools/"],
+      "forbidden": ["aurion_core/"],
+      "required_tests": ["core_smoke"],
+      "success_criteria": ["test_suite_pass"],
+      "risk_level": "LOW",
+      "retries_max": 3,
+      "tags": ["ops", "roadmap"],
+      "smoke": false
+    }
+  ]
+}

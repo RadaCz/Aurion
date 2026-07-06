@@ -1,0 +1,36 @@
+# LEGACY variant. CANONICAL production unit: deploy/linux/systemd/aurion-studio.service
+# Port aligned to canonical production: 18080.
+[Unit]
+Description=Aurion Studio API (port 18080)
+Documentation=https://github.com/aurion/aurion
+After=network.target
+Wants=network.target
+
+[Service]
+Type=simple
+User=aurion
+Group=aurion
+WorkingDirectory=/opt/aurion/app
+EnvironmentFile=/opt/aurion/app/.env
+
+ExecStart=/opt/aurion/venv/bin/python -m studio.http_api_cli \
+    /var/lib/aurion/studio_data \
+    --host 127.0.0.1 \
+    --port 18080
+
+Restart=on-failure
+RestartSec=5
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+StandardOutput=append:/var/lib/aurion/logs/studio.log
+StandardError=append:/var/lib/aurion/logs/studio.err.log
+
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=full
+ProtectHome=yes
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

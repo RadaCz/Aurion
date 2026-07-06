@@ -1,0 +1,47 @@
+{
+  "schema": "content_pack_v1",
+  "npc_templates": [
+    {
+      "id": "npc_camp_woodcutters",
+      "kind": "camp",
+      "tier": 1,
+      "reward": {"resources": {"wood": 60, "clay": 10, "iron": 0, "food": 5}, "items": []}
+    },
+    {
+      "id": "npc_camp_miners",
+      "kind": "camp",
+      "tier": 1,
+      "reward": {"resources": {"wood": 10, "clay": 10, "iron": 60, "food": 5}, "items": []}
+    },
+    {
+      "id": "npc_camp_farmers",
+      "kind": "camp",
+      "tier": 1,
+      "reward": {"resources": {"wood": 10, "clay": 10, "iron": 10, "food": 60}, "items": []}
+    },
+    {
+      "id": "npc_outpost_scouts",
+      "kind": "outpost",
+      "tier": 2,
+      "reward": {"resources": {"wood": 40, "clay": 40, "iron": 40, "food": 40}, "items": [{"token": "bp_scout_t1", "qty": 1}]}
+    },
+    {
+      "id": "npc_ruins_small",
+      "kind": "dungeon",
+      "tier": 1,
+      "reward": {"resources": {"wood": 20, "clay": 20, "iron": 20, "food": 20}, "items": [{"token": "shard_participation", "qty": 1}]}
+    },
+    {
+      "id": "npc_ruins_medium",
+      "kind": "dungeon",
+      "tier": 2,
+      "reward": {"resources": {"wood": 40, "clay": 40, "iron": 40, "food": 40}, "items": [{"token": "shard_t1", "qty": 1}]}
+    },
+    {
+      "id": "npc_caravan_trade",
+      "kind": "caravan",
+      "tier": 1,
+      "reward": {"resources": {"wood": 15, "clay": 55, "iron": 15, "food": 15}, "items": []}
+    }
+  ]
+}

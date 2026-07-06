@@ -1,0 +1,10 @@
+AURION v708 — Travian parity plan (Phases 0–5)
+
+Phases shipped in this cut:
+- v708: F0 instant build copy + faster post-raid reports
+- v708: Marches dock, map filters (owned/fog/dungeon), notifications player_feed
+- v708: Reports scene-first hero, season map pressure, progressive VS1 unhide
+- v708: Territory tiles_owned, optional WebAudio, LIVE_BETA_OPS, world_scale config
+
+Gates: TRAVIAN_CORE_FEEL_PASS, test_travian_day7_surface_v1, deep_progression green
+Next: owner VPS/LAN beta when ready

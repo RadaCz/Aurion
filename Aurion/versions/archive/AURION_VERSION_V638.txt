@@ -1,0 +1,34 @@
+AURION V638 — Selfcheck + Docs Truth Cleanup + Silent-Rejection Feedback (Blok 638)
+
+No engine/truth path changed. service.py unchanged (freeze verify unaffected).
+tick_runner.py unchanged (game_golden_baseline unaffected).
+
+P0.1 — game_selfcheck default CLI fixed (tools/game_selfcheck.py):
+  `python -m tools.game_selfcheck` defaulted to examples/game_workdir (inside the repo root) and the
+  engine refuses repo-root writes ("Refusing to write inside repo root"). The default workdir is now
+  ../_aurion_work_root/game_selfcheck (OUTSIDE the repo). A repo-root --workdir fails fast with a clear
+  message unless --allow-repo-workdir is passed. Test: tests/test_game_selfcheck_default_cli_v1.py.
+
+Silent-rejection feedback (P0.7 partial) — status.last_rejected:
+  A command can be queued optimistically by the quick endpoint and then REJECTED at tick time (e.g.
+  food_deficit when a player never built food production) via a COMMAND_REJECTED event, previously with
+  ZERO player feedback. game/mvp/status_cli.read_status_summary now returns `last_rejected`
+  {command_type, reason, execute_tick, village_id, id} for the requesting player, and aurion_web/play.html
+  toasts a localized actionable message + shows a persistent card in Reports
+  (food_deficit -> "málo jídla — postav Farmu/Pole 🌾"). Test: tests/test_status_last_rejected_v1.py.
+
+Docs de-drift (PLAYER_CANONICAL_ENTRYPOINT.md, KNOWN_ISSUES.md):
+  - AURION_PLAY.cmd = CANONICAL local launcher (fixed v637): single-origin play.html + /api + ticker on :8080.
+  - RUN_PUBLIC_BETA.cmd = STILL legacy (serves web_ui at /game) — OPEN (P0.2).
+  - START_AAA_PORTAL.cmd = legacy/dev static portal (no /api).
+  - ui_runtime_flow_gate_v1 = legacy /game gate; a new play_html_golden_loop_gate_v1 is needed (P0.3/P0.5).
+  - Studio custom_ai is now orderable (catalog + generator); HTTP E2E + fail-soft hardening still open (P0.9/P0.10).
+
+LIVE PROOF: the golden loop (build → train → scout → raid → report) was driven end-to-end through the
+canonical single-origin stack in the Claude preview browser — farm built, militia credited (2→5),
+scout + NPC raid produced reports, Reports tab showed the last-action feed. Confirmed the scheduler fix
+(v637) works in the real multi-guest world and that play.html reads the correct status paths.
+
+Open next: RUN_PUBLIC_BETA retarget to play.html (P0.2), repeatable browser golden-loop gate (P0.5),
+truthful completion feed BUILD/TRAIN/SCOUT/RAID finished (P0.7), train accepted_count vs requested (P0.8),
+Studio custom_ai HTTP E2E test (P0.9).

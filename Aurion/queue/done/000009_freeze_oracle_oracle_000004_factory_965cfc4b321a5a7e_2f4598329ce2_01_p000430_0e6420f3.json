@@ -1,0 +1,28 @@
+{
+  "constraints": {
+    "no_nondeterminism": true
+  },
+  "goal": "Oracle fix for oracle_000004_factory_965cfc4b321a5a7e_2f4598329ce2 (candidate 1)",
+  "max_iterations": 1,
+  "oracle": {
+    "candidate_rank": 1,
+    "confidence": 0.43,
+    "patch_bundle_hash": "627ba10f055ec4c2c63f8ed0f44abe25925b02d7e32dc2ebc83fabeadfc0534d",
+    "rationale": "No failing tests or actionable evidence provided, and no in-scope file context available. Proposing a no-op to avoid unintended changes.",
+    "request_id": "oracle_000004_factory_965cfc4b321a5a7e_2f4598329ce2",
+    "score": 430
+  },
+  "patch_bundle": {
+    "deletes": [],
+    "writes": []
+  },
+  "priority": 430,
+  "required_tests": [
+    "core_smoke"
+  ],
+  "risk_level": "LOW",
+  "scope": [
+    "aurion_core/"
+  ],
+  "success_criteria": []
+}

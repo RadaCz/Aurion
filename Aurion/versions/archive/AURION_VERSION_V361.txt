@@ -1,0 +1,14 @@
+Aurion v361 — Pressure Loop (Stagnation Detection)
+
+What changed:
+- Added progress_pressure_v1 (server SSOT) to detect stagnation signals deterministically.
+- Reasons: storage full, inactivity stagnation, unused dungeon key (when dungeon is recommended), research available.
+- Optional suggested_action_override reuses village_panel suggested_action when pressure >= medium.
+- Integrated into /api/game/map/tile_explain as top-level field: progress_pressure.
+- Added unit tests for progress_pressure.
+
+Key invariants:
+- NO-LEAK: pressure uses only player_doc + village_panel + map_guidance (which already obeys scan/seen).
+- Deterministic: same inputs -> same output.
+- If any job is active -> pressure level none (no pressure reasons).
+- No broad except in new logic.

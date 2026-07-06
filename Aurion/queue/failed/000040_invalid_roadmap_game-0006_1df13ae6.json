@@ -1,0 +1,28 @@
+{
+  "bucket": "game",
+  "depends_on": [],
+  "forbidden": [
+    "aurion_core/"
+  ],
+  "goal": "GAME: Village state - deterministic village growth, resource production, sorted village list",
+  "id": "game-0006",
+  "priority": 3,
+  "required_tests": [
+    "core_smoke"
+  ],
+  "retries_max": 3,
+  "risk_level": "MED",
+  "scope": [
+    "game/"
+  ],
+  "smoke": false,
+  "success_criteria": [
+    "test_suite_pass",
+    "artifact_written:game/mvp/villages.json"
+  ],
+  "tags": [
+    "game",
+    "villages",
+    "roadmap"
+  ]
+}

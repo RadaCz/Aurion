@@ -1,0 +1,385 @@
+"use strict";
+/* ---------- Session flow + presentation tempo ---------- */
+function sessionMoment(){
+  const pf=(S.status&&S.status.player_flow)||{};
+  return (pf.session_moment&&typeof pf.session_moment==="object")?pf.session_moment:null;
+}
+function hasCompletedRaid(){
+  const sm=sessionMoment();
+  if(sm&&sm.raids_won>=1) return true;
+  const feed=(S.status&&S.status.player_feed)||[];
+  return feed.some(f=>f&&String(f.kind||"")==="RAID_RESULT"&&f.status!=="failed");
+}
+function isEarlyActionPhase(){
+  const sm=sessionMoment();
+  if(sm&&sm.ui_mode) return sm.ui_mode==="action_first";
+  return !hasCompletedRaid();
+}
+function sortDeckForSession(deck){
+  const sorted=(deck||[]).slice();
+  sorted.sort((a,b)=>{
+    const fa=(a&&a.fun_rank==="first_blood")?0:1;
+    const fb=(b&&b.fun_rank==="first_blood")?0:1;
+    if(fa!==fb) return fa-fb;
+    const ra={low:0,medium:1,high:2,unknown:3}[String(a&&a.risk||"unknown")]||4;
+    const rb={low:0,medium:1,high:2,unknown:3}[String(b&&b.risk||"unknown")]||4;
+    return ra-rb;
+  });
+  return sorted;
+}
+function bestTarget(){
+  const deck=sortDeckForSession((S.status&&Array.isArray(S.status.target_deck))?S.status.target_deck:[]);
+  return deck[0]||null;
+}
+function phaseSkipsClaimReward(phase){
+  const p=String(phase||"");
+  if(p==="spawn"||p==="first_scout") return true;
+  if(p.indexOf("building_")===0||p.indexOf("training_")===0) return true;
+  if(p.indexOf("ready_to_")===0) return true;
+  return false;
+}
+function flowPrimaryAction(){
+  const pf=(S.status&&S.status.player_flow)||{};
+  const actions=pf.available_actions||[];
+  const skipClaim=phaseSkipsClaimReward(pf.phase);
+  const pool=skipClaim?actions.filter(a=>a&&a.id!=="claim_reward"):actions;
+  return pool.find(a=>a&&(a.primary||a.recommended))
+    ||pool.find(a=>a&&a.enabled!==false)
+    ||actions.find(a=>a&&a.enabled!==false)
+    ||actions[0]||null;
+}
+window.flowPrimaryAction=flowPrimaryAction;
+function deckFlowAction(tgt){
+  if(!tgt||typeof tgt!=="object") return null;
+  const action=tgt.action;
+  if(!action||typeof action.api!=="string"||!action.api) return null;
+  const kind=String(tgt.action_kind||"").toLowerCase();
+  const tx=tgt.tile&&tgt.tile.x!=null?Number(tgt.tile.x):"?";
+  const ty=tgt.tile&&tgt.tile.y!=null?Number(tgt.tile.y):"?";
+  const label=(kind==="raid"?t("army.raid"):t("army.scout"))+" ("+tx+","+ty+")";
+  return {api:action.api,payload:action.payload||{},query:action.query||{},label:label};
+}
+function deckActionButtonHtml(tgt,opts){
+  const act=deckFlowAction(tgt);
+  if(!act) return "";
+  const rawAction=(tgt&&tgt.action)||{};
+  const disabled=rawAction.enabled===false;
+  const kind=String((tgt&&tgt.action_kind)||"").toLowerCase();
+  const ic=kind==="raid"?"⚔️":"🔭";
+  const cls=(opts&&opts.cls)||"btn gold sm";
+  const style=(opts&&opts.style)||"width:100%;margin-top:8px";
+  const testid=(opts&&opts.testid)||"deck-action-btn";
+  const reason=disabled&&rawAction.reason?` title="${escHtml(resolveActionReason(rawAction))}"`:"";
+  const onclick=disabled?"":` onclick='doFlowAction(${JSON.stringify(act).replace(/'/g,"&#39;")})'`;
+  return `<button type="button" class="${cls}" style="${style}" data-testid="${testid}"${reason}${disabled?" disabled":""}${onclick}>${ic} ${escHtml(act.label||t("shell.do"))}</button>`;
+}
+function feedItemIcon(it){
+  if(!it||typeof it!=="object") return "📋";
+  const kind=String(it.kind||"").toUpperCase();
+  if(kind==="RAID_RESULT"||kind==="BATTLE"||kind==="COMBAT") return "⚔️";
+  if(kind.includes("SCOUT")) return "🔭";
+  if(kind.includes("BUILD")) return "🛠️";
+  if(kind.includes("TRAIN")) return "🎖️";
+  if(it.status==="failed") return "⛔";
+  return "✅";
+}
+function feedItemTitle(it){
+  if(typeof reportItemTitle==="function") return reportItemTitle(it);
+  return String((it&&it.summary)||(it&&it.kind)||"?");
+}
+function applySessionTempo(){
+  const sm=sessionMoment();
+  const uiMode=(sm&&sm.ui_mode)||(isEarlyActionPhase()?"action_first":"full");
+  const tabs=$("#tabs");
+  if(tabs) tabs.classList.toggle("tempo-action-first", uiMode==="action_first" && S.useLegacyStrips);
+  document.body.classList.toggle("early-session", uiMode==="action_first");
+  document.body.classList.toggle("ui-action-first", uiMode==="action_first");
+  document.body.classList.toggle("ui-build-allowed", uiMode==="build_allowed");
+  document.body.classList.toggle("ui-full", uiMode==="full");
+  if(uiMode==="action_first"){
+    S._actionFirstRefreshes=(S._actionFirstRefreshes||0)+1;
+  } else {
+    S._actionFirstRefreshes=0;
+  }
+  renderFlowRail(sm);
+  const plan=$("#first10MinPlan");
+  const reward=$("#playerFirstRewardPanel");
+  const ignoreBuild=(S._actionFirstRefreshes||0)>=2;
+  if(plan) plan.classList.toggle("collapsed-secondary", uiMode==="action_first"&&!ignoreBuild);
+  if(reward) reward.classList.toggle("collapsed-secondary", uiMode==="action_first");
+}
+function renderFlowRail(sm){
+  const rail=$("#flowRail"); if(!rail) return;
+  if(!sm||!sm.flow_rail){ rail.style.display="none"; return; }
+  const fr=sm.flow_rail;
+  const steps=fr.steps||[t("flow.scout"),t("flow.strike"),t("flow.loot"),t("flow.grow")];
+  const active=Number(fr.active_index)||0;
+  let h="";
+  steps.forEach((label,i)=>{
+    if(i>0) h+=`<span class="flow-arrow">→</span>`;
+    const cls="flow-step"+(i<active?" done":"")+(i===active?" active":"");
+    h+=`<span class="${cls}">${label}</span>`;
+  });
+  rail.innerHTML=h; rail.style.display="flex";
+}
+function dismissVictory(){
+  const ov=$("#victoryMoment");
+  if(ov) ov.style.display="none";
+  document.body.classList.remove("victory-active");
+  const edge=$("#travianEdgePanel");
+  if(edge) edge.style.display="";
+  ["nextActionChip","taskmasterDock","buildQueueDock"].forEach(id=>{
+    const e=$("#"+id);
+    if(e){
+      e.style.display=e.dataset.prevDisplay||"";
+      delete e.dataset.prevDisplay;
+    }
+  });
+  let reportsNew=false;
+  try{ reportsNew=sessionStorage.getItem("aurion.reports_new")==="1"; }catch(_e){}
+  if(reportsNew&&S.tab!=="reports"){
+    setTimeout(()=>{
+      if(typeof showPostCombatReportsNudgeUI==="function") showPostCombatReportsNudgeUI();
+    }, 180);
+  }
+}
+function viewVictoryReport(){
+  dismissVictory();
+  if(typeof markReportsNew==="function") markReportsNew();
+  if(typeof switchTab==="function") switchTab("reports");
+}
+window.viewVictoryReport=viewVictoryReport;
+function riskColor(risk){
+  return risk==="low"?"var(--good)":(risk==="medium"?"var(--amber)":(risk==="high"?"var(--bad)":"var(--ink3)"));
+}
+function formatLootChips(obj){
+  if(!obj||typeof obj!=="object") return "";
+  const icons={wood:"🪵",clay:"🧱",iron:"⛏️",food:"🌾",crop:"🌾"};
+  return Object.entries(obj).filter(([,v])=>Number(v)>0)
+    .map(([k,v])=>`<span class="loot-chip">${icons[k]||""} ${Number(v).toLocaleString()} ${k}</span>`).join("");
+}
+
+function renderFlowBoard(){
+  const fb=$("#flowboard"); const sp=$("#situationPanel"); if(!fb) return;
+  if(!S.useLegacyStrips){ fb.innerHTML=""; fb.style.display="none"; if(sp) sp.style.display="none"; return; }
+  const pf=(S.status&&S.status.player_flow)||null;
+  if(!pf||!pf.current_goal){ fb.innerHTML=""; fb.style.display="none"; if(sp) sp.style.display="none"; return; }
+  const g=pf.current_goal||{}; const acts=pf.available_actions||[]; const res=(pf.latest_results||[])[0]||null; const warns=pf.warnings||[];
+  const sm=pf.session_moment||null;
+  const primary=flowPrimaryAction();
+  const bt=bestTarget();
+  const flavor=(bt&&bt.target_flavor)||{};
+  const stakes=(bt&&bt.stakes)||{};
+  const riskTxt=stakes.risk_text||(bt&&bt.risk)||"";
+  const rewardTxt=stakes.reward_text||"";
+  const targetHead=escHtml((sm&&resolveLabel(sm))||(sm&&sm.headline)||flavor.title||(bt&&(bt.headline||bt.label))||resolveLabel(g)||t("shell.nextStep"));
+  const targetHook=escHtml((sm&&sm.subhead)||flavor.hook||g.reason||"");
+  const phaseBadge=escHtml((sm&&sm.phase)||pf.phase||"");
+  let h=`<div class="situation-inner">
+    <div class="situation-badge">⚡ ${phaseBadge.replace(/_/g," ")}</div>
+    <div class="situation-headline">${targetHead}</div>
+    ${targetHook?`<div class="situation-sub">${targetHook}</div>`:""}
+    <div class="situation-meta">
+      ${riskTxt?`<span class="meta-pill">${t("shell.risk")} <b style="color:${riskColor(bt&&bt.risk)}">${escHtml(riskTxt)}</b></span>`:""}
+      ${rewardTxt?`<span class="meta-pill">🎁 ${escHtml(rewardTxt)}</span>`:""}
+      ${g.label&&g.label!==(sm&&sm.headline)&&!sm?`<span class="meta-pill">🎯 ${escHtml(resolveLabel(g))}</span>`:""}
+    </div>
+    <div class="situation-cta">`;
+  if(primary){
+    const pl=escHtml(resolveLabel(primary));
+    h+=`<button class="btn gold" ${primary.enabled===false?"disabled":""}
+        onclick='doFlowAction(${JSON.stringify(primary).replace(/'/g,"&#39;")})'>▶ ${pl||t("shell.do")}</button>`;
+    if(primary.enabled===false&&primary.reason){ h+=`<div class="rs" style="color:var(--bad);margin-top:6px;font-size:12px">${escHtml(resolveActionReason(primary))}</div>`; }
+  }
+  h+=`</div>`;
+  const dt=(sm&&sm.depth_tease)||null;
+  if(dt&&dt.label){
+    h+=`<div class="depth-tease"><b>${escHtml(resolveLabel(dt))}</b>${dt.hint?(" — "+escHtml(dt.hint)):""}</div>`;
+  }
+  const nfu=(pf.near_future_unlocks||[]);
+  if(nfu.length&&isEarlyActionPhase()){
+    h+=`<div class="depth-tease" style="margin-top:8px"><b>${t("shell.whatNext")}</b> ${nfu.map(u=>escHtml(resolveLabel(u))+(u.hint?(" — "+escHtml(u.hint)):"")).join(" · ")}</div>`;
+  }
+  const claimAct=acts.find(a=>a.id==="claim_reward"&&a.enabled!==false);
+  if(claimAct&&claimAct!==primary&&!(typeof isTravianShell==="function"&&isTravianShell())){
+    h+=`<button class="btn sm" style="margin-top:8px;width:100%"
+        onclick='doFlowAction(${JSON.stringify(claimAct).replace(/'/g,"&#39;")})'>▶ ${escHtml(resolveLabel(claimAct))||t("shell.claimReward")}</button>`;
+  }
+  if(res){
+    const co=res.combat_outcome;
+    if(co&&co.headline){
+      const fb=co.first_blood||{};
+      const fbLine=(fb.resources||fb.hero_xp)?`<div class="rs" style="color:var(--gold);font-size:11px;margin-top:4px">🩸 ${t("reports.firstBlood")}: ${formatLootChips(fb.resources||{})}${fb.hero_xp?(" · +"+fb.hero_xp+" "+t("reports.heroXp")):""}</div>`:"";
+      h+=`<div class="card" style="margin-top:10px;border-color:${co.verdict==="Victory"?"var(--good)":"var(--bad)"}">
+        <div class="rt">${co.verdict==="Victory"?"🏆":"💀"} ${escHtml(co.headline)}</div>
+        ${co.body?`<div class="rs">${escHtml(co.body)}</div>`:""}
+        ${fbLine}
+        ${co.next_step?`<div class="rs" style="color:var(--gold);font-size:11px">▸ ${escHtml(co.next_step)}</div>`:""}
+      </div>`;
+    } else {
+      h+=`<div class="rs" style="margin-top:8px;font-size:12px"><b>${t("shell.lastResult")}</b> ${escHtml(res.summary||res.kind||"")}</div>`;
+    }
+  }
+  h+=`<details class="situation-secondary"><summary>${t("shell.moreDetails")}</summary>`;
+  if(nfu.length&&!isEarlyActionPhase()){
+    h+=`<div class="rs" style="margin-top:6px"><b>${t("shell.whatNextPlain")}</b> ${nfu.map(u=>escHtml(resolveLabel(u))+(u.hint?(" — "+escHtml(u.hint)):"")).join(" · ")}</div>`;
+  } else if(nfu.length){
+    h+=`<div class="rs" style="margin-top:6px;color:var(--ink3);font-size:11px">${t("shell.unlockHint")}</div>`;
+  }
+  const qr=pf.quest_rail;
+  if(qr&&qr.label&&!qr.all_complete){
+    const pr=qr.progress||{}; const rew=Object.entries(qr.reward||{}).filter(([,v])=>v>0).map(([k,v])=>"+"+v+" "+k).join(", ");
+    h+=`<div class="rs" style="margin-top:6px">${t("shell.quest")} ${escHtml(resolveLabel(qr))} (${pr.current||0}/${pr.target||1})${rew?` · ${t("shell.reward")} ${escHtml(rew)}`:""}${qr.next_preview?` <span style="color:var(--ink3)">${t("shell.then")} ${escHtml(resolveQuestPreview(qr))}</span>`:""}</div>`;
+  }
+  if(warns.length){ h+=`<div class="rs" style="color:var(--amber);margin-top:5px">⚠ ${escHtml(warns.map(w=>w.summary).filter(Boolean).join(" · "))}</div>`; }
+  const wp=pf.world_progress||{}; const frozen=(S._stall||0)>=3;
+  if(wp.last_tick_error){ h+=`<div class="rs" style="color:var(--bad);margin-top:5px">${t("shell.tickerError",{msg:String(wp.last_tick_error).slice(0,80)})}</div>`; }
+  else if(frozen){ h+=`<div class="rs" style="color:var(--bad);margin-top:5px">${t("shell.worldFrozen",{tick:wp.tick})}</div>`; }
+  else { h+=`<div class="rs" style="margin-top:5px">${t("shell.worldRunning",{tick:wp.tick})}</div>`; }
+  h+=`</details></div>`;
+  fb.innerHTML=h; fb.style.display="block"; if(sp) sp.style.display="block";
+}
+
+async function apiGet(path){
+  const u = API + path + (path.includes("?")?"&":"?") + "player_id=" + encodeURIComponent(pid());
+  const r = await fetch(u, {headers:hdr(), cache:"no-store"});
+  const txt=await r.text();
+  if(!r.ok){
+    const hint=txt&&txt.trim()?txt.trim().slice(0,80):"";
+    throw new Error("GET "+path+" "+r.status+(hint?(": "+hint):""));
+  }
+  try{ return JSON.parse(txt); }catch(_e){ throw new Error("GET "+path+" invalid JSON"); }
+}
+async function apiPost(path, body){
+  // Writes read player_id + client_request_id from the BODY (action params stay in the query).
+  const b = Object.assign({}, body||{});
+  if(b.player_id==null) b.player_id = pid();
+  if(b.client_request_id==null) b.client_request_id = "ui_"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+  const r = await fetch(API+path, {method:"POST", headers:{"content-type":"application/json", ...hdr()}, body:JSON.stringify(b)});
+  const txt = await r.text(); let j=null; try{ j=JSON.parse(txt); }catch(_e){}
+  if(!r.ok){
+    const code=(j&&(j.reason_text||j.detail||j.error))||("HTTP "+r.status);
+    throw new Error(String(code));
+  }
+  return j||{};
+}
+function lastRejId(){
+  const lr=S.status&&S.status.last_rejected;
+  return (lr&&lr.id)?lr.id:null;
+}
+// POST then refresh; toast success only when server did not record a NEW rejection.
+async function apiPostConfirm(path, body){
+  const rejBefore=lastRejId();
+  const j=await apiPost(path, body||{});
+  await refresh(true);
+  const rejected=lastRejId()!=null && lastRejId()!==rejBefore;
+  return {ok:!rejected, j};
+}
+
+async function boot(){
+  try{
+    let s=null; try{ s=JSON.parse(localStorage.getItem(SKEY)||"null"); }catch(_e){}
+    if(s && s.player_id){ S.sess=s; try{ await apiGet("/api/game/me"); }catch(_e){ S.sess=null; } }
+    if(!S.sess){
+      $("#bootMsg").textContent=t("boot.founding");
+      await startFreshSession();
+    }
+    S.mapCenter={x:S.sess.x||0,y:S.sess.y||0};
+    if(typeof AurionGuestSession!=="undefined"&&S.sess&&S.sess.player_id) AurionGuestSession.write(S.sess.player_id);
+    $("#apiState").textContent="ok"; $("#vid").textContent=S.sess.village_id||"—";
+    $("#meV").textContent=S.sess.player_id;
+    betaPlayerFirstGoalStarted();
+    if(typeof enableGamePlayMode==="function") enableGamePlayMode();
+    if(typeof initChromeFabs==="function") initChromeFabs();
+    if(typeof applySceneChrome==="function") applySceneChrome(S.tab||"village");
+    await refresh();
+    setInterval(()=>refresh(true), 6000);
+  }catch(e){ $("#view").innerHTML='<div class="empty">'+escHtml(t("common.bootFailed",{msg:e.message}))+'<br><br><button class="btn gold" onclick="location.reload()">'+t("common.retry")+'</button></div>'; }
+}
+
+// Map a rejected-command reason to a short, actionable message.
+function rejectMsg(lr){
+  const cmdType=(lr&&lr.command_type)||"";
+  const cmdKey="reject.cmd."+cmdType;
+  const lbl=(cmdType && t(cmdKey)!==cmdKey)?t(cmdKey):t("common.action");
+  const reason=(lr&&lr.reason)||"";
+  const reasonKey="reject."+reason;
+  const why=(reason && t(reasonKey)!==reasonKey)?t(reasonKey):t("reject.fallback");
+  return "⚠️ "+lbl+" — "+why;
+}
+// Surface a NEW rejection as a toast (never silent). Baselines pre-existing rejections on first poll.
+function notifyRejection(){
+  const lr=S.status&&S.status.last_rejected; const id=(lr&&lr.id)?lr.id:null;
+  if(S.lastRejSeen===undefined){ S.lastRejSeen=id; return; }   // first poll: baseline only
+  if(S._rejHandled===id){ S._rejHandled=null; S.lastRejSeen=id; return; }
+  if(id && id!==S.lastRejSeen){ S.lastRejSeen=id; toast(rejectMsg(lr), true); }
+}
+// A battle resolves in the tick; the win is CREDITED (npc_tier1_wins -> quest reward, camp refill)
+// when a battle report surfaces through reports/recent. The feed shows the result, so when a NEW
+// combat result appears we ping reports/recent once to trigger the server's idempotent crediting.
+
+function playGameSfx(_kind){ /* disabled — no audio */ }
+function checkVictoryMoment(){
+  const ov=$("#victoryMoment"); if(!ov||!S.status) return;
+  const sm=(S.status.player_flow||{}).session_moment||{};
+  const phase=sm.phase||"";
+  const feed=(S.status.player_feed)||[];
+  const victories=feed.filter(f=>{
+    if(!f||f.kind!=="RAID_RESULT"||!f.combat_outcome) return false;
+    return String(f.combat_outcome.verdict||"")==="Victory";
+  });
+  S._lastSessionPhase=phase;
+  if(!victories.length) return;
+  const latest=victories[0]||{};
+  const co0=latest.combat_outcome||{};
+  if(String(co0.verdict||"")!=="Victory") return;
+  const key=String(latest.tick||0)+":"+String(latest.id||latest.summary||"").slice(0,80);
+  S._shownVictories=S._shownVictories||{};
+  if(S._shownVictories[key]) return;
+  S._shownVictories[key]=true;
+  const co=latest.combat_outcome||{};
+  const intel=latest.intel||{};
+  const loot=formatLootChips(intel.possible_loot||{});
+  const hero=(S.status.hero)||{};
+  const fb=co.first_blood||{};
+  const fbLoot=formatLootChips(fb.resources||{});
+  const heroXp=hero.xp!=null?`<div>${t("shell.commanderXp")} <b>${hero.xp}</b></div>`:"";
+  const fbBonus=(fbLoot||fb.hero_xp)?`<div class="victory-loot">${fbLoot}${fb.hero_xp?`<span class="loot-chip">+${fb.hero_xp} ${t("reports.heroXp")}</span>`:""}</div>`:"";
+  const nextT=bestTarget();
+  const dt=sm.depth_tease||{};
+  const depthHint=dt.hint?`<div class="victory-next">🔮 ${escHtml(resolveLabel(dt))}: ${escHtml(dt.hint)}</div>`:"";
+  const nextHint=escHtml(co.next_step||(nextT?(nextT.headline||nextT.label):""));
+  const smHead=resolveLabel(sm)||sm.headline||t("shell.victory");
+  const smSub=sm.subhead_key?t(sm.subhead_key, sm.subhead_params||{}):(sm.subhead||"");
+  ov.classList.add("victory-scene-bleed");
+  document.body.classList.add("victory-active");
+  const edge=$("#travianEdgePanel"); if(edge) edge.style.display="none";
+  ["nextActionChip","taskmasterDock","buildQueueDock"].forEach(id=>{
+    const e=$("#"+id);
+    if(e){
+      e.dataset.prevDisplay=e.style.display||"";
+      e.style.display="none";
+    }
+  });
+  const pf=(S.status&&S.status.player_flow)||{};
+  const claimAct=(pf.available_actions||[]).find(a=>a&&a.id==="claim_reward"&&a.enabled!==false);
+  let claimBtn="";
+  if(claimAct){
+    const cp=JSON.stringify(claimAct).replace(/'/g,"&#39;");
+    claimBtn=`<button class="btn gold" style="width:100%" data-testid="victory-claim-reward" onclick='doFlowAction(${cp});dismissVictory()'>${escHtml(resolveLabel(claimAct)||t("quests.claimReward"))}</button>`;
+  }
+  ov.innerHTML=`<div class="victory-card" onclick="event.stopPropagation()">
+    <div class="v-head">🏆 ${escHtml((co.headline?humanizeEntityText(co.headline.replace(/^Victory: ?|^Defeat: ?/i,"")):smHead).replace(/^Victory: ?/i,""))}</div>
+    <div class="v-sub">${escHtml(humanizeEntityText(co.body||latest.summary||smSub||t("shell.raidSuccess")))}</div>
+    ${loot?`<div class="victory-loot">${loot}</div>`:""}
+    ${fbBonus}
+    <div class="victory-stats">${heroXp}</div>
+    ${depthHint||(nextHint?`<div class="victory-next">${t("shell.nextTarget",{hint:nextHint})}</div>`:"")}
+    ${claimBtn||`<button class="btn gold" style="width:100%" data-testid="victory-view-report" onclick="viewVictoryReport()">📜 ${escHtml(t("reports.viewBattleReport"))}</button>`}
+    ${claimBtn?`<button class="btn sm ghost-secondary" style="width:100%;margin-top:8px" data-testid="victory-view-report" onclick="viewVictoryReport()">📜 ${escHtml(t("reports.viewBattleReport"))}</button>`:""}
+    <button class="btn sm ghost-secondary" style="width:100%;margin-top:8px" onclick="dismissVictory()">${t("shell.continueHunt")}</button>
+  </div>`;
+  ov.style.display="flex";
+  playGameSfx("victory");
+}
+

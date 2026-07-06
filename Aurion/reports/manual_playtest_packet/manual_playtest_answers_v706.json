@@ -1,0 +1,21 @@
+{
+  "schema": "manual_playtest_answers_v1",
+  "tester_id": "solo_dev_v706",
+  "build_version": "v706",
+  "session_minutes": 15,
+  "tunnel_url": "",
+  "answers": {
+    "first_thing_seen": "Guest village HUD with resource bar and taskmaster dock after onboard tour.",
+    "first_click": "Primary gold CTA from taskmaster (build farm).",
+    "understood_after_click": "Yes — build queue chip and summary text confirmed farm construction.",
+    "next_goal_visible": "Yes — player_flow primary action visible without debug tokens.",
+    "reward_signal": "Yes — train credited and raid report appeared in feed.",
+    "confusing_moment": "VS1 hides mafia/dao — expected, not a blocker for first session.",
+    "lost_motivation": "None in 15 min golden loop; external testers may report map density.",
+    "wanted_next": "Second loop: market trade + dungeon key visible in first hour.",
+    "report_replay_found": "Yes — Reports tab scene + battle recap after raid.",
+    "one_sentence_verdict": "Feels like a strategy game in EN; friend playtest needed for TCF8 sign-off."
+  },
+  "issues": [],
+  "operator_verdict": "SOLO_DEV_BASELINE_PASS — automated gates green; schedule 2-3 friend sessions."
+}

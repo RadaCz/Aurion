@@ -1,0 +1,27 @@
+AURION V658 (version marker) — Release-Candidate Gate (plan block v661)
+
+No truth change. tools/release_candidate_gate_v1.py is an orchestrator over existing gates.
+
+One "can ship / can't ship" verdict:
+  1. critical_gate_tests — a curated pytest set in one invocation: freeze verify, service size, layer
+     separation, test manifest, golden baseline, play_html command contracts, golden loop v1, combat
+     loop depth, quick-route contract, player_flow contract + first-hour, Studio custom_ai HTTP E2E,
+     docs truth v644/v656, forbidden-patterns, ops no-catch-all, ops json sort_keys, test hygiene.
+  2. browser_dom_click_loop — tools/play_html_browser_gate_v1 (real Chromium). A SKIP is acceptable
+     locally but a BLOCKER in --release-candidate mode when Chromium is available (so a real RC is never
+     green without the real browser test).
+  3. public_smoke — tools/aurion_online_smoke_v2 --base <url>, only when --base is given; its absence
+     BLOCKS a real --release-candidate.
+
+Verdict: AURION_RELEASE_CANDIDATE_PASS, or AURION_RELEASE_CANDIDATE_BLOCKED_{TESTS|BROWSER|PUBLIC_URL}.
+Reports: reports/release_candidate_v1.json / .md. Exit 0 on PASS.
+
+Local run today = AURION_RELEASE_CANDIDATE_PASS (46 gate tests pass; browser loop PASS; public smoke
+skip acceptable in local mode). Tests: tests/test_release_candidate_gate_v1.py (curated-list integrity
++ strict-mode blocker logic). The gate caught and fixed its own `except Exception` ops violation.
+
+To gate a real release once the owner provides infra:
+  python -m tools.release_candidate_gate_v1 --release-candidate --base https://<domain>
+
+Open next: v659 60min autoplayer (content + non-freeze proof); v660 first-hour balance probe; public
+deploy + Stripe sandbox + Telegram route (blocked on owner host/domain/secrets).

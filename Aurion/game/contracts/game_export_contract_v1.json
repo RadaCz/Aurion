@@ -1,0 +1,31 @@
+{
+  "schema": "game_export_contract_v1",
+  "schema_version": 1,
+  "export_stage_rules": {
+    "exportable_stages": [
+      "MVP_READY"
+    ],
+    "notes": "Only MVP_READY is exportable. No other stage may be exported."
+  },
+  "required_fields": [
+    "bundle_sha256",
+    "bundle_path",
+    "stage",
+    "inputs_hash",
+    "generated_by"
+  ],
+  "required_report_list": [
+    "reports/game_export_bundle.json",
+    "reports/game_contract_evidence.json"
+  ],
+  "required_paths": {
+    "bundle_path_prefix": "exports/",
+    "contract_path": "game/contracts/game_export_contract_v1.json",
+    "export_tool": "tools/game_export_bundle_v1.py",
+    "evidence_tool": "tools/game_contract_evidence_export.py"
+  },
+  "notes": {
+    "timestamps": "Forbidden",
+    "determinism": "All export artifacts must be byte-identical for the same repo state and seed." 
+  }
+}

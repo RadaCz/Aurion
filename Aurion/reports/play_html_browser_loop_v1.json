@@ -1,0 +1,33 @@
+{
+  "failed_steps": [],
+  "ok": true,
+  "schema": "play_html_browser_loop_v1",
+  "steps": [
+    {
+      "detail": "resource HUD visible",
+      "name": "hud_rendered",
+      "ok": true
+    },
+    {
+      "detail": "goal + primary CTA visible",
+      "name": "flow_board_goal",
+      "ok": true
+    },
+    {
+      "detail": "clicked attention-rail or flowboard CTA",
+      "name": "clicked_recommended_action",
+      "ok": true
+    },
+    {
+      "detail": "tick 5 -> live",
+      "name": "world_advances_in_browser",
+      "ok": true
+    },
+    {
+      "detail": "status.player_feed populated in browser",
+      "name": "player_feed_appears",
+      "ok": true
+    }
+  ],
+  "verdict": "PLAY_HTML_BROWSER_LOOP_PASS"
+}

@@ -1,0 +1,921 @@
+"use strict";
+
+const ISO_POS = {
+
+  lumberyard:[0,0], farm:[1,0], clay_pit:[2,0],
+
+  barracks:[0,1],   hq:[1,1],   warehouse:[2,1],
+
+  iron_mine:[0,2],  wall:[1,2], crop_field:[2,2],
+
+  workshop:[3,1],
+
+};
+
+const FIELD_SET = new Set(FIELD_ORDER);
+
+const CENTER_SET = new Set(CENTER_ORDER);
+
+
+
+function selectBuildingPlot(id){
+  S.selectedBuilding=id;
+  S._showResearchInspector=false;
+  renderBuildingInspector(id);
+
+  document.querySelectorAll(".isoBld.sel,.village-slot.sel").forEach(e=>e.classList.remove("sel"));
+
+  const tok=document.querySelector(`.isoBld[data-bid="${id}"], .village-slot[data-bid="${id}"]`);
+
+  if(tok) tok.classList.add("sel");
+
+}
+
+
+
+function inspectorEffectHint(id, lv, eff){
+
+  const prod=eff.estimated_base_production_per_tick||{};
+
+  if(FIELD_SET.has(id)||id==="farm"){
+
+    const k={lumberyard:"wood",clay_pit:"clay",iron_mine:"iron",crop_field:"food",farm:"food"}[id];
+
+    if(k&&prod[k]) return t("village.effectProd", {val:prod[k], res:k});
+
+  }
+
+  if(id==="warehouse"&&eff.resource_cap) return t("village.effectCap", {cap:Number(eff.resource_cap).toLocaleString()});
+
+  if(id==="barracks"&&lv>0) return t("village.effectBarracks");
+
+  if(id==="hq"&&lv>0) return t("village.effectHq");
+
+  return "";
+
+}
+
+
+
+function villageResearchChipHtml(){
+  const st=S.status||{};
+  const rs=st.research_surface||{};
+  const rq=st.research_queue;
+  const active=st.research_active||rs.research_active||((Array.isArray(rq)&&rq.length)?true:false);
+  const hasTree=(Array.isArray(rs.tree)&&rs.tree.length)||(Array.isArray(rs.catalog)&&rs.catalog.length);
+  const hasLab=!!rs.has_lab;
+  let label="";
+  if(active&&rs.active_key){
+    label=researchTechLabel({label_key:"research."+rs.active_key,research_key:rs.active_key,name:rs.active_key});
+    const eta=Math.max(0,Number(rs.ticks_left)||0);
+    if(eta) label+=" · "+t("research.eta",{n:eta});
+  } else if(hasLab||hasTree){
+    label=t("village.researchChipReady");
+  } else if(active){
+    label=t("village.researchActive");
+  } else {
+    label=t("village.researchDeferred");
+  }
+  if(!label&&Array.isArray(rq)&&rq.length){
+    const resolved=resolveLabel(rq[0]);
+    if(resolved) label=resolved;
+  }
+  const cls=active?"chip research-chip-active":"chip"+((hasLab||hasTree)?" research-chip-ready":" tag");
+  const click=(hasLab||hasTree||active)?` role="button" tabindex="0" class="${cls} clickable research-chip-open" onclick="openResearchPanel()"`:` class="${cls}"`;
+  return `<span${click} data-testid="village-research-chip">${escHtml(label)}</span>`;
+}
+/* research panel rendered via renderResearchPanel() in inspector — see openResearchPanel() */
+
+function villageGearInspectorLink(){
+  const sal=(S.status&&S.status.salvage_suggestion)||null;
+  const craft=(S.status&&S.status.craft_suggestion)||null;
+  if(!sal&&!craft) return "";
+  const kind=craft?"craft":"salvage";
+  const lbl=craft?(resolveLabel(craft)||t("village.gearCraftLink")):(resolveLabel(sal)||t("village.gearSalvageLink"));
+  return `<button type="button" class="btn sm gold" style="width:100%;margin-top:10px" data-testid="village-gear-flow-link" onclick="openGearFlowAction('${kind}')">${escHtml(lbl)}</button>`;
+}
+
+function villagerPoolSummary(){
+  const pool=(S.status&&S.status.villager_pool)||null;
+  if(!pool||typeof pool!=="object") return null;
+  const alive=Number(pool.alive||0);
+  const wounded=Number(pool.wounded||0);
+  const total=Number(pool.total||0);
+  if(!total&&!alive&&!wounded) return null;
+  return {alive,wounded,total};
+}
+
+function renderVillagerPoolChip(){
+  const s=villagerPoolSummary();
+  if(!s){
+    if(typeof villagersEnabled==="function"&&villagersEnabled()) return "";
+    return `<span class="chip villager-pool-chip" data-testid="villager-pool-chip" title="${escHtml(t("villager.poolTotalHint"))}">👷 ${escHtml(t("villager.poolTotalHint"))}</span>`;
+  }
+  const woundedLine=s.wounded>0?` · ${t("villager.wounded",{n:s.wounded})}`:"";
+  return `<span class="chip villager-pool-chip" data-testid="villager-pool-chip" title="${escHtml(t("villager.poolHint"))}">👷 ${t("villager.alive",{n:s.alive})}${woundedLine}</span>`;
+}
+
+function renderEconomyPressureBanner(){
+  const ep=(S.status&&Array.isArray(S.status.economy_pressure))?S.status.economy_pressure:[];
+  const top=ep[0];
+  if(!top||!top.summary) return null;
+  const rec=top.recommend?String(top.recommend):"";
+  const click=rec?` onclick="selectBuildingPlot('${rec}')"`:"";
+  const cls="economy-pressure-banner"+(rec?" clickable":"");
+  return `<div class="${cls}" data-testid="economy-pressure-banner"${click}><span class="ep-icon" aria-hidden="true">💡</span><span><b>${escHtml(t("economy.recommendedNext"))}</b> ${escHtml(top.summary)}${rec?`<span class="ep-build"> → ${escHtml(bldName(rec)||rec)}</span>`:""}</span></div>`;
+}
+
+function renderBuildingInspector(id){
+  const drawer=$("#inspectorDrawer");
+  const inner=buildingInspectorInnerHtml(id);
+  if(!inner){
+    if(typeof closeGameModal==="function") closeGameModal();
+    if(drawer) drawer.classList.remove("open");
+    if(typeof renderInspectorPanel==="function") renderInspectorPanel();
+    return;
+  }
+  if(isTravianShell()){
+    let body=inner;
+    const lv=Number((((S.status&&S.status.village)||{}).buildings||{})[id]||0);
+    if(id==="barracks"&&lv>0&&typeof renderBarracksModalBody==="function"){
+      body+=renderBarracksModalBody();
+    }
+    if(drawer){
+      drawer.classList.add("open","village-edge-panel");
+      drawer.innerHTML=`<div class="inspector-card village-edge-card">${body}</div>`;
+    }
+    return;
+  }
+  if(S.useLegacyStrips&&drawer){
+    drawer.classList.add("open");
+    drawer.innerHTML=`<div class="inspector-card">${inner}</div>`;
+  } else if(drawer){
+    drawer.classList.remove("open");
+    drawer.innerHTML="";
+  }
+  if(typeof renderInspectorPanel==="function") renderInspectorPanel();
+}
+
+
+
+function closeBuildingInspector(){
+  S.selectedBuilding=null;
+  S._showResearchInspector=false;
+  if(typeof closeGameModal==="function") closeGameModal();
+  const drawer=$("#inspectorDrawer");
+  if(drawer){ drawer.classList.remove("open","village-edge-panel"); drawer.innerHTML=""; }
+  document.querySelectorAll(".isoBld.sel,.village-slot.sel").forEach(e=>e.classList.remove("sel"));
+  if(typeof renderInspectorPanel==="function") renderInspectorPanel();
+}
+
+window.closeBuildingInspector=closeBuildingInspector;
+
+
+
+const FIELD_RING_SLOTS = 18;
+const FIELD_RING_PATTERN = [
+  "lumberyard","lumberyard","lumberyard","lumberyard",
+  "clay_pit","clay_pit","clay_pit","clay_pit","clay_pit",
+  "iron_mine","iron_mine","iron_mine","iron_mine",
+  "crop_field","crop_field","crop_field","crop_field","crop_field"
+];
+const INTERIOR_RING = ["warehouse","barracks","wall","workshop"];
+
+function hasResearchLab(){
+  const rs=(S.status&&S.status.research_surface)||{};
+  return !!(rs.has_lab||Number(((S.status&&S.status.village)||{}).buildings||{}).workshop>0);
+}
+
+function setVillageView(view){
+  S.villageView=(view==="interior")?"interior":"fields";
+  if(S.tab==="village") renderVillage();
+}
+window.setVillageView=setVillageView;
+
+function placeVillageViewToggle(toggleEl, fallbackContainer){
+  // On the mobile flex-column layout the Fields/Village toggle must live IN FLOW between the
+  // scene and the taskmaster strip (edge panel), otherwise a fixed/absolute toggle lands on
+  // top of the taskmaster. On desktop it keeps its floating position in the scene.
+  const edge=document.getElementById("travianEdgePanel");
+  const mobile=(window.innerWidth||1280)<=720;
+  // drop any stale toggle (esp. ones relocated into the persistent edge panel)
+  document.querySelectorAll(".village-view-dock").forEach(n=>{ if(n!==toggleEl) n.remove(); });
+  if(mobile&&edge){ edge.insertBefore(toggleEl, edge.firstChild); }
+  else{ fallbackContainer.appendChild(toggleEl); }
+}
+window.placeVillageViewToggle=placeVillageViewToggle;
+
+function polarPos(i,total,radius){
+  const angle=(i/total)*Math.PI*2-Math.PI/2;
+  return {x:Math.cos(angle)*radius,y:Math.sin(angle)*radius};
+}
+
+function villageSceneMetrics(){
+  const W=window.innerWidth||1280;
+  const H=window.innerHeight||800;
+  // Mobile: the ring MUST fit the real available width. Do NOT apply the desktop
+  // ringScale floor (1.05) — that made the ring wider than a 390px screen. Instead
+  // size the radius from the scene half-width so no slot spills outside the viewport.
+  if(W<=720){
+    const sceneW=Math.min(920, W*0.96);
+    const slotHalf=48;           // ~half slot width incl. breathing room
+    const half=sceneW/2 - slotHalf - 6;
+    let ringScale=half/168;
+    ringScale=Math.max(0.5, Math.min(1.0, ringScale));
+    const scale=1.0;             // no extra transform blow-up on mobile (avoids double-scale overflow)
+    const center=Math.round(200*ringScale);
+    return {scale,center,radius:Math.round(168*ringScale),ringPx:Math.round(380*ringScale),interiorRadius:Math.round(118*ringScale)};
+  }
+  const vmin=Math.min(W,Math.max(480,(H)-140));
+  const scale=Math.min(2.6,Math.max(1.15,vmin/420));
+  const ringScale=Math.min(2.6,Math.max(1.05,vmin/480));
+  const center=Math.round(200*ringScale);
+  return {scale,center,radius:Math.round(168*ringScale),ringPx:Math.round(380*ringScale),interiorRadius:Math.round(118*ringScale)};
+}
+
+function attachTravianSceneScale(scene){
+  if(!isTravianShell()||!scene) return;
+  const m=villageSceneMetrics();
+  scene.classList.add("travian-scene-scaled");
+  scene.style.setProperty("--travian-scale",String(m.scale));
+  scene.dataset.sceneScale=String(m.scale.toFixed(2));
+}
+
+function applyStageViewportScale(stage){
+  if(!stage||!isTravianShell()) return;
+  stage.querySelectorAll(".travian-fields-scene,.travian-interior-scene").forEach(attachTravianSceneScale);
+}
+window.applyStageViewportScale=applyStageViewportScale;
+
+function fieldResourceKey(id){
+  return {lumberyard:"wood",clay_pit:"clay",iron_mine:"iron",crop_field:"food",farm:"food"}[id]||"";
+}
+
+function fieldProdRate(id, eff){
+  const k=fieldResourceKey(id);
+  if(!k||!eff) return 0;
+  const prod=(eff.estimated_base_production_per_tick)||{};
+  return Number(prod[k]||0);
+}
+
+function fieldBuildCostHtml(action){
+  if(!action||!action.cost||typeof action.cost!=="object") return "";
+  const parts=Object.keys(action.cost).filter(k=>Number(action.cost[k])>0).map(k=>{
+    return `${Number(action.cost[k])} ${escHtml(resName(k)||k)}`;
+  });
+  if(!parts.length) return "";
+  return `<span class="field-build-cost">${escHtml(t("village.costLabel"))}: ${parts.join(", ")}</span>`;
+}
+
+function fieldSlotLabelHtml(id, lv, prodRate, action){
+  const name=bldName(id);
+  if(lv>0){
+    const prodPart=prodRate>0?`<span class="prod">+${prodRate}/tick</span>`:"";
+    return `<div class="field-card-label" data-testid="field-slot-label"><b>${escHtml(name)} Lv${lv}</b>${prodPart}</div>`;
+  }
+  const costHtml=fieldBuildCostHtml(action);
+  return `<div class="field-card-label" data-testid="field-slot-label"><b>${escHtml(name)}</b><span class="build-hint">${escHtml(t("village.buildShort"))}</span>${costHtml}</div>`;
+}
+
+function fieldIllustrationSvg(id, lv){
+  const built=Number(lv)>0;
+  const lvBadge=`<span class="field-lv-badge">${built?("L"+lv):"+"}</span>`;
+  const emptyCls=built?"":" field-art-empty";
+  const typeCls="field-art-"+String(id).replace(/_/g,"-");
+  const sprite=typeof buildingSpriteHtml==="function"?buildingSpriteHtml(id, lv, fieldTypeIcon(id)):`<span class="bld-fallback">${fieldTypeIcon(id)}</span>`;
+  return `<div class="field-art field-art-asset${emptyCls} ${typeCls}" data-field-type="${id}"><div class="field-art-img">${sprite}</div>${lvBadge}</div>`;
+}
+
+function interiorBuildingArt(id, lv){
+  const built=Number(lv)>0;
+  const svgs={
+    hq:`<svg class="interior-building-svg" viewBox="0 0 64 72" xmlns="http://www.w3.org/2000/svg"><polygon points="32,6 58,28 58,62 6,62 6,28" fill="#c49860" stroke="#3a2810" stroke-width="1.5"/><polygon points="32,6 58,28 32,22 6,28" fill="#d4ab63"/><rect x="26" y="38" width="12" height="24" fill="#5a3820" stroke="#2a1808" stroke-width="1"/><rect x="14" y="32" width="8" height="8" fill="#9aa6bf" opacity=".6"/><rect x="42" y="32" width="8" height="8" fill="#9aa6bf" opacity=".6"/></svg>`,
+    warehouse:`<svg class="interior-building-svg" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="28" width="44" height="28" fill="#9a8550" stroke="#3a2810" stroke-width="1.2"/><polygon points="8,28 56,28 32,14" fill="#b09860" stroke="#3a2810" stroke-width="1"/><rect x="26" y="38" width="12" height="18" fill="#6a5530" stroke="#2a1808" stroke-width="1"/><line x1="10" y1="36" x2="54" y2="36" stroke="#3a2810" stroke-width="1"/></svg>`,
+    barracks:`<svg class="interior-building-svg" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect x="12" y="26" width="40" height="30" fill="#8a6a4a" stroke="#3a2810" stroke-width="1.2"/><polygon points="10,26 54,26 32,12" fill="#a08058" stroke="#3a2810" stroke-width="1"/><rect x="28" y="36" width="8" height="20" fill="#5a4030"/><path d="M18 30 L22 22 M46 30 L42 22" stroke="#c04040" stroke-width="2"/></svg>`,
+    wall:`<svg class="interior-building-svg" viewBox="0 0 64 48" xmlns="http://www.w3.org/2000/svg"><rect x="6" y="20" width="52" height="22" fill="#6a6a70" stroke="#3a3a40" stroke-width="1.2"/><rect x="6" y="14" width="10" height="12" fill="#7a7a82"/><rect x="24" y="10" width="16" height="16" fill="#7a7a82"/><rect x="48" y="14" width="10" height="12" fill="#7a7a82"/></svg>`,
+    workshop:`<svg class="interior-building-svg" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect x="14" y="30" width="36" height="26" fill="#8a7060" stroke="#3a2810" stroke-width="1.2"/><polygon points="12,30 50,30 32,16" fill="#a08870" stroke="#3a2810" stroke-width="1"/><circle cx="32" cy="42" r="8" fill="#5a4838" stroke="#2a1808" stroke-width="1"/><path d="M28 42 L36 42 M32 38 L32 46" stroke="#d4a870" stroke-width="2"/></svg>`
+  };
+  const art=svgs[id];
+  if(!art) return buildingSpriteHtml(id, lv, (BLD[id]||{}).e);
+  const ghostCls=built?"":" interior-art-ghost";
+  return `<div class="interior-building-art${ghostCls} interior-art-${id}">${art}${built?`<span class="field-lv-badge">L${lv}</span>`:""}</div>`;
+}
+
+function renderLandscapeBackdrop(container){
+  const bd=el("div","landscape-backdrop");
+  bd.dataset.testid="landscape-backdrop";
+  bd.innerHTML=`<div class="landscape-sky"></div><div class="landscape-hills"></div><div class="landscape-grass"></div><div class="landscape-vignette"></div><div class="ambient-motes" aria-hidden="true"></div>`;
+  container.insertBefore(bd, container.firstChild);
+}
+
+function renderVillageGateButton(scene){
+  const btn=el("button","village-gate-btn");
+  btn.type="button";
+  btn.dataset.testid="village-gate-enter";
+  btn.title=t("village.enterVillage");
+  btn.innerHTML=`<svg class="gate-svg" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><ellipse cx="32" cy="54" rx="20" ry="4" fill="rgba(0,0,0,.35)"/><rect x="18" y="28" width="28" height="24" rx="2" fill="#8a7048" stroke="#3a2810" stroke-width="1.5"/><path d="M32 28 L32 52" stroke="#5a4030" stroke-width="2"/><path d="M22 36 L42 36 M22 44 L42 44" stroke="#5a4030" stroke-width="1"/><polygon points="16,28 48,28 32,14" fill="#c49860" stroke="#3a2810" stroke-width="1.2"/></svg><span class="gate-label">${t("village.enterVillage")}</span>`;
+  btn.onclick=(e)=>{ e.stopPropagation(); setVillageView("interior"); };
+  scene.appendChild(btn);
+}
+
+function fieldTypeIcon(id){
+  const meta=BLD[id];
+  return meta?meta.e:"➕";
+}
+
+function questBuildTargetId(){
+  const pf=(S.status&&S.status.player_flow)||{};
+  const primary=(typeof flowPrimaryAction==="function")?flowPrimaryAction():null;
+  if(primary&&String(primary.id||"").startsWith("build_")){
+    const b=String(primary.id).slice(6);
+    return b==="farm"?"crop_field":b;
+  }
+  const gid=String((pf.current_goal||{}).id||"");
+  if(gid.startsWith("t2_build_")){
+    const b=gid.slice("t2_build_".length);
+    return b==="farm"?"crop_field":b;
+  }
+  return null;
+}
+
+function renderVillageViewToggle(active){
+  const bar=el("div","village-view-dock");
+  bar.dataset.testid="village-view-toggle";
+  ["fields","interior"].forEach(v=>{
+    const btn=el("button","village-view-btn"+(active===v?" on":""));
+    btn.type="button";
+    btn.dataset.view=v;
+    btn.dataset.testid="village-view-"+v;
+    btn.innerHTML=v==="fields"
+      ? `<span class="mode-ic">🌾</span><span>${escHtml(t("village.viewFields"))}</span>`
+      : `<span class="mode-ic">🏰</span><span>${escHtml(t("village.viewInterior"))}</span>`;
+    btn.onclick=()=>setVillageView(v);
+    bar.appendChild(btn);
+  });
+  return bar;
+}
+
+function buildingInspectorInnerHtml(id){
+  const meta=BLD[id]; if(!meta) return "";
+  const v=(S.status&&S.status.village)||{};
+  const blds=v.buildings||{};
+  const eff=v.building_effects||{};
+  const lv=Number(blds[id]||0);
+  const nextLv=lv+1;
+  const ep=((S.status&&S.status.economy_pressure)||[]).find(it=>it.recommend===id);
+  const res=v.resources||{};
+  const hint=inspectorEffectHint(id, lv, eff);
+  const layer=FIELD_SET.has(id)?t("village.layerFields"):t("village.layerCenter");
+  const name=bldName(id);
+  return `
+    <div class="inspector-head"><span class="inspector-layer">${layer}</span><button type="button" class="inspector-close" onclick="closeBuildingInspector()">×</button></div>
+    <div class="inspector-title">${buildingSpriteHtml(id, lv, meta.e)} <div><b>${name}</b><div class="hint">Lv ${lv} → Lv ${nextLv}</div></div></div>
+    <div class="inspector-desc">${bldDesc(id)}</div>
+    ${hint?`<div class="inspector-row"><span>${t("village.impact")}</span><b>${hint}</b></div>`:""}
+    ${ep&&ep.summary?`<div class="inspector-row"><span>${t("village.whyNow")}</span><b>${ep.summary}</b></div>`:""}
+    <div class="inspector-row"><span>${t("village.resources")}</span><b>🪵${Math.floor(res.wood||0)} 🧱${Math.floor(res.clay||0)} ⛏${Math.floor(res.iron||0)} 🌾${Math.floor(res.food||0)}</b></div>
+    ${villageGearInspectorLink()}
+    <button class="btn ${(lv>0||!S.useLegacyStrips)?"sm":"gold sm"}" style="width:100%;margin-top:12px" data-testid="inspector-build-cta" onclick="doBuild('${id}')">${lv>0?t("village.upgrade",{n:nextLv}):t("village.build",{name:name})}</button>`;
+}
+window.buildingInspectorInnerHtml=buildingInspectorInnerHtml;
+
+function buildVillageSlot(id,lv,opts){
+  const o=opts||{};
+  const meta=BLD[id]||{e:"➕",key:id};
+  const built=lv>0;
+  const buildQ=((S.status&&S.status.queues)||{}).build||[];
+  const underConstruction=buildQ.some(it=>(it.building_id||it.building)===id);
+  const isHq=id==="hq";
+  const isField=FIELD_SET.has(id);
+  const name=bldName(id);
+  const tok=el("div","village-slot isoBld"+(built?"":" ghost")+(isField?" isoField field-ring-slot":" isoCenter")+(isHq?" isoHq":"")+(S.selectedBuilding===id?" sel":"")+(underConstruction?" under-construction":"")+(" bld-sil-"+id)+(o.extraClass?" "+o.extraClass:""));
+  tok.dataset.bid=id;
+  // Level band drives visual GROWTH (size) by level, not just a border colour.
+  tok.dataset.lvlBand = (lv<=0?"0":(lv===1?"1":(lv===2?"2":"3")));
+  if(isField) tok.dataset.fieldType=id;
+  if(o.slotIndex!=null) tok.dataset.slotIndex=String(o.slotIndex);
+  tok.dataset.testid=o.testid||("village-slot-"+id);
+  tok.title=name;
+  let sprite;
+  if(isField){
+    sprite=fieldIllustrationSvg(id, lv);
+  } else if(built){
+    sprite=o.useInteriorArt?interiorBuildingArt(id, lv):buildingSpriteHtml(id,lv,meta.e);
+  } else {
+    sprite=buildingSpriteHtml(id, 0, meta.e);
+  }
+  const prodHint=o.prodRate!=null&&o.prodRate>0?`<div class="field-tooltip" data-testid="field-tooltip">${escHtml(t("village.fieldProdTooltip",{rate:o.prodRate,res:resName(fieldResourceKey(id))}))}</div>`:"";
+  const share=(isField&&typeof fieldWorkerShareLabel==="function")?fieldWorkerShareLabel(id):"";
+  const workerHint=share?`<div class="field-worker-hint" data-testid="field-worker-hint">${escHtml(share)}</div>`:"";
+  let slotLabel=o.label||name;
+  if(isField){
+    const prodPart=o.prodRate>0?(" +"+o.prodRate+"/tick"):"";
+    slotLabel=name+(lv>0?(" Lv"+lv):"")+prodPart;
+  }
+  let labelHtml="";
+  if(isField){
+    labelHtml=fieldSlotLabelHtml(id,lv,o.prodRate||0,o.buildAction);
+  } else {
+    labelHtml=`<div class="nm">${escHtml(slotLabel)}</div>`;
+  }
+  const buildHintCls=(!built&&isField&&o.buildAction)?" slot-build-hint":"";
+  if(buildHintCls) tok.classList.add("slot-build-hint");
+  tok.innerHTML=`${built&&!isField?`<div class="lvtag">L${lv}</div>`:""}
+    <div class="slot-ring"></div>
+    <div class="em">${sprite}</div>
+    ${o.showPlinth!==false&&!isField?`<div class="plinth"></div>`:""}
+    ${underConstruction?`<div class="scaffold-overlay" data-testid="building-scaffold" aria-hidden="true"></div>`:""}
+    ${labelHtml}${prodHint}${workerHint}`;
+  tok.onclick=()=>selectBuildingPlot(id);
+  return tok;
+}
+
+function renderLabSlotPreview(container,blds,x,y){
+  const slot=el("div","village-slot lab-slot-preview ghost bld-sil-workshop isoBld");
+  slot.dataset.bid="workshop";
+  slot.dataset.testid="village-lab-cta-slot";
+  // x,y are ring offsets from the scene centre (interior is centred like Fields).
+  slot.style.left="calc(50% + "+Math.round(x)+"px)"; slot.style.top="calc(50% + "+Math.round(y)+"px)";
+  slot.style.position="absolute"; slot.style.transform="translate(-50%,-62%)";
+  slot.innerHTML=`<div class="slot-ring"></div>
+    <div class="em"><span class="bld-fallback lab-cta-icon">🔬</span></div>
+    <div class="plinth"></div>
+    <div class="nm">${t("village.labSlotLabel")}</div>
+    <div class="lab-cta-badge">${t("village.buildLabCta")}</div>`;
+  slot.title=t("village.buildLabHint");
+  slot.onclick=()=>selectBuildingPlot("workshop");
+  container.appendChild(slot);
+}
+
+function renderInteriorPathsSvg(cx,cy,points){
+  const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+  svg.setAttribute("class","interior-paths");
+  svg.dataset.testid="village-interior-paths";
+  svg.setAttribute("viewBox","0 0 400 400");
+  svg.setAttribute("preserveAspectRatio","xMidYMid meet");
+  const defs=document.createElementNS("http://www.w3.org/2000/svg","defs");
+  const pattern=document.createElementNS("http://www.w3.org/2000/svg","pattern");
+  pattern.setAttribute("id","cobble-pattern");
+  pattern.setAttribute("patternUnits","userSpaceOnUse");
+  pattern.setAttribute("width","8");
+  pattern.setAttribute("height","8");
+  const cobble=document.createElementNS("http://www.w3.org/2000/svg","rect");
+  cobble.setAttribute("width","8");
+  cobble.setAttribute("height","8");
+  cobble.setAttribute("fill","#5a5040");
+  const stone1=document.createElementNS("http://www.w3.org/2000/svg","circle");
+  stone1.setAttribute("cx","2"); stone1.setAttribute("cy","2"); stone1.setAttribute("r","1.8");
+  stone1.setAttribute("fill","#7a7060");
+  const stone2=document.createElementNS("http://www.w3.org/2000/svg","circle");
+  stone2.setAttribute("cx","6"); stone2.setAttribute("cy","6"); stone2.setAttribute("r","1.6");
+  stone2.setAttribute("fill","#6a6050");
+  pattern.appendChild(cobble); pattern.appendChild(stone1); pattern.appendChild(stone2);
+  defs.appendChild(pattern);
+  svg.appendChild(defs);
+  points.forEach(pt=>{
+    const line=document.createElementNS("http://www.w3.org/2000/svg","line");
+    line.setAttribute("x1",String(cx));
+    line.setAttribute("y1",String(cy));
+    line.setAttribute("x2",String(pt.x+200));
+    line.setAttribute("y2",String(pt.y+200));
+    line.setAttribute("class","interior-path");
+    line.setAttribute("stroke","url(#cobble-pattern)");
+    line.setAttribute("stroke-width","5");
+    line.setAttribute("stroke-linecap","round");
+    svg.appendChild(line);
+  });
+  return svg;
+}
+
+const PRODUCTION_FIELD_ORDER=["lumberyard","clay_pit","iron_mine","farm"];
+
+function flowActionForBuilding(buildingId){
+  const pf=(S.status&&S.status.player_flow)||{};
+  const actions=pf.available_actions||[];
+  const bid=String(buildingId||"");
+  return actions.find(a=>String(a.id||"")==="build_"+bid)||actions.find(a=>{
+    const q=a.query||{};
+    return String(q.building||"")===bid;
+  })||null;
+}
+
+function actionEconomyMetaHtml(action){
+  if(!action||typeof action!=="object") return "";
+  let h="";
+  if(action.cost&&typeof action.cost==="object"){
+    const parts=Object.keys(action.cost).filter(k=>Number(action.cost[k])>0).map(k=>{
+      const need=Number(action.cost[k]);
+      const have=Math.floor(Number((((S.status&&S.status.village)||{}).resources||{})[k]||0));
+      return `<span class="action-cost-chip${have>=need?" ok":""}">${escHtml(resName(k)||k)} ${need}</span>`;
+    });
+    if(parts.length) h+=`<div class="action-meta-row action-cost-row">${parts.join("")}</div>`;
+  }
+  if(action.duration_ticks!=null) h+=`<div class="action-meta-row">${escHtml(t("taskmaster.duration",{n:action.duration_ticks}))}</div>`;
+  const eff=action.effect;
+  if(eff&&eff.production_delta){
+    const k=Object.keys(eff.production_delta)[0];
+    const v=eff.production_delta[k];
+    if(k) h+=`<div class="action-meta-row action-effect-row">${escHtml(t("village.effectProd",{res:resName(k)||k,n:v}))}</div>`;
+  } else if(eff&&eff.capacity_delta){
+    h+=`<div class="action-meta-row action-effect-row">${escHtml(t("village.effectCapacity",{n:eff.capacity_delta.storage||0}))}</div>`;
+  } else if(eff&&eff.unlock){
+    h+=`<div class="action-meta-row action-effect-row">${escHtml(t("village.effectUnlock"))}</div>`;
+  }
+  if(action.disabled_reason) h+=`<div class="action-meta-row action-disabled-reason">${escHtml(action.disabled_reason)}</div>`;
+  return h;
+}
+
+function actionUsesQuickBuild(action){
+  if(!action||!action.api) return false;
+  return String(action.api).indexOf("quick/build")>=0;
+}
+
+function hasActiveBuildQueue(){
+  const buildQ=(((S.status&&S.status.queues)||{}).build)||[];
+  return buildQ.length>0;
+}
+
+function playerActionStackHtml(action){
+  if(!action||typeof action!=="object") return "";
+  let h="";
+  if(action.cost&&typeof action.cost==="object"){
+    const parts=Object.keys(action.cost).filter(k=>Number(action.cost[k])>0).map(k=>{
+      const need=Number(action.cost[k]);
+      const have=Math.floor(Number((((S.status&&S.status.village)||{}).resources||{})[k]||0));
+      return `<span class="task-cost-chip${have>=need?" ok":""}">${escHtml(resName(k)||k)} ${need}${have>=need?" ✓":" ✗"}</span>`;
+    });
+    if(parts.length) h+=`<div class="task-line task-line-cost"><span class="task-line-k">${escHtml(t("taskmaster.costLabel"))}</span><span class="task-line-v">${parts.join("")}</span></div>`;
+  }
+  if(action.duration_ticks!=null&&!hasActiveBuildQueue()){
+    const instant=actionUsesQuickBuild(action);
+    const timeKey=instant?"taskmaster.buildTimeEstimate":"taskmaster.timeLabel";
+    const timeVal=instant?t("taskmaster.instantBuild"):t("taskmaster.duration",{n:action.duration_ticks});
+    h+=`<div class="task-line task-line-time"><span class="task-line-k">${escHtml(t(timeKey))}</span><span class="task-line-v">${escHtml(timeVal)}</span></div>`;
+  } else if(actionUsesQuickBuild(action)&&!hasActiveBuildQueue()){
+    h+=`<div class="task-line task-line-time"><span class="task-line-k">${escHtml(t("taskmaster.buildTimeEstimate"))}</span><span class="task-line-v">${escHtml(t("taskmaster.instantBuild"))}</span></div>`;
+  }
+  const eff=action.effect;
+  if(eff&&eff.production_delta){
+    const k=Object.keys(eff.production_delta)[0];
+    const v=eff.production_delta[k];
+    if(k) h+=`<div class="task-line task-line-result"><span class="task-line-k">${escHtml(t("taskmaster.resultLabel"))}</span><span class="task-line-v task-line-ok">${escHtml(t("village.effectProd",{res:resName(k)||k,n:v}))}</span></div>`;
+  } else if(eff&&eff.capacity_delta){
+    h+=`<div class="task-line task-line-result"><span class="task-line-k">${escHtml(t("taskmaster.resultLabel"))}</span><span class="task-line-v task-line-ok">${escHtml(t("village.effectCapacity",{n:eff.capacity_delta.storage||0}))}</span></div>`;
+  } else if(eff&&eff.unlock){
+    h+=`<div class="task-line task-line-result"><span class="task-line-k">${escHtml(t("taskmaster.resultLabel"))}</span><span class="task-line-v task-line-ok">${escHtml(t("village.effectUnlock"))}</span></div>`;
+  } else if(action.next_hint_key){
+    h+=`<div class="task-line task-line-result"><span class="task-line-k">${escHtml(t("taskmaster.resultLabel"))}</span><span class="task-line-v">${escHtml(t(action.next_hint_key, action.next_hint_params||{}))}</span></div>`;
+  } else if(action.result_hint){
+    h+=`<div class="task-line task-line-result"><span class="task-line-k">${escHtml(t("taskmaster.resultLabel"))}</span><span class="task-line-v">${escHtml(action.result_hint)}</span></div>`;
+  }
+  if(action.enabled===false&&(action.disabled_reason||action.reason)){
+    h+=`<div class="task-line task-line-warn"><span class="task-line-v task-line-danger">${escHtml(action.disabled_reason||action.reason||"")}</span></div>`;
+  }
+  return h?`<div class="task-stack player-action-stack">${h}</div>`:"";
+}
+
+window.actionUsesQuickBuild=actionUsesQuickBuild;
+window.hasActiveBuildQueue=hasActiveBuildQueue;
+window.playerActionStackHtml=playerActionStackHtml;
+
+function renderConstructionOverlay(stage){
+  const buildQ=((((S.status&&S.status.queues)||{}).build)||[]);
+  if(!buildQ.length) return;
+  const it=buildQ[0];
+  const bid=it.building_id||it.building||"?";
+  const overlay=el("div","village-construction-site");
+  overlay.dataset.testid="village-construction-site";
+  overlay.innerHTML=`<div class="construction-workers" aria-hidden="true">👷👷</div>
+    <div class="construction-label">${escHtml(t("buildQueue.building"))}: ${escHtml(bldName(bid)||bid)}</div>`;
+  stage.appendChild(overlay);
+}
+
+function centerBuildingEffectHint(id, lv){
+  if(id==="warehouse") return t("village.effectCapacity",{n:50*Math.max(1,lv+1)});
+  if(id==="barracks") return t("village.effectUnlock");
+  if(id==="market") return t("village.marketUnlock");
+  if(id==="rally_point") return t("village.rallyUnlock");
+  if(id==="wall") return t("village.wallHint");
+  if(id==="workshop") return t("village.workshopHint");
+  if(id==="hq") return t("village.hqHint");
+  return "";
+}
+
+function renderCenterBuildingCards(stage,blds){
+  const wrap=el("div","center-cards-grid");
+  wrap.dataset.testid="village-center-cards";
+  CENTER_ORDER.filter(id=>id!=="hq").forEach((id,idx)=>{
+    const meta=BLD[id]||{e:"➕",key:id};
+    const lv=Number(blds[id]||0);
+    const action=flowActionForBuilding(id);
+    const col=idx%3, row=Math.floor(idx/3);
+    const card=el("button","center-node field-node");
+    card.type="button";
+    card.dataset.testid="center-node-"+id;
+    card.style.left=(8+col*30)+"%";
+    card.style.top=(12+row*38)+"%";
+    if(lv>0) card.classList.add("center-node-built","field-node-lv-"+Math.min(lv,5));
+    const cta=action&&(action.enabled!==false)?(resolveLabel(action)||action.label||t("village.upgrade",{n:lv+1})):(
+      action&&action.disabled_reason?action.disabled_reason:(lv>0?t("village.upgrade",{n:lv+1}):t("village.build",{name:bldName(id)}))
+    );
+    card.innerHTML=`<span class="ico">${meta.e||"🏗"}</span>
+      <div class="name">${escHtml(bldName(id))}</div>
+      <div class="meta">Lv ${lv}</div>
+      <div class="prod">${escHtml(centerBuildingEffectHint(id,lv))}</div>
+      ${actionEconomyMetaHtml(action)}
+      <span class="field-node-cta">${escHtml(String(cta))}</span>`;
+    card.onclick=()=>{ selectBuildingPlot(id); };
+    if(action&&action.enabled===false) card.classList.add("field-node-disabled");
+    wrap.appendChild(card);
+  });
+  stage.appendChild(wrap);
+}
+
+function renderProductionFieldCards(stage,blds,eff){
+  const wrap=el("div","field-cards-grid");
+  wrap.dataset.testid="village-field-cards";
+  const positions=[
+    {left:"8%",top:"18%"},{left:"68%",top:"12%"},{left:"6%",top:"58%"},{left:"70%",top:"62%"}
+  ];
+  PRODUCTION_FIELD_ORDER.forEach((id,idx)=>{
+    const meta=BLD[id]||{e:"➕",key:id};
+    const lv=Number(blds[id]||0);
+    const prod=fieldProdRate(id, eff);
+    const action=flowActionForBuilding(id);
+    const questTarget=questBuildTargetId();
+    const card=el("button","field-node"+(lv>0?" field-node-lv-"+Math.min(lv,5):"")+(questTarget===id?" field-node-quest-target":""));
+    card.type="button";
+    card.dataset.testid="field-node-"+id;
+    card.style.left=positions[idx].left;
+    card.style.top=positions[idx].top;
+    card.innerHTML=`<span class="ico">${fieldTypeIcon(id)}</span>
+      <div class="name">${escHtml(bldName(id))}</div>
+      <div class="meta">Lv ${lv}</div>
+      <div class="prod">${prod>0?("+"+prod+"/tick"):t("village.notBuilt")}</div>
+      ${actionEconomyMetaHtml(action)}
+      <span class="field-node-cta">${lv>0?t("village.upgrade",{n:lv+1}):t("village.build",{name:bldName(id)})}</span>`;
+    if(action&&action.enabled===false) card.classList.add("field-node-disabled");
+    card.onclick=()=>{ selectBuildingPlot(id); };
+    wrap.appendChild(card);
+  });
+  stage.appendChild(wrap);
+}
+
+function renderFieldsRingView(stage,blds,eff){
+  const scene=el("div","travian-fields-scene village-scene-full");
+  scene.dataset.testid="village-fields-ring";
+  renderLandscapeBackdrop(scene);
+  const m=villageSceneMetrics();
+  const ring=el("div","isoRing isoRing-fields travian-fields-ring");
+  ring.style.width=m.ringPx+"px";
+  ring.style.height=m.ringPx+"px";
+  ring.style.position="absolute";
+  ring.style.left="50%";
+  ring.style.top="50%";
+  ring.style.transform="translate(-50%,-50%)";
+  scene.appendChild(ring);
+  renderVillageGateButton(scene);
+  renderConstructionOverlay(scene);
+  const radius=m.radius;
+  const questTarget=questBuildTargetId();
+  // Exactly ONE recommended slot. questBuildTargetId returns a building TYPE and several
+  // ring slots share a type, so highlighting by type lit up many slots. Pick a single
+  // index: prefer the first unbuilt slot of the target type, else the first of that type.
+  let recIdx=-1;
+  if(questTarget){
+    for(let j=0;j<FIELD_RING_SLOTS;j++){
+      if(FIELD_RING_PATTERN[j]!==questTarget) continue;
+      if(Number(blds[FIELD_RING_PATTERN[j]]||0)===0){ recIdx=j; break; }
+      if(recIdx===-1) recIdx=j;
+    }
+  }
+  for(let i=0;i<FIELD_RING_SLOTS;i++){
+    const fieldId=FIELD_RING_PATTERN[i];
+    const lv=Number(blds[fieldId]||0);
+    const pos=polarPos(i,FIELD_RING_SLOTS,radius);
+    const prodRate=fieldProdRate(fieldId, eff);
+    const buildAction=flowActionForBuilding(fieldId);
+    const slot=buildVillageSlot(fieldId,lv,{slotIndex:i,testid:"field-slot-"+i,showPlinth:false,prodRate:prodRate,buildAction:buildAction});
+    if(i===recIdx) slot.classList.add("slot-quest-target");
+    if(prodRate>0) slot.dataset.prodRate=String(prodRate);
+    // Center the ring on the scene (was anchored to the top-left corner via a fixed
+    // px offset, which pushed the whole village up-left with empty space bottom-right).
+    slot.style.left="calc(50% + "+Math.round(pos.x)+"px)";
+    slot.style.top="calc(50% + "+Math.round(pos.y)+"px)";
+    slot.style.transform="translate(-50%,-50%)";
+    slot.style.position="absolute";
+    scene.appendChild(slot);
+  }
+  attachTravianSceneScale(scene);
+  stage.appendChild(scene);
+}
+
+function renderInteriorView(stage,blds){
+  const scene=el("div","travian-interior-scene village-scene-full");
+  scene.dataset.testid="village-interior-ring";
+  renderLandscapeBackdrop(scene);
+  const platform=el("div","interior-platform");
+  platform.dataset.testid="village-interior-platform";
+  scene.appendChild(platform);
+  ["nw","ne","sw","se"].forEach(corner=>{
+    const tower=el("div","interior-tower interior-tower-"+corner);
+    tower.dataset.testid="village-interior-tower-"+corner;
+    scene.appendChild(tower);
+  });
+  const walls=el("div","interior-walls");
+  walls.dataset.testid="village-interior-walls";
+  scene.appendChild(walls);
+  const centerRing=el("div","isoRing isoRing-center interior-center-ring");
+  scene.appendChild(centerRing);
+  renderVillageGateButton(scene);
+  renderConstructionOverlay(scene);
+  const m=villageSceneMetrics();
+  const radius=m.interiorRadius;
+  // Center the interior on the scene (was anchored to a fixed top-left px offset like the
+  // old fields bug). Decorative ring is capped to the cluster size so it can't dominate.
+  const centerRingEl=scene.querySelector(".isoRing-center");
+  if(centerRingEl){
+    const ir=Math.round(2*radius+48);
+    centerRingEl.style.width=ir+"px";
+    centerRingEl.style.height=ir+"px";
+    centerRingEl.style.position="absolute";
+    centerRingEl.style.left="50%";
+    centerRingEl.style.top="50%";
+    centerRingEl.style.transform="translate(-50%,-50%)";
+  }
+  const pathPts=[];
+  const hqLv=Number(blds.hq||0);
+  const hq=buildVillageSlot("hq",hqLv,{testid:"interior-slot-hq",useInteriorArt:true});
+  hq.style.left="50%"; hq.style.top="50%";
+  hq.style.position="absolute"; hq.style.transform="translate(-50%,-62%)";
+  scene.appendChild(hq);
+  INTERIOR_RING.forEach((id,idx)=>{
+    const pos=polarPos(idx,INTERIOR_RING.length,radius);
+    if(id==="workshop"&&!hasResearchLab()){
+      renderLabSlotPreview(scene,blds,pos.x,pos.y);
+      pathPts.push(pos);
+      return;
+    }
+    const lv=Number(blds[id]||0);
+    const slot=buildVillageSlot(id,lv,{testid:"interior-slot-"+id,useInteriorArt:true});
+    slot.style.left="calc(50% + "+Math.round(pos.x)+"px)";
+    slot.style.top="calc(50% + "+Math.round(pos.y)+"px)";
+    slot.style.position="absolute"; slot.style.transform="translate(-50%,-62%)";
+    scene.appendChild(slot);
+    pathPts.push(pos);
+  });
+  // Paths emanate from the viewBox centre (200,200); the SVG itself is centred + sized to
+  // the cluster via CSS, so connectors line up with the centred buildings.
+  scene.insertBefore(renderInteriorPathsSvg(200,200,pathPts),centerRing.nextSibling);
+  attachTravianSceneScale(scene);
+  stage.appendChild(scene);
+}
+
+function renderVillageLayers(stage, blds){
+  const eff=((S.status&&S.status.village)||{}).building_effects||{};
+  if(S.villageView==="interior") renderInteriorView(stage,blds);
+  else renderFieldsRingView(stage,blds,eff);
+}
+
+
+
+function renderVillage(){
+
+  if(!statusHasVillage()){
+
+    closeBuildingInspector();
+
+    const root=el("div");
+
+    const p=el("div","panel");
+
+    p.appendChild(el("div","panelhead",`<h2>${t("village.startTitle")}</h2><span class="hint">${t("village.startHint")}</span>`));
+
+    p.appendChild(el("div","lead",t("village.startLead")));
+
+    const b=el("button","btn gold",t("common.startVillage"));
+
+    b.onclick=()=>restartSessionFromUi();
+
+    p.appendChild(b);
+
+    root.appendChild(p);
+
+    $("#view").innerHTML="";
+
+    $("#view").appendChild(root);
+
+    return;
+
+  }
+
+  const v=(S.status&&S.status.village)||{};
+
+  const blds=v.buildings||{};
+
+  let viewMode=S.villageView||"fields";
+  // NOTE: the village interior is always accessible (Travian-style — you can always
+  // enter your own village). Previously it was force-locked to "fields" until a farm
+  // was built, which made the "Village" toggle look broken (silent no-op) for new players.
+  const fullscreen=isTravianShell();
+
+  const root=el("div",fullscreen?"village-scene-full":"village-scene");
+
+  if(fullscreen){
+    const stage=el("div","isoStage travian-stage"+(viewMode==="interior"?" view-interior":" view-fields"));
+    stage.dataset.testid="village-stage";
+    renderLandscapeBackdrop(stage);
+    renderVillageLayers(stage, blds);
+    root.appendChild(stage);
+    placeVillageViewToggle(renderVillageViewToggle(viewMode), root);
+    if(typeof mountVillageJuice==="function") mountVillageJuice(root);
+    applyStageViewportScale(stage);
+    if(typeof mountTrainingQueueOverlay==="function") mountTrainingQueueOverlay(root);
+    $("#view").innerHTML="";
+    $("#view").appendChild(root);
+    if(S.selectedBuilding) renderBuildingInspector(S.selectedBuilding);
+    if(!S._villageResizeWired){
+      S._villageResizeWired=true;
+      window.addEventListener("resize",()=>{ if(S.tab==="village"&&isTravianShell()) renderVillage(); });
+    }
+    return;
+  }
+
+  const p=el("div","village-panel game-canvas-panel typo-premium");
+  const fid=(S.status&&S.status.faction_id)||"";
+  const factionHint=fid&&typeof factionEconomyHint==="function"?factionEconomyHint(fid):"";
+  const factionChip=fid?`<span class="chip" data-testid="faction-badge-inline" title="${escHtml(factionHint)}">${escHtml(factionLabel(fid))}</span>`:"";
+  const poolChip=renderVillagerPoolChip();
+  const researchChip=viewMode==="interior"?villageResearchChipHtml():"";
+  p.appendChild(el("div","panelhead village-panelhead",`<h2>${t("village.title")}</h2><span class="hint">${viewMode==="fields"?t("village.fieldsHint"):t("village.interiorHint")}${factionChip?(" · "+factionChip):""}${poolChip?(" · "+poolChip):""}${researchChip?(" · "+researchChip):""}</span>`));
+
+  const econBanner=renderEconomyPressureBanner();
+  if(econBanner) p.appendChild(el("div","economy-pressure-wrap",econBanner));
+
+  if(typeof renderRallyPointStrip==="function"){
+    const rally=renderRallyPointStrip();
+    if(rally) p.appendChild(rally);
+  }
+  if(viewMode==="fields"&&typeof renderWorkerAllocPanel==="function"){
+    const wa=el("div","worker-alloc-host");
+    wa.innerHTML=renderWorkerAllocPanel();
+    p.appendChild(wa);
+    setTimeout(()=>wireWorkerAllocPanel(p),0);
+  }
+
+  if(viewMode==="interior"&&typeof defenseTacticPanelHtml==="function"){
+    const defHost=el("div","defense-tactic-strip");
+    defHost.dataset.testid="defense-tactic-panel-host";
+    defHost.innerHTML=defenseTacticPanelHtml();
+    p.appendChild(defHost);
+  }
+
+  const stage=el("div","isoStage travian-stage"+(viewMode==="interior"?" view-interior":" view-fields"));
+  stage.dataset.testid="village-stage";
+  renderLandscapeBackdrop(stage);
+  renderVillageLayers(stage, blds);
+  placeVillageViewToggle(renderVillageViewToggle(viewMode), stage);
+
+  p.appendChild(stage);
+
+  root.appendChild(p);
+
+  $("#view").innerHTML="";
+
+  $("#view").appendChild(root);
+
+  if(S.selectedBuilding) renderBuildingInspector(S.selectedBuilding);
+  else if(typeof renderInspectorPanel==="function") renderInspectorPanel();
+}
+
+
+
+async function doBuild(id){
+
+  const name=bldName(id);
+
+  if(!statusHasVillage()){
+
+    toast(t("common.needVillageFirst"), true);
+
+    await repairMissingVillage();
+
+    return;
+
+  }
+
+  if(S.busy) return; S.busy=true;
+
+  try{
+
+    const r=await apiPostConfirm("/api/game/quick/build?building="+encodeURIComponent(id), {});
+
+    if(r.ok) toast(t("village.buildQueued", {name}));
+    if(typeof playSfx==="function") playSfx("build");
+
+  }catch(e){ toast(name+": "+e.message, true); }
+
+  finally{ S.busy=false; }
+
+}
+

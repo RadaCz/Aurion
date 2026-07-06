@@ -1,0 +1,125 @@
+{
+  "items": [
+    {
+      "code": "command_in_past",
+      "message": "commands.jsonl out-of-order (tick < current)",
+      "title": "command_in_past"
+    },
+    {
+      "code": "command_missing_player",
+      "message": "command.player_id required",
+      "title": "command_missing_player"
+    },
+    {
+      "code": "command_wrong_tick",
+      "message": "command.tick must equal current tick",
+      "title": "command_wrong_tick"
+    },
+    {
+      "code": "event_late",
+      "message": "events.jsonl out-of-order (execute_tick < current)",
+      "title": "event_late"
+    },
+    {
+      "code": "invalid_amount",
+      "message": "amount must be > 0",
+      "title": "invalid_amount"
+    },
+    {
+      "code": "invalid_client_request_id",
+      "message": "client_request_id must be non-empty string",
+      "title": "invalid_client_request_id"
+    },
+    {
+      "code": "invalid_command_tick",
+      "message": "command.tick must be int",
+      "title": "invalid_command_tick"
+    },
+    {
+      "code": "invalid_cursors",
+      "message": "world.cursors must be object",
+      "title": "invalid_cursors"
+    },
+    {
+      "code": "invalid_event_execute_tick",
+      "message": "event.execute_tick must be int",
+      "title": "invalid_event_execute_tick"
+    },
+    {
+      "code": "invalid_season_length",
+      "message": "season.length_ticks must be > 0",
+      "title": "invalid_season_length"
+    },
+    {
+      "code": "invalid_tick",
+      "message": "world.tick must be int >= 0",
+      "title": "invalid_tick"
+    },
+    {
+      "code": "invalid_world_schema",
+      "message": "world.schema must be world_v0",
+      "title": "invalid_world_schema"
+    },
+    {
+      "code": "max_commands_per_tick_per_player",
+      "message": "command cap reached for this tick (try next tick)",
+      "title": "max_commands_per_tick_per_player"
+    },
+    {
+      "code": "max_train_per_command",
+      "message": "training count too large",
+      "title": "max_train_per_command"
+    },
+    {
+      "code": "max_train_queue_len",
+      "message": "training queue is full",
+      "title": "max_train_queue_len"
+    },
+    {
+      "code": "max_troops_per_village",
+      "message": "troop cap reached in village",
+      "title": "max_troops_per_village"
+    },
+    {
+      "code": "missing_client_request_id",
+      "message": "client_request_id required (idempotency key)",
+      "title": "missing_client_request_id"
+    },
+    {
+      "code": "not_enough_troops",
+      "message": "not enough troops",
+      "title": "not_enough_troops"
+    },
+    {
+      "code": "not_owner",
+      "message": "player does not own village",
+      "title": "not_owner"
+    },
+    {
+      "code": "rate_limited",
+      "message": "too many requests (slow down)",
+      "title": "rate_limited"
+    },
+    {
+      "code": "unknown_building",
+      "message": "building must be hq or barracks",
+      "title": "unknown_building"
+    },
+    {
+      "code": "unknown_event_type",
+      "message": "event type not supported",
+      "title": "unknown_event_type"
+    },
+    {
+      "code": "unknown_unit",
+      "message": "only militia in MVP",
+      "title": "unknown_unit"
+    },
+    {
+      "code": "unknown_village",
+      "message": "village_id not found",
+      "title": "unknown_village"
+    }
+  ],
+  "schema": "errors_catalog_v1"
+}

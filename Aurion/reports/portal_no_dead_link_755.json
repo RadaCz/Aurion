@@ -1,0 +1,1 @@
+{"checks":[{"detail":"4 pages","name":"portal_pages_found","ok":true},{"detail":"checked=11 all resolve","name":"no_dead_internal_links","ok":true}],"dead_links":[],"failed_checks":[],"links_checked":11,"ok":true,"pages":4,"schema":"portal_no_dead_link_gate_v1"}

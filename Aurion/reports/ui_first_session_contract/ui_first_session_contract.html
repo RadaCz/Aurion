@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Aurion UI First Session Contract</title>
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, sans-serif; margin: 32px; background:#0b1020; color:#e5e7eb; }
+    .card { border:1px solid #334155; border-radius:16px; padding:18px; background:#111827; margin-bottom:18px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border-bottom:1px solid #334155; padding:10px; text-align:left; vertical-align:top; }
+    th { color:#93c5fd; }
+    .pass { color:#86efac; font-weight:800; }
+    .fail { color:#fca5a5; font-weight:800; }
+    code { color:#fef3c7; }
+  </style>
+</head>
+<body>
+  <h1>Aurion UI First Session Contract</h1>
+  <div class="card">
+    <p><b>Verdict:</b> <code>UI_FIRST_SESSION_CONTRACT_PASS</code></p>
+    <p><b>Score:</b> <code>100 / 100</code></p>
+  </div>
+  <div class="card">
+    <table>
+      <thead><tr><th>Check</th><th>Player step</th><th>Result</th><th>Evidence</th><th>Player meaning</th><th>File</th></tr></thead>
+      <tbody><tr><td>start_surface_exists</td><td>start</td><td class='pass'>PASS</td><td>all required UI markers present</td><td>A new player has an obvious entry point and a returning player can continue.</td><td><code>clients/game_api/web_ui/index.html</code></td></tr><tr><td>main_player_tabs_exist</td><td>navigate</td><td class='pass'>PASS</td><td>all required UI markers present</td><td>The UI exposes the five player-facing surfaces: map, village, quests, reports, more.</td><td><code>clients/game_api/web_ui/index.html</code></td></tr><tr><td>next_step_panel_exists</td><td>read_next_action</td><td class='pass'>PASS</td><td>all required UI markers present</td><td>The UI has a dedicated place for next-step guidance and recent action feedback.</td><td><code>clients/game_api/web_ui/index.html</code></td></tr><tr><td>village_suggested_action_bound</td><td>open_village</td><td class='pass'>PASS</td><td>all required UI markers present</td><td>The village tile can surface a server-provided suggested action and a concrete build CTA.</td><td><code>clients/game_api/web_ui/ui/modules/ui_map.js</code></td></tr><tr><td>map_tile_action_cta_exists</td><td>open_map</td><td class='pass'>PASS</td><td>all required UI markers present</td><td>A map tile has player actions and a path back to reports/proof after activity.</td><td><code>clients/game_api/web_ui/ui/modules/ui_map.js</code></td></tr><tr><td>disabled_actions_explain_reason</td><td>blocked_action_reason</td><td class='pass'>PASS</td><td>all required UI markers present</td><td>Rejected or blocked actions are explained with player-grade reason text instead of silent failure.</td><td><code>clients/game_api/web_ui/ui/modules/ui_errors.js</code></td></tr><tr><td>missing_endpoint_buttons_are_disabled_with_reason</td><td>offline_or_missing_feature</td><td class='pass'>PASS</td><td>all required UI markers present</td><td>Unavailable surfaces are disabled with a visible reason rather than acting broken.</td><td><code>clients/game_api/web_ui/ui/modules/ui_boot.js</code></td></tr><tr><td>reports_surface_exists</td><td>open_reports</td><td class='pass'>PASS</td><td>all required UI markers present</td><td>The player can find action evidence, reports, and replay access from the main UI.</td><td><code>clients/game_api/web_ui/index.html</code></td></tr><tr><td>reports_next_hint_copy_exists</td><td>read_report_next_hint</td><td class='pass'>PASS</td><td>all required UI markers present</td><td>The reports module keeps next-action guidance visible after the player reads feedback.</td><td><code>clients/game_api/web_ui/ui/modules/ui_reports.js</code></td></tr><tr><td>tab_router_knows_reports</td><td>navigate_reports</td><td class='pass'>PASS</td><td>all required UI markers present</td><td>The tab router can move the player between village, map, and reports without custom operator steps.</td><td><code>clients/game_api/web_ui/ui/ui_tabs_impl.js</code></td></tr></tbody>
+    </table>
+  </div>
+</body>
+</html>

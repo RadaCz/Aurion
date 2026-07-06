@@ -1,0 +1,3 @@
+AurionZ v14 / internal version marker v614
+
+Dynamic Copy + Second Loop Autoplayer.

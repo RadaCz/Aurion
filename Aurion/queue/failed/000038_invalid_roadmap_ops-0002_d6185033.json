@@ -1,0 +1,30 @@
+{
+  "bucket": "ops",
+  "depends_on": [],
+  "evidence_hint": "Game ticker log file exists",
+  "forbidden": [
+    "aurion_core/"
+  ],
+  "goal": "OPS: Stack supervisor spousti Game ticker subprocess (python -m clients.ticker.ticker_service) a zapisuje pid lock + health",
+  "id": "ops-0002",
+  "priority": 5,
+  "required_tests": [
+    "core_smoke"
+  ],
+  "retries_max": 3,
+  "risk_level": "MED",
+  "scope": [
+    "aurion/tools/",
+    "game/"
+  ],
+  "smoke": false,
+  "success_criteria": [
+    "test_suite_pass",
+    "artifact_written:.aurion/logs/game_ticker.log"
+  ],
+  "tags": [
+    "ops",
+    "supervisor",
+    "roadmap"
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "notes": "Deterministic alchemy recipes. Inputs are hero inventory salvage items (type=salvage). Output is a scroll item (type=scroll). Optionally learns a spell into hero.spellbook.",
+  "recipes": {
+    "alch_fortify_scroll": {
+      "inputs": {
+        "cracked_gem_dust": 1,
+        "old_leather_scrap": 1
+      },
+      "learn_spell": "fortify_aura",
+      "out_scroll": "scroll_fortify"
+    },
+    "alch_siphon_scroll": {
+      "inputs": {
+        "cracked_gem_dust": 1,
+        "rusty_sword_shard": 1
+      },
+      "learn_spell": "SIPHON_FOOD",
+      "out_scroll": "scroll_siphon"
+    },
+
+    "alch_siphon_wood": {
+      "inputs": {
+        "cracked_gem_dust": 1,
+        "rusty_sword_shard": 2
+      },
+      "learn_spell": "SIPHON_WOOD",
+      "out_scroll": "scroll_siphon"
+    },
+
+    "alch_siphon_clay": {
+      "inputs": {
+        "cracked_gem_dust": 2,
+        "rusty_sword_shard": 1
+      },
+      "learn_spell": "SIPHON_CLAY",
+      "out_scroll": "scroll_siphon"
+    },
+
+    "alch_siphon_iron": {
+      "inputs": {
+        "cracked_gem_dust": 2,
+        "rusty_sword_shard": 2
+      },
+      "learn_spell": "SIPHON_IRON",
+      "out_scroll": "scroll_siphon"
+    },
+
+    "alch_resolve_staff": {
+      "inputs": {
+        "rusty_sword_shard": 2,
+        "old_leather_scrap": 1
+      },
+      "learn_spell": "BANNER_RESOLVE",
+      "out_scroll": "staff_resolve"
+    },
+
+    "alch_resolve_minor": {
+      "inputs": {
+        "rusty_sword_shard": 1,
+        "old_leather_scrap": 2
+      },
+      "learn_spell": "BANNER_RESOLVE_MINOR",
+      "out_scroll": "staff_resolve"
+    },
+
+    "alch_resolve_major": {
+      "inputs": {
+        "rusty_sword_shard": 3,
+        "old_leather_scrap": 2
+      },
+      "learn_spell": "BANNER_RESOLVE_MAJOR",
+      "out_scroll": "staff_resolve"
+    },
+
+    "alch_rally": {
+      "inputs": {
+        "old_leather_scrap": 3,
+        "cracked_gem_dust": 1
+      },
+      "learn_spell": "RALLY_RESOLVE",
+      "out_scroll": "staff_resolve"
+    },
+
+    "alch_fortify_alt": {
+      "inputs": {
+        "old_leather_scrap": 2,
+        "cracked_gem_dust": 1
+      },
+      "learn_spell": "fortify_aura",
+      "out_scroll": "scroll_fortify"
+    }
+  },
+  "schema": "alchemy_v1",
+  "schema_version": 1
+}

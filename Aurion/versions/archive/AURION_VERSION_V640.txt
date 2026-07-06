@@ -1,0 +1,26 @@
+AURION V640 — Studio custom_ai HTTP E2E (Blok 642 / P0.9)
+
+No engine/truth path changed. service.py + tick_runner.py unchanged.
+
+Added tests/test_studio_custom_ai_http_e2e_v1.py — a REAL-HTTP money-path proof for the flagship
+Studio product custom_ai_v1:
+
+  1. Boot studio.http_api.serve(workdir, 127.0.0.1, port) in a thread.
+  2. POST /intake {product_id: "custom_ai_v1", options: {description: "..."}}  -> 200, order created
+     (this was 400 unknown_template before the catalog fix that made custom_ai orderable).
+  3. POST /pay {order_id, run_e2e: true}  -> 200, e2e.bundle_verify.status == "ok".
+  4. Assert the exported deliverable ZIP exists on disk and is non-empty.
+
+Fail-soft proof: the test unsets ANTHROPIC_API_KEY (monkeypatch.delenv), so the custom_ai generator
+falls back to the DETERMINISTIC scaffold and the paid order STILL completes + verifies — i.e. a missing
+AI key does not break the money path. This closes P0.9 (custom_ai is now proven deliverable, not just
+orderable).
+
+Still open:
+- P0.10 — live-AI hardening: AI key present + `anthropic` not installed -> explicit config error (not a
+  half order); AI key present + API failure -> explicit AI_GENERATION_FAILED with a fallback choice;
+  UI badge showing AI mode = deterministic fallback / live AI / config error.
+- P1.1 — Studio still calls Game directly (`from game.mvp.reward_pool import add_studio_revenue` inside
+  the /pay handler) — dynamic import passes the layer check but violates the import boundary; route it
+  through a Studio->Core revenue event instead.
+- P1.3 — real Stripe production proof (payments still default to the local marker adapter).

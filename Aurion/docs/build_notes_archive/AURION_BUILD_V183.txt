@@ -1,0 +1,22 @@
+Aurion v183 — Game: Quick actions (1-click macros) + web_ui script hardening
+
+What changed (high ROI):
+- clients/game_api/web_ui/index.html
+  - Fixed broken <script> includes (ui_map/ui_daily tags were unterminated)
+  - Added Quick actions card (UI-only): Safe raid NPC, Dungeon raid safe, Claim best adjacent, Scan
+  - Added UI-contract anchors for quick actions (static belief tests)
+- clients/game_api/web_ui/ui/modules/ui_quick_actions.js
+  - New module: renders quick action buttons + uses __ui_map_executeCtaAction
+  - Shows meta line (tick + nearest NPC/dungeon) derived from current status snapshot
+- clients/game_api/web_ui/ui/ui_tabs_impl.js
+  - Moves quickActionsCard into Map + Village side slots
+- clients/game_api/web_ui/ui/ui_core_impl.js
+  - Calls __ui_quick_actions_refresh(status) after refreshMe()
+- tests/test_game_quick_actions_belief.py
+  - Static belief tests for presence of quick actions card + module + action strings
+
+Verification:
+- pytest -q tests/test_game_quick_actions_belief.py
+
+Determinism notes:
+- UI-only. No randomness, no time-based branching. All ordering stable.

@@ -1,0 +1,38 @@
+AURION V661.1 — Combat Reward Loop (quality pass, NO golden change)
+
+A critical full-angle review of the "finished" first hour found that WINNING THE FIRST RAID
+REWARDED THE PLAYER WITH NOTHING — combat was a net loss (lose ~2 militia for ~2 loot, and the
+quest reward never fired). Two compounding bugs:
+
+  1. reports/recent excluded battles. The handler globbed reports/*.json and kept only the
+     lexicographic TAIL (files[-limit*2:]). Battle reports are named "battle_*.json", which sort
+     BEFORE the many per-tick "production_*"/"spawn_*" reports, so they were silently dropped from
+     the tail. Combat results never surfaced in the feed AND the crediting code never saw them.
+
+  2. Win crediting was disconnected from the natural loop. apply_npc_reward_if_needed (increments
+     npc_tier1_wins -> the t2_npc_win quest reward food 60 + iron 60, and refills the camp) only
+     ran on two /api/game/report DETAIL endpoints that the play client + autoplayer never reach.
+
+FIX (service/client/read-path only — the battle resolves in the tick; this credits it afterward):
+  - clients/game_api/service.py: reports/recent candidate selection now UNIONs every battle_*/
+    threat_* report with the general tail (never excluded); items are still sorted by tick and
+    capped to `limit` for display. Idempotent crediting (apply_npc_reward_if_needed) wired in.
+  - aurion_web/play.html: creditCombat() pings reports/recent once when a NEW RAID_RESULT appears
+    in the feed, so the natural loop credits the win within a poll (throttled by combat tick).
+  - game/mvp/player_flow_v1.py: while establishing the first economy, recommend the first MISSING
+    economy producer (farm first) instead of a low-priority no_barracks pressure item — so the flow
+    board agrees with the quest rail + onboarding ("build farm"), resolving a guidance conflict.
+
+SIDE-BENEFIT: with crediting now running, the camp goes on COOLDOWN + REFILLS (escalation: ~militia
+5 + archer 1 = defense 7), which throttles the degenerate re-raid treadmill for real clients.
+
+VERIFICATION:
+  - NEW tests/test_npc_win_credits_quest_v1.py drives the full loop through the real in-process
+    service: player wins the weak camp -> BEFORE reports/recent the win is uncredited + quest not
+    done -> reports/recent SURFACES the battle (winner=ATTACKER) and CREDITS it -> npc_tier1_wins>=1,
+    t2_npc_win done, camp refilled (defenders>0) -> polling again does NOT double-credit (idempotent).
+  - Golden baseline byte-identical (no tick change). freeze + size pass (service.py 14316 <= 14352).
+  - Browser: fresh-guest flow board now reads "Postav farm" (was "Postav barracks"); quest + coach agree.
+  - No golden regen needed.
+
+Deploy still owner-blocked (host/domain/secrets) and intentionally deferred.

@@ -1,0 +1,269 @@
+# DEV_MAP.md - Kde co žije (SSOT Flow)
+
+**Účel:** Rychlá reference pro vývojáře - kde najít SSOT, API, a UI implementaci pro každý feature.
+
+---
+
+## HUD (Weekly/Daily Goals)
+
+**Surface:** HUD v `ui_tabs_impl.js` (weekly badge progress bars, daily/weekly goals)
+
+**SSOT:** `/api/game/state` → `stats.weekly`, `stats.weekly_thresholds`, `daily_quest`
+
+**API:** `game/mvp/status_cli.py` → `read_status_summary()` → vrací `stats.weekly`, `stats.weekly_thresholds`, `daily_quest`
+
+**Backend Truth:**
+- Weekly stats: `game/mvp/weekly_stats.py` → `WEEKLY_BADGE_THRESHOLDS`, `get_weekly_stats()`, `get_weekly_badges()`
+- Daily quest: `game/mvp/daily_quests.py` → daily quest state
+
+**UI Files:**
+- `clients/telegram_mini_app/static/ui/ui_tabs_impl.js` (L314-385) - HUD render
+- `clients/telegram_mini_app/static/ui/ui_core_impl.js` (L3169-3282) - `refreshAll()` → `/api/game/state`
+
+**Data Flow:**
+```
+/api/game/state → window.__lastStatus → updateTravianTopFromStatus() → HUD render
+```
+
+---
+
+## Dungeon End-of-Run Summary
+
+**Surface:** End-of-run screen v `ui_dungeon.js` (loot, losses, villager names, key consumed, key drop, gear shard)
+
+**SSOT:** Report JSON v `reports/battle_*.json`
+
+**API:** `/api/game/reports` → vrací reports s `dungeon_room`, `dungeon_tier`, `choice`, `pain_messages`, `lost_villager_names`, `key_consumed`, `key_drop`, `gear_shard`, `net_gain`
+
+**Backend Truth:**
+- `game/mvp/dungeon_raid.py` → `apply_dungeon_raid()` → zapisuje report s kompletními daty
+- `game/mvp/battle_v1.py` → `resolve_battle_v1()` → generuje `pain_messages`, `lost_villager_names`
+
+**UI Files:**
+- `clients/telegram_mini_app/static/ui/modules/ui_dungeon.js` (L5-33, L92-230) - `loadLastDungeonReport()`, end-of-run screen
+- `clients/telegram_mini_app/static/ui/modules/ui_reports.js` - report rendering
+
+**Data Flow:**
+```
+dungeon_raid.py → reports/battle_*.json → /api/game/reports → loadLastDungeonReport() → end-of-run summary
+```
+
+---
+
+## NPC Seed (5,0) - DEV Mode Access
+
+**Surface:** Map UI v `ui_map.js` (DEV click na tile 5,0)
+
+**SSOT:** `game/mvp/tick_runner.py` → `init_workdir()` → vytváří `npc_village_0` na (5,0) s `owner_id="npc_0"`
+
+**API:** `/api/game/village_at?x=5&y=0` (KROK 140) → vrací village data
+
+**Backend Truth:**
+- `game/mvp/tick_runner.py` (L395-430) - `init_workdir()` seed NPC
+- `clients/game_api/service.py` (L1952-1981) - `/api/game/village_at` handler
+
+**UI Files:**
+- `clients/telegram_mini_app/static/ui/modules/ui_map.js` (L219-260) - DEV click handler, NPC panel render
+
+**Data Flow:**
+```
+init_workdir() → villages.json (npc_village_0) → /api/game/village_at → DEV click (5,0) → NPC panel
+```
+
+---
+
+## Weekly Badge Progress (Dungeon End Screen)
+
+**Surface:** Delver progress banner v `ui_dungeon.js` (end-of-run screen)
+
+**SSOT:** `/api/game/state` → `stats.weekly.dungeon_clears`, `stats.weekly_thresholds.dungeon_clears`
+
+**API:** `game/mvp/status_cli.py` → `read_status_summary()` → vrací `stats.weekly`, `stats.weekly_thresholds`
+
+**Backend Truth:**
+- `game/mvp/weekly_stats.py` → `WEEKLY_BADGE_THRESHOLDS["dungeon_clears"]` = 3
+- `game/mvp/dungeon_raid.py` (L917-924) → `increment_dungeon_clear()` po CLEARED
+
+**UI Files:**
+- `clients/telegram_mini_app/static/ui/modules/ui_dungeon.js` (L36-53, L200-230) - `loadWeeklyBadgeProgress()`, Delver banner
+
+**Data Flow:**
+```
+dungeon_raid.py → increment_dungeon_clear() → weekly_stats.json → /api/game/state → loadWeeklyBadgeProgress() → Delver banner
+```
+
+---
+
+## Guards (Code Quality Tests)
+
+**Surface:** Automated tests v `tests/`
+
+**SSOT:** Test files enforce invariants
+
+**Test Files:**
+- `tests/test_ui_no_inline_onclick_in_modules.py` - zakazuje `onclick="` v UI modulech
+- `tests/test_no_bare_except_in_game_mvp.py` - zakazuje `except:` bez explicitních typů
+- `tests/test_ui_hud_daily_source.py` - zakazuje `d.quests.daily`, vyžaduje `d.daily_quest`
+
+**Target Files:**
+- UI modules: `clients/telegram_mini_app/static/ui/modules/*.js`
+- Game MVP: `game/mvp/*.py`
+- HUD: `clients/telegram_mini_app/static/ui/ui_tabs_impl.js`
+
+---
+
+## Daily Quest Source
+
+**Surface:** Daily goal v HUD (`ui_tabs_impl.js`)
+
+**SSOT:** `/api/game/state` → `daily_quest`
+
+**API:** `game/mvp/status_cli.py` → `read_status_summary()` → vrací `daily_quest` (z `game/mvp/daily_quests.py`)
+
+**Backend Truth:**
+- `game/mvp/daily_quests.py` - daily quest state management
+
+**UI Files:**
+- `clients/telegram_mini_app/static/ui/ui_tabs_impl.js` (L350-359) - daily goal render
+- `clients/telegram_mini_app/static/ui/modules/ui_daily.js` - daily quest panel
+
+**Data Flow:**
+```
+daily_quests.py → /api/game/state → window.__lastStatus → HUD daily goal
+```
+
+---
+
+## Dungeon Choice Contract
+
+**Surface:** Dungeon choice buttons v `ui_dungeon.js` (Breach/Hold/Gamble)
+
+**SSOT:** Backend akceptuje `breach`, `hold`, `gamble` (KROK 100)
+
+**API:** `DUNGEON_RAID` command → `game/mvp/dungeon_raid.py` → `apply_dungeon_raid()`
+
+**Backend Truth:**
+- `game/mvp/dungeon_raid.py` (L450-470) - choice mapping: `breach`/`hold`/`gamble` canonical, legacy `cautious`/`balanced`/`brutal` mapovány
+- `game/mvp/battle_v1.py` - `apply_choice_modifiers()` aplikuje multipliers
+
+**UI Files:**
+- `clients/telegram_mini_app/static/ui/modules/ui_dungeon.js` (L245-270) - choice buttons s risk preview
+
+**Data Flow:**
+```
+UI choice button → DUNGEON_RAID command → dungeon_raid.py → apply_choice_modifiers() → battle_v1.py
+```
+
+---
+
+## Net Gain Calculation
+
+**Surface:** End-of-run summary v `ui_dungeon.js`
+
+**SSOT:** Report JSON → `net_gain.resources`, `net_gain.loot_total`, `net_gain.lost_value_estimate`
+
+**API:** Report v `reports/battle_*.json` obsahuje `net_gain` dict
+
+**Backend Truth:**
+- `game/mvp/dungeon_raid.py` (L926-940) - počítá `net_gain = loot_total - lost_value_estimate`
+
+**UI Files:**
+- `clients/telegram_mini_app/static/ui/modules/ui_dungeon.js` (L179-186) - net gain display
+
+**Data Flow:**
+```
+dungeon_raid.py → report.net_gain → loadLastDungeonReport() → end-of-run summary
+```
+
+---
+
+## Pain Messages & Lost Villager Names
+
+**Surface:** Battle reports v `ui_reports.js` (top of report)
+
+**SSOT:** Report JSON → `pain_messages.attacker`, `lost_villager_names.attacker`
+
+**API:** Report v `reports/battle_*.json` obsahuje `pain_messages`, `lost_villager_names`
+
+**Backend Truth:**
+- `game/mvp/battle_v1.py` - generuje `pain_messages` z `game/content/pain_messages_v1.json`
+- `game/mvp/battle_v1.py` - generuje `lost_villager_names` z `game/content/villager_names_v1.json`
+
+**UI Files:**
+- `clients/telegram_mini_app/static/ui/modules/ui_reports.js` - report rendering (top section)
+
+**Data Flow:**
+```
+battle_v1.py → pain_messages + lost_villager_names → report JSON → ui_reports.js → top of report
+```
+
+---
+
+## Key Economy
+
+**Surface:** Dungeon key gating, market trading, inventory
+
+**SSOT:** `inventory.json` → `items[]` s `type: "key"`
+
+**API:** 
+- `/api/game/inventory` - vrací inventory
+- Market trades keys jako items
+
+**Backend Truth:**
+- `game/mvp/dungeon_raid.py` (L550-570) - key check pro Tier 3+, key consumption
+- `game/mvp/dungeon_raid.py` (L615-665) - key drops z dungeons
+- `game/mvp/market.py` - key trading
+
+**UI Files:**
+- `clients/telegram_mini_app/static/ui/modules/ui_dungeon.js` - key gate message, key consumed banner
+- `clients/telegram_mini_app/static/ui/modules/ui_gear.js` - inventory display
+
+**Data Flow:**
+```
+dungeon_raid.py → key check → inventory.json → key consumed → key drop → inventory.json
+```
+
+---
+
+## Gear System
+
+**Surface:** Gear panel v `ui_gear.js` (equipped slots, stash, preview)
+
+**SSOT:** `inventory.json` → `equipped: {head, body, weapon}`, `items[]` s `type: "gear"`
+
+**API:** 
+- `EQUIP_GEAR` / `UNEQUIP_GEAR` commands
+- `/api/game/inventory` - vrací inventory
+
+**Backend Truth:**
+- `game/mvp/tick_runner.py` - `EQUIP_GEAR`/`UNEQUIP_GEAR` handlers (locked v PLAY mode)
+- `game/mvp/battle_v1.py` - gear affixes ovlivňují battle (KROK 95)
+
+**UI Files:**
+- `clients/telegram_mini_app/static/ui/modules/ui_gear.js` - gear panel, preview values (locked v PLAY)
+
+**Data Flow:**
+```
+inventory.json → equipped → battle_v1.py → gear modifiers → battle outcome
+```
+
+---
+
+## Quick Reference: SSOT Locations
+
+| Feature | SSOT File | API Endpoint | UI File |
+|---------|-----------|--------------|---------|
+| Weekly stats | `weekly_stats.json` | `/api/game/state` → `stats.weekly` | `ui_tabs_impl.js` |
+| Weekly thresholds | `game/mvp/weekly_stats.py` → `WEEKLY_BADGE_THRESHOLDS` | `/api/game/state` → `stats.weekly_thresholds` | `ui_tabs_impl.js`, `ui_dungeon.js` |
+| Daily quest | `game/mvp/daily_quests.py` | `/api/game/state` → `daily_quest` | `ui_tabs_impl.js`, `ui_daily.js` |
+| Dungeon report | `reports/battle_*.json` | `/api/game/reports` | `ui_dungeon.js`, `ui_reports.js` |
+| NPC village (5,0) | `villages.json` (npc_village_0) | `/api/game/village_at?x=5&y=0` | `ui_map.js` |
+| Pain messages | `game/content/pain_messages_v1.json` | Report JSON | `ui_reports.js` |
+| Villager names | `game/content/villager_names_v1.json` | Report JSON | `ui_reports.js` |
+| Gear | `inventory.json` | `/api/game/inventory` | `ui_gear.js` |
+| Keys | `inventory.json` | `/api/game/inventory` | `ui_gear.js`, `ui_dungeon.js` |
+
+---
+
+**Last Updated:** KROK 143-147  
+**Maintainer:** Development team

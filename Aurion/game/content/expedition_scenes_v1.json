@@ -1,0 +1,2976 @@
+{
+  "schema": "expedition_scenes_v1",
+  "schema_version": 1,
+  "scenes": [
+    {
+      "id": "exp_scene_01",
+      "text": "You find an abandoned campsite. Supplies are scattered around.\nThe fire pit is still warm.",
+      "choice_type": "risk_vs_reward",
+      "choices": [
+        {
+          "id": "take_supplies",
+          "label": "Take supplies (risk: noise)",
+          "risk": 2,
+          "reward": 3
+        },
+        {
+          "id": "search_carefully",
+          "label": "Search carefully (safe, less reward)",
+          "risk": 0,
+          "reward": 1
+        },
+        {
+          "id": "move_on",
+          "label": "Move on (no risk, no reward)",
+          "risk": 0,
+          "reward": 0
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_02",
+      "text": "A bridge spans a chasm. It looks unstable.\nRotted planks creak under your weight.",
+      "choice_type": "time_vs_loot",
+      "choices": [
+        {
+          "id": "cross_fast",
+          "label": "Cross quickly (save time, risk fall)",
+          "time_saved": 2,
+          "loot": 0
+        },
+        {
+          "id": "repair_bridge",
+          "label": "Repair bridge (lose time, find loot)",
+          "time_saved": -1,
+          "loot": 2
+        },
+        {
+          "id": "find_alternate",
+          "label": "Find alternate route (balanced)",
+          "time_saved": 0,
+          "loot": 1
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_03",
+      "text": "A cave entrance. You hear movement inside.\nDarkness swallows the light.",
+      "choice_type": "fatigue_vs_safety",
+      "choices": [
+        {
+          "id": "enter_aggressive",
+          "label": "Enter aggressively (fatigue, safer)",
+          "fatigue": 1,
+          "safety": 2
+        },
+        {
+          "id": "enter_cautious",
+          "label": "Enter cautiously (less fatigue, risk)",
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "bypass",
+          "label": "Bypass cave (no fatigue, no safety)",
+          "fatigue": 0,
+          "safety": -1
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_04",
+      "text": "Ancient ruins rise from the mist.\nStone pillars mark an old path.",
+      "choice_type": "risk_vs_reward",
+      "choices": [
+        {
+          "id": "explore_ruins",
+          "label": "Explore ruins (high risk, high reward)",
+          "risk": 3,
+          "reward": 4
+        },
+        {
+          "id": "mark_location",
+          "label": "Mark location (safe, return later)",
+          "risk": 0,
+          "reward": 1
+        },
+        {
+          "id": "avoid",
+          "label": "Avoid ruins (no risk, no reward)",
+          "risk": 0,
+          "reward": 0
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_05",
+      "text": "A river blocks your path. The current is strong.\nYou see a fallen log upstream.",
+      "choice_type": "time_vs_loot",
+      "choices": [
+        {
+          "id": "swim_across",
+          "label": "Swim across (fast, dangerous)",
+          "time_saved": 3,
+          "loot": 0
+        },
+        {
+          "id": "use_log",
+          "label": "Use fallen log (slower, safer, find items)",
+          "time_saved": 0,
+          "loot": 2
+        },
+        {
+          "id": "follow_river",
+          "label": "Follow river (slow, explore)",
+          "time_saved": -2,
+          "loot": 3
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_06",
+      "text": "A pack of wolves circles your camp.\nTheir eyes gleam in the firelight.",
+      "choice_type": "fatigue_vs_safety",
+      "choices": [
+        {
+          "id": "fight_wolves",
+          "label": "Fight wolves (high fatigue, eliminate threat)",
+          "fatigue": 2,
+          "safety": 3
+        },
+        {
+          "id": "scare_away",
+          "label": "Scare them away (moderate fatigue, risk)",
+          "fatigue": 1,
+          "safety": 1
+        },
+        {
+          "id": "retreat",
+          "label": "Retreat (no fatigue, danger remains)",
+          "fatigue": 0,
+          "safety": -2
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_07",
+      "text": "A merchant's cart lies overturned.\nGoods spill across the road.",
+      "choice_type": "risk_vs_reward",
+      "choices": [
+        {
+          "id": "loot_cart",
+          "label": "Loot the cart (risk: owner returns)",
+          "risk": 2,
+          "reward": 3
+        },
+        {
+          "id": "help_merchant",
+          "label": "Help right the cart (safe, small reward)",
+          "risk": 0,
+          "reward": 2
+        },
+        {
+          "id": "ignore",
+          "label": "Ignore and continue (no risk, no reward)",
+          "risk": 0,
+          "reward": 0
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_08",
+      "text": "A fork in the path. One leads uphill, one through a valley.\nBoth look equally traveled.",
+      "choice_type": "time_vs_loot",
+      "choices": [
+        {
+          "id": "uphill_path",
+          "label": "Take uphill path (faster, less to find)",
+          "time_saved": 2,
+          "loot": 1
+        },
+        {
+          "id": "valley_path",
+          "label": "Take valley path (slower, more to explore)",
+          "time_saved": -1,
+          "loot": 3
+        },
+        {
+          "id": "wait_decision",
+          "label": "Wait and observe (balanced)",
+          "time_saved": 0,
+          "loot": 2
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_09",
+      "text": "A bandit ambush! Arrows whistle past.\nYou must act quickly.",
+      "choice_type": "fatigue_vs_safety",
+      "choices": [
+        {
+          "id": "charge_bandits",
+          "label": "Charge bandits (high fatigue, eliminate threat)",
+          "fatigue": 3,
+          "safety": 3
+        },
+        {
+          "id": "take_cover",
+          "label": "Take cover (moderate fatigue, wait)",
+          "fatigue": 1,
+          "safety": 1
+        },
+        {
+          "id": "flee",
+          "label": "Flee (low fatigue, danger follows)",
+          "fatigue": 0,
+          "safety": -1
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_10",
+      "text": "An old well stands in a clearing.\nSomething glints at the bottom.",
+      "choice_type": "risk_vs_reward",
+      "choices": [
+        {
+          "id": "climb_down",
+          "label": "Climb down (high risk, high reward)",
+          "risk": 3,
+          "reward": 4
+        },
+        {
+          "id": "lower_rope",
+          "label": "Lower rope (moderate risk, moderate reward)",
+          "risk": 1,
+          "reward": 2
+        },
+        {
+          "id": "leave_well",
+          "label": "Leave well alone (no risk, no reward)",
+          "risk": 0,
+          "reward": 0
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_11",
+      "text": "A storm approaches. Dark clouds gather.\nYou need shelter soon.",
+      "choice_type": "time_vs_loot",
+      "choices": [
+        {
+          "id": "rush_shelter",
+          "label": "Rush to nearest shelter (fast, miss opportunities)",
+          "time_saved": 2,
+          "loot": 0
+        },
+        {
+          "id": "find_better_shelter",
+          "label": "Find better shelter (slower, explore)",
+          "time_saved": -1,
+          "loot": 2
+        },
+        {
+          "id": "weather_storm",
+          "label": "Weather the storm (balanced)",
+          "time_saved": 0,
+          "loot": 1
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_12",
+      "text": "A wounded traveler asks for help.\nTheir pack looks heavy.",
+      "choice_type": "fatigue_vs_safety",
+      "choices": [
+        {
+          "id": "help_fully",
+          "label": "Help fully (high fatigue, gain ally)",
+          "fatigue": 2,
+          "safety": 2
+        },
+        {
+          "id": "help_partially",
+          "label": "Help partially (moderate fatigue)",
+          "fatigue": 1,
+          "safety": 1
+        },
+        {
+          "id": "refuse",
+          "label": "Refuse (no fatigue, guilt)",
+          "fatigue": 0,
+          "safety": -1
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_13",
+      "text": "A hidden cache! Supplies wrapped in oilcloth.\nBut it might be a trap.",
+      "choice_type": "risk_vs_reward",
+      "choices": [
+        {
+          "id": "take_all",
+          "label": "Take all (high risk, high reward)",
+          "risk": 3,
+          "reward": 5
+        },
+        {
+          "id": "check_trap",
+          "label": "Check for traps first (moderate risk, moderate reward)",
+          "risk": 1,
+          "reward": 3
+        },
+        {
+          "id": "leave_cache",
+          "label": "Leave it (no risk, no reward)",
+          "risk": 0,
+          "reward": 0
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_14",
+      "text": "A narrow mountain pass. Rocks could fall.\nBut it's the shortest route.",
+      "choice_type": "time_vs_loot",
+      "choices": [
+        {
+          "id": "rush_pass",
+          "label": "Rush through pass (fast, dangerous)",
+          "time_saved": 3,
+          "loot": 0
+        },
+        {
+          "id": "careful_pass",
+          "label": "Go carefully (slower, safer, find items)",
+          "time_saved": 0,
+          "loot": 2
+        },
+        {
+          "id": "long_route",
+          "label": "Take long route (slow, explore)",
+          "time_saved": -2,
+          "loot": 3
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_15",
+      "text": "A bear blocks the path ahead.\nIt hasn't noticed you yet.",
+      "choice_type": "fatigue_vs_safety",
+      "choices": [
+        {
+          "id": "attack_bear",
+          "label": "Attack bear (very high fatigue, eliminate threat)",
+          "fatigue": 3,
+          "safety": 3
+        },
+        {
+          "id": "sneak_past",
+          "label": "Sneak past (moderate fatigue, risk)",
+          "fatigue": 1,
+          "safety": 0
+        },
+        {
+          "id": "wait_bear",
+          "label": "Wait for bear to leave (no fatigue, delay)",
+          "fatigue": 0,
+          "safety": -1
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_16",
+      "text": "An old battlefield. Weapons and armor rust in the grass.\nScavengers circle overhead.",
+      "choice_type": "risk_vs_reward",
+      "choices": [
+        {
+          "id": "scavenge_aggressive",
+          "label": "Scavenge aggressively (high risk, high reward)",
+          "risk": 3,
+          "reward": 4
+        },
+        {
+          "id": "scavenge_careful",
+          "label": "Scavenge carefully (moderate risk, moderate reward)",
+          "risk": 1,
+          "reward": 2
+        },
+        {
+          "id": "avoid_battlefield",
+          "label": "Avoid battlefield (no risk, no reward)",
+          "risk": 0,
+          "reward": 0
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_17",
+      "text": "A river crossing. The ferry is on the other side.\nYou could swim or wait.",
+      "choice_type": "time_vs_loot",
+      "choices": [
+        {
+          "id": "swim_river",
+          "label": "Swim across (fast, miss ferry items)",
+          "time_saved": 2,
+          "loot": 0
+        },
+        {
+          "id": "wait_ferry",
+          "label": "Wait for ferry (slower, trade with ferryman)",
+          "time_saved": -1,
+          "loot": 2
+        },
+        {
+          "id": "build_raft",
+          "label": "Build raft (balanced)",
+          "time_saved": 0,
+          "loot": 1
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_18",
+      "text": "A suspicious campfire ahead. Someone is there.\nYou can't tell if they're friendly.",
+      "choice_type": "fatigue_vs_safety",
+      "choices": [
+        {
+          "id": "approach_ready",
+          "label": "Approach ready for fight (high fatigue, prepared)",
+          "fatigue": 2,
+          "safety": 2
+        },
+        {
+          "id": "approach_cautious",
+          "label": "Approach cautiously (moderate fatigue)",
+          "fatigue": 1,
+          "safety": 1
+        },
+        {
+          "id": "bypass_camp",
+          "label": "Bypass camp (no fatigue, miss opportunity)",
+          "fatigue": 0,
+          "safety": -1
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_19",
+      "text": "A locked chest sits in the open.\nNo one is around, but it feels too easy.",
+      "choice_type": "risk_vs_reward",
+      "choices": [
+        {
+          "id": "force_open",
+          "label": "Force open (high risk, high reward)",
+          "risk": 3,
+          "reward": 4
+        },
+        {
+          "id": "pick_lock",
+          "label": "Pick lock carefully (moderate risk, moderate reward)",
+          "risk": 1,
+          "reward": 3
+        },
+        {
+          "id": "leave_chest",
+          "label": "Leave chest (no risk, no reward)",
+          "risk": 0,
+          "reward": 0
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_20",
+      "text": "A shortcut through a dark forest.\nIt will save time, but who knows what's inside.",
+      "choice_type": "time_vs_loot",
+      "choices": [
+        {
+          "id": "take_shortcut",
+          "label": "Take shortcut (fast, miss forest exploration)",
+          "time_saved": 3,
+          "loot": 0
+        },
+        {
+          "id": "explore_forest",
+          "label": "Explore forest (slower, find resources)",
+          "time_saved": -2,
+          "loot": 3
+        },
+        {
+          "id": "edge_forest",
+          "label": "Go around forest edge (balanced)",
+          "time_saved": 0,
+          "loot": 1
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_21",
+      "text": "A wounded animal whimpers in a trap.\nFreeing it will cost time and energy.",
+      "choice_type": "fatigue_vs_safety",
+      "choices": [
+        {
+          "id": "free_animal",
+          "label": "Free animal (high fatigue, gain favor)",
+          "fatigue": 2,
+          "safety": 2
+        },
+        {
+          "id": "help_partial",
+          "label": "Help partially (moderate fatigue)",
+          "fatigue": 1,
+          "safety": 1
+        },
+        {
+          "id": "ignore_animal",
+          "label": "Ignore animal (no fatigue, guilt)",
+          "fatigue": 0,
+          "safety": -1
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_22",
+      "text": "A cave with glowing mushrooms.\nThey might be valuable, or poisonous.",
+      "choice_type": "risk_vs_reward",
+      "choices": [
+        {
+          "id": "harvest_all",
+          "label": "Harvest all mushrooms (high risk, high reward)",
+          "risk": 3,
+          "reward": 4
+        },
+        {
+          "id": "test_first",
+          "label": "Test one first (moderate risk, moderate reward)",
+          "risk": 1,
+          "reward": 2
+        },
+        {
+          "id": "avoid_mushrooms",
+          "label": "Avoid mushrooms (no risk, no reward)",
+          "risk": 0,
+          "reward": 0
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_23",
+      "text": "A crossroads. Three paths branch ahead.\nEach looks different.",
+      "choice_type": "time_vs_loot",
+      "choices": [
+        {
+          "id": "left_path",
+          "label": "Take left path (fast, less to find)",
+          "time_saved": 2,
+          "loot": 1
+        },
+        {
+          "id": "right_path",
+          "label": "Take right path (slower, more to explore)",
+          "time_saved": -1,
+          "loot": 3
+        },
+        {
+          "id": "middle_path",
+          "label": "Take middle path (balanced)",
+          "time_saved": 0,
+          "loot": 2
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_24",
+      "text": "A group of travelers asks to join you.\nSafety in numbers, but slower pace.",
+      "choice_type": "fatigue_vs_safety",
+      "choices": [
+        {
+          "id": "join_group",
+          "label": "Join group (moderate fatigue, much safer)",
+          "fatigue": 1,
+          "safety": 3
+        },
+        {
+          "id": "travel_nearby",
+          "label": "Travel nearby (low fatigue, moderate safety)",
+          "fatigue": 0,
+          "safety": 1
+        },
+        {
+          "id": "travel_alone",
+          "label": "Travel alone (no fatigue, less safe)",
+          "fatigue": 0,
+          "safety": -1
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_25",
+      "text": "An old shrine. Offerings lie at the base.\nTaking them might anger the spirits.",
+      "choice_type": "risk_vs_reward",
+      "choices": [
+        {
+          "id": "take_offerings",
+          "label": "Take offerings (high risk, high reward)",
+          "risk": 3,
+          "reward": 4
+        },
+        {
+          "id": "leave_offering",
+          "label": "Leave your own offering (moderate risk, blessing)",
+          "risk": 1,
+          "reward": 2
+        },
+        {
+          "id": "respect_shrine",
+          "label": "Respect shrine (no risk, no reward)",
+          "risk": 0,
+          "reward": 0
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_26",
+      "text": "A steep cliff blocks your way.\nYou could climb or find another route.",
+      "choice_type": "time_vs_loot",
+      "choices": [
+        {
+          "id": "climb_cliff",
+          "label": "Climb cliff (fast, dangerous, miss exploration)",
+          "time_saved": 3,
+          "loot": 0
+        },
+        {
+          "id": "find_route",
+          "label": "Find route around (slower, explore)",
+          "time_saved": -2,
+          "loot": 3
+        },
+        {
+          "id": "careful_climb",
+          "label": "Climb carefully (balanced)",
+          "time_saved": 0,
+          "loot": 1
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_27",
+      "text": "A pack of wild dogs approaches.\nThey look hungry and aggressive.",
+      "choice_type": "fatigue_vs_safety",
+      "choices": [
+        {
+          "id": "fight_dogs",
+          "label": "Fight dogs (high fatigue, eliminate threat)",
+          "fatigue": 2,
+          "safety": 3
+        },
+        {
+          "id": "scare_dogs",
+          "label": "Scare dogs away (moderate fatigue, risk)",
+          "fatigue": 1,
+          "safety": 1
+        },
+        {
+          "id": "retreat_dogs",
+          "label": "Retreat (no fatigue, danger follows)",
+          "fatigue": 0,
+          "safety": -2
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_28",
+      "text": "A merchant's stall stands empty.\nGoods are still on display, unattended.",
+      "choice_type": "risk_vs_reward",
+      "choices": [
+        {
+          "id": "take_goods",
+          "label": "Take goods (high risk, high reward)",
+          "risk": 3,
+          "reward": 4
+        },
+        {
+          "id": "wait_merchant",
+          "label": "Wait for merchant (moderate risk, trade)",
+          "risk": 1,
+          "reward": 2
+        },
+        {
+          "id": "leave_stall",
+          "label": "Leave stall (no risk, no reward)",
+          "risk": 0,
+          "reward": 0
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_29",
+      "text": "A flooded path. Water reaches your knees.\nYou could wade through or find dry ground.",
+      "choice_type": "time_vs_loot",
+      "choices": [
+        {
+          "id": "wade_through",
+          "label": "Wade through (fast, miss items in water)",
+          "time_saved": 2,
+          "loot": 0
+        },
+        {
+          "id": "search_dry",
+          "label": "Search for dry path (slower, find items)",
+          "time_saved": -1,
+          "loot": 2
+        },
+        {
+          "id": "balanced_path",
+          "label": "Find balanced path (balanced)",
+          "time_saved": 0,
+          "loot": 1
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_30",
+      "text": "A strange light flickers in the distance.\nIt could be a campfire, or something else.",
+      "choice_type": "fatigue_vs_safety",
+      "choices": [
+        {
+          "id": "investigate_ready",
+          "label": "Investigate ready for danger (high fatigue, prepared)",
+          "fatigue": 2,
+          "safety": 2
+        },
+        {
+          "id": "investigate_cautious",
+          "label": "Investigate cautiously (moderate fatigue)",
+          "fatigue": 1,
+          "safety": 1
+        },
+        {
+          "id": "avoid_light",
+          "label": "Avoid light (no fatigue, miss opportunity)",
+          "fatigue": 0,
+          "safety": -1
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_31",
+      "text": "Scene 31 text placeholder.\nYou encounter a new situation.",
+      "choice_type": "risk_vs_reward",
+      "choices": [
+        {
+          "id": "choice_a_31",
+          "label": "Option A (scene 31)",
+          "risk": 2,
+          "reward": 3,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_b_31",
+          "label": "Option B (scene 31)",
+          "risk": 1,
+          "reward": 2,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_c_31",
+          "label": "Option C (scene 31)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_32",
+      "text": "Scene 32 text placeholder.\nYou encounter a new situation.",
+      "choice_type": "time_vs_loot",
+      "choices": [
+        {
+          "id": "choice_a_32",
+          "label": "Option A (scene 32)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 2,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_b_32",
+          "label": "Option B (scene 32)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 2,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_c_32",
+          "label": "Option C (scene 32)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": -1,
+          "loot": 1,
+          "fatigue": 0,
+          "safety": 0
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_33",
+      "text": "Scene 33 text placeholder.\nYou encounter a new situation.",
+      "choice_type": "fatigue_vs_safety",
+      "choices": [
+        {
+          "id": "choice_a_33",
+          "label": "Option A (scene 33)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 1,
+          "safety": 2
+        },
+        {
+          "id": "choice_b_33",
+          "label": "Option B (scene 33)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 1
+        },
+        {
+          "id": "choice_c_33",
+          "label": "Option C (scene 33)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": -1
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_34",
+      "text": "Scene 34 text placeholder.\nYou encounter a new situation.",
+      "choice_type": "risk_vs_reward",
+      "choices": [
+        {
+          "id": "choice_a_34",
+          "label": "Option A (scene 34)",
+          "risk": 2,
+          "reward": 3,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_b_34",
+          "label": "Option B (scene 34)",
+          "risk": 1,
+          "reward": 2,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_c_34",
+          "label": "Option C (scene 34)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_35",
+      "text": "Scene 35 text placeholder.\nYou encounter a new situation.",
+      "choice_type": "time_vs_loot",
+      "choices": [
+        {
+          "id": "choice_a_35",
+          "label": "Option A (scene 35)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 2,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_b_35",
+          "label": "Option B (scene 35)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 2,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_c_35",
+          "label": "Option C (scene 35)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": -1,
+          "loot": 1,
+          "fatigue": 0,
+          "safety": 0
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_36",
+      "text": "Scene 36 text placeholder.\nYou encounter a new situation.",
+      "choice_type": "fatigue_vs_safety",
+      "choices": [
+        {
+          "id": "choice_a_36",
+          "label": "Option A (scene 36)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 1,
+          "safety": 2
+        },
+        {
+          "id": "choice_b_36",
+          "label": "Option B (scene 36)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 1
+        },
+        {
+          "id": "choice_c_36",
+          "label": "Option C (scene 36)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": -1
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_37",
+      "text": "Scene 37 text placeholder.\nYou encounter a new situation.",
+      "choice_type": "risk_vs_reward",
+      "choices": [
+        {
+          "id": "choice_a_37",
+          "label": "Option A (scene 37)",
+          "risk": 2,
+          "reward": 3,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_b_37",
+          "label": "Option B (scene 37)",
+          "risk": 1,
+          "reward": 2,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_c_37",
+          "label": "Option C (scene 37)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_38",
+      "text": "Scene 38 text placeholder.\nYou encounter a new situation.",
+      "choice_type": "time_vs_loot",
+      "choices": [
+        {
+          "id": "choice_a_38",
+          "label": "Option A (scene 38)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 2,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_b_38",
+          "label": "Option B (scene 38)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 2,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_c_38",
+          "label": "Option C (scene 38)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": -1,
+          "loot": 1,
+          "fatigue": 0,
+          "safety": 0
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_39",
+      "text": "Scene 39 text placeholder.\nYou encounter a new situation.",
+      "choice_type": "fatigue_vs_safety",
+      "choices": [
+        {
+          "id": "choice_a_39",
+          "label": "Option A (scene 39)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 1,
+          "safety": 2
+        },
+        {
+          "id": "choice_b_39",
+          "label": "Option B (scene 39)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 1
+        },
+        {
+          "id": "choice_c_39",
+          "label": "Option C (scene 39)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": -1
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_40",
+      "text": "Scene 40 text placeholder.\nYou encounter a new situation.",
+      "choice_type": "risk_vs_reward",
+      "choices": [
+        {
+          "id": "choice_a_40",
+          "label": "Option A (scene 40)",
+          "risk": 2,
+          "reward": 3,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_b_40",
+          "label": "Option B (scene 40)",
+          "risk": 1,
+          "reward": 2,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_c_40",
+          "label": "Option C (scene 40)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_41",
+      "text": "Scene 41 text placeholder.\nYou encounter a new situation.",
+      "choice_type": "time_vs_loot",
+      "choices": [
+        {
+          "id": "choice_a_41",
+          "label": "Option A (scene 41)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 2,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_b_41",
+          "label": "Option B (scene 41)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 2,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_c_41",
+          "label": "Option C (scene 41)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": -1,
+          "loot": 1,
+          "fatigue": 0,
+          "safety": 0
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_42",
+      "text": "Scene 42 text placeholder.\nYou encounter a new situation.",
+      "choice_type": "fatigue_vs_safety",
+      "choices": [
+        {
+          "id": "choice_a_42",
+          "label": "Option A (scene 42)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 1,
+          "safety": 2
+        },
+        {
+          "id": "choice_b_42",
+          "label": "Option B (scene 42)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 1
+        },
+        {
+          "id": "choice_c_42",
+          "label": "Option C (scene 42)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": -1
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_43",
+      "text": "Scene 43 text placeholder.\nYou encounter a new situation.",
+      "choice_type": "risk_vs_reward",
+      "choices": [
+        {
+          "id": "choice_a_43",
+          "label": "Option A (scene 43)",
+          "risk": 2,
+          "reward": 3,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_b_43",
+          "label": "Option B (scene 43)",
+          "risk": 1,
+          "reward": 2,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_c_43",
+          "label": "Option C (scene 43)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_44",
+      "text": "Scene 44 text placeholder.\nYou encounter a new situation.",
+      "choice_type": "time_vs_loot",
+      "choices": [
+        {
+          "id": "choice_a_44",
+          "label": "Option A (scene 44)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 2,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_b_44",
+          "label": "Option B (scene 44)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 2,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_c_44",
+          "label": "Option C (scene 44)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": -1,
+          "loot": 1,
+          "fatigue": 0,
+          "safety": 0
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_45",
+      "text": "Scene 45 text placeholder.\nYou encounter a new situation.",
+      "choice_type": "fatigue_vs_safety",
+      "choices": [
+        {
+          "id": "choice_a_45",
+          "label": "Option A (scene 45)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 1,
+          "safety": 2
+        },
+        {
+          "id": "choice_b_45",
+          "label": "Option B (scene 45)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 1
+        },
+        {
+          "id": "choice_c_45",
+          "label": "Option C (scene 45)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": -1
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_46",
+      "text": "Scene 46 text placeholder.\nYou encounter a new situation.",
+      "choice_type": "risk_vs_reward",
+      "choices": [
+        {
+          "id": "choice_a_46",
+          "label": "Option A (scene 46)",
+          "risk": 2,
+          "reward": 3,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_b_46",
+          "label": "Option B (scene 46)",
+          "risk": 1,
+          "reward": 2,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_c_46",
+          "label": "Option C (scene 46)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_47",
+      "text": "Scene 47 text placeholder.\nYou encounter a new situation.",
+      "choice_type": "time_vs_loot",
+      "choices": [
+        {
+          "id": "choice_a_47",
+          "label": "Option A (scene 47)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 2,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_b_47",
+          "label": "Option B (scene 47)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 2,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_c_47",
+          "label": "Option C (scene 47)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": -1,
+          "loot": 1,
+          "fatigue": 0,
+          "safety": 0
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_48",
+      "text": "Scene 48 text placeholder.\nYou encounter a new situation.",
+      "choice_type": "fatigue_vs_safety",
+      "choices": [
+        {
+          "id": "choice_a_48",
+          "label": "Option A (scene 48)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 1,
+          "safety": 2
+        },
+        {
+          "id": "choice_b_48",
+          "label": "Option B (scene 48)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 1
+        },
+        {
+          "id": "choice_c_48",
+          "label": "Option C (scene 48)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": -1
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_49",
+      "text": "Scene 49 text placeholder.\nYou encounter a new situation.",
+      "choice_type": "risk_vs_reward",
+      "choices": [
+        {
+          "id": "choice_a_49",
+          "label": "Option A (scene 49)",
+          "risk": 2,
+          "reward": 3,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_b_49",
+          "label": "Option B (scene 49)",
+          "risk": 1,
+          "reward": 2,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_c_49",
+          "label": "Option C (scene 49)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_50",
+      "text": "Scene 50 text placeholder.\nYou encounter a new situation.",
+      "choice_type": "time_vs_loot",
+      "choices": [
+        {
+          "id": "choice_a_50",
+          "label": "Option A (scene 50)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 2,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_b_50",
+          "label": "Option B (scene 50)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 2,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_c_50",
+          "label": "Option C (scene 50)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": -1,
+          "loot": 1,
+          "fatigue": 0,
+          "safety": 0
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_51",
+      "text": "Scene 51 text placeholder.\nYou encounter a new situation.",
+      "choice_type": "fatigue_vs_safety",
+      "choices": [
+        {
+          "id": "choice_a_51",
+          "label": "Option A (scene 51)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 1,
+          "safety": 2
+        },
+        {
+          "id": "choice_b_51",
+          "label": "Option B (scene 51)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 1
+        },
+        {
+          "id": "choice_c_51",
+          "label": "Option C (scene 51)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": -1
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_52",
+      "text": "Scene 52 text placeholder.\nYou encounter a new situation.",
+      "choice_type": "risk_vs_reward",
+      "choices": [
+        {
+          "id": "choice_a_52",
+          "label": "Option A (scene 52)",
+          "risk": 2,
+          "reward": 3,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_b_52",
+          "label": "Option B (scene 52)",
+          "risk": 1,
+          "reward": 2,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_c_52",
+          "label": "Option C (scene 52)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_53",
+      "text": "Scene 53 text placeholder.\nYou encounter a new situation.",
+      "choice_type": "time_vs_loot",
+      "choices": [
+        {
+          "id": "choice_a_53",
+          "label": "Option A (scene 53)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 2,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_b_53",
+          "label": "Option B (scene 53)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 2,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_c_53",
+          "label": "Option C (scene 53)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": -1,
+          "loot": 1,
+          "fatigue": 0,
+          "safety": 0
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_54",
+      "text": "Scene 54 text placeholder.\nYou encounter a new situation.",
+      "choice_type": "fatigue_vs_safety",
+      "choices": [
+        {
+          "id": "choice_a_54",
+          "label": "Option A (scene 54)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 1,
+          "safety": 2
+        },
+        {
+          "id": "choice_b_54",
+          "label": "Option B (scene 54)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 1
+        },
+        {
+          "id": "choice_c_54",
+          "label": "Option C (scene 54)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": -1
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_55",
+      "text": "Scene 55 text placeholder.\nYou encounter a new situation.",
+      "choice_type": "risk_vs_reward",
+      "choices": [
+        {
+          "id": "choice_a_55",
+          "label": "Option A (scene 55)",
+          "risk": 2,
+          "reward": 3,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_b_55",
+          "label": "Option B (scene 55)",
+          "risk": 1,
+          "reward": 2,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_c_55",
+          "label": "Option C (scene 55)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_56",
+      "text": "Scene 56 text placeholder.\nYou encounter a new situation.",
+      "choice_type": "time_vs_loot",
+      "choices": [
+        {
+          "id": "choice_a_56",
+          "label": "Option A (scene 56)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 2,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_b_56",
+          "label": "Option B (scene 56)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 2,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_c_56",
+          "label": "Option C (scene 56)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": -1,
+          "loot": 1,
+          "fatigue": 0,
+          "safety": 0
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_57",
+      "text": "Scene 57 text placeholder.\nYou encounter a new situation.",
+      "choice_type": "fatigue_vs_safety",
+      "choices": [
+        {
+          "id": "choice_a_57",
+          "label": "Option A (scene 57)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 1,
+          "safety": 2
+        },
+        {
+          "id": "choice_b_57",
+          "label": "Option B (scene 57)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 1
+        },
+        {
+          "id": "choice_c_57",
+          "label": "Option C (scene 57)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": -1
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_58",
+      "text": "Scene 58 text placeholder.\nYou encounter a new situation.",
+      "choice_type": "risk_vs_reward",
+      "choices": [
+        {
+          "id": "choice_a_58",
+          "label": "Option A (scene 58)",
+          "risk": 2,
+          "reward": 3,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_b_58",
+          "label": "Option B (scene 58)",
+          "risk": 1,
+          "reward": 2,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_c_58",
+          "label": "Option C (scene 58)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_59",
+      "text": "Scene 59 text placeholder.\nYou encounter a new situation.",
+      "choice_type": "time_vs_loot",
+      "choices": [
+        {
+          "id": "choice_a_59",
+          "label": "Option A (scene 59)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 2,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_b_59",
+          "label": "Option B (scene 59)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 2,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_c_59",
+          "label": "Option C (scene 59)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": -1,
+          "loot": 1,
+          "fatigue": 0,
+          "safety": 0
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_60",
+      "text": "Scene 60 text placeholder.\nYou encounter a new situation.",
+      "choice_type": "fatigue_vs_safety",
+      "choices": [
+        {
+          "id": "choice_a_60",
+          "label": "Option A (scene 60)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 1,
+          "safety": 2
+        },
+        {
+          "id": "choice_b_60",
+          "label": "Option B (scene 60)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 1
+        },
+        {
+          "id": "choice_c_60",
+          "label": "Option C (scene 60)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": -1
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_61",
+      "text": "Scene 61 text placeholder.\nYou encounter a new situation.",
+      "choice_type": "risk_vs_reward",
+      "choices": [
+        {
+          "id": "choice_a_61",
+          "label": "Option A (scene 61)",
+          "risk": 2,
+          "reward": 3,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_b_61",
+          "label": "Option B (scene 61)",
+          "risk": 1,
+          "reward": 2,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_c_61",
+          "label": "Option C (scene 61)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_62",
+      "text": "Scene 62 text placeholder.\nYou encounter a new situation.",
+      "choice_type": "time_vs_loot",
+      "choices": [
+        {
+          "id": "choice_a_62",
+          "label": "Option A (scene 62)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 2,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_b_62",
+          "label": "Option B (scene 62)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 2,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_c_62",
+          "label": "Option C (scene 62)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": -1,
+          "loot": 1,
+          "fatigue": 0,
+          "safety": 0
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_63",
+      "text": "Scene 63 text placeholder.\nYou encounter a new situation.",
+      "choice_type": "fatigue_vs_safety",
+      "choices": [
+        {
+          "id": "choice_a_63",
+          "label": "Option A (scene 63)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 1,
+          "safety": 2
+        },
+        {
+          "id": "choice_b_63",
+          "label": "Option B (scene 63)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 1
+        },
+        {
+          "id": "choice_c_63",
+          "label": "Option C (scene 63)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": -1
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_64",
+      "text": "Scene 64 text placeholder.\nYou encounter a new situation.",
+      "choice_type": "risk_vs_reward",
+      "choices": [
+        {
+          "id": "choice_a_64",
+          "label": "Option A (scene 64)",
+          "risk": 2,
+          "reward": 3,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_b_64",
+          "label": "Option B (scene 64)",
+          "risk": 1,
+          "reward": 2,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_c_64",
+          "label": "Option C (scene 64)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_65",
+      "text": "Scene 65 text placeholder.\nYou encounter a new situation.",
+      "choice_type": "time_vs_loot",
+      "choices": [
+        {
+          "id": "choice_a_65",
+          "label": "Option A (scene 65)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 2,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_b_65",
+          "label": "Option B (scene 65)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 2,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_c_65",
+          "label": "Option C (scene 65)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": -1,
+          "loot": 1,
+          "fatigue": 0,
+          "safety": 0
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_66",
+      "text": "Scene 66 text placeholder.\nYou encounter a new situation.",
+      "choice_type": "fatigue_vs_safety",
+      "choices": [
+        {
+          "id": "choice_a_66",
+          "label": "Option A (scene 66)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 1,
+          "safety": 2
+        },
+        {
+          "id": "choice_b_66",
+          "label": "Option B (scene 66)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 1
+        },
+        {
+          "id": "choice_c_66",
+          "label": "Option C (scene 66)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": -1
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_67",
+      "text": "Scene 67 text placeholder.\nYou encounter a new situation.",
+      "choice_type": "risk_vs_reward",
+      "choices": [
+        {
+          "id": "choice_a_67",
+          "label": "Option A (scene 67)",
+          "risk": 2,
+          "reward": 3,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_b_67",
+          "label": "Option B (scene 67)",
+          "risk": 1,
+          "reward": 2,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_c_67",
+          "label": "Option C (scene 67)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_68",
+      "text": "Scene 68 text placeholder.\nYou encounter a new situation.",
+      "choice_type": "time_vs_loot",
+      "choices": [
+        {
+          "id": "choice_a_68",
+          "label": "Option A (scene 68)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 2,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_b_68",
+          "label": "Option B (scene 68)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 2,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_c_68",
+          "label": "Option C (scene 68)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": -1,
+          "loot": 1,
+          "fatigue": 0,
+          "safety": 0
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_69",
+      "text": "Scene 69 text placeholder.\nYou encounter a new situation.",
+      "choice_type": "fatigue_vs_safety",
+      "choices": [
+        {
+          "id": "choice_a_69",
+          "label": "Option A (scene 69)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 1,
+          "safety": 2
+        },
+        {
+          "id": "choice_b_69",
+          "label": "Option B (scene 69)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 1
+        },
+        {
+          "id": "choice_c_69",
+          "label": "Option C (scene 69)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": -1
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_70",
+      "text": "Scene 70 text placeholder.\nYou encounter a new situation.",
+      "choice_type": "risk_vs_reward",
+      "choices": [
+        {
+          "id": "choice_a_70",
+          "label": "Option A (scene 70)",
+          "risk": 2,
+          "reward": 3,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_b_70",
+          "label": "Option B (scene 70)",
+          "risk": 1,
+          "reward": 2,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_c_70",
+          "label": "Option C (scene 70)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_71",
+      "text": "Scene 71 text placeholder.\nYou encounter a new situation.",
+      "choice_type": "time_vs_loot",
+      "choices": [
+        {
+          "id": "choice_a_71",
+          "label": "Option A (scene 71)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 2,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_b_71",
+          "label": "Option B (scene 71)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 2,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_c_71",
+          "label": "Option C (scene 71)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": -1,
+          "loot": 1,
+          "fatigue": 0,
+          "safety": 0
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_72",
+      "text": "Scene 72 text placeholder.\nYou encounter a new situation.",
+      "choice_type": "fatigue_vs_safety",
+      "choices": [
+        {
+          "id": "choice_a_72",
+          "label": "Option A (scene 72)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 1,
+          "safety": 2
+        },
+        {
+          "id": "choice_b_72",
+          "label": "Option B (scene 72)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 1
+        },
+        {
+          "id": "choice_c_72",
+          "label": "Option C (scene 72)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": -1
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_73",
+      "text": "Scene 73 text placeholder.\nYou encounter a new situation.",
+      "choice_type": "risk_vs_reward",
+      "choices": [
+        {
+          "id": "choice_a_73",
+          "label": "Option A (scene 73)",
+          "risk": 2,
+          "reward": 3,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_b_73",
+          "label": "Option B (scene 73)",
+          "risk": 1,
+          "reward": 2,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_c_73",
+          "label": "Option C (scene 73)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_74",
+      "text": "Scene 74 text placeholder.\nYou encounter a new situation.",
+      "choice_type": "time_vs_loot",
+      "choices": [
+        {
+          "id": "choice_a_74",
+          "label": "Option A (scene 74)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 2,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_b_74",
+          "label": "Option B (scene 74)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 2,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_c_74",
+          "label": "Option C (scene 74)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": -1,
+          "loot": 1,
+          "fatigue": 0,
+          "safety": 0
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_75",
+      "text": "Scene 75 text placeholder.\nYou encounter a new situation.",
+      "choice_type": "fatigue_vs_safety",
+      "choices": [
+        {
+          "id": "choice_a_75",
+          "label": "Option A (scene 75)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 1,
+          "safety": 2
+        },
+        {
+          "id": "choice_b_75",
+          "label": "Option B (scene 75)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 1
+        },
+        {
+          "id": "choice_c_75",
+          "label": "Option C (scene 75)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": -1
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_76",
+      "text": "Scene 76 text placeholder.\nYou encounter a new situation.",
+      "choice_type": "risk_vs_reward",
+      "choices": [
+        {
+          "id": "choice_a_76",
+          "label": "Option A (scene 76)",
+          "risk": 2,
+          "reward": 3,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_b_76",
+          "label": "Option B (scene 76)",
+          "risk": 1,
+          "reward": 2,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_c_76",
+          "label": "Option C (scene 76)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_77",
+      "text": "Scene 77 text placeholder.\nYou encounter a new situation.",
+      "choice_type": "time_vs_loot",
+      "choices": [
+        {
+          "id": "choice_a_77",
+          "label": "Option A (scene 77)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 2,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_b_77",
+          "label": "Option B (scene 77)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 2,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_c_77",
+          "label": "Option C (scene 77)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": -1,
+          "loot": 1,
+          "fatigue": 0,
+          "safety": 0
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_78",
+      "text": "Scene 78 text placeholder.\nYou encounter a new situation.",
+      "choice_type": "fatigue_vs_safety",
+      "choices": [
+        {
+          "id": "choice_a_78",
+          "label": "Option A (scene 78)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 1,
+          "safety": 2
+        },
+        {
+          "id": "choice_b_78",
+          "label": "Option B (scene 78)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 1
+        },
+        {
+          "id": "choice_c_78",
+          "label": "Option C (scene 78)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": -1
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_79",
+      "text": "Scene 79 text placeholder.\nYou encounter a new situation.",
+      "choice_type": "risk_vs_reward",
+      "choices": [
+        {
+          "id": "choice_a_79",
+          "label": "Option A (scene 79)",
+          "risk": 2,
+          "reward": 3,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_b_79",
+          "label": "Option B (scene 79)",
+          "risk": 1,
+          "reward": 2,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_c_79",
+          "label": "Option C (scene 79)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_80",
+      "text": "Scene 80 text placeholder.\nYou encounter a new situation.",
+      "choice_type": "time_vs_loot",
+      "choices": [
+        {
+          "id": "choice_a_80",
+          "label": "Option A (scene 80)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 2,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_b_80",
+          "label": "Option B (scene 80)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 2,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_c_80",
+          "label": "Option C (scene 80)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": -1,
+          "loot": 1,
+          "fatigue": 0,
+          "safety": 0
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_81",
+      "text": "Scene 81 text placeholder.\nYou encounter a new situation.",
+      "choice_type": "fatigue_vs_safety",
+      "choices": [
+        {
+          "id": "choice_a_81",
+          "label": "Option A (scene 81)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 1,
+          "safety": 2
+        },
+        {
+          "id": "choice_b_81",
+          "label": "Option B (scene 81)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 1
+        },
+        {
+          "id": "choice_c_81",
+          "label": "Option C (scene 81)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": -1
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_82",
+      "text": "Scene 82 text placeholder.\nYou encounter a new situation.",
+      "choice_type": "risk_vs_reward",
+      "choices": [
+        {
+          "id": "choice_a_82",
+          "label": "Option A (scene 82)",
+          "risk": 2,
+          "reward": 3,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_b_82",
+          "label": "Option B (scene 82)",
+          "risk": 1,
+          "reward": 2,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_c_82",
+          "label": "Option C (scene 82)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_83",
+      "text": "Scene 83 text placeholder.\nYou encounter a new situation.",
+      "choice_type": "time_vs_loot",
+      "choices": [
+        {
+          "id": "choice_a_83",
+          "label": "Option A (scene 83)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 2,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_b_83",
+          "label": "Option B (scene 83)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 2,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_c_83",
+          "label": "Option C (scene 83)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": -1,
+          "loot": 1,
+          "fatigue": 0,
+          "safety": 0
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_84",
+      "text": "Scene 84 text placeholder.\nYou encounter a new situation.",
+      "choice_type": "fatigue_vs_safety",
+      "choices": [
+        {
+          "id": "choice_a_84",
+          "label": "Option A (scene 84)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 1,
+          "safety": 2
+        },
+        {
+          "id": "choice_b_84",
+          "label": "Option B (scene 84)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 1
+        },
+        {
+          "id": "choice_c_84",
+          "label": "Option C (scene 84)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": -1
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_85",
+      "text": "Scene 85 text placeholder.\nYou encounter a new situation.",
+      "choice_type": "risk_vs_reward",
+      "choices": [
+        {
+          "id": "choice_a_85",
+          "label": "Option A (scene 85)",
+          "risk": 2,
+          "reward": 3,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_b_85",
+          "label": "Option B (scene 85)",
+          "risk": 1,
+          "reward": 2,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_c_85",
+          "label": "Option C (scene 85)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_86",
+      "text": "Scene 86 text placeholder.\nYou encounter a new situation.",
+      "choice_type": "time_vs_loot",
+      "choices": [
+        {
+          "id": "choice_a_86",
+          "label": "Option A (scene 86)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 2,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_b_86",
+          "label": "Option B (scene 86)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 2,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_c_86",
+          "label": "Option C (scene 86)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": -1,
+          "loot": 1,
+          "fatigue": 0,
+          "safety": 0
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_87",
+      "text": "Scene 87 text placeholder.\nYou encounter a new situation.",
+      "choice_type": "fatigue_vs_safety",
+      "choices": [
+        {
+          "id": "choice_a_87",
+          "label": "Option A (scene 87)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 1,
+          "safety": 2
+        },
+        {
+          "id": "choice_b_87",
+          "label": "Option B (scene 87)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 1
+        },
+        {
+          "id": "choice_c_87",
+          "label": "Option C (scene 87)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": -1
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_88",
+      "text": "Scene 88 text placeholder.\nYou encounter a new situation.",
+      "choice_type": "risk_vs_reward",
+      "choices": [
+        {
+          "id": "choice_a_88",
+          "label": "Option A (scene 88)",
+          "risk": 2,
+          "reward": 3,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_b_88",
+          "label": "Option B (scene 88)",
+          "risk": 1,
+          "reward": 2,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_c_88",
+          "label": "Option C (scene 88)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_89",
+      "text": "Scene 89 text placeholder.\nYou encounter a new situation.",
+      "choice_type": "time_vs_loot",
+      "choices": [
+        {
+          "id": "choice_a_89",
+          "label": "Option A (scene 89)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 2,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_b_89",
+          "label": "Option B (scene 89)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 2,
+          "fatigue": 0,
+          "safety": 0
+        },
+        {
+          "id": "choice_c_89",
+          "label": "Option C (scene 89)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": -1,
+          "loot": 1,
+          "fatigue": 0,
+          "safety": 0
+        }
+      ]
+    },
+    {
+      "id": "exp_scene_90",
+      "text": "Scene 90 text placeholder.\nYou encounter a new situation.",
+      "choice_type": "fatigue_vs_safety",
+      "choices": [
+        {
+          "id": "choice_a_90",
+          "label": "Option A (scene 90)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 1,
+          "safety": 2
+        },
+        {
+          "id": "choice_b_90",
+          "label": "Option B (scene 90)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": 1
+        },
+        {
+          "id": "choice_c_90",
+          "label": "Option C (scene 90)",
+          "risk": 0,
+          "reward": 0,
+          "time_saved": 0,
+          "loot": 0,
+          "fatigue": 0,
+          "safety": -1
+        }
+      ]
+    }
+  ]
+}

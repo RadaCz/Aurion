@@ -1,0 +1,152 @@
+"""Target deck (v648): a server-built, ranked list of "what to attack/scout next".
+
+The player should not have to guess where to click on a blank map. Given the visible candidates
+(NPC camps / rival villages) plus which tiles the player has scouted, this emits stable target cards
+— each with risk, recommended troops, possible reward, and the EXACT action payload (raid or scout).
+
+Pure + deterministic. Fog-of-war + safety invariants:
+  - never reveal exact defender values for an UNSCOUTED candidate (delegated to scout_intel_v1)
+  - if the target is not scouted, the recommended action is SCOUT (not raid)
+  - never recommend a raid when the player has no units
+  - stable ordering: (kind bias, risk rank, distance, id)
+"""
+
+from __future__ import annotations
+
+from typing import Any, Dict, List, Optional, Set, Tuple
+
+from game.mvp.scout_intel_v1 import build_scout_intel, _defender_strength
+
+_RISK_RANK = {"low": 0, "medium": 1, "none": 2, "unknown": 3, "high": 4}
+# NPC/rival targets outrank empty expansion tiles so first-hour flow scouts the camp, not random land.
+_KIND_BIAS = {"npc_camp": 0, "rival_village": 1}
+
+_DECISION_BY_RISK = {"low": "safe", "medium": "greedy", "high": "bossy", "unknown": "unknown", "none": "resource_rich"}
+
+
+def _reward_preview(intel: Dict[str, Any], *, scouted: bool, kind: str) -> Dict[str, Any]:
+    loot = intel.get("possible_loot") if isinstance(intel.get("possible_loot"), dict) else {}
+    resources = {k: int(loot.get(k) or 0) for k in ("wood", "clay", "iron", "food") if int(loot.get(k) or 0) > 0}
+    preview: Dict[str, Any] = {"resources": resources}
+    if scouted and kind == "npc_camp":
+        preview["extras"] = ["first_loot_chance", "shard_hint"]
+    elif scouted:
+        preview["extras"] = ["raid_loot"]
+    else:
+        preview["extras"] = ["unknown_until_scout"]
+    return preview
+
+
+def _fun_metadata(intel: Dict[str, Any], *, kind: str, risk: str, scouted: bool, label: str) -> Dict[str, Any]:
+    flavor = intel.get("target_flavor") if isinstance(intel.get("target_flavor"), dict) else {}
+    title = str(flavor.get("title") or label)
+    decision = "unknown" if not scouted else _DECISION_BY_RISK.get(str(risk), "unknown")
+    fun_rank = "first_blood" if (scouted and kind == "npc_camp" and risk == "low") else (
+        "risky_loot" if risk in ("medium", "high") else (
+            "safe_loot" if risk == "low" else "scout_first"))
+    risk_txt = {"low": "low losses", "medium": "medium risk", "high": "high losses",
+                "unknown": "unknown risk", "none": "no combat"}.get(str(risk), "unknown risk")
+    loot = intel.get("possible_loot") if isinstance(intel.get("possible_loot"), dict) else {}
+    loot_parts = [f"{v} {k}" for k, v in sorted(loot.items()) if int(v or 0) > 0][:3]
+    reward_txt = ", ".join(loot_parts) if loot_parts else (
+        "revealed by scout" if not scouted else "raid loot")
+    if scouted and kind == "npc_camp":
+        reward_txt += ", chance of first loot"
+    headline = title if scouted else f"{title} · scout first"
+    return {
+        "fun_rank": fun_rank,
+        "reward_preview": _reward_preview(intel, scouted=scouted, kind=kind),
+        "decision_type": decision,
+        "headline": headline,
+        "stakes": {"risk_text": risk_txt, "reward_text": reward_txt},
+        "target_flavor": flavor,
+        "poi_category": {"safe": "Safe loot", "greedy": "Risky loot", "bossy": "Risky loot",
+                           "unknown": "Unknown target", "resource_rich": "Resource field"}.get(decision, "Target"),
+    }
+
+
+def _dist(a: Optional[Tuple[int, int]], b: Tuple[int, int]) -> int:
+    if not a:
+        return 9999
+    return abs(int(a[0]) - int(b[0])) + abs(int(a[1]) - int(b[1]))
+
+
+def build_target_deck(
+    *,
+    candidates: List[Dict[str, Any]],
+    player_militia: int,
+    scouted_xy: Set[str],
+    home_xy: Optional[Tuple[int, int]] = None,
+    limit: int = 6,
+) -> List[Dict[str, Any]]:
+    pm = max(0, int(player_militia or 0))
+    out: List[Dict[str, Any]] = []
+    for c in candidates or []:
+        if not isinstance(c, dict):
+            continue
+        x, y = c.get("x"), c.get("y")
+        if x is None or y is None:
+            continue
+        key = f"{int(x)},{int(y)}"
+        scouted = key in (scouted_xy or set())
+        kind = str(c.get("kind") or ("npc_camp" if str(c.get("owner_id") or "").startswith("npc") else "rival_village"))
+        defender = {"troops": c.get("troops")} if (scouted and isinstance(c.get("troops"), dict)) else None
+        intel = build_scout_intel(
+            tile={"x": x, "y": y, "occupied_by": c.get("id") or c.get("owner_id") or kind,
+                  "terrain_type": c.get("terrain_type"), "resources": c.get("resources") or {}},
+            scouted=scouted, defender=defender, player_militia=pm,
+        )
+        risk = str(intel.get("risk") or "unknown")
+        rec_mil = int((intel.get("recommended_troops") or {}).get("militia") or 0)
+        def_strength = 0
+        if scouted and isinstance(defender, dict):
+            dt = defender.get("troops") if isinstance(defender.get("troops"), dict) else {}
+            def_strength = _defender_strength(dt)
+
+        # Decide the action under the safety/fog invariants.
+        if not scouted:
+            action = {"api": "/api/game/quick/scout", "payload": {"x": x, "y": y}}
+            action_kind = "scout"
+        elif pm <= 0 or risk == "unknown":
+            action = {"api": "/api/game/quick/scout", "payload": {"x": x, "y": y}}
+            action_kind = "scout"
+        elif risk == "high" and def_strength > pm + 1:
+            # Genuinely outmatched — re-scout after training, don't send a doomed raid.
+            action = {"api": "/api/game/quick/scout", "payload": {"x": x, "y": y}}
+            action_kind = "scout"
+        else:
+            action = {"api": "/api/game/quick/raid", "payload": {"x": x, "y": y, "militia": max(1, min(rec_mil or 1, pm))}}
+            action_kind = "raid"
+
+        dist = _dist((int(x), int(y)), home_xy) if home_xy else 9999
+        travel_ticks = max(1, int(dist))
+
+        out.append({
+            "id": f"{kind}_{int(x)}_{int(y)}",
+            "kind": kind,
+            "label": ("Weak NPC camp" if (kind == "npc_camp" and risk == "low") else
+                      ("NPC camp" if kind == "npc_camp" else "Rival village")),
+            "tile": {"x": x, "y": y},
+            "risk": risk,
+            "risk_band": risk,
+            "travel_ticks": travel_ticks,
+            "loot_estimate": intel.get("possible_loot") or {},
+            "recommended_action": action_kind,
+            "recommended_troops": intel.get("recommended_troops") or {},
+            "possible_reward": intel.get("possible_loot") or {},
+            "known": scouted,
+            "action_kind": action_kind,
+            "action": action,
+            **_fun_metadata(intel, kind=kind, risk=risk, scouted=scouted,
+                            label=("Weak NPC camp" if (kind == "npc_camp" and risk == "low") else
+                                   ("NPC camp" if kind == "npc_camp" else "Rival village"))),
+        })
+
+    out.sort(key=lambda t: (
+        0 if (t.get("known") and str(t.get("action_kind") or "") == "raid") else (1 if t.get("known") else 2),
+        _KIND_BIAS.get(str(t.get("kind") or ""), 2),
+        _RISK_RANK.get(str(t["risk"]), 5),
+        _dist((t["tile"]["x"], t["tile"]["y"]), home_xy) if home_xy else 0,
+        str(t["id"]),
+    ))
+    return out[: max(1, int(limit))]

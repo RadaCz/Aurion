@@ -1,0 +1,318 @@
+{
+  "notes": [
+    "Canonical mapping of Aurion pytest inventory into organism scopes and suites.",
+    "Selections are path-globs (expanded deterministically with sorted order).",
+    "Empty suites are explicit and must be reported by the runner."
+  ],
+  "scopes": {
+    "core": {
+      "chaos": {
+        "include_globs": []
+      },
+      "contract": {
+        "include_globs": [
+          "tests/test_contract_errors.py",
+          "tests/test_assets_manifest_valid.py",
+          "tests/test_orchestrator.py",
+          "tests/test_machine_runs.py"
+        ]
+      },
+      "determinism": {
+        "include_globs": [
+          "tests/test_determinism.py",
+          "tests/test_determinism_replay_ab.py"
+        ]
+      },
+      "e2e": {
+        "include_globs": []
+      },
+      "integration": {
+        "include_globs": []
+      },
+      "migration": {
+        "include_globs": [
+          "tests/test_patch_migrations.py",
+          "tests/test_schema_patch_requires_migration.py"
+        ]
+      },
+      "packaging": {
+        "include_globs": []
+      },
+      "performance": {
+        "include_globs": []
+      },
+      "regression": {
+        "include_globs": []
+      },
+      "smoke": {
+        "include_globs": [
+          "tests/test_patch_registry_smoke.py"
+        ]
+      },
+      "soak": {
+        "include_globs": []
+      },
+      "static": {
+        "include_globs": []
+      },
+      "ui": {
+        "include_globs": []
+      },
+      "unit": {
+        "include_globs": [
+          "tests/test_core.py",
+          "tests/test_core_lock.py",
+          "tests/test_autopatch_*.py",
+          "tests/test_patch_*.py",
+          "tests/test_patches.py",
+          "tests/test_patch_registry_smoke.py"
+        ]
+      }
+    },
+    "cross": {
+      "chaos": {
+        "include_globs": []
+      },
+      "contract": {
+        "include_globs": [
+          "tests/test_api_projection_no_truth_writes.py",
+          "tests/test_canonical_json_bytes.py",
+          "tests/test_cmd_inventory_guard.py",
+          "tests/test_data_root_outside_repo.py",
+          "tests/test_dev_balance_writes_outside_repo.py",
+          "tests/test_dynamic_file_exists.py",
+          "tests/test_forbidden_patterns.py",
+          "tests/test_json_sort_keys_guard.py",
+          "tests/test_no_timestamps_pass.py",
+          "tests/test_no_timestamps_validator.py",
+          "tests/test_proof.py",
+          "tests/test_proof_ignores_audit_fields.py",
+          "tests/test_proof_verify_mode.py",
+          "tests/test_runner_relpath_guard.py",
+          "tests/test_tick_proof_hash_deterministic.py",
+          "tests/test_truth_hash_excludes_ops_files.py",
+          "tests/test_truth_jsonl_canonical_invariant.py",
+          "tests/test_truth_schema_extended_files.py",
+          "tests/test_truth_schema_governance.py",
+          "tests/test_truth_schema_registry_completeness.py",
+          "tests/test_verify_runtime_proof_script.py"
+        ]
+      },
+      "determinism": {
+        "include_globs": [
+          "tests/test_determinism.py",
+          "tests/test_determinism_replay_ab.py",
+          "tests/test_tick_proof_hash_deterministic.py"
+        ]
+      },
+      "e2e": {
+        "include_globs": []
+      },
+      "integration": {
+        "include_globs": []
+      },
+      "migration": {
+        "include_globs": []
+      },
+      "packaging": {
+        "include_globs": [
+          "tests/test_packaging_boot.py"
+        ]
+      },
+      "performance": {
+        "include_globs": []
+      },
+      "regression": {
+        "include_globs": []
+      },
+      "smoke": {
+        "include_globs": []
+      },
+      "soak": {
+        "include_globs": []
+      },
+      "static": {
+        "include_globs": []
+      },
+      "ui": {
+        "include_globs": []
+      },
+      "unit": {
+        "include_globs": []
+      }
+    },
+    "game": {
+      "chaos": {
+        "include_globs": []
+      },
+      "contract": {
+        "include_globs": [
+          "tests/test_game_telegram_flow_contract.py",
+          "tests/test_game_ruleset_unknown_fails.py",
+          "tests/test_pvp_protected_api_guard.py",
+          "tests/test_vertical_slice_gating_api.py"
+        ]
+      },
+      "determinism": {
+        "include_globs": [
+          "tests/test_map_determinism.py",
+          "tests/test_pvp_replay_determinism.py"
+        ]
+      },
+      "e2e": {
+        "include_globs": [
+          "tests/test_game_happy_path_e2e.py",
+          "tests/test_demo_flow_script.py",
+          "tests/test_beta_open_flow.py"
+        ]
+      },
+      "integration": {
+        "include_globs": [
+          "tests/test_game_mvp_*.py",
+          "tests/test_game_tick.py",
+          "tests/test_game_api_*.py"
+        ]
+      },
+      "migration": {
+        "include_globs": [
+          "tests/test_start_idempotent.py"
+        ]
+      },
+      "packaging": {
+        "include_globs": []
+      },
+      "performance": {
+        "include_globs": []
+      },
+      "regression": {
+        "include_globs": [
+          "tests/test_game_golden_baseline.py",
+          "tests/test_pvp_replay_determinism.py"
+        ]
+      },
+      "smoke": {
+        "include_globs": [
+          "tests/test_game_api_smoke.py",
+          "tests/test_game_api_profile_smoke.py",
+          "tests/test_game_api_dedupe_smoke.py",
+          "tests/test_game_api_expedition_smoke.py",
+          "tests/test_game_api_initdata_required.py"
+        ]
+      },
+      "soak": {
+        "include_globs": []
+      },
+      "static": {
+        "include_globs": []
+      },
+      "ui": {
+        "include_globs": []
+      },
+      "unit": {
+        "include_globs": [
+          "tests/test_game_*.py",
+          "tests/test_alliance_*.py",
+          "tests/test_battle_*.py",
+          "tests/test_beta_open_flow.py",
+          "tests/test_build_*.py",
+          "tests/test_daily_quest_day_window.py",
+          "tests/test_dao_*.py",
+          "tests/test_dungeon_*.py",
+          "tests/test_economic_cmds_require_tx_id.py",
+          "tests/test_economy_*.py",
+          "tests/test_expedition_*.py",
+          "tests/test_faction_bonus_production.py",
+          "tests/test_fog_of_war_scan_area.py",
+          "tests/test_hero_*.py",
+          "tests/test_intel_v1.py",
+          "tests/test_ledger_v1.py",
+          "tests/test_long_run_sim.py",
+          "tests/test_map_determinism.py",
+          "tests/test_market_*.py",
+          "tests/test_npc_reward_idempotent.py",
+          "tests/test_offer_locked_meta.py",
+          "tests/test_production_*.py",
+          "tests/test_pvp_*.py",
+          "tests/test_region_control_v1.py",
+          "tests/test_register_flow.py",
+          "tests/test_research_v1.py",
+          "tests/test_rollback_restore.py",
+          "tests/test_salvage_*.py",
+          "tests/test_scan_area_cooldown.py",
+          "tests/test_scout_send_report.py",
+          "tests/test_season_*.py",
+          "tests/test_shards_crafting_loop.py",
+          "tests/test_spawn_occupied_blocked.py",
+          "tests/test_spell_cast_cooldown.py",
+          "tests/test_start_idempotent.py",
+          "tests/test_tutorial_endpoint_vs1.py",
+          "tests/test_wallet_balance_api.py",
+          "tests/test_world_*.py"
+        ]
+      }
+    },
+    "studio": {
+      "chaos": {
+        "include_globs": []
+      },
+      "contract": {
+        "include_globs": [
+          "tests/test_studio_lock.py"
+        ]
+      },
+      "determinism": {
+        "include_globs": []
+      },
+      "e2e": {
+        "include_globs": [
+          "tests/test_studio_e2e.py",
+          "tests/test_studio_with_core.py"
+        ]
+      },
+      "integration": {
+        "include_globs": [
+          "tests/test_studio_with_core.py"
+        ]
+      },
+      "migration": {
+        "include_globs": []
+      },
+      "packaging": {
+        "include_globs": []
+      },
+      "performance": {
+        "include_globs": []
+      },
+      "regression": {
+        "include_globs": []
+      },
+      "smoke": {
+        "include_globs": [
+          "tests/test_studio_http_api.py",
+          "tests/test_studio_ui_served.py",
+          "tests/test_studio_download_endpoint.py"
+        ]
+      },
+      "soak": {
+        "include_globs": []
+      },
+      "static": {
+        "include_globs": []
+      },
+      "ui": {
+        "include_globs": [
+          "tests/test_studio_ui_served.py"
+        ]
+      },
+      "unit": {
+        "include_globs": [
+          "tests/test_studio_*.py",
+          "tests/test_intake_idempotent.py",
+          "tests/test_deliverables_manifest.py",
+          "tests/test_http_deliverables_list.py"
+        ]
+      }
+    }
+  },
+  "version": 1
+}

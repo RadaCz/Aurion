@@ -1,0 +1,67 @@
+{
+  "conflict": {
+    "region_tax": {
+      "enabled": true,
+      "max_treasury_per_resource": 200000,
+      "recipient": "alliance_treasury",
+      "tax_bp": 25
+    },
+    "stagnation": {
+      "decay_bp": 10,
+      "enabled": true,
+      "idle_ticks": 120
+    },
+    "upkeep": {
+      "decay_when_starving": true,
+      "enabled": true,
+      "food_per_unit": {
+        "archer": 2,
+        "militia": 1
+      }
+    }
+  },
+  "dao": {
+    "allowed_types": [
+      "PATCH_RULESET"
+    ],
+    "enact_delay_ticks": 300,
+    "enforce_constitution": true,
+    "enforce_delay_window": true,
+    "production_mode": true,
+    "require_next_season": true
+  },
+  "intel": {
+    "scan_objective_mode": "new_tiles",
+    "share_alliance_scans": true
+  },
+  "item_market": {
+    "max_trades_per_pair_per_day": 20,
+    "premium_fee_bp": 50,
+    "premium_fee_min": 1
+  },
+  "profile": "main_world",
+  "pve": {
+    "dd_mode": true,
+    "dungeon_rewards_use_items": true,
+    "hero_lock_enabled": true,
+    "injury_ticks": 5,
+    "key_drop_per_10000": {
+      "t2": 500,
+      "t3": 200
+    },
+    "require_dungeon_key": true
+  },
+  "schema": "world_profile_v1",
+  "season": {
+    "auto_archive": true,
+    "auto_trigger": true,
+    "carry_over": {
+      "badges": true,
+      "cosmetics": true,
+      "reputation": true
+    },
+    "hall_of_fame_keep": 200,
+    "length_ticks": 30,
+    "track_region_dominance": true
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "policy_errors": [
+    "policy: HIGH risk requires constraints.no_nondeterminism=true"
+  ],
+  "verdict": "POLICY_REJECT",
+  "work_item": {
+    "bucket": "dao",
+    "depends_on": [],
+    "forbidden": [
+      "aurion_core/"
+    ],
+    "goal": "DAO: Voting power - deterministic power calculation, sorted by voter_id",
+    "id": "dao-0005",
+    "priority": 5,
+    "required_tests": [
+      "core_smoke"
+    ],
+    "retries_max": 3,
+    "risk_level": "HIGH",
+    "scope": [
+      "game/",
+      "dao/"
+    ],
+    "smoke": false,
+    "success_criteria": [
+      "test_suite_pass"
+    ],
+    "tags": [
+      "dao",
+      "voting",
+      "roadmap"
+    ]
+  }
+}

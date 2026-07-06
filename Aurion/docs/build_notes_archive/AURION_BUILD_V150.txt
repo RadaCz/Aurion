@@ -1,0 +1,17 @@
+AURION BUILD V150
+=================
+Focus: "10-minute rail" (quest loop) on the MAP, without new assets.
+
+What changed:
+- Map Mission Panel now shows a deterministic, state-derived quest checklist ("First Expansion") and progress (X/Y).
+- The loop is forced into: Scan → Reveal target → Generate report → Open report → Upgrade Farm lvl2.
+- After generating a report, the Mission panel hard-gates into "AFTER ACTION" until the player opens the report (belief/proof).
+- Post-quest, Mission keeps pressure alive with "Next target" and scan → proof loop.
+
+UI-only changes:
+- No core truth rules changed.
+- No new nondeterminism introduced (quest is derived from observable state + per-player localStorage for 'report opened').
+
+Files:
+- clients/game_api/web_ui/ui/modules/ui_map.js
+

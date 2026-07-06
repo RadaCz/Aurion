@@ -1,0 +1,139 @@
+{
+  "key": "woods_01",
+  "rewards": {
+    "fail": {
+      "fatigue": 8,
+      "injury_ticks": 0,
+      "loot": [
+        {
+          "loot": {
+            "wood": 5
+          },
+          "weight": 2
+        },
+        {
+          "loot": {
+            "clay": 5
+          },
+          "weight": 1
+        }
+      ],
+      "xp": 2
+    },
+    "success": {
+      "drops": [
+        {
+          "items": {
+            "book/basic": 1
+          },
+          "weight": 10000
+        }
+      ],
+      "key_drop_table": "tier_1",
+      "loot": [
+        {
+          "loot": {
+            "wood": 15
+          },
+          "weight": 3
+        },
+        {
+          "loot": {
+            "clay": 15
+          },
+          "weight": 2
+        },
+        {
+          "loot": {
+            "iron": 10
+          },
+          "weight": 1
+        }
+      ],
+      "xp": 6
+    }
+  },
+  "schema": "expedition_template_v1",
+  "steps": [
+    {
+      "choices": [
+        {
+          "dc": 4,
+          "id": "track",
+          "label": "Track the caravan by signs",
+          "next_step_id": "s1",
+          "stat": "int"
+        },
+        {
+          "dc": 4,
+          "id": "listen",
+          "label": "Stop and listen for movement",
+          "next_step_id": "s2",
+          "stat": "dex"
+        }
+      ],
+      "id": "s0",
+      "text": "In the woods, broken wheel tracks cut through wet soil. A lost caravan passed here recently."
+    },
+    {
+      "choices": [
+        {
+          "dc": 5,
+          "id": "wade",
+          "label": "Wade through the stream quietly",
+          "next_step_id": "s3_end",
+          "stat": "dex"
+        },
+        {
+          "dc": 5,
+          "id": "analyze",
+          "label": "Analyze the fork for deception",
+          "next_step_id": "s3_end",
+          "stat": "int"
+        }
+      ],
+      "id": "s1",
+      "text": "You find a snapped twig and a smear of cloth. The trail forks at a shallow stream."
+    },
+    {
+      "choices": [
+        {
+          "dc": 5,
+          "id": "ambush",
+          "label": "Set an ambush position",
+          "next_step_id": "s3_end",
+          "stat": "dex"
+        },
+        {
+          "dc": 5,
+          "id": "signal",
+          "label": "Signal and approach openly",
+          "next_step_id": "s3_end",
+          "stat": "int"
+        }
+      ],
+      "id": "s2",
+      "text": "You catch a faint clink of metal deeper in the trees. Someone is moving with weight."
+    },
+    {
+      "choices": [
+        {
+          "dc": 3,
+          "id": "take",
+          "label": "Take the pouch and leave",
+          "stat": "int"
+        },
+        {
+          "dc": 3,
+          "id": "search",
+          "label": "Search for more supplies",
+          "stat": "dex"
+        }
+      ],
+      "id": "s3_end",
+      "is_end": true,
+      "text": "At last you find a cache under leaves: a sealed pouch and broken arrows. Take what you can."
+    }
+  ],
+  "travel_ticks": 2
+}

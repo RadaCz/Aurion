@@ -1,0 +1,391 @@
+{
+  "buildings": {
+    "clay_pit": {
+      "file": "buildings/clay_pit_v1.png"
+    },
+    "crop_field": {
+      "file": "buildings/crop_field_v1.png"
+    },
+    "farm": {
+      "file": "buildings/farm_v1.png"
+    },
+    "iron_mine": {
+      "file": "buildings/iron_mine_v1.png"
+    },
+    "lumberyard": {
+      "file": "buildings/lumberyard_v1.png"
+    },
+    "scout_hut": {
+      "file": "buildings/scout_hut_v1.png"
+    }
+  },
+  "dungeon_backgrounds": {},
+  "events": {
+    "dungeon": {
+      "file": "events/dungeon_v1.png"
+    },
+    "expedition": {
+      "file": "events/expedition_v1.png"
+    },
+    "scout": {
+      "file": "events/scout_v1.png"
+    },
+    "spawn": {
+      "file": "events/spawn_v1.png"
+    }
+  },
+  "fx_pixel": {
+    "engaged_f0": {
+      "file": "fx_pixel/engaged_f0.png"
+    },
+    "engaged_f1": {
+      "file": "fx_pixel/engaged_f1.png"
+    },
+    "engaged_f2": {
+      "file": "fx_pixel/engaged_f2.png"
+    },
+    "engaged_f3": {
+      "file": "fx_pixel/engaged_f3.png"
+    },
+    "impact_f0": {
+      "file": "fx_pixel/impact_f0.png"
+    },
+    "impact_f1": {
+      "file": "fx_pixel/impact_f1.png"
+    },
+    "impact_f2": {
+      "file": "fx_pixel/impact_f2.png"
+    },
+    "impact_f3": {
+      "file": "fx_pixel/impact_f3.png"
+    }
+  },
+  "icons_pixel": {},
+  "items_pixel": {},
+  "meta": {
+    "categories": {
+      "buildings": {
+        "pivot": [
+          48,
+          84
+        ],
+        "px": [
+          96,
+          96
+        ]
+      },
+      "events": {
+        "pivot": [
+          48,
+          80
+        ],
+        "px": [
+          96,
+          96
+        ]
+      },
+      "fx_pixel": {
+        "pivot": [
+          48,
+          80
+        ],
+        "px": [
+          96,
+          96
+        ]
+      },
+      "siege_pixel": {
+        "pivot": [
+          48,
+          84
+        ],
+        "px": [
+          96,
+          96
+        ]
+      },
+      "tiles": {
+        "pivot": [
+          48,
+          80
+        ],
+        "px": [
+          96,
+          96
+        ]
+      },
+      "units_pixel": {
+        "pivot": [
+          48,
+          84
+        ],
+        "px": [
+          96,
+          96
+        ]
+      }
+    },
+    "default_pivot": "bottom_center",
+    "map_defaults": {
+      "march_bases": {
+        "attack": "attack_march",
+        "default": "hero_march",
+        "raid": "raid_march",
+        "scout": "scout_march"
+      },
+      "march_frames": 4
+    },
+    "pixel_lock": true
+  },
+  "monsters_pixel": {},
+  "portraits": {},
+  "props_pixel": {},
+  "resource_nodes_pixel": {},
+  "schema": "asset_manifest_v1",
+  "siege_pixel": {
+    "siege_camp": {
+      "file": "siege_pixel/siege_camp_v1.png"
+    },
+    "siege_camp_f0": {
+      "file": "siege_pixel/siege_camp_f0.png"
+    },
+    "siege_camp_f1": {
+      "file": "siege_pixel/siege_camp_f1.png"
+    },
+    "siege_camp_f2": {
+      "file": "siege_pixel/siege_camp_f2.png"
+    },
+    "siege_camp_f3": {
+      "file": "siege_pixel/siege_camp_f3.png"
+    },
+    "siege_camp_ready": {
+      "file": "siege_pixel/siege_camp_ready_v1.png"
+    },
+    "siege_camp_ready_f0": {
+      "file": "siege_pixel/siege_camp_ready_f0.png"
+    },
+    "siege_camp_ready_f1": {
+      "file": "siege_pixel/siege_camp_ready_f1.png"
+    },
+    "siege_camp_ready_f2": {
+      "file": "siege_pixel/siege_camp_ready_f2.png"
+    },
+    "siege_camp_ready_f3": {
+      "file": "siege_pixel/siege_camp_ready_f3.png"
+    },
+    "tool_ladders_v1": {
+      "file": "siege_pixel/tool_ladders_v1.png"
+    },
+    "tool_ladders_v1_f0": {
+      "file": "siege_pixel/tool_ladders_v1_f0.png"
+    },
+    "tool_ladders_v1_f1": {
+      "file": "siege_pixel/tool_ladders_v1_f1.png"
+    },
+    "tool_ladders_v1_f2": {
+      "file": "siege_pixel/tool_ladders_v1_f2.png"
+    },
+    "tool_ladders_v1_f3": {
+      "file": "siege_pixel/tool_ladders_v1_f3.png"
+    },
+    "tool_ram_v1": {
+      "file": "siege_pixel/tool_ram_v1.png"
+    },
+    "tool_ram_v1_f0": {
+      "file": "siege_pixel/tool_ram_v1_f0.png"
+    },
+    "tool_ram_v1_f1": {
+      "file": "siege_pixel/tool_ram_v1_f1.png"
+    },
+    "tool_ram_v1_f2": {
+      "file": "siege_pixel/tool_ram_v1_f2.png"
+    },
+    "tool_ram_v1_f3": {
+      "file": "siege_pixel/tool_ram_v1_f3.png"
+    },
+    "tool_tower_v1": {
+      "file": "siege_pixel/tool_tower_v1.png"
+    },
+    "tool_tower_v1_f0": {
+      "file": "siege_pixel/tool_tower_v1_f0.png"
+    },
+    "tool_tower_v1_f1": {
+      "file": "siege_pixel/tool_tower_v1_f1.png"
+    },
+    "tool_tower_v1_f2": {
+      "file": "siege_pixel/tool_tower_v1_f2.png"
+    },
+    "tool_tower_v1_f3": {
+      "file": "siege_pixel/tool_tower_v1_f3.png"
+    }
+  },
+  "skill_icons_pixel": {},
+  "tiles": {
+    "forest": {
+      "file": "tiles/forest_v1.png"
+    },
+    "hills": {
+      "file": "tiles/hills_v1.png"
+    },
+    "lake": {
+      "file": "tiles/lake_v1.png"
+    },
+    "mountains": {
+      "file": "tiles/mountains_v1.png"
+    },
+    "plains": {
+      "file": "tiles/plains_v1.png"
+    },
+    "swamp": {
+      "file": "tiles/swamp_v1.png"
+    }
+  },
+  "ui_panels": {},
+  "units_pixel": {
+    "attack_march": {
+      "file": "units_pixel/attack_march_f0.png"
+    },
+    "attack_march_archer_f0": {
+      "file": "units_pixel/attack_march_archer_f0.png"
+    },
+    "attack_march_archer_f1": {
+      "file": "units_pixel/attack_march_archer_f1.png"
+    },
+    "attack_march_archer_f2": {
+      "file": "units_pixel/attack_march_archer_f2.png"
+    },
+    "attack_march_archer_f3": {
+      "file": "units_pixel/attack_march_archer_f3.png"
+    },
+    "attack_march_f0": {
+      "file": "units_pixel/attack_march_f0.png"
+    },
+    "attack_march_f1": {
+      "file": "units_pixel/attack_march_f1.png"
+    },
+    "attack_march_f2": {
+      "file": "units_pixel/attack_march_f2.png"
+    },
+    "attack_march_f3": {
+      "file": "units_pixel/attack_march_f3.png"
+    },
+    "attack_march_infantry_f0": {
+      "file": "units_pixel/attack_march_infantry_f0.png"
+    },
+    "attack_march_infantry_f1": {
+      "file": "units_pixel/attack_march_infantry_f1.png"
+    },
+    "attack_march_infantry_f2": {
+      "file": "units_pixel/attack_march_infantry_f2.png"
+    },
+    "attack_march_infantry_f3": {
+      "file": "units_pixel/attack_march_infantry_f3.png"
+    },
+    "attack_march_scout_f0": {
+      "file": "units_pixel/attack_march_scout_f0.png"
+    },
+    "attack_march_scout_f1": {
+      "file": "units_pixel/attack_march_scout_f1.png"
+    },
+    "attack_march_scout_f2": {
+      "file": "units_pixel/attack_march_scout_f2.png"
+    },
+    "attack_march_scout_f3": {
+      "file": "units_pixel/attack_march_scout_f3.png"
+    },
+    "hero_march": {
+      "file": "units_pixel/hero_march_v1.png"
+    },
+    "hero_march_f0": {
+      "file": "units_pixel/hero_march_f0.png"
+    },
+    "hero_march_f1": {
+      "file": "units_pixel/hero_march_f1.png"
+    },
+    "hero_march_f2": {
+      "file": "units_pixel/hero_march_f2.png"
+    },
+    "hero_march_f3": {
+      "file": "units_pixel/hero_march_f3.png"
+    },
+    "raid_march": {
+      "file": "units_pixel/raid_march_f0.png"
+    },
+    "raid_march_archer_f0": {
+      "file": "units_pixel/raid_march_archer_f0.png"
+    },
+    "raid_march_archer_f1": {
+      "file": "units_pixel/raid_march_archer_f1.png"
+    },
+    "raid_march_archer_f2": {
+      "file": "units_pixel/raid_march_archer_f2.png"
+    },
+    "raid_march_archer_f3": {
+      "file": "units_pixel/raid_march_archer_f3.png"
+    },
+    "raid_march_f0": {
+      "file": "units_pixel/raid_march_f0.png"
+    },
+    "raid_march_f1": {
+      "file": "units_pixel/raid_march_f1.png"
+    },
+    "raid_march_f2": {
+      "file": "units_pixel/raid_march_f2.png"
+    },
+    "raid_march_f3": {
+      "file": "units_pixel/raid_march_f3.png"
+    },
+    "raid_march_infantry_f0": {
+      "file": "units_pixel/raid_march_infantry_f0.png"
+    },
+    "raid_march_infantry_f1": {
+      "file": "units_pixel/raid_march_infantry_f1.png"
+    },
+    "raid_march_infantry_f2": {
+      "file": "units_pixel/raid_march_infantry_f2.png"
+    },
+    "raid_march_infantry_f3": {
+      "file": "units_pixel/raid_march_infantry_f3.png"
+    },
+    "raid_march_scout_f0": {
+      "file": "units_pixel/raid_march_scout_f0.png"
+    },
+    "raid_march_scout_f1": {
+      "file": "units_pixel/raid_march_scout_f1.png"
+    },
+    "raid_march_scout_f2": {
+      "file": "units_pixel/raid_march_scout_f2.png"
+    },
+    "raid_march_scout_f3": {
+      "file": "units_pixel/raid_march_scout_f3.png"
+    },
+    "return_march_archer_f0": "units_pixel/return_march_archer_f0.png",
+    "return_march_archer_f1": "units_pixel/return_march_archer_f1.png",
+    "return_march_archer_f2": "units_pixel/return_march_archer_f2.png",
+    "return_march_archer_f3": "units_pixel/return_march_archer_f3.png",
+    "return_march_infantry_f0": "units_pixel/return_march_infantry_f0.png",
+    "return_march_infantry_f1": "units_pixel/return_march_infantry_f1.png",
+    "return_march_infantry_f2": "units_pixel/return_march_infantry_f2.png",
+    "return_march_infantry_f3": "units_pixel/return_march_infantry_f3.png",
+    "return_march_scout_f0": "units_pixel/return_march_scout_f0.png",
+    "return_march_scout_f1": "units_pixel/return_march_scout_f1.png",
+    "return_march_scout_f2": "units_pixel/return_march_scout_f2.png",
+    "return_march_scout_f3": "units_pixel/return_march_scout_f3.png",
+    "scout_march": {
+      "file": "units_pixel/scout_march_f0.png"
+    },
+    "scout_march_f0": {
+      "file": "units_pixel/scout_march_f0.png"
+    },
+    "scout_march_f1": {
+      "file": "units_pixel/scout_march_f1.png"
+    },
+    "scout_march_f2": {
+      "file": "units_pixel/scout_march_f2.png"
+    },
+    "scout_march_f3": {
+      "file": "units_pixel/scout_march_f3.png"
+    }
+  },
+  "version": 2
+}

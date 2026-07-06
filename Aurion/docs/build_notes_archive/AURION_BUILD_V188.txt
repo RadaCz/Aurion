@@ -1,0 +1,11 @@
+AURION BUILD NOTE — V188
+
+Focus: Game belief layer (balanced)
+
+Changes
+- Proof strip: Momentum (last 3 outcomes W/L/? + hint) stored in localStorage key aurion.ui.proof_history.v1
+- Proof strip HTML: added Momentum section (proofStripMomentumMeta + proofStripMomentumBody)
+- Belief tests: extended proof strip contract to include momentum anchors + storage key
+
+Notes
+- UI-only; no changes to deterministic truth scope.

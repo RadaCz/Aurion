@@ -1,0 +1,28 @@
+{
+  "constraints": {
+    "no_nondeterminism": true
+  },
+  "goal": "Oracle fix for oracle_000001_factory_965cfc4b321a5a7e_ec7faa69814a (candidate 1)",
+  "max_iterations": 1,
+  "oracle": {
+    "candidate_rank": 1,
+    "confidence": 0.08,
+    "patch_bundle_hash": "627ba10f055ec4c2c63f8ed0f44abe25925b02d7e32dc2ebc83fabeadfc0534d",
+    "rationale": "Rollback requested but no baseline or current file contents/diffs for aurion_core/ are available, and additional context cannot be requested in this round (context_round==1). To avoid unsafe or incorrect changes, returning a no-op patch. Provide the aurion_core/ file tree and diffs or current contents to generate a precise rollback.",
+    "request_id": "oracle_000001_factory_965cfc4b321a5a7e_ec7faa69814a",
+    "score": 80
+  },
+  "patch_bundle": {
+    "deletes": [],
+    "writes": []
+  },
+  "priority": 80,
+  "required_tests": [
+    "core_full"
+  ],
+  "risk_level": "HIGH",
+  "scope": [
+    "aurion_core/"
+  ],
+  "success_criteria": []
+}

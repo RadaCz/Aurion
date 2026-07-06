@@ -1,0 +1,10 @@
+Aurion v161
+
+CHANGES
+- FIX: game/mvp/quests_v1.py indentation corruption (AST parse failed) — restored deterministic quest completion/progress evaluation.
+- FIX: game/mvp/tick_runner.py forbidden swallow (except ...: continue) — replaced with safe deterministic comparison.
+- ADD: AURION_STATUS.md (living snapshot; READ FIRST) — single source for project % + focus + next steps.
+
+VERIFICATION
+- pytest tests/test_forbidden_patterns.py : PASS
+- python -m py_compile game/mvp/quests_v1.py : PASS

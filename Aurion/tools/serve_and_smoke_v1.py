@@ -1,0 +1,185 @@
+"""Serve the single-domain stack on a fixed local port and smoke an EXTERNAL base URL.
+
+For tunnel-based staging (ngrok / cloudflared) when there is no VPS yet:
+
+    # terminal 1:
+    ngrok http 8088        # -> https://<sub>.ngrok-free.dev -> http://localhost:8088
+    # terminal 2:
+    python -m tools.serve_and_smoke_v1 --serve-port 8088 --base https://<sub>.ngrok-free.dev
+
+Boots Game + Studio + the reverse proxy (PUBLIC MODE, real aurion_web portal) on
+127.0.0.1:<serve-port>, then runs smoke_v2 against --base — a REAL public HTTPS
+URL with a valid (tunnel) cert. This is the genuine public-internet proof of the
+single-domain organism, no VPS required. --hold keeps serving after the smoke so
+you can open the public URL in a browser.
+
+Verdict comes from smoke_v2: AURION_ONLINE_TRUTH_PASS / _FAIL.
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+import secrets
+import shutil
+import sys
+import threading
+import time
+from http.server import HTTPServer
+from pathlib import Path
+from typing import Any, Optional
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from aurion_core.path_policy import guard_repo_write
+
+
+class _Reuse(HTTPServer):
+    allow_reuse_address = True
+
+
+def run(*, serve_port: int, base: str, ops_key: Optional[str], workdir: Path,
+        report_path: Path, hold: bool = False, insecure: bool = False,
+        ticker: bool = False, ticker_interval: float = 4.0,
+        bind: str = "127.0.0.1") -> dict[str, Any]:
+    from game.mvp.tick_runner import init_workdir, run_tick
+    from game.mvp.world_config import load_world_config, save_world_config
+    from tests._helpers.game_api_server import start_game_api_server
+    from tools.aurion_online_smoke_v2 import run_smoke
+    from tools.local_reverse_proxy_v1 import ProxyHTTPServer, _make_handler
+    import studio.http_api as smod
+
+    key = ops_key or secrets.token_hex(32)
+    gwd, swd = workdir / "game_work", workdir / "studio_work"
+    for d in (gwd, swd):
+        if d.exists():
+            shutil.rmtree(d)
+        d.mkdir(parents=True, exist_ok=True)
+    init_workdir(str(gwd), seed=1, season_length_ticks=1000)
+
+    # Live-demo world config: enable the PvE dungeon raid loop so players can
+    # raid the dungeon POIs surfaced on the map (gate defaults off for golden
+    # baseline stability; this is a demo-only override, not a golden change).
+    _cfg = load_world_config(str(gwd))
+    _dng = _cfg.get("dungeon") if isinstance(_cfg.get("dungeon"), dict) else {}
+    _dng["run_enabled"] = True
+    _cfg["dungeon"] = _dng
+    save_world_config(str(gwd), _cfg)
+    # Fun Sprint demo slice: first-blood + VS1 UI gating (does not touch golden baseline init).
+    from tools.enable_vertical_slice_v1 import enable_vs1
+    enable_vs1(str(gwd))
+
+    # Hardened public posture: public mode on, and BOTH ops + admin secrets set so the
+    # ops/admin/destructive surface is gated (see tools.public_surface_exposure_gate_v1).
+    saved = {k: os.environ.get(k) for k in ("AURION_PUBLIC_MODE", "AURION_OPS_API_KEY", "AURION_ADMIN_TOKEN")}
+    os.environ["AURION_PUBLIC_MODE"] = "1"
+    os.environ["AURION_OPS_API_KEY"] = key
+    os.environ.setdefault("AURION_ADMIN_TOKEN", secrets.token_hex(32))
+
+    studio_httpd = _Reuse(("127.0.0.1", 0), smod.Handler)
+    studio_httpd.workdir = str(swd)  # type: ignore[attr-defined]
+    studio_httpd.ui_root = os.path.join(os.path.dirname(smod.__file__), "ui")  # type: ignore[attr-defined]
+    sport = int(studio_httpd.server_address[1])
+    threading.Thread(target=studio_httpd.serve_forever, daemon=True).start()
+    game_ui = str(ROOT / "clients" / "game_api" / "web_ui")
+    try:
+        with start_game_api_server(workdir=str(gwd), web_root=game_ui) as (gsrv, gport):
+            try:  # deepen the game accept backlog for browser asset bursts
+                gsrv.socket.listen(256)
+            except OSError:
+                pass
+            # Backends (game/studio) always stay on loopback; only the PUBLIC proxy honors --bind
+            # so a LAN/public beta can expose play.html on 0.0.0.0 while internals stay private.
+            handler = _make_handler(("127.0.0.1", gport), ("127.0.0.1", sport), ROOT / "aurion_web")
+            proxy = ProxyHTTPServer((bind, serve_port), handler)
+            threading.Thread(target=proxy.serve_forever, daemon=True).start()
+            if ticker:
+                # In-process world ticker: passive resource growth + build/train completion.
+                # Single ticking source (server only intakes commands), in the same process,
+                # so it shares the per-workdir lock — no cross-process write race.
+                _contract = ROOT / "game" / "contracts" / "game_contract_v0.json"
+                def _tick_loop():
+                    # Ops daemon: a single bad tick must NEVER kill the ticker (which would
+                    # silently freeze the whole world). Catch everything, log it, keep ticking.
+                    import traceback as _tb
+                    import json as _json
+                    _errlog = gwd / "ops" / "ticker_errors.log"
+                    _hb = gwd / "ops" / "ticker_heartbeat.json"
+                    def _beat(err=None):
+                        # Ops heartbeat (wall-clock is allowed in the ORCHESTRATION layer, never in game truth).
+                        try:
+                            _wt = 0
+                            _wf = gwd / "world.json"
+                            if _wf.exists():
+                                _wt = int((_json.loads(_wf.read_text(encoding="utf-8")) or {}).get("tick") or 0)
+                            _hb.parent.mkdir(parents=True, exist_ok=True)
+                            _hb.write_text(_json.dumps({"schema": "ticker_heartbeat_v1", "tick": _wt,
+                                                        "wall_ts": time.time(), "interval": float(ticker_interval),
+                                                        "last_error": (str(err)[:200] if err else None)}, sort_keys=True, ensure_ascii=False), encoding="utf-8")
+                        except OSError:
+                            pass
+                    while True:
+                        try:
+                            run_tick(str(gwd), contract_path=str(_contract))
+                            _beat()
+                        except BaseException as e:  # noqa: BLE001 — daemon resilience by design
+                            if isinstance(e, (KeyboardInterrupt, SystemExit)):
+                                raise
+                            try:
+                                _errlog.parent.mkdir(parents=True, exist_ok=True)
+                                with _errlog.open("a", encoding="utf-8") as _f:
+                                    _f.write(f"{type(e).__name__}: {e}\n{_tb.format_exc()}\n")
+                            except OSError:
+                                pass
+                            _beat(f"{type(e).__name__}: {e}")
+                        time.sleep(max(0.5, float(ticker_interval)))
+                threading.Thread(target=_tick_loop, daemon=True).start()
+                print(f"world ticker: every {ticker_interval}s (in-process)", flush=True)
+            print(f"serving single-domain stack on http://{bind}:{serve_port}  "
+                  f"(game={gport} studio={sport} public_mode=1)", flush=True)
+            print(f"smoking public base: {base}", flush=True)
+            time.sleep(0.5)
+            try:
+                doc = run_smoke(base=base, ops_key=key, report_path=report_path, insecure=insecure)
+                if hold:
+                    print(f"\nholding open: {base}  (Ctrl+C to stop)", flush=True)
+                    try:
+                        while True:
+                            time.sleep(3600)
+                    except KeyboardInterrupt:
+                        pass
+                return doc
+            finally:
+                proxy.shutdown()
+                proxy.server_close()
+    finally:
+        studio_httpd.shutdown()
+        studio_httpd.server_close()
+        for k, v in saved.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser()
+    p.add_argument("--serve-port", type=int, default=8088, help="local port the tunnel forwards to")
+    p.add_argument("--base", required=True, help="public base URL (e.g. https://<sub>.ngrok-free.dev)")
+    p.add_argument("--ops-key", default=None, help="ops key (random if omitted)")
+    p.add_argument("--hold", action="store_true", help="keep serving after the smoke")
+    p.add_argument("--insecure", action="store_true", help="skip TLS verify (self-signed tunnels only)")
+    p.add_argument("--ticker", action="store_true", help="run an in-process world ticker (passive resource growth + build completion)")
+    p.add_argument("--ticker-interval", type=float, default=4.0, help="seconds between world ticks (with --ticker)")
+    p.add_argument("--bind", default="127.0.0.1", help="host the PUBLIC proxy binds to (use 0.0.0.0 for LAN/public beta; backends stay loopback)")
+    p.add_argument("--report", default=str(ROOT / "reports" / "aurion_online_smoke_tunnel.json"))
+    a = p.parse_args()
+    out = run(
+        serve_port=a.serve_port, base=a.base, ops_key=a.ops_key, hold=a.hold, insecure=a.insecure,
+        ticker=a.ticker, ticker_interval=a.ticker_interval, bind=a.bind,
+        workdir=guard_repo_write(Path(ROOT.parent / "_aurion_work_root" / "serve_and_smoke").resolve()),
+        report_path=guard_repo_write(Path(a.report).resolve()),
+    )
+    sys.exit(0 if out["ok"] else 1)

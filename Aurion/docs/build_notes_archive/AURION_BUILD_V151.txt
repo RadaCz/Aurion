@@ -1,0 +1,8 @@
+AURION BUILD V151
+=================
+Focus: Reward loop visibility + Map Mission reliability.
+
+Changes:
+- Map Mission panel is stable (no undefined variables in the mission flow).
+- UI core caches latest quests payload for cross-module UI.
+- Map Mission surfaces the first claimable quest as the next required action (CLAIM REWARD).

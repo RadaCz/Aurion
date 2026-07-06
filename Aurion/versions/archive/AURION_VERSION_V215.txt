@@ -1,0 +1,3 @@
+Aurion v215
+
+Change: tools/scoreboard_verify is now an evidence orchestrator (collectors + computed_from + truth/scoreboard.json).

@@ -1,0 +1,118 @@
+{
+  "key": "tutorial_keyrun",
+  "rewards": {
+    "fail": {
+      "fatigue": 6,
+      "injury_ticks": 0,
+      "xp": 1,
+      "drops": [
+        {
+          "weight": 10000,
+          "items": {
+            "book/basic": 1
+          }
+        }
+      ]
+    },
+    "success": {
+      "drops": [
+        {
+          "items": {
+            "book/basic": 1,
+            "key/dungeon_t2": 1
+          },
+          "weight": 10000
+        }
+      ],
+      "key_drop_table": "tier_1",
+      "loot": {
+        "wood": 12,
+        "food": 6
+      },
+      "xp": 4
+    }
+  },
+  "schema": "expedition_template_v1",
+  "steps": [
+    {
+      "choices": [
+        {
+          "dc": 1,
+          "id": "force",
+          "label": "Force the stone door",
+          "next_step_id": "s1",
+          "stat": "str"
+        },
+        {
+          "dc": 1,
+          "id": "sneak",
+          "label": "Slip through a crack",
+          "next_step_id": "s2",
+          "stat": "dex"
+        }
+      ],
+      "id": "s0",
+      "text": "A merchant points you to a shallow ruin entrance. A cold wind carries whispers."
+    },
+    {
+      "choices": [
+        {
+          "dc": 1,
+          "id": "push",
+          "label": "Push deeper",
+          "next_step_id": "s3_end",
+          "stat": "str"
+        },
+        {
+          "dc": 1,
+          "id": "listen",
+          "label": "Listen for traps",
+          "next_step_id": "s3_end",
+          "stat": "int"
+        }
+      ],
+      "id": "s1",
+      "text": "You enter the first corridor. Your footsteps echo."
+    },
+    {
+      "choices": [
+        {
+          "dc": 1,
+          "id": "dash",
+          "label": "Dash through the corridor",
+          "next_step_id": "s3_end",
+          "stat": "dex"
+        },
+        {
+          "dc": 1,
+          "id": "feel",
+          "label": "Feel the walls for a mechanism",
+          "next_step_id": "s3_end",
+          "stat": "int"
+        }
+      ],
+      "id": "s2",
+      "text": "A loose stone shifts under your boot. You steady yourself."
+    },
+    {
+      "choices": [
+        {
+          "dc": 1,
+          "id": "open",
+          "label": "Open the chest",
+          "stat": "int"
+        },
+        {
+          "dc": 1,
+          "id": "leave",
+          "label": "Leave with what you can carry",
+          "stat": "dex"
+        }
+      ],
+      "id": "s3_end",
+      "is_end": true,
+      "text": "A cracked stone cache sits in the corner. Something metallic glints inside."
+    }
+  ],
+  "travel_ticks": 1
+}

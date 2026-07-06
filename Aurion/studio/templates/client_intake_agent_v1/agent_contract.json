@@ -1,0 +1,73 @@
+{
+  "agent_id": "client_intake_agent_v1",
+  "ai_mode": {
+    "mode": "deterministic_local",
+    "provider": "",
+    "requires_api_key": false
+  },
+  "allowed_mode": "human_review_required",
+  "approval": {
+    "approver_role": "studio_operator",
+    "required": true
+  },
+  "escalation": {
+    "conditions": [
+      "missing_input",
+      "low_confidence",
+      "ambiguous_scope",
+      "policy_blocked",
+      "external_api_failure",
+      "human_approval_required"
+    ],
+    "contact": "operator@studio.local"
+  },
+  "inputs": [
+    "intake.current_time_cost",
+    "intake.desired_output",
+    "intake.escalation_contact",
+    "intake.failure_definition",
+    "intake.frequency",
+    "intake.human_approval_points",
+    "intake.recurring_task",
+    "intake.required_inputs",
+    "intake.success_definition",
+    "intake.tools_and_sources",
+    "intake.worst_failure"
+  ],
+  "limitations": [
+    "Never sends email or messages automatically.",
+    "Never makes legal or financial decisions.",
+    "Never invents missing client data.",
+    "Never writes to external systems.",
+    "Output is a draft until a human approves it."
+  ],
+  "monitoring": {
+    "run_log": ".aurion/logs/agent_runs.jsonl",
+    "summary": "every run appends an auditable record; verdicts: PASS/ESCALATED/FAILED/BLOCKED_INPUT"
+  },
+  "niche": "client intake for small service businesses",
+  "outputs": [
+    "scope.md",
+    "missing_information.json",
+    "project_checklist.md",
+    "client_reply_draft.md",
+    "escalation_decision.json",
+    "approval_state.json"
+  ],
+  "risk_level": "MEDIUM",
+  "schema": "agent_contract_v1",
+  "steps": [
+    "normalize_intake",
+    "classify_risk",
+    "draft_scope",
+    "list_missing_information",
+    "draft_project_checklist",
+    "draft_client_reply",
+    "decide_escalation",
+    "await_human_approval"
+  ],
+  "title": "Client Intake Agent",
+  "trigger": "manual",
+  "version": 1,
+  "workflow": "client_intake"
+}

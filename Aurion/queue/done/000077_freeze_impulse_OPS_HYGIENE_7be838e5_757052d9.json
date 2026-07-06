@@ -1,0 +1,24 @@
+{
+  "constraints": {
+    "no_nondeterminism": true
+  },
+  "goal": "OPS_HYGIENE: scan for banned patterns and harden if needed",
+  "impulse_id": "OPS_HYGIENE_7be838e5",
+  "required_tests": [
+    "core_smoke"
+  ],
+  "retries_max": 3,
+  "risk_level": "LOW",
+  "scope": [
+    "aurion/tools/"
+  ],
+  "smoke": false,
+  "success_criteria": [
+    "test_suite_pass"
+  ],
+  "tags": [
+    "ops",
+    "hygiene",
+    "impulse"
+  ]
+}

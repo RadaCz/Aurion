@@ -1,0 +1,812 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Aurion Studio — One‑Product Flow</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root{
+      --bg:#0a0e1a; --bg-dark:#050810;
+      --card:rgba(20,28,42,.95);
+      --border:rgba(255,255,255,.12);
+      --border2:rgba(255,255,255,.20);
+      --text:#f0f4f8; --muted:#8b9dc3;
+      --accent:#4ade80; --accent2:#60a5fa;
+      --danger:#f87171; --warning:#fbbf24;
+      --shadow:0 8px 32px rgba(0,0,0,.5), 0 2px 8px rgba(0,0,0,.3);
+    }
+    *{ box-sizing:border-box; }
+    body{
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      margin: 0; padding: 22px; max-width: 1100px;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse 1200px 700px at 20% -5%, rgba(96,165,250,.16), transparent 50%),
+        radial-gradient(ellipse 1200px 700px at 80% 10%, rgba(74,222,128,.12), transparent 50%),
+        linear-gradient(180deg, var(--bg) 0%, var(--bg-dark) 100%);
+      background-attachment: fixed;
+      min-height: 100vh;
+    }
+    h1{ margin:0 0 10px; letter-spacing:-.02em; }
+    .sub{ color: var(--muted); margin: 0 0 14px; }
+    .topbar{ display:flex; justify-content:space-between; gap:12px; align-items:flex-start; flex-wrap:wrap; }
+    .pill{ display:inline-flex; align-items:center; gap:8px; padding: 6px 10px; border-radius: 999px;
+      border:1px solid var(--border); background: rgba(0,0,0,.18); font-size:12px; }
+    .pill.ok{ border-color: rgba(74,222,128,.5); }
+    .pill.bad{ border-color: rgba(248,113,113,.5); }
+    .pill.warn{ border-color: rgba(251,191,36,.55); }
+    .card{
+      border:1px solid var(--border); border-radius:16px;
+      background: linear-gradient(180deg, rgba(255,255,255,.08) 0%, rgba(255,255,255,.02) 100%), var(--card);
+      box-shadow: var(--shadow);
+      padding: 14px 16px; margin: 12px 0;
+    }
+    .row{ display:flex; gap:12px; flex-wrap:wrap; }
+    label{ display:block; font-size:12px; color: var(--muted); margin-bottom: 6px; }
+    input, select, button, textarea{
+      font: inherit; padding: 10px 12px; border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(10,14,26,.55); color: var(--text);
+    }
+    textarea{ width:100%; }
+    button{ cursor:pointer; font-weight:700; letter-spacing:.08em; text-transform: uppercase; font-size: 12px; }
+    button:hover{ border-color: var(--border2); }
+    .btn{ display:inline-flex; align-items:center; justify-content:center; gap:8px; }
+    .btn.primary{ border-color: rgba(74,222,128,.55); background: rgba(74,222,128,.16); }
+    .btn.primary:hover{ background: rgba(74,222,128,.22); }
+    .btn.ghost{ background: rgba(0,0,0,.2); }
+    .btn.link{ border-color: transparent; background: transparent; color: var(--accent2); text-transform:none; letter-spacing:0; font-weight:600; }
+    .muted{ color: var(--muted); }
+    pre{ background: rgba(0,0,0,.25); padding: 10px; border-radius: 12px; overflow:auto; border: 1px solid var(--border); }
+    .grid{ display:grid; grid-template-columns: 1.3fr .7fr; gap:12px; }
+    @media (max-width: 920px){ .grid{ grid-template-columns: 1fr; } }
+    .kpi{ display:flex; gap:8px; flex-wrap:wrap; }
+    .kpi .pill{ background: rgba(0,0,0,.24); }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div>
+      <h1>Aurion Studio — One‑Product Flow</h1>
+      <div class="sub">Pick one deliverable → submit → (optional payment) → download bundle</div>
+      <div class="kpi">
+        <span class="pill" id="tpl_pill">Template: loading…</span>
+        <span class="pill" id="conn_pill">API: checking…</span>
+        <span class="pill" id="order_pill" style="display:none;">Order: —</span>
+      </div>
+    </div>
+    <div style="display:flex; flex-direction:column; align-items:flex-end; gap:8px;">
+      <a class="btn link" href="/ui/customer.html">Customer (advanced)</a>
+      <a class="btn link" href="/ui/index.html">Admin</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin:0 0 8px;">Deliverable</h2>
+    <div class="muted" id="tpl_meta">Loading catalog…</div>
+    <div class="row" style="margin-top:10px;">
+      <div style="flex:1; min-width: 280px;">
+        <label>Project name</label>
+        <input id="opt_project_name" placeholder="Aurion Demo Docs" />
+      </div>
+      <div style="flex:1; min-width: 280px;">
+        <label>Output name (zip)</label>
+        <input id="opt_output_name" placeholder="demo_bundle" />
+      </div>
+    </div>
+    <div style="margin-top:10px;">
+      <label>Notes (what you want)</label>
+      <textarea id="opt_notes" rows="4" placeholder="Short brief…"></textarea>
+    </div>
+
+    <div class="row" style="margin-top:12px; align-items:center;">
+      <button id="btn_demo" class="btn primary" type="button">Get DEMO</button>
+      <button id="btn_full" class="btn ghost" type="button">Get FULL (auto pay dev)</button>
+      <button id="btn_refresh" class="btn ghost" type="button">Refresh status</button>
+      <a id="download" href="#" style="display:none; margin-left: 8px; color: var(--accent2); font-weight:700;">Download bundle</a>
+    </div>
+  </div>
+
+  
+<!-- v172: deterministic receipt panel (READABLE TRUST ARTIFACT) -->
+<div id="receipt_card" class="card" style="margin-top:12px; display:none;">
+  <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+    <div style="font-weight:850;">Receipt</div>
+    <span class="pill" id="receipt_stage">—</span>
+  </div>
+  <div class="small" style="margin-top:6px; opacity:.86;">
+    Deterministický souhrn: co jsi objednal(a), v jaké fázi, a co přesně stahuješ.
+  </div>
+  <div id="receipt_kpis" class="kpi" style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;"></div>
+  <pre id="receipt_json" style="margin-top:10px; white-space:pre-wrap; word-break:break-word; background: rgba(0,0,0,.14); padding:10px; border-radius:12px; border:1px solid rgba(255,255,255,.10); max-height: 260px; overflow:auto;"></pre>
+  <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:10px;">
+    <button id="btn_copy_receipt" class="btn ghost" type="button">Copy receipt JSON</button>
+    <button id="btn_copy_receipt_link" class="btn ghost" type="button">Copy receipt link</button>
+    <a id="btn_open_my_orders" class="btn ghost" href="./orders.html">Open My Orders</a>
+    <button id="btn_verify" class="btn ghost" type="button">Verify</button>
+    <button id="btn_pay" class="btn ghost" type="button" style="display:none;">Pay</button>
+    <a id="receipt_download" class="btn" href="#" style="display:none;">Download</a>
+  </div>
+  <div class="small" style="margin-top:8px; opacity:.86;">
+    Verify: <span class="pill" id="verify_status">—</span> <span id="verify_reason" class="muted"></span>
+  </div>
+</div>
+
+<div class="grid">
+    <div class="card">
+      <div class="muted">Status</div>
+      <pre id="out">(nothing yet)</pre>
+    </div>
+    <div class="card">
+      <h3 style="margin:0 0 8px;">How it works</h3>
+      <ul class="muted" style="margin:0 0 8px;">
+        <li>Demo produces a deterministic bundle you can inspect.</li>
+        <li>Full run can require payment. In local dev you can auto‑pay.</li>
+        <li>Every export has manifest + canonical JSON.</li>
+      </ul>
+      <div class="muted" style="font-size:12px;">
+        This page is intentionally minimal: a single product flow to build trust.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Studio origin can differ from the UI origin (portal/static host vs Studio API port).
+    const STUDIO_BASE = (String(location.port || '') === '8080') ? '' : '/studio';
+    const STUDIO_ORIGIN = location.origin + STUDIO_BASE;
+    // Build Studio URLs so absolute paths keep the /studio prefix behind the public proxy.
+    function studioURL(p){ p = String(p == null ? '' : p); if (/^https?:\/\//i.test(p)) return p; if (p.charAt(0) === '/') return location.origin + STUDIO_BASE + p; return new URL(p, location.origin + STUDIO_BASE + '/').toString(); }
+    const $ = (id) => document.getElementById(id);
+    const state = { templates: [], tpl: null, lastOrder: null, poll: { timer: null, attempts: 0, maxAttempts: 90 } };
+    state.query = (function(){
+      try {
+        const u = new URL(window.location.href);
+        return {
+          template_id: u.searchParams.get('template_id') || '',
+          order_id: u.searchParams.get('order_id') || '',
+        };
+      } catch (_e) {
+        return { template_id: '', order_id: '' };
+      }
+    })();
+
+
+    
+
+// v180: client-side "My Orders" memory (belief layer)
+// Stores order ids created from this browser to enable a customer-style orders list.
+const ORDER_IDS_KEY = "aurion.studio.order_ids.v1";
+function _loadOrderIds(){
+  try {
+    const raw = localStorage.getItem(ORDER_IDS_KEY);
+    if (!raw) return [];
+    const arr = JSON.parse(raw);
+    if (!Array.isArray(arr)) return [];
+    return arr.map((x) => String(x || "")).filter((x) => x.length > 0);
+  } catch (_e) {
+    return [];
+  }
+}
+function _saveOrderIds(ids){
+  try {
+    const uniq = Array.from(new Set(ids.map((x) => String(x || "")).filter((x) => x.length > 0)));
+    uniq.sort();
+    localStorage.setItem(ORDER_IDS_KEY, JSON.stringify(uniq));
+  } catch (_e) {}
+}
+function rememberOrderId(orderId){
+  const oid = String(orderId || "").trim();
+  if (!oid) return;
+  const ids = _loadOrderIds();
+  ids.push(oid);
+  _saveOrderIds(ids);
+}
+function receiptLinkFor(orderId){
+  const oid = String(orderId || "").trim();
+  if (!oid) return "";
+  const u = new URL(window.location.href);
+  u.searchParams.set("order_id", oid);
+  u.searchParams.delete("template_id");
+  return u.toString();
+}
+function withTimeout(ms) {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), ms);
+      return { signal: ctrl.signal, cancel: () => clearTimeout(t) };
+    }
+
+    async function apiFetch(url, opts) {
+      const o = Object.assign({}, opts || {});
+      const to = withTimeout(o.timeout_ms || 8000);
+      o.signal = to.signal;
+      try {
+        const full = studioURL(url);
+        return await fetch(full, o);
+      } finally {
+        to.cancel();
+      }
+    }
+
+    function setPill(id, kind, msg) {
+      const pill = $(id);
+      if (!pill) return;
+      pill.classList.remove("ok", "bad", "warn");
+      pill.classList.add("pill");
+      if (kind === "ok") pill.classList.add("ok");
+      if (kind === "bad") pill.classList.add("bad");
+      if (kind === "warn") pill.classList.add("warn");
+      pill.textContent = String(msg || "");
+    }
+
+    function setConn(ok, msg) {
+      setPill("conn_pill", ok === true ? "ok" : (ok === false ? "bad" : "warn"), msg);
+    }
+
+    function setTplPill(msg, ok) {
+      setPill("tpl_pill", ok === true ? "ok" : (ok === false ? "bad" : "warn"), msg);
+    }
+
+    function out(obj) {
+      $("out").textContent = (typeof obj === "string") ? obj : JSON.stringify(obj, null, 2);
+    }
+
+    function setReceipt(receiptObj, stageText, dlHref, dlText) {
+      const card = $("receipt_card");
+      const pre = $("receipt_json");
+      const tag = $("receipt_stage");
+      const dl = $("receipt_download");
+      const kpis = $("receipt_kpis");
+      if (!card || !pre || !tag) return;
+      card.style.display = "block";
+      tag.textContent = stageText || "—";
+      try {
+        pre.textContent = JSON.stringify(receiptObj || {}, null, 2);
+      } catch (_e) {
+        pre.textContent = String(receiptObj || "");
+      }
+
+      // v207: readable trust KPIs (human-friendly). Do NOT mutate receiptObj.
+      // Keep it deterministic: stable ordering, explicit fields.
+      if (kpis) {
+        const r = receiptObj || {};
+        const trust = (r && typeof r.trust === 'object' && r.trust) ? r.trust : {};
+        const manifest = String(trust.manifest_sha256 || "").trim();
+        const orderId = String(r.order_id || "").trim();
+        const tpl = String(r.template || "").trim();
+        const runId = String(r.run_id || "").trim();
+
+        const pills = [];
+        if (orderId) pills.push({ kind: 'ok', label: 'order_id', value: orderId });
+        if (tpl) pills.push({ kind: 'warn', label: 'template', value: tpl });
+        if (runId) pills.push({ kind: 'warn', label: 'run_id', value: runId });
+        if (manifest) pills.push({ kind: 'ok', label: 'manifest_sha256', value: (manifest.slice(0, 12) + '…' + manifest.slice(-10)) });
+        if (!manifest) pills.push({ kind: 'bad', label: 'manifest_sha256', value: 'missing' });
+
+        const esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        kpis.innerHTML = pills.map((p) => {
+          const cls = p.kind === 'ok' ? 'pill ok' : (p.kind === 'bad' ? 'pill bad' : 'pill warn');
+          return `<span class="${cls}" title="${esc(p.label)}">${esc(p.label)}: <b>${esc(p.value)}</b></span>`;
+        }).join('');
+      }
+
+      // v220: download is gated by Studio Trust Gate V2 verify endpoint.
+      // Store the intended download URL and apply gate after verification.
+      state.pendingDownload = (dlHref && dlText) ? { href: String(dlHref), text: String(dlText) } : null;
+      if (dl) dl.style.display = "none";
+      setVerifyUI(null);
+      verifyLatestAndGate().catch(() => {});
+    }
+
+    function setVerifyUI(res) {
+      const pill = $("verify_status");
+      const reason = $("verify_reason");
+      if (!pill) return;
+      pill.classList.remove("ok", "bad", "warn");
+      pill.classList.add("pill");
+
+      if (res === null) {
+        pill.classList.add("warn");
+        pill.textContent = "—";
+        if (reason) reason.textContent = "";
+        return;
+      }
+
+      const ok = !!(res && res.verify && res.verify.ok === true);
+      const why = (res && res.verify && typeof res.verify.reason === 'string') ? res.verify.reason : "";
+
+      pill.classList.add(ok ? "ok" : "bad");
+      pill.textContent = ok ? "PASS" : "FAIL";
+      if (reason) reason.textContent = why ? ("(" + why + ")") : "";
+    }
+
+    async function fetchVerifyLatest() {
+      const url = STUDIO_ORIGIN + "/api/studio/verify/latest";
+      const r = await fetch(url, { method: "GET" });
+      const j = await r.json();
+      return { status: r.status, data: j };
+    }
+
+    async function verifyLatestAndGate() {
+      const dl = $("receipt_download");
+      if (!dl) return;
+      const btn = $("btn_verify");
+      if (btn) btn.disabled = true;
+      try {
+        const { status, data } = await fetchVerifyLatest();
+        if (status !== 200 || !data || data.status !== "ok") {
+          setVerifyUI({ verify: { ok: false, reason: "verify_http_" + String(status) } });
+          dl.style.display = "none";
+          return;
+        }
+        setVerifyUI(data);
+        const ok = !!(data && data.verify && data.verify.ok === true);
+        if (ok && state.pendingDownload && state.pendingDownload.href) {
+          dl.style.display = "inline-flex";
+          dl.href = state.pendingDownload.href;
+          dl.textContent = state.pendingDownload.text || "Download";
+        } else {
+          dl.style.display = "none";
+        }
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function downloadWithServerGate(ev) {
+      // v221: do NOT rely on UI-only gating; server may return 403 verify_failed.
+      if (ev && ev.preventDefault) ev.preventDefault();
+      const dl = $("receipt_download");
+      if (!dl) return;
+      const href = String(dl.href || "");
+      if (!href || href.indexOf("http") !== 0) return;
+      try {
+        const r = await fetch(href, { method: "GET" });
+        if (r.status === 402) {
+          const j = await r.json().catch(() => ({ status: "error", code: "payment_required", reason: "bad_json" }));
+          const reason = (j && typeof j.reason === 'string') ? j.reason : "";
+          setOrderPill("Payment required", "warn");
+          const bp = $("btn_pay");
+          if (bp) bp.style.display = "inline-flex";
+          setVerifyUI({ verify: { ok: false, reason: reason ? ("payment_required: " + reason) : "payment_required" } });
+          return;
+        }
+        if (r.status === 403) {
+          const j = await r.json().catch(() => ({ status: "error", code: "verify_failed", reason: "bad_json" }));
+          const reason = (j && typeof j.reason === 'string') ? j.reason : "";
+          setVerifyUI({ verify: { ok: false, reason: reason ? ("verify_failed: " + reason) : "verify_failed" } });
+          return;
+        }
+        if (r.status !== 200) {
+          setVerifyUI({ verify: { ok: false, reason: "download_http_" + String(r.status) } });
+          return;
+        }
+        const blob = await r.blob();
+        const cd = String(r.headers.get('content-disposition') || "");
+        let filename = "deliverable.zip";
+        const m = cd.match(/filename="([^"]+)"/);
+        if (m && m[1]) filename = m[1];
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      } catch (_e) {
+        setVerifyUI({ verify: { ok: false, reason: "download_failed" } });
+      }
+    }
+
+    async function payNow(ev) {
+      if (ev && ev.preventDefault) ev.preventDefault();
+      const oid = (state.lastOrder && state.lastOrder.order_id) ? String(state.lastOrder.order_id) : "";
+      if (!oid) {
+        setOrderPill("Missing order_id", "bad");
+        return;
+      }
+      setOrderPill("Paying…", "warn");
+      try {
+        const r = await fetch(STUDIO_ORIGIN + "/pay", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ order_id: oid, adapter: "local_marker", payload: {} })
+        });
+        const j = await r.json().catch(() => ({ status: "fail" }));
+        if (r.status !== 200 || !j || j.status !== "ok") {
+          setOrderPill("Payment failed", "bad");
+          return;
+        }
+        setOrderPill("Paid ✅", "ok");
+        const pb = $("btn_pay");
+        if (pb) pb.style.display = "none";
+        // Re-verify to unlock download.
+        await verifyLatestAndGate();
+      } catch (_e) {
+        setOrderPill("Payment failed", "bad");
+      }
+    }
+
+    function setOrderPill(txt, kind) {
+      const pill = $("order_pill");
+      if (!pill) return;
+      pill.style.display = "";
+      pill.classList.remove("ok", "bad", "warn");
+      pill.classList.add("pill");
+      if (kind === "ok") pill.classList.add("ok");
+      if (kind === "bad") pill.classList.add("bad");
+      if (kind === "warn") pill.classList.add("warn");
+      pill.textContent = txt;
+    }
+
+    function setBusy(on) {
+      const d = $("btn_demo");
+      const f = $("btn_full");
+      const r = $("btn_refresh");
+      if (d) d.disabled = !!on;
+      if (f) f.disabled = !!on;
+      if (r) r.disabled = !!on;
+    }
+
+    function stopPolling() {
+      try {
+        if (state.poll.timer !== null) {
+          clearInterval(state.poll.timer);
+          state.poll.timer = null;
+        }
+      } catch (_e) {}
+      state.poll.attempts = 0;
+    }
+
+    function safeString(v) {
+      return String(v === undefined || v === null ? "" : v);
+    }
+
+    function buildReceiptFromOrder(orderResp) {
+      const j = orderResp || {};
+      const order = j.order || {};
+      const derived = j.derived || {};
+      return {
+        version: 1,
+        order_id: safeString(order.order_id || state.lastOrder || ""),
+        template: safeString(order.template || ""),
+        stage: safeString(order.stage || ""),
+        created_at: safeString(order.created_at || ""),
+        run_id: safeString(order.run_id || ""),
+        trust: {
+          manifest_sha256: safeString(derived.manifest_sha256 || ""),
+          latest_deliverable_demo: derived.latest_deliverable_demo || null,
+          latest_deliverable_full: derived.latest_deliverable_full || null
+        }
+      };
+    }
+
+    function computeDownloadHref(orderId, stage) {
+      const name = (safeString($("opt_output_name") && $("opt_output_name").value).trim() || "bundle");
+      return STUDIO_ORIGIN + "/orders/" + encodeURIComponent(orderId) +
+        "/download?stage=" + encodeURIComponent(stage) +
+        "&latest=1&out=exports/" + encodeURIComponent(name + ".zip");
+    }
+
+    async function pollOnce() {
+      const oid = state.lastOrder;
+      if (!oid) return;
+      state.poll.attempts += 1;
+
+      if (state.poll.attempts > state.poll.maxAttempts) {
+        stopPolling();
+        setConn(null, "API: polling stopped (timeout)");
+        setBusy(false);
+        return;
+      }
+
+      try {
+        const r = await apiFetch("/orders/" + encodeURIComponent(oid), { method: "GET", timeout_ms: 8000 });
+        const j = await r.json().catch(() => ({ status: "fail", error: "bad_json" }));
+        out(j);
+
+        const stage = (j && j.order && typeof j.order.stage === "string") ? String(j.order.stage) : "";
+        if (stage) {
+          setOrderPill("Order: " + oid + " · " + stage, (stage.endsWith("_READY") ? "ok" : "warn"));
+        } else {
+          setOrderPill("Order: " + oid, "warn");
+        }
+
+        const receipt = buildReceiptFromOrder(j);
+        const stageText = receipt.stage || "—";
+        const ready = (stage === "FULL_READY" || stage === "DEMO_READY");
+        const receiptDl = ready ? computeDownloadHref(oid, stage) : null;
+        setReceipt(receipt, stageText, receiptDl, ready ? ("Download (" + stage + ")") : null);
+
+        const a = $("download");
+        if (a && ready) {
+          a.style.display = "inline";
+          a.href = receiptDl;
+          a.textContent = "Download (" + stage + ")";
+        } else if (a) {
+          a.style.display = "none";
+        }
+
+        if (ready) {
+          stopPolling();
+          setBusy(false);
+        }
+      } catch (e) {
+        setConn(false, "API: error");
+        out({ status: "fail", error: "poll_failed", detail: String(e && (e.message || e)) });
+      }
+    }
+
+    function startPolling() {
+      stopPolling();
+      state.poll.timer = setInterval(() => { pollOnce(); }, 1200);
+      pollOnce();
+    }
+
+    async function checkHealth() {
+      try {
+        const r = await apiFetch("/health", { method: "GET", timeout_ms: 3000 });
+        if (r.status !== 200) {
+          setConn(false, "API: down (" + r.status + ")");
+          return;
+        }
+        await r.json().catch(() => ({}));
+        setConn(true, "API: ok");
+      } catch (e) {
+        setConn(false, "API: down");
+        out({ status: "fail", error: "health_failed", detail: String(e && (e.message || e)) });
+      }
+    }
+    function pickTemplate(templates, featuredTemplateId) {
+      const list = Array.isArray(templates) ? templates.slice() : [];
+      list.sort((a, b) => String((a && (a.id || a.template_id)) || "").localeCompare(String((b && (b.id || b.template_id)) || "")));
+
+      const fid = String(featuredTemplateId || "").trim();
+      if (fid) {
+        for (const t of list) {
+          const tid = String((t && (t.id || t.template_id)) || "").trim();
+          if (tid && tid === fid) return t;
+        }
+      }
+
+      // Backward-compat: allow per-template featured flags if present (deterministic first match).
+      for (const t of list) {
+        if (t && t.featured === true) return t;
+      }
+      return list.length ? list[0] : null;
+    }
+
+
+    
+    function pickTemplateById(templates, templateId){
+      const tid = String(templateId || '').trim();
+      if (!tid) return null;
+      for (const t of (templates || [])){
+        const a = String((t && (t.id || t.template_id)) || '').trim();
+        if (a === tid) return t;
+      }
+      return null;
+    }
+
+    function canonicalOrderLink(orderId){
+      const oid = String(orderId || '').trim();
+      if (!oid) return '';
+      const u = new URL(window.location.href);
+      u.searchParams.set('order_id', oid);
+      u.searchParams.delete('template_id');
+      return u.pathname + '?' + u.searchParams.toString();
+    }
+
+    async function loadOrderDeepLink(orderId){
+      const oid = String(orderId || '').trim();
+      if (!oid) return;
+      setOrderPill('Order: ' + oid + ' · loading…', 'warn');
+      try {
+        const r = await apiFetch('/orders/' + encodeURIComponent(oid), { method: 'GET', timeout_ms: 8000 });
+        const j = await r.json().catch(() => ({ status: 'fail', error: 'bad_json' }));
+        out(j);
+        if (r.status != 200 || !j || j.status !== 'ok'){
+          setOrderPill('Order: ' + oid + ' · not found', 'bad');
+          setConn(false, 'API: order lookup failed');
+          return;
+        }
+        state.lastOrder = oid;
+        const receipt = buildReceiptFromOrder(j);
+        const stage = String((j.derived && j.derived.stage) || (j.order && j.order.stage) || '—');
+        const hasFull = !!(j.derived && j.derived.has_full);
+        const dl = hasFull ? ('/orders/' + encodeURIComponent(oid) + '/download?stage=FULL_READY&latest=1') : '';
+        setReceipt(receipt, stage, dl, 'Download');
+        setOrderPill('Order: ' + oid + ' · ' + stage, hasFull ? 'ok' : 'warn');
+        const permalink = canonicalOrderLink(oid);
+        if (permalink){
+          const meta = $('tpl_meta');
+          if (meta) meta.textContent = (meta.textContent || '') + ' · Receipt link: ' + permalink;
+        }
+        // Continue polling if not ready.
+        if (!hasFull && stage !== 'FULL_READY') {
+          // start polling to reach readiness (demo or full)
+          startPolling();
+        }
+      } catch (e){
+        setOrderPill('Order: ' + oid + ' · error', 'bad');
+        setConn(false, 'API: order error');
+        out({ status: 'fail', error: 'order_lookup_failed', detail: String(e && (e.message || e)) });
+      }
+    }
+
+    async function loadCatalog() {
+      setTplPill("Template: loading…", null);
+      try {
+        // v206: prefer the deterministic single-template endpoint to reduce payload size
+        // and avoid any dependence on filesystem enumeration order.
+        const qid = String(state.query.template_id || "").trim();
+
+        async function loadTemplateDetail(templateId) {
+          const r2 = await apiFetch("/catalog/" + encodeURIComponent(String(templateId)), { method: "GET", timeout_ms: 8000 });
+          const j2 = await r2.json().catch(() => ({ status: "fail", error: "bad_json" }));
+          if (r2.status !== 200 || !j2 || j2.status !== "ok" || !j2.template) {
+            throw new Error("catalog_detail_failed");
+          }
+          return j2;
+        }
+
+        let detail = null;
+        if (qid) {
+          detail = await loadTemplateDetail(qid);
+        } else {
+          // Resolve featured_template_id from /catalog (small contract), then fetch detail.
+          const r = await apiFetch("/catalog", { method: "GET", timeout_ms: 8000 });
+          const j = await r.json().catch(() => ({ status: "fail", error: "bad_json" }));
+          if (r.status !== 200 || !j || j.status !== "ok") {
+            setTplPill("Template: catalog fail", false);
+            $("tpl_meta").textContent = "Catalog load failed.";
+            out(j);
+            return;
+          }
+          const featuredId = String((j.featured_template_id || "")).trim();
+          if (!featuredId) {
+            setTplPill("Template: none", false);
+            $("tpl_meta").textContent = "No featured template configured.";
+            return;
+          }
+          detail = await loadTemplateDetail(featuredId);
+        }
+
+        // Normalize to the legacy shape expected by the rest of this page.
+        state.tpl = detail.template;
+
+        setTplPill("Template: " + String(state.tpl.id || state.tpl.template_id || "unknown"), true);
+
+        // Trust capsule: show deterministic generator status in the header meta.
+        const meta = [];
+        meta.push(String(state.tpl.title || state.tpl.id || state.tpl.template_id || ""));
+        if (state.tpl.description) meta.push(String(state.tpl.description));
+        if (detail.meta && detail.meta.generator_status) meta.push("generator=" + String(detail.meta.generator_status));
+        if (detail.meta && detail.meta.generator_meta && typeof detail.meta.generator_meta.note === 'string' && detail.meta.generator_meta.note.length > 0) {
+          meta.push("note=" + String(detail.meta.generator_meta.note));
+        }
+        $("tpl_meta").textContent = meta.join(" · ");
+      } catch (e) {
+        setTplPill("Template: error", false);
+        out({ status: "fail", error: "catalog_failed", detail: String(e && (e.message || e)) });
+      }
+    }
+
+    function buildOrderPayload(stage) {
+      const tpl = state.tpl;
+      if (!tpl || !(tpl.id || tpl.template_id)) throw new Error("template_missing");
+      const opts = {
+        project_name: safeString($("opt_project_name").value).trim(),
+        output_name: safeString($("opt_output_name").value).trim(),
+        notes: safeString($("opt_notes").value).trim()
+      };
+      return {
+        template: String(tpl.id || tpl.template_id),
+        stage: String(stage),
+        options: opts
+      };
+    }
+
+    async function submit(stage, autoPay) {
+      setBusy(true);
+      setConn(null, "API: working…");
+      const dl = $("download");
+      if (dl) dl.style.display = "none";
+      const rc = $("receipt_card");
+      if (rc) rc.style.display = "none";
+
+      const payload = buildOrderPayload(stage);
+      if (autoPay === true) payload.auto_payment = true;
+
+      try {
+        const r = await apiFetch("/orders/submit", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(payload),
+          timeout_ms: 15000
+        });
+        const j = await r.json().catch(() => ({ status: "fail", error: "bad_json" }));
+        out(j);
+        if (r.status !== 200 || !j || j.status !== "ok") {
+          setConn(false, "API: submit failed");
+          setBusy(false);
+          return;
+        }
+        const oid = String(j.order_id || (j.order && j.order.order_id) || "");
+        if (!oid) {
+          setConn(false, "API: bad submit response");
+          setBusy(false);
+          return;
+        }
+        state.lastOrder = oid;
+        rememberOrderId(oid);
+        setOrderPill("Order: " + oid + " · SUBMITTED", "warn");
+        setConn(true, "API: submitted");
+        startPolling();
+      } catch (e) {
+        setConn(false, "API: submit error");
+        out({ status: "fail", error: "submit_failed", detail: String(e && (e.message || e)) });
+        setBusy(false);
+      }
+    }
+
+    async function refresh() {
+      if (!state.lastOrder) {
+        out({ status: "fail", error: "no_order" });
+        return;
+      }
+      await pollOnce();
+    }
+
+    function copyReceipt() {
+      const pre = $("receipt_json");
+      if (!pre) return;
+      const txt = String(pre.textContent || "");
+      if (!txt) return;
+      navigator.clipboard.writeText(txt).catch(() => {});
+    }
+
+    function copyReceiptLink() {
+      if (!state.lastOrder) return;
+      const link = receiptLinkFor(state.lastOrder);
+      if (!link) return;
+      navigator.clipboard.writeText(link).catch(() => {});
+    }
+
+    function copyReceiptLink() {
+      if (!state.lastOrder) return;
+      const link = receiptLinkFor(state.lastOrder);
+      if (!link) return;
+      navigator.clipboard.writeText(link).catch(() => {});
+    }
+
+    function wire() {
+      $("btn_demo").addEventListener("click", () => submit("DEMO", false));
+      $("btn_full").addEventListener("click", () => submit("FULL", true));
+      $("btn_refresh").addEventListener("click", () => refresh());
+      $("btn_copy_receipt").addEventListener("click", () => copyReceipt());
+      const brl = $("btn_copy_receipt_link");
+      if (brl) brl.addEventListener("click", () => copyReceiptLink());
+      const bv = $("btn_verify");
+      if (bv) bv.addEventListener("click", () => verifyLatestAndGate().catch(() => {}));
+      const bp = $("btn_pay");
+      if (bp) bp.addEventListener("click", (ev) => payNow(ev));
+      const dl = $("receipt_download");
+      if (dl) dl.addEventListener("click", (ev) => downloadWithServerGate(ev));
+    }
+
+    (async function boot() {
+      setConn(null, "API: checking…");
+      await checkHealth();
+      await loadCatalog();
+      wire();
+      if (state.query.order_id) {
+        // Deep-link mode: load existing order receipt
+        await loadOrderDeepLink(state.query.order_id);
+      }
+
+      setBusy(false);
+    })();
+
+  </script>

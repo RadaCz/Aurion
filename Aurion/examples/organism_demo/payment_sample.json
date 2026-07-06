@@ -1,0 +1,7 @@
+{
+  "order_id": "demo_001",
+  "status": "PAID",
+  "provider": "stripe",
+  "amount": "10.00",
+  "currency": "USD"
+}

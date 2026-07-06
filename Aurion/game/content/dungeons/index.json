@@ -1,0 +1,30 @@
+{
+  "items": [
+    {
+      "key": "ruins_01",
+      "tier": 1,
+      "title": "Ruins: The Broken Stair"
+    },
+    {
+      "key": "ruins_02",
+      "tier": 1,
+      "title": "Ruins: The Split Corridor"
+    },
+    {
+      "key": "bandit_camp_01",
+      "tier": 2,
+      "title": "Bandit Camp: Smoke and Silence"
+    },
+    {
+      "key": "shrine_01",
+      "tier": 2,
+      "title": "Shrine: The Quiet Oath"
+    },
+    {
+      "key": "cave_01",
+      "tier": 3,
+      "title": "Cave: The Black Throat"
+    }
+  ],
+  "schema": "dungeon_index_v1"
+}

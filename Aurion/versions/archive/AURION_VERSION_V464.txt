@@ -1,0 +1,3 @@
+Aurion v464
+- PvP map-first baseline: tile_explain pvp_targets_top3 + deterministic sorting
+- BATTLE_START alias + battle report/replay + recent_reports priority

@@ -1,0 +1,23 @@
+{
+  "forbidden": [
+    "aurion_core/"
+  ],
+  "goal": "STUDIO: Ensure templates/manifests are consistent",
+  "id": "studio-0002",
+  "required_tests": [
+    "core_smoke"
+  ],
+  "retries_max": 3,
+  "risk_level": "LOW",
+  "scope": [
+    "studio/"
+  ],
+  "smoke": false,
+  "success_criteria": [
+    "test_suite_pass"
+  ],
+  "tags": [
+    "studio",
+    "roadmap"
+  ]
+}

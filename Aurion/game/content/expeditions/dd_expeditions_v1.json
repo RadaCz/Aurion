@@ -1,0 +1,230 @@
+{
+  "schema": "dd_expeditions_v1",
+  "version": 1,
+  "start": "start",
+  "nodes": {
+    "start": {
+      "title": "The Journey Begins",
+      "text": "You stand at the edge of an ancient forest. The path ahead splits into three directions, each promising adventure and danger.",
+      "choices": [
+        {
+          "id": "path_safe",
+          "label": "Take the well-trodden path",
+          "risk": {
+            "injury_bp": 500,
+            "loot_mult_milli": 800,
+            "key_drop_bonus_per_10000": 0
+          },
+          "next": "clearing"
+        },
+        {
+          "id": "path_risky",
+          "label": "Venture into the dense undergrowth",
+          "risk": {
+            "injury_bp": 1500,
+            "loot_mult_milli": 1200,
+            "key_drop_bonus_per_10000": 200
+          },
+          "next": "ruins"
+        },
+        {
+          "id": "path_dangerous",
+          "label": "Climb the treacherous cliffside",
+          "risk": {
+            "injury_bp": 3000,
+            "loot_mult_milli": 1500,
+            "key_drop_bonus_per_10000": 500
+          },
+          "next": "cave"
+        }
+      ],
+      "tags": ["entry"]
+    },
+    "clearing": {
+      "title": "Peaceful Clearing",
+      "text": "You find a serene clearing with a small stream. A weathered stone marker stands at its center.",
+      "choices": [
+        {
+          "id": "examine_marker",
+          "label": "Examine the marker",
+          "risk": {
+            "injury_bp": 0,
+            "loot_mult_milli": 1000,
+            "key_drop_bonus_per_10000": 0
+          },
+          "next": "marker_secret"
+        },
+        {
+          "id": "rest_here",
+          "label": "Rest by the stream",
+          "risk": {
+            "injury_bp": 0,
+            "loot_mult_milli": 500,
+            "key_drop_bonus_per_10000": 0
+          },
+          "next": "end_safe"
+        }
+      ],
+      "tags": ["safe"]
+    },
+    "ruins": {
+      "title": "Ancient Ruins",
+      "text": "Crumbling stone structures rise from the forest floor. Strange symbols are carved into the weathered walls.",
+      "choices": [
+        {
+          "id": "enter_ruins",
+          "label": "Enter the ruins",
+          "risk": {
+            "injury_bp": 2000,
+            "loot_mult_milli": 1500,
+            "key_drop_bonus_per_10000": 800
+          },
+          "next": "ruins_chamber"
+        },
+        {
+          "id": "search_perimeter",
+          "label": "Search the perimeter",
+          "risk": {
+            "injury_bp": 1000,
+            "loot_mult_milli": 1000,
+            "key_drop_bonus_per_10000": 300
+          },
+          "next": "end_moderate"
+        }
+      ],
+      "tags": ["exploration"]
+    },
+    "cave": {
+      "title": "Dark Cave Entrance",
+      "text": "A dark opening in the cliffside leads deeper into the mountain. Faint sounds echo from within.",
+      "choices": [
+        {
+          "id": "enter_cave",
+          "label": "Enter the cave",
+          "risk": {
+            "injury_bp": 4000,
+            "loot_mult_milli": 2000,
+            "key_drop_bonus_per_10000": 1200
+          },
+          "next": "cave_depths"
+        },
+        {
+          "id": "throw_torch",
+          "label": "Throw a torch inside first",
+          "risk": {
+            "injury_bp": 2500,
+            "loot_mult_milli": 1800,
+            "key_drop_bonus_per_10000": 1000
+          },
+          "next": "cave_depths"
+        }
+      ],
+      "tags": ["dangerous"]
+    },
+    "marker_secret": {
+      "title": "Hidden Compartment",
+      "text": "The marker reveals a hidden compartment containing ancient artifacts and a small cache of resources.",
+      "choices": [
+        {
+          "id": "take_all",
+          "label": "Take everything",
+          "risk": {
+            "injury_bp": 500,
+            "loot_mult_milli": 1200,
+            "key_drop_bonus_per_10000": 100
+          },
+          "next": "end_safe"
+        },
+        {
+          "id": "take_selective",
+          "label": "Take only the most valuable items",
+          "risk": {
+            "injury_bp": 0,
+            "loot_mult_milli": 1000,
+            "key_drop_bonus_per_10000": 50
+          },
+          "next": "end_safe"
+        }
+      ],
+      "tags": ["discovery"]
+    },
+    "ruins_chamber": {
+      "title": "Inner Chamber",
+      "text": "You discover a hidden chamber deep within the ruins. Ancient treasures glimmer in the dim light.",
+      "choices": [
+        {
+          "id": "claim_treasure",
+          "label": "Claim the treasure",
+          "risk": {
+            "injury_bp": 3000,
+            "loot_mult_milli": 2000,
+            "key_drop_bonus_per_10000": 1500
+          },
+          "next": "end_treasure"
+        },
+        {
+          "id": "leave_respectfully",
+          "label": "Leave it untouched",
+          "risk": {
+            "injury_bp": 0,
+            "loot_mult_milli": 500,
+            "key_drop_bonus_per_10000": 0
+          },
+          "next": "end_moderate"
+        }
+      ],
+      "tags": ["treasure"]
+    },
+    "cave_depths": {
+      "title": "Deep Cave",
+      "text": "The cave opens into a vast underground chamber. Strange crystals illuminate the space, and something valuable glints in the distance.",
+      "choices": [
+        {
+          "id": "rush_crystals",
+          "label": "Rush toward the crystals",
+          "risk": {
+            "injury_bp": 5000,
+            "loot_mult_milli": 2500,
+            "key_drop_bonus_per_10000": 2000
+          },
+          "next": "end_dangerous"
+        },
+        {
+          "id": "careful_approach",
+          "label": "Approach carefully",
+          "risk": {
+            "injury_bp": 3500,
+            "loot_mult_milli": 2200,
+            "key_drop_bonus_per_10000": 1800
+          },
+          "next": "end_dangerous"
+        }
+      ],
+      "tags": ["dangerous", "treasure"]
+    },
+    "end_safe": {
+      "title": "Safe Return",
+      "text": "You return safely with modest gains. The journey was peaceful, but perhaps too cautious.",
+      "choices": [],
+      "tags": ["terminal"]
+    },
+    "end_moderate": {
+      "title": "Moderate Success",
+      "text": "You return with valuable findings. The risks were balanced, and your caution paid off.",
+      "choices": [],
+      "tags": ["terminal"]
+    },
+    "end_treasure": {
+      "title": "Great Discovery",
+      "text": "You return laden with treasures and rare artifacts. The expedition was a resounding success!",
+      "choices": [],
+      "tags": ["terminal"]
+    },
+    "end_dangerous": {
+      "title": "Ultimate Reward",
+      "text": "You emerge from the depths with legendary treasures. The risks were immense, but the rewards match them.",
+      "choices": [],
+      "tags": ["terminal"]
+    }
+  }
+}

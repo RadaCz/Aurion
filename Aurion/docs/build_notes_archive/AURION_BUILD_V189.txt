@@ -1,0 +1,12 @@
+AURION BUILD NOTE — V189
+
+Focus: Game UX proof continuity (balanced)
+
+Changes
+- Proof strip caches derived outcome summary and highlights (UI-only) under key: aurion.ui.proof_cache.v1
+- Offline/budget fallback: if /api/game/reports/recent?limit=1 is unavailable, show the last cached proof and mark it as "Cached"
+- Deterministic cache eviction: keep max 5 cached entries, sorted by tick DESC then report_id ASC
+- Belief tests updated to lock the new cache key and cached fallback behavior
+
+Notes
+- UI-only; no changes to deterministic core truth, tick, or ledger.

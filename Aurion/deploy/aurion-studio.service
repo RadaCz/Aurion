@@ -1,0 +1,24 @@
+# LEGACY variant (binds 0.0.0.0 directly). CANONICAL production unit:
+# deploy/linux/systemd/aurion-studio.service (127.0.0.1:18080 behind Caddy).
+# Port aligned to canonical production: 18080.
+[Unit]
+Description=Aurion Studio API Server
+After=network.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=aurion
+WorkingDirectory=/opt/aurion
+EnvironmentFile=/opt/aurion/.env
+ExecStart=/opt/aurion/venv/bin/python -m studio.http_api_cli \
+    --host 0.0.0.0 \
+    --port 18080 \
+    --work-root /var/aurion/studio_data
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

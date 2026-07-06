@@ -1,0 +1,11 @@
+Aurion v155
+
+Changed files:
+- game/content/quests/tutorial_questline_v2.json
+- game/mvp/quests_v1.py
+- clients/game_api/web_ui/ui/modules/ui_map.js
+
+Purpose:
+- Add a Travian-style early expansion loop to the tutorial: claim your first adjacent tile.
+- Questline CTA supports map:claim:best (auto-pick the best adjacent wild tile and claim it).
+- New quest completion type TILES_CLAIMED is evaluated deterministically from tiles.json.

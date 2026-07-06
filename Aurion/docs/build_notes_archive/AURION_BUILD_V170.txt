@@ -1,0 +1,1 @@
+Aurion v170 — Studio /catalog exposes featured_template_id; One-Product UI uses it deterministically; snapshot updated.

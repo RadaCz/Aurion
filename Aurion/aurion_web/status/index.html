@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Status</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+<header>
+  <nav>
+    <a href="/">Aurion</a>
+    <a href="/studio/">Studio</a>
+    <a href="/game/">Game</a>
+    <a href="/pvp/">PvP</a>
+    <a href="/pve/">PvE</a>
+    <a href="/dao/">DAO</a>
+    <a href="/governance/">Governance</a>
+    <a href="/principles/">Principles</a>
+    <a href="/examples/">Examples</a>
+    <a href="/status/">Status</a>
+  </nav>
+</header>
+<main>
+<h1>Status</h1>
+<div class="card">
+  <p>Live checks from this browser:</p>
+  <ul>
+    <li><b>Studio:</b> <span id="studio">(not checked)</span></li>
+    <li><b>Game API:</b> <span id="game">(not checked)</span></li>
+    <li><b>Ops summary:</b> <span id="ops">(not checked)</span></li>
+  </ul>
+  <p class="muted">Checks are explicit (button) to keep the console clean when auth/CORS blocks a call.</p>
+  <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:10px;">
+    <button id="btn_check" type="button">Run checks</button>
+    <span class="muted" style="font-size:13px;">If a call is blocked (401/CORS), the status stays "blocked" and you can use raw links.</span>
+  </div>
+  <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:10px;">
+    <a href="/studio" target="_blank" rel="noopener">Open Studio UI</a>
+    <a href="/game" target="_blank" rel="noopener">Open Game UI</a>
+  </div>
+</div>
+
+<div class="card" id="alphaDashCard">
+  <h2 style="margin-top:0">Closed Alpha Evidence</h2>
+  <p class="muted" style="margin-top:0">
+    Přehled gate výsledků pro Closed Alpha reviewery.
+  </p>
+  <div style="display:flex; gap:8px; flex-wrap:wrap; margin:8px 0">
+    <a href="./alpha_evidence.html">Alpha Evidence Dashboard</a>
+    <a href="./proofs.html">Proof Hub</a>
+    <a href="/" >Back to Portal</a>
+  </div>
+</div>
+
+<div class="card">
+  <h2 style="margin-top:0">Ops summary (belief-grade)</h2>
+  <p class="muted" style="margin-top:0">
+    Read-only view of deterministic runtime state. Source: <code>GET /api/game/ops/summary</code> on Game API.
+  </p>
+  <div style="display:flex; gap:8px; flex-wrap:wrap; margin:8px 0">
+    <a href="/api/game/ops/summary" target="_blank" rel="noopener">Open raw JSON</a>
+    <span class="muted">(If it shows 401/unauthorized, open Game UI and resume a session first.)</span>
+  </div>
+</div>
+
+<script>
+  // Explicit checks only (no background fetches).
+  const _DEV = (location.hostname === '127.0.0.1' || location.hostname === 'localhost'); // LOCAL_DEV_ONLY (dev-host discriminator)
+  const STUDIO_ORIGIN = _DEV ? 'http://127.0.0.1:8080' /* LOCAL_DEV_ONLY */ : (location.origin + '/studio');
+  const GAME_ORIGIN = _DEV ? 'http://127.0.0.1:8098' /* LOCAL_DEV_ONLY */ : location.origin;
+
+  function $(id){ return document.getElementById(id); }
+  function setText(id, text){ const el = $(id); if (el) el.textContent = String(text); }
+
+  async function safeFetchJson(url){
+    try{
+      const resp = await fetch(url, { method: 'GET' });
+      if (!resp.ok) return { ok:false, status: resp.status };
+      const ct = String(resp.headers.get('content-type') || '');
+      if (ct.indexOf('application/json') < 0) return { ok:true, status: resp.status, json: null };
+      const j = await resp.json();
+      return { ok:true, status: resp.status, json: j };
+    } catch (_e){
+      return { ok:false, status: 'blocked' };
+    }
+  }
+
+  function summarizeOps(json){
+    if (!json || typeof json !== 'object') return 'ok';
+
+    // Prefer ops_summary_v2 shape.
+    const scoreboard = (json && json.scoreboard && typeof json.scoreboard === 'object') ? json.scoreboard : null;
+    const supervisor = (json && json.supervisor && typeof json.supervisor === 'object') ? json.supervisor : null;
+    const dao = (json && json.dao && typeof json.dao === 'object') ? json.dao : null;
+    const patches = (json && json.patches && typeof json.patches === 'object') ? json.patches : null;
+
+    // Scoreboard (SSOT counters)
+    const cycle = scoreboard ? String(scoreboard.cycle || '') : '';
+    const stopReason = scoreboard ? String(scoreboard.stop_reason || '') : (supervisor ? String(supervisor.stop_reason || '') : '');
+    const created = scoreboard ? Number(scoreboard.created || 0) : (supervisor ? Number(supervisor.created || 0) : 0);
+    const noProgress = scoreboard ? Number(scoreboard.no_progress || 0) : (supervisor ? Number(supervisor.no_progress || 0) : 0);
+
+    const q = scoreboard && scoreboard.queue_counts && typeof scoreboard.queue_counts === 'object' ? scoreboard.queue_counts : null;
+    const backlog = q ? Number(q.backlog || 0) : null;
+    const failed = q ? Number(q.failed || 0) : null;
+
+    const oracleInbox = scoreboard ? Number(scoreboard.oracle_inbox_total || 0) : null;
+    const oracleUnproc = scoreboard ? Number(scoreboard.oracle_unprocessed_total || 0) : null;
+    const timeouts = scoreboard ? Number(scoreboard.timeouts_total || 0) : null;
+
+    // DAO + patches
+    const daoTotal = dao ? String(dao.proposals_total || '') : '';
+    const daoOpen = dao ? String(dao.open_total || '') : '';
+    const patchesCount = patches ? String(patches.count || '') : '';
+    const latestPatchId = (patches && patches.latest && typeof patches.latest === 'object') ? String(patches.latest.patch_id || '') : '';
+    const latestApplyTick = (patches && patches.latest && typeof patches.latest === 'object') ? String(patches.latest.apply_tick || '') : '';
+
+    const parts = [];
+    if (cycle) parts.push('cycle=' + cycle);
+
+    // Headline warnings first.
+    if (stopReason) parts.push('STOP=' + stopReason);
+    if (noProgress > 0) parts.push('no_progress=' + String(noProgress));
+    if (oracleUnproc != null && oracleUnproc > 0) parts.push('oracle_unprocessed=' + String(oracleUnproc));
+    if (failed != null && failed > 0) parts.push('queue_failed=' + String(failed));
+
+    // Useful context.
+    if (created) parts.push('created=' + String(created));
+    if (backlog != null) parts.push('queue_backlog=' + String(backlog));
+    if (oracleInbox != null) parts.push('oracle_inbox=' + String(oracleInbox));
+    if (timeouts != null && timeouts > 0) parts.push('oracle_timeouts=' + String(timeouts));
+
+    if (patchesCount) parts.push('patches=' + patchesCount);
+    if (latestPatchId) parts.push('latest_patch=' + latestPatchId.slice(0, 12) + '…');
+    if (latestApplyTick) parts.push('apply_tick=' + latestApplyTick);
+    if (daoTotal) parts.push('dao_total=' + daoTotal);
+    if (daoOpen) parts.push('dao_open=' + daoOpen);
+
+    return parts.length ? parts.join(' ') : 'ok';
+  }
+
+  async function runChecks(){
+    setText('studio', 'checking…');
+    setText('game', 'checking…');
+    setText('ops', 'checking…');
+
+    const s = await safeFetchJson(STUDIO_ORIGIN + '/api/health');
+    setText('studio', s.ok ? ('OK (' + s.status + ')') : ('blocked (' + s.status + ')'));
+
+    const g = await safeFetchJson(GAME_ORIGIN + '/api/health');
+    setText('game', g.ok ? ('OK (' + g.status + ')') : ('blocked (' + g.status + ')'));
+
+    const ops = await safeFetchJson(GAME_ORIGIN + '/api/game/ops/summary');
+    setText('ops', ops.ok ? summarizeOps(ops.json) : ('blocked (' + ops.status + ')'));
+  }
+
+  const btn = $('btn_check');
+  if (btn){
+    btn.addEventListener('click', () => { runChecks(); });
+  }
+</script>
+</main>
+<footer>
+  <small>Aurion is a deterministic toolchain. This site is context, not a product.</small>
+</footer>
+</body>
+</html>

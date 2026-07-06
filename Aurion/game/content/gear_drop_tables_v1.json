@@ -1,0 +1,37 @@
+{
+  "schema": "gear_drop_tables_v1",
+  "hero_gear_drops": {
+    "dungeon_tier_tables": {
+      "1": {
+        "rarity_weights": {
+          "common": 0,
+          "uncommon": 70,
+          "rare": 25,
+          "epic": 5,
+          "legendary": 0,
+          "mythic": 0
+        }
+      },
+      "2": {
+        "rarity_weights": {
+          "common": 0,
+          "uncommon": 55,
+          "rare": 30,
+          "epic": 12,
+          "legendary": 3,
+          "mythic": 0
+        }
+      },
+      "3": {
+        "rarity_weights": {
+          "common": 0,
+          "uncommon": 45,
+          "rare": 30,
+          "epic": 15,
+          "legendary": 8,
+          "mythic": 2
+        }
+      }
+    }
+  }
+}

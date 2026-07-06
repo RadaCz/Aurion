@@ -1,0 +1,913 @@
+"use strict";
+/* ---------------- MAP ---------------- */
+const MAP_FETCH_TIMEOUT_MS = 8000;
+const MAP_FIRST_PAINT_TIMEOUT_MS = 1200;
+const MAP_RADIUS_DEFAULT = 6;
+if(!S.mapFilters) S.mapFilters={all:true,enemies:false,oasis:false,npc:false,owned:false,fog:false,dungeon:false};
+
+function renderMapFilterBar(){
+  const bar=el("div","map-filter-bar");
+  bar.dataset.testid="map-filter-bar";
+  const defs=[
+    {k:"all",label:t("map.filterAll")},
+    {k:"enemies",label:t("map.filterEnemies")},
+    {k:"owned",label:t("map.filterOwned")},
+    {k:"npc",label:t("map.filterNpc")},
+    {k:"dungeon",label:t("map.filterDungeon")},
+    {k:"oasis",label:t("map.filterOasis")},
+    {k:"fog",label:t("map.filterFog")}
+  ];
+  defs.forEach(d=>{
+    const btn=el("button","map-filter-btn"+(S.mapFilters[d.k]?" on":""));
+    btn.type="button";
+    btn.dataset.filter=d.k;
+    btn.dataset.testid="map-filter-"+d.k;
+    btn.textContent=d.label;
+    btn.onclick=()=>{
+      if(d.k==="all"){ S.mapFilters={all:true,enemies:false,oasis:false,npc:false,owned:false,fog:false,dungeon:false}; }
+      else { S.mapFilters.all=false; S.mapFilters[d.k]=!S.mapFilters[d.k]; if(!Object.keys(S.mapFilters).some(k=>k!=="all"&&S.mapFilters[k])) S.mapFilters.all=true; }
+      renderMap();
+    };
+    bar.appendChild(btn);
+  });
+  return bar;
+}
+
+function tileMatchesMapFilter(tile, mine){
+  if(S.mapFilters.all) return true;
+  if(S.mapFilters.enemies&&tile&&tile.occupied_by&&!mine) return true;
+  if(S.mapFilters.owned&&mine) return true;
+  if(S.mapFilters.oasis&&tile&&isOasisTile(tile)) return true;
+  if(S.mapFilters.npc&&tile&&tile.poi) return true;
+  if(S.mapFilters.dungeon&&tile&&(tile.dungeon_tier||/dungeon/i.test(String((tile.poi||{}).type||"")))) return true;
+  if(S.mapFilters.fog&&tile&&tile.fog) return true;
+  return false;
+}
+
+function renderMapMarchLinesSvg(tiles,minx,miny,cols,rows){
+  const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+  svg.setAttribute("class","map-march-lines");
+  svg.dataset.testid="map-march-lines";
+  svg.setAttribute("viewBox","0 0 "+cols+" "+rows);
+  svg.setAttribute("preserveAspectRatio","none");
+  const home=(S.status&&S.status.village)||{};
+  const hx=Number(home.x||0), hy=Number(home.y||0);
+  const hxN=hx-minx+0.5, hyN=hy-miny+0.5;
+  (typeof activeTravels==="function"?activeTravels():[]).forEach(tr=>{
+    const tx=Number(tr.to_x), ty=Number(tr.to_y);
+    const fx=Number(tr.from_x), fy=Number(tr.from_y);
+    const x1=fx-minx+0.5, y1=fy-miny+0.5, x2=tx-minx+0.5, y2=ty-miny+0.5;
+    const line=document.createElementNS("http://www.w3.org/2000/svg","line");
+    line.setAttribute("x1",String(x1)); line.setAttribute("y1",String(y1));
+    line.setAttribute("x2",String(x2)); line.setAttribute("y2",String(y2));
+    line.setAttribute("stroke","rgba(232,192,96,.55)"); line.setAttribute("stroke-width","0.08");
+    line.setAttribute("stroke-dasharray","0.15 0.1");
+    line.classList.add("march-line-anim");
+    svg.appendChild(line);
+    const mx=(x1+x2)/2, my=(y1+y2)/2;
+    const dot=document.createElementNS("http://www.w3.org/2000/svg","circle");
+    dot.setAttribute("cx",String(mx)); dot.setAttribute("cy",String(my));
+    dot.setAttribute("r","0.12"); dot.setAttribute("fill","rgba(255,206,92,.9)");
+    dot.classList.add("march-line-dot");
+    svg.appendChild(dot);
+  });
+  return svg;
+}
+
+function formatMapCoords(x,y){
+  return t("map.coordsPipe",{x:Number(x),y:Number(y)});
+}
+function villageClusterMiniSvg(kind){
+  if(kind==="home"){
+    // M11 — home silhouette: house + raised flag pennant (distinct, non-gold).
+    return `<svg class="cluster-svg" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><ellipse cx="10" cy="17.5" rx="7" ry="1.8" fill="rgba(0,0,0,.35)"/><line x1="14.5" y1="3" x2="14.5" y2="11" stroke="#3a2810" stroke-width="1"/><polygon points="14.5,3.2 19,5 14.5,6.8" fill="#4aa3d8" stroke="#20516c" stroke-width=".6"/><rect x="4" y="10" width="11" height="7.5" fill="#c49860" stroke="#3a2810" stroke-width=".9"/><polygon points="3,10 16,10 9.5,4.5" fill="#d4ab63" stroke="#3a2810" stroke-width=".9"/><rect x="7.5" y="12.5" width="4" height="5" fill="#5a3820"/></svg>`;
+  }
+  // M11 — enemy silhouette: house + shield crest.
+  return `<svg class="cluster-svg" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><ellipse cx="10" cy="17.5" rx="7" ry="1.8" fill="rgba(0,0,0,.35)"/><rect x="4" y="10" width="11" height="7.5" fill="#a05050" stroke="#3a1010" stroke-width=".9"/><polygon points="3,10 16,10 9.5,4.5" fill="#c06060" stroke="#3a1010" stroke-width=".9"/><path d="M9.5 5.5 L14 7 L14 11 Q14 14 9.5 15.5 Q5 14 5 11 L5 7 Z" fill="#e8dcc0" stroke="#3a1010" stroke-width=".8"/><path d="M9.5 6 L9.5 15" stroke="#a03030" stroke-width=".9"/><path d="M5.4 9.5 L13.6 9.5" stroke="#a03030" stroke-width=".9"/></svg>`;
+}
+function poiSilhouetteSvg(poi){
+  // M11 — POI silhouettes (no big emoji): tent+weapons (camp), stone arch (dungeon),
+  // tree/spring (oasis), gem (mine). Rendered inside the .map-poi-glyph plate.
+  const kind=poiKind(poi);
+  if(kind==="camp"){
+    return `<svg class="poi-svg" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><line x1="5" y1="18" x2="10" y2="6" stroke="#e8dcc0" stroke-width="1.4"/><line x1="19" y1="18" x2="14" y2="6" stroke="#e8dcc0" stroke-width="1.4"/><polygon points="12,7 4.5,18 19.5,18" fill="#7a4a2a" stroke="#e8dcc0" stroke-width="1"/><path d="M12 10 L12 18" stroke="#2a1a10" stroke-width="1.2"/></svg>`;
+  }
+  if(kind==="dungeon"){
+    return `<svg class="poi-svg" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M6 20 L6 11 Q6 4 12 4 Q18 4 18 11 L18 20" fill="none" stroke="#dcc8ff" stroke-width="2"/><rect x="9.5" y="12" width="5" height="8" fill="#241d30" stroke="#dcc8ff" stroke-width="1"/><rect x="5" y="19.5" width="14" height="2.2" fill="#493a5c" stroke="#dcc8ff" stroke-width=".7"/></svg>`;
+  }
+  if(kind==="oasis"){
+    return `<svg class="poi-svg" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><ellipse cx="12" cy="20" rx="8" ry="2.4" fill="#2f6ea0"/><path d="M12 20 L12 11" stroke="#6a4a24" stroke-width="1.6"/><path d="M12 12 Q5 9 4 5 Q10 6 12 11 Q14 6 20 5 Q19 9 12 12" fill="#5fbf5a" stroke="#2f7a2f" stroke-width=".8"/></svg>`;
+  }
+  if(kind==="mine"){
+    return `<svg class="poi-svg" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><polygon points="12,4 20,10 12,21 4,10" fill="#8fd8ef" stroke="#2f5666" stroke-width="1.2"/><path d="M4 10 L20 10 M12,4 L9,10 L12,21 M12,4 L15,10" stroke="#2f5666" stroke-width=".8" fill="none"/></svg>`;
+  }
+  return `<svg class="poi-svg" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="8" fill="none" stroke="#e8dcc0" stroke-width="2"/><text x="12" y="17" text-anchor="middle" font-size="12" fill="#e8dcc0" font-weight="900">?</text></svg>`;
+}
+function isOasisTile(tile){
+  if(!tile||!tile.poi) return false;
+  const typ=String(tile.poi.type||tile.poi.kind||"").toLowerCase();
+  return typ.includes("oasis")||typ.includes("bonus")||!!tile.poi.bonus_resource;
+}
+function renderMapCoordRulers(minx,maxx,miny,maxy){
+  const wrap=el("div","map-coord-rulers");
+  wrap.dataset.testid="map-coord-ruler";
+  const top=el("div","map-ruler map-ruler-top");
+  for(let x=minx;x<=maxx;x++) top.appendChild(el("span","map-ruler-tick",String(x)));
+  const left=el("div","map-ruler map-ruler-left");
+  for(let y=miny;y<=maxy;y++) left.appendChild(el("span","map-ruler-tick",String(y)));
+  wrap.appendChild(top); wrap.appendChild(left);
+  return wrap;
+}
+function renderMapMinimap(tiles,byxy,minx,maxx,miny,maxy){
+  const mm=el("div","map-minimap");
+  mm.dataset.testid="map-minimap";
+  mm.appendChild(el("div","map-minimap-label",t("map.minimap")));
+  const canvas=el("div","map-minimap-canvas");
+  const cols=(maxx-minx+1)||1, rows=(maxy-miny+1)||1;
+  const scale=Math.min(1,72/Math.max(cols,rows));
+  canvas.style.width=Math.round(cols*scale)+"px";
+  canvas.style.height=Math.round(rows*scale)+"px";
+  tiles.forEach(tile=>{
+    if(tile.unknown||String(tile.type||"").toLowerCase()==="unknown") return;
+    const dot=el("span","map-minimap-dot");
+    dot.style.left=Math.round((tile.x-minx)*scale)+"px";
+    dot.style.top=Math.round((tile.y-miny)*scale)+"px";
+    const mine=tile.occupied_by&&S.sess&&tile.occupied_by===S.sess.village_id;
+    if(mine) dot.classList.add("player");
+    canvas.appendChild(dot);
+  });
+  mm.appendChild(canvas);
+  return mm;
+}
+function centerMapOnTile(x,y){
+  S.mapCenter={x:Number(x),y:Number(y)};
+  if(S.tab==="map") renderMap();
+  else switchTab("map");
+}
+function centerMapOnGuide(){
+  const rec=recommendedMapTarget();
+  if(rec&&rec.tile) centerMapOnTile(rec.tile.x, rec.tile.y);
+}
+function mapPrimaryGuide(){
+  return ((S.status&&S.status.map_guidance)||{}).recommended_target||null;
+}
+function recommendedMapTarget(){
+  const deck=typeof sortDeckForSession==="function"?sortDeckForSession((S.status&&S.status.target_deck)||[]):((S.status&&S.status.target_deck)||[]);
+  const top=deck[0];
+  if(top&&top.tile&&top.tile.x!=null&&top.tile.y!=null){
+    return {source:"deck",target:top,tile:top.tile,action_kind:String(top.action_kind||"scout")};
+  }
+  const guide=mapPrimaryGuide();
+  if(guide&&guide.tile&&guide.tile.x!=null&&guide.tile.y!=null){
+    return {source:"guide",target:guide,tile:guide.tile,action_kind:String(guide.action_kind||guide.kind||"scout")};
+  }
+  return null;
+}
+function ensureMapCenteredOnMission(){
+  if(S._mapUserPanned) return;
+  const rec=recommendedMapTarget();
+  if(!rec||!rec.tile) return;
+  const pf=(S.status&&S.status.player_flow)||{};
+  const firstCombatDone=!!((pf.quest_rail||{}).first_combat_done);
+  if(!firstCombatDone||!hasCompletedRaid()||isEarlyActionPhase()){
+    S.mapCenter={x:Number(rec.tile.x),y:Number(rec.tile.y)};
+  }
+}
+function renderMapMissionBanner(){
+  const rec=recommendedMapTarget();
+  if(!rec||!rec.tile) return null;
+  const pf=(S.status&&S.status.player_flow)||{};
+  if((pf.quest_rail||{}).first_combat_done) return null;
+  const ak=String(rec.action_kind||"").toLowerCase();
+  const tx=Number(rec.tile.x), ty=Number(rec.tile.y);
+  const headline=rec.target&&(resolveDeckHeadline(rec.target)||resolveLabel(rec.target)||rec.target.headline);
+  const lead=ak==="raid"?t("map.missionRaid",{coords:formatMapCoords(tx,ty)}):t("map.missionScout",{coords:formatMapCoords(tx,ty)});
+  const act=typeof deckFlowAction==="function"?deckFlowAction(rec.target):null;
+  const banner=el("div","map-mission-banner"+(isTravianShell()?" compact-mission":""));
+  banner.dataset.testid="map-mission-banner";
+  banner.innerHTML=`<div class="map-mission-text"><b>${escHtml(headline||lead)}</b><span class="hint">${escHtml(lead)}</span></div>`;
+  if(act){
+    const btn=el("button","btn gold sm");
+    btn.type="button";
+    btn.dataset.testid="map-mission-cta";
+    btn.textContent=(ak==="raid"?t("army.raid"):t("army.scout"))+" →";
+    btn.onclick=()=>{
+      if(ak==="raid"&&typeof interceptRaidFlowAction==="function"&&interceptRaidFlowAction(act)) return;
+      if(typeof doFlowAction==="function") doFlowAction(act);
+    };
+    banner.appendChild(btn);
+  }
+  const jump=el("button","btn sm");
+  jump.type="button";
+  jump.textContent=t("map.missionJump");
+  jump.onclick=()=>centerMapOnTile(tx,ty);
+  banner.appendChild(jump);
+  return banner;
+}
+function tileAtCoords(x,y){
+  const tiles=(S.map&&S.map.tiles)||[];
+  return tiles.find(t=>Number(t.x)===Number(x)&&Number(t.y)===Number(y))||null;
+}
+function isDungeonTile(tile){
+  return !!(tile&&tile.poi&&String(tile.poi.type||tile.poi.kind||"").toLowerCase().includes("dungeon"));
+}
+function formatMarchSummary(tr){
+  const eta=travelEtaTicks(tr);
+  const fx=Number(tr.from_x), fy=Number(tr.from_y);
+  const tx=Number(tr.to_x), ty=Number(tr.to_y);
+  return `${travelMissionLabel(tr)} (${fx},${fy})→(${tx},${ty}) · ${t("common.ticks",{n:eta||"?"})}`;
+}
+
+function renderMapSkeleton(){
+  const root=el("div","map-scene-full map-skeleton-scene");
+  root.dataset.testid="map-skeleton";
+  const title=el("div","map-skeleton-title");
+  title.textContent=t("map.loading");
+  const grid=el("div","map-skeleton-grid");
+  for(let i=0;i<49;i++) grid.appendChild(el("div","map-skeleton-tile"));
+  root.appendChild(title);
+  root.appendChild(grid);
+  $("#view").innerHTML="";
+  $("#view").appendChild(root);
+}
+
+function renderMapPanelState(kind, msg){
+  const retryBtn=`<button class="btn gold" style="margin-top:12px" data-testid="map-retry" onclick="renderMap()">${t("map.retry")}</button>`;
+  const wrapCls=isTravianShell()?"map-scene-full":"panel";
+  if(kind==="loading"){
+    $("#view").innerHTML=`<div class="${wrapCls}"><div class="boot" style="height:200px"><div class="spin"></div><div style="text-align:center;margin-top:12px;color:var(--ink2)">${t("map.loading")}</div></div></div>`;
+    return;
+  }
+  if(kind==="error"){
+    $("#view").innerHTML=`<div class="${wrapCls}"><div class="empty">${escHtml(msg||t("map.error"))}<br><br>${retryBtn}</div></div>`;
+    return;
+  }
+  if(kind==="empty"){
+    $("#view").innerHTML=`<div class="${wrapCls}"><div class="empty">${t("map.empty")}<br><br>${retryBtn}</div></div>`;
+  }
+}
+
+async function fetchUiWorldWithTimeout(ms){
+  const ctrl=new AbortController();
+  const timer=setTimeout(()=>ctrl.abort(), ms||MAP_FETCH_TIMEOUT_MS);
+  try{
+    const u=API+"/api/game/ui/world?player_id="+encodeURIComponent(pid());
+    const r=await fetch(u,{headers:hdr(),cache:"no-store",signal:ctrl.signal});
+    const txt=await r.text();
+    if(!r.ok) throw new Error("GET /api/game/ui/world "+r.status+(txt?(": "+txt.trim().slice(0,80)):""));
+    return JSON.parse(txt);
+  }finally{ clearTimeout(timer); }
+}
+
+function mapViewRadius(){
+  if(typeof isTravianShell!=="function"||!isTravianShell()) return MAP_RADIUS_DEFAULT;
+  // Adaptive so tiles stay readable + tappable AND the whole grid fits the viewport width:
+  // mobile<=720 -> 3 (7x7, tiles ~46-52px), tablet<=1024 -> 4-5, desktop -> 6 (13x13).
+  const w=window.innerWidth||1280;
+  if(w<=720) return 3;
+  if(w<=900) return 4;
+  if(w<=1024) return 5;
+  return MAP_RADIUS_DEFAULT;
+}
+function renderMapSeasonPressureStrip(){
+  const qr=((S.status&&S.status.player_flow)||{}).quest_rail||(S.status&&S.status.quest_rail)||{};
+  if(!qr.first_combat_done) return null;
+  const ss=(S.status&&S.status.alliance_season_surface)||{};
+  const mg=(S.status&&S.status.map_guidance)||{};
+  const danger=String(mg.danger_level||mg.pressure||"").trim();
+  const left=Math.floor(Number(ss.ticks_left||0));
+  const claim=(S.status&&S.status.claim_suggestion)||null;
+  const tilesOwned=claim&&claim.tiles_owned!=null?Number(claim.tiles_owned):null;
+  if(!left&&!danger&&!ss.season_id&&tilesOwned==null) return null;
+  const strip=el("div","map-season-pressure");
+  strip.dataset.testid="map-season-pressure";
+  const parts=[];
+  if(ss.season_id) parts.push(t("season.id",{id:ss.season_id}));
+  if(left>0) parts.push(t("season.ticksLeft",{n:left}));
+  if(danger) parts.push(t("map.seasonDanger",{level:danger}));
+  if(tilesOwned!=null) parts.push(t("map.tilesOwned",{n:tilesOwned}));
+  strip.innerHTML=`<span class="map-season-icon" aria-hidden="true">🏆</span><span>${escHtml(parts.join(" · ")||t("map.seasonPressure"))}</span>`;
+  return strip;
+}
+
+async function renderMap(){
+  if(!statusHasVillage()){
+    const root=el("div"); const p=el("div","panel");
+    p.appendChild(el("div","panelhead",`<h2>${t("map.title")}</h2><span class="hint">${t("common.locked")}</span>`));
+    p.appendChild(el("div","lead",t("map.lockedLead")));
+    const b=el("button","btn gold",t("common.startVillage"));
+    b.onclick=()=>restartSessionFromUi();
+    p.appendChild(b); root.appendChild(p);
+    $("#view").innerHTML=""; $("#view").appendChild(root);
+    return;
+  }
+  const hadCache=!!(S.map&&S.map.tiles&&S.map.tiles.length);
+  const mapFetchStart=typeof performance!=="undefined"?performance.now():0;
+  if(hadCache){
+    paintMapFromData(S.map, S.uiWorld||null, {refreshing:true});
+  }else{
+    renderMapSkeleton();
+  }
+  let d=null;
+  let uiWorld=null;
+  try{
+    const r=mapViewRadius();
+    const mapReq=fetch(API+"/api/game/map?cx="+S.mapCenter.x+"&cy="+S.mapCenter.y+"&r="+r+"&player_id="+encodeURIComponent(pid()),{headers:hdr(),cache:"no-store"});
+    const mapTimer=new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")), MAP_FETCH_TIMEOUT_MS));
+    d=await Promise.race([mapReq.then(async r=>{
+      const txt=await r.text();
+      if(!r.ok) throw new Error("GET /api/game/map "+r.status);
+      return JSON.parse(txt);
+    }), mapTimer]);
+    S.map=d;
+    if(statusHasVillage()){
+      try{ uiWorld=await fetchUiWorldWithTimeout(MAP_FETCH_TIMEOUT_MS); }catch(_e){ uiWorld=null; }
+    }
+    if(uiWorld) S.uiWorld=uiWorld;
+  }
+  catch(e){
+    if(hadCache) paintMapFromData(S.map, S.uiWorld||null, {refreshing:false, stale:true});
+    else renderMapPanelState("error", t("map.unavailable",{msg:e.message}));
+    return;
+  }
+  if(typeof performance!=="undefined") S._mapFirstPaintMs=Math.round(performance.now()-mapFetchStart);
+  ensureMapCenteredOnMission();
+  paintMapFromData(d, uiWorld, {refreshing:false});
+}
+function paintMapFromData(d, uiWorld, opts){
+  const o=opts||{};
+  const tiles=d.tiles||[];
+  if(!tiles.length){
+    if(!o.stale) renderMapPanelState("empty");
+    return;
+  }
+  let minx=99,maxx=-99,miny=99,maxy=-99;
+  tiles.forEach(tile=>{minx=Math.min(minx,tile.x);maxx=Math.max(maxx,tile.x);miny=Math.min(miny,tile.y);maxy=Math.max(maxy,tile.y);});
+  const cols=(maxx-minx+1)||1;
+  const byxy={}; tiles.forEach(tile=>byxy[tile.x+","+tile.y]=tile);
+  const guide=mapPrimaryGuide();
+  const missionRec=recommendedMapTarget();
+  // M4 — exactly ONE recommended tile, deterministic: active mission -> else primary guide
+  // -> else first target-deck entry -> else none. Deck tiles get a quiet marker, NOT the
+  // gold pulse, so there are never several competing gold tiles.
+  const _recSrc = (missionRec&&missionRec.tile) ? missionRec
+                 : (guide&&guide.tile) ? guide
+                 : (((S.status&&S.status.target_deck)||[]).find(e=>e&&e.tile)||null);
+  const recKey = (_recSrc&&_recSrc.tile) ? (Number(_recSrc.tile.x)+","+Number(_recSrc.tile.y)) : null;
+  const recActKind = String((_recSrc&&(_recSrc.action_kind||_recSrc.kind))||"").toLowerCase();
+  const deckByCoord={};
+  (((S.status&&S.status.target_deck)||[])).forEach(entry=>{
+    if(!entry||!entry.tile) return;
+    deckByCoord[Number(entry.tile.x)+","+Number(entry.tile.y)]=entry;
+  });
+  const claimSugg=(S.status&&S.status.claim_suggestion)||null;
+  const fullscreen=isTravianShell();
+
+  const root=el("div",fullscreen?"map-scene-full":"map-scene");
+  const p=fullscreen?null:el("div","panel map-panel");
+  const host=fullscreen?root:p;
+  const travels=activeTravels();
+  const expTravel=(typeof travelingExpedition==="function")?travelingExpedition():null;
+  if(travels.length||activeSieges().length||expTravel){
+    const banner=el("div","map-march-banner");
+    if(expTravel){
+      const eta=Math.max(0,Number(expTravel.eta_ticks||0)||Math.max(0,Number(expTravel.arrive_tick||0)-Number((S.status&&S.status.tick)||0)));
+      const chip=el("span","march-chip march-chip-pulse expedition-march-chip",`🧭 ${t("travel.expedition")} · ${t("common.ticks",{n:eta||"?"})}`);
+      chip.dataset.testid="expedition-march-chip";
+      banner.appendChild(chip);
+    }
+    travels.slice(0,4).forEach(tr=>{
+      const chip=el("span","march-chip march-chip-pulse",`${travelTroopIcon(tr)} ${formatTravelLine(tr)}`);
+      chip.dataset.testid="march-chip";
+      banner.appendChild(chip);
+    });
+    activeSieges().slice(0,2).forEach(s=>{
+      const chip=el("span","march-chip siege march-chip-pulse",`${t("map.siege")} (${s.target_x},${s.target_y})`);
+      chip.dataset.testid="march-chip";
+      banner.appendChild(chip);
+    });
+    banner.classList.add("map-march-banner");
+    host.appendChild(banner);
+  }
+  const detailZone=fullscreen?el("div","map-grid-host-full"):el("div","map-detail-zone");
+  if(!fullscreen){
+    const fid=(S.status&&S.status.faction_id)||"";
+    const factionHint=fid&&typeof factionEconomyHint==="function"?factionEconomyHint(fid):"";
+    const factionChip=fid?`<span class="chip" data-testid="map-faction-badge" title="${escHtml(factionHint)}" aria-label="${escHtml(factionHint)}">${escHtml(factionLabel(fid))}</span>`:"";
+    detailZone.appendChild(el("div","panelhead",`<h2>${t("map.title")}</h2><span class="hint">${t("map.hint")}${factionChip?(" · "+factionChip):""}</span>`));
+  }
+  detailZone.appendChild(renderMapFilterBar());
+  const seasonStrip=renderMapSeasonPressureStrip();
+  if(seasonStrip) detailZone.appendChild(seasonStrip);
+  const missionBanner=renderMapMissionBanner();
+  if(missionBanner) detailZone.appendChild(missionBanner);
+  const layout=el("div","maplayout");
+  const gridWrap=el("div","map-grid-wrap");
+  if(!fullscreen) gridWrap.appendChild(renderMapCoordRulers(minx,maxx,miny,maxy));
+  const grid=el("div","mapgrid mapgrid-iso mapgrid-pan"); grid.style.gridTemplateColumns="repeat("+cols+",minmax(0,1fr))";
+  grid.dataset.testid="map-loaded";
+  for(let y=miny;y<=maxy;y++)for(let x=minx;x<=maxx;x++){
+    const tile=byxy[x+","+y];
+    const tileEl=el("div","tile tile-bordered map-tile-iso map-tile tile-elevate");
+    if(!tile){
+      tileEl.classList.add("map-cell-void");
+      grid.appendChild(tileEl);
+      continue;
+    }
+    tileEl.dataset.testid="map-tile-"+tile.x+"-"+tile.y;
+    const isFog = tile && (tile.unknown || String(tile.type||"").toLowerCase()==="unknown");
+    const terrKey=String(tile&&(tile.type||tile.terrain_type)||"").toLowerCase().replace(/[^a-z0-9_-]/g,"");
+    if(terrKey) tileEl.classList.add("terrain-"+terrKey);
+    if(tile&&!isFog){
+      const bioVar=Math.abs(Number(tile.x)*17+Number(tile.y)*31)%4;
+      tileEl.classList.add("biome-var-"+bioVar);
+      tileEl.dataset.biome=terrKey||"plain";
+      if(terrKey) tileEl.classList.add("terrain-texture-"+terrKey.replace(/[^a-z0-9_-]/g,""));
+      if(terrKey==="lake"||terrKey==="water") tileEl.classList.add("water-shimmer");
+    }
+    const terr=isFog ? {c:"",e:""} : (TERR[tile&&(tile.type||tile.terrain_type)]||{c:"#222",e:""});
+    if(!isFog) tileEl.style.background=terr.c;
+    const mine = tile && tile.occupied_by && S.sess && tile.occupied_by===S.sess.village_id;
+    let icon = "";
+    if(isFog){ tileEl.classList.add("fog","fog-v7","fog-kingdoms"); icon=""; }
+    if(tile && isOasisTile(tile)){ tileEl.classList.add("tile-oasis"); icon=""; }
+    const deckHit=tile?deckByCoord[tile.x+","+tile.y]:null;
+    if(mine){
+      icon="";
+      tileEl.classList.add("me","village-center","home-marker");
+      tileEl.dataset.testid="map-tile-home";
+    } else if(tile && tile.occupied_by){
+      icon="";
+      tileEl.classList.add("enemy","enemy-village");
+      const occId=String(tile.occupied_by||"");
+      if(/npc/i.test(occId)||(deckHit&&String(deckHit.kind||"")==="npc_camp")){
+        tileEl.classList.add("npc-camp");
+      }
+    }
+    if(tile && !tileMatchesMapFilter(tile,mine)) tileEl.classList.add("map-filter-dim");
+    // C6.1 — territory ownership from the map projection (owner_id / owned_by_current_player /
+    // claimable), distinct from village occupancy. Owned tiles get a visible territory marker.
+    if(tile && tile.owned_by_current_player && !mine){
+      tileEl.classList.add("map-tile-owned");
+      tileEl.dataset.testid="map-tile-owned-"+tile.x+"-"+tile.y;
+    } else if(tile && tile.owner_id && !mine){
+      tileEl.classList.add("map-tile-owned-other");
+    } else if(tile && tile.claimable && !mine){
+      tileEl.classList.add("map-tile-claimable");
+    }
+    if(tile && tile.poi){
+      icon=poiIcon(tile.poi);
+      tileEl.classList.add("map-poi-tile","map-poi-"+poiKind(tile.poi));
+    }
+    const isRecTile = recKey && tile && (Number(tile.x)+","+Number(tile.y))===recKey && !mine;
+    if(isRecTile){
+      tileEl.classList.add("tile-recommended","recommended");
+      tileEl.dataset.testid="map-tile-recommended";
+      if(recActKind.includes("scout")) tileEl.classList.add("tile-scout-hint");
+      else if(recActKind.includes("raid")) tileEl.classList.add("tile-raid-hint");
+    }
+    if(deckHit && !isRecTile){
+      // quiet secondary marker for other deck candidates — no gold pulse
+      tileEl.classList.add("map-tile-deck");
+    }
+    if(claimSugg&&Number(claimSugg.x)===Number(tile.x)&&Number(claimSugg.y)===Number(tile.y)){
+      tileEl.classList.add("claimable");
+      const cb=el("span","map-tile-badge",t("map.claimBadge"));
+      tileEl.appendChild(cb);
+    }
+    let extra="";
+    if(tile){
+      const overlay=travelOverlayForTile(tile.x,tile.y);
+      const siege=siegeAtTile(tile.x,tile.y);
+      if(overlay){
+        tileEl.classList.add("has-march");
+        if(Number(overlay.travel.to_x)===tile.x&&Number(overlay.travel.to_y)===tile.y) tileEl.classList.add("march-inbound");
+        else tileEl.classList.add("march-outbound");
+        const eta=typeof travelEtaTicks==="function"?travelEtaTicks(overlay.travel):null;
+        const etaLbl=(eta!=null&&eta>=0)?`<span class="march-eta-badge" data-testid="march-eta">${eta}</span>`:"";
+        extra=`<span class="march-badge" data-testid="march-overlay">${overlay.icon}</span>${etaLbl}`;
+      } else if(siege){
+        tileEl.classList.add("has-siege");
+        extra=`<span class="march-badge" data-testid="march-overlay">🏰</span>`;
+      }
+    }
+    const coordLabel=tile&&!isFog?`<span class="tile-coord" data-testid="map-tile-coord">${tile.x}|${tile.y}</span>`:"";
+    let tileFooter="";
+    if(deckHit&&!isFog){
+      const risk=String(deckHit.risk_band||deckHit.risk||"");
+      const travel=deckHit.travel_ticks;
+      const rec=String(deckHit.recommended_action||deckHit.action_kind||"");
+      const loot=deckHit.loot_estimate||deckHit.possible_reward||{};
+      const lootTxt=Object.entries(loot).filter(([,v])=>Number(v)>0).slice(0,2).map(([k,v])=>k+" "+v).join(" ");
+      tileFooter=`<div class="map-tile-footer" data-testid="map-tile-footer">${rec?`<span>${escHtml(rec)}</span>`:""}${travel!=null?`<span> · ${travel} ${t("map.travelTicks")}</span>`:""}${risk?`<span> · ${escHtml(risk)}</span>`:""}${lootTxt?`<span> · ${escHtml(lootTxt)}</span>`:""}</div>`;
+    }
+    const homeGlyph = mine ? `<span class="village-cluster-mini village-cluster-home village-cluster" data-testid="map-village-cluster-home" aria-hidden="true">${villageClusterMiniSvg("home")}</span>` : "";
+    const enemyShield = (tile && tile.occupied_by && !mine) ? `<span class="village-cluster-mini village-cluster-enemy village-cluster" data-testid="map-village-cluster-enemy" aria-hidden="true">${villageClusterMiniSvg("enemy")}</span>` : "";
+    const oasisGlyph = (tile && isOasisTile(tile) && !(tile.poi)) ? `<span class="map-poi-glyph map-poi-oasis oasis-glyph" aria-hidden="true">${poiSilhouetteSvg({type:"oasis"})}</span>` : "";
+    const poiGlyph=(icon&&tile&&tile.poi)?`<span class="map-poi-glyph" aria-hidden="true">${poiSilhouetteSvg(tile.poi)}</span>`:"";
+    tileEl.innerHTML = coordLabel + homeGlyph + enemyShield + oasisGlyph + poiGlyph + extra + tileFooter;
+    if(tile){ tileEl.title=formatMapCoords(tile.x,tile.y)+" "+terrLabel(tile.type||tile.terrain_type)+(tile.resources?` · 🪵${tile.resources.wood||0} 🧱${tile.resources.clay||0} ⛏${tile.resources.iron||0} 🌾${tile.resources.crop||tile.resources.food||0}`:"");
+      tileEl.onclick=()=>selectTile(tile,tileEl,grid); }
+    grid.appendChild(tileEl);
+  }
+  gridWrap.appendChild(grid);
+  if(typeof attachMapInteract==="function") attachMapInteract(gridWrap,grid);
+  const rows=(maxy-miny+1)||1;
+  gridWrap.appendChild(renderMapMarchLinesSvg(tiles,minx,miny,cols,rows));
+  if(!fullscreen){
+    gridWrap.appendChild(renderMapMinimap(tiles,byxy,minx,maxx,miny,maxy));
+    const legend=el("div","legend");
+    Object.entries(TERR).filter(([k])=>["plains","forest","mountains","lake","hills","desert"].includes(k))
+      .forEach(([k])=>legend.appendChild(el("span",null,`<span class="sw" style="background:${TERR[k].c}"></span>${terrLabel(k)}`)));
+    legend.appendChild(el("span",null,`<span class="sw oasis-sw"></span>${t("map.oasis")}`));
+    legend.appendChild(el("span",null,t("map.legendYou")));
+    legend.appendChild(el("span",null,`<span class="sw enemy-shield-sw"></span>${t("map.legendEnemy")}`));
+    legend.appendChild(el("span",null,`<span class="sw" style="background:repeating-linear-gradient(135deg,#1a2040,#0a0c18 4px 8px);border:1px solid var(--line)"></span>${t("map.legendFog")}`));
+    gridWrap.appendChild(legend);
+  }
+  layout.appendChild(gridWrap);
+
+  if(!fullscreen){
+    const side=el("div","side"); side.id="mapSide";
+    side.innerHTML = sidePanel(S.sel, guide);
+    layout.appendChild(side);
+  }
+  detailZone.appendChild(layout);
+  if(p) p.appendChild(detailZone);
+  else root.appendChild(detailZone);
+  if(p) root.appendChild(p);
+  if(o.refreshing){
+    const badge=el("div","map-refresh-badge");
+    badge.dataset.testid="map-refresh-badge";
+    badge.textContent=t("map.refreshing");
+    root.appendChild(badge);
+  }
+  $("#view").innerHTML=""; $("#view").appendChild(root);
+  if(typeof mountTrainingQueueOverlay==="function") mountTrainingQueueOverlay(root);
+  if(fullscreen&&S.sel&&typeof openMapBottomSheet==="function"){
+    const selTile=S.sel;
+    const sx=Number(selTile.x), sy=Number(selTile.y);
+    const selEl=grid.querySelector('[data-testid="map-tile-'+sx+"-"+sy+'"]');
+    if(selEl) selEl.classList.add("sel");
+    openMapBottomSheet(
+      mapTileModalHtml(selTile, guide),
+      t("map.selectedTile")+" · "+formatMapCoords(sx,sy)
+    );
+  }
+}
+function poiKind(poi){
+  const typ=String((poi&&(poi.type||poi.kind))||"").toLowerCase();
+  if(typ.includes("dungeon")) return "dungeon";
+  if(typ.includes("npc")||typ.includes("camp")) return "camp";
+  if(typ.includes("mine")) return "mine";
+  if(typ.includes("oasis")||typ.includes("bonus")) return "oasis";
+  return "unknown";
+}
+function poiIcon(poi){
+  const kind=poiKind(poi);
+  if(kind==="dungeon") return "◆";
+  if(kind==="camp") return "⚔";
+  if(kind==="mine") return "♦";
+  if(kind==="oasis") return "+";
+  return "?";
+}
+function poiSideHint(poi){
+  if(!poi) return "";
+  let hint="";
+  if(poi.label_key||poi.title_key) hint=resolveLabel(poi);
+  if(!hint&&poi.hint_key){
+    const hk=t(poi.hint_key, poi.hint_params||{});
+    if(hk&&hk!==poi.hint_key) hint=hk;
+  }
+  if(!hint) hint=poi.hint||poi.title||poi.name||"";
+  if(!hint){
+    const typ=String(poi.type||poi.kind||"").toLowerCase();
+    if(typ.includes("dungeon")) hint=t("map.poiHint.dungeon",{tier:poi.tier||1});
+    else if(typ.includes("npc")||typ.includes("camp")) hint=t("map.poiHint.npc");
+    else if(typ.includes("mine")) hint=t("map.poiHint.mine");
+  }
+  if(!hint) return "";
+  return `<div class="map-poi-hint k" data-testid="map-poi-hint"><span>${t("map.poi")}</span><b>${escHtml(hint)}</b></div>`;
+}
+function mapTileModalHtml(tile, guide){
+  if(!tile){
+    return `<div class="map-tile-modal game-modal-section" data-testid="map-tile-modal"><div class="hint">${escHtml(t("map.clickTile"))}</div></div>`;
+  }
+  const terrKey=String(tile.type||tile.terrain_type||"").toLowerCase();
+  const terrMeta=TERR[terrKey]||TERR[tile.type||tile.terrain_type]||{e:"🗺️"};
+  const terrName=terrLabel(tile.type||tile.terrain_type);
+  let h=`<div class="map-tile-modal" data-testid="map-tile-modal">`;
+  h+=`<div class="game-modal-section game-modal-hero">
+    <span class="game-modal-terrain-ic" aria-hidden="true">${terrMeta.e||"🗺️"}</span>
+    <div class="game-modal-hero-text"><b>${escHtml(terrName)}</b><span class="hint">${formatMapCoords(tile.x,tile.y)}</span></div>
+  </div>`;
+  if(tile.poi) h+=`<div class="game-modal-section">${poiSideHint(tile.poi)}</div>`;
+  if(tile.resources){
+    h+=`<div class="game-modal-section game-modal-resources"><div class="game-modal-res-row">
+      <span title="${escHtml(resName("wood"))}">🪵 ${tile.resources.wood||0}</span>
+      <span title="${escHtml(resName("clay"))}">🧱 ${tile.resources.clay||0}</span>
+      <span title="${escHtml(resName("iron"))}">⛏ ${tile.resources.iron||0}</span>
+      <span title="${escHtml(resName("food"))}">🌾 ${tile.resources.crop||tile.resources.food||0}</span>
+    </div></div>`;
+  }
+  const marches=travelsAtTile(tile.x,tile.y);
+  if(marches.length){
+    h+=`<div class="game-modal-section"><div class="game-modal-section-title">${t("map.marches")}</div>`;
+    marches.forEach(tr=>{ h+=`<div class="hint">${travelTroopIcon(tr)} ${escHtml(formatMarchSummary(tr))}</div>`; });
+    h+=`</div>`;
+  }
+  const sg=siegeAtTile(tile.x,tile.y);
+  if(sg){
+    const pct=Math.min(100,Math.round(100*Number(sg.progress_ticks||0)/Math.max(1,Number(sg.required_ticks||1))));
+    h+=`<div class="game-modal-section"><div class="game-modal-section-title">${t("map.siege")}</div><div class="hint">${t("map.progress")} ${pct}%</div></div>`;
+  }
+  const dt=deckTargetAt(tile.x,tile.y);
+  if(dt&&dt.action&&typeof playerActionStackHtml==="function"){
+    const deckAct=Object.assign({}, dt.action, {id:String(dt.action_kind||dt.action.id||"deck")});
+    const stack=playerActionStackHtml(deckAct);
+    if(stack) h+=`<div class="game-modal-section map-action-stack">${stack}</div>`;
+  }
+  const mine=tile.occupied_by&&S.sess&&tile.occupied_by===S.sess.village_id;
+  const claim=(S.status&&S.status.claim_suggestion)||null;
+  const isClaimTile=claim&&claim.tile&&Number(claim.tile.x)===Number(tile.x)&&Number(claim.tile.y)===Number(tile.y);
+  const occ=tile.occupied_by&&!mine;
+  const npcPoi=tile.poi&&/npc|camp/i.test(String(tile.poi.type||tile.poi.kind||""));
+  const isDungeon=tile.poi&&String(tile.poi.type||tile.poi.kind||"").toLowerCase().includes("dungeon");
+  const mil=expeditionMilitia();
+  let primary="";
+  if(isClaimTile){
+    primary=`<button class="btn gold" style="width:100%" data-testid="map-modal-claim" onclick="closeGameModal();doClaimTile(${tile.x},${tile.y})">${escHtml(t("map.claimBtn"))}</button>`;
+  } else if(dt&&typeof deckActionButtonHtml==="function"){
+    primary=deckActionButtonHtml(dt,{cls:"btn gold",style:"width:100%",testid:"map-modal-primary"});
+  } else if(isDungeon){
+    const tier=tile.poi.tier||1;
+    primary=`<button class="btn gold" style="width:100%" data-testid="map-modal-primary" ${mil<=0?"disabled":""} onclick="closeGameModal();doRaid(${tile.x},${tile.y})">${t("map.raidWith",{n:mil})} · ${t("map.dungeon",{tier})}</button>`;
+  } else if(occ||npcPoi){
+    primary=mil>0
+      ?`<button class="btn gold" style="width:100%" data-testid="map-modal-primary" onclick="closeGameModal();doAttackNpc(${tile.x},${tile.y})">${t("map.raidWith",{n:mil})}</button>`
+      :`<button class="btn gold" style="width:100%" data-testid="map-modal-primary" disabled>${escHtml(t("army.needMilitiaTab"))}</button>`;
+  } else if(!mine){
+    const scoutFog=!!(tile.unknown||String(tile.type||"").toLowerCase()==="unknown");
+    const scoutBlocked=dt&&String(dt.action_kind||"").toLowerCase()==="scout"&&dt.action&&dt.action.enabled===false;
+    if(scoutFog||!scoutBlocked){
+      primary=scoutBlocked
+        ?`<button class="btn gold" style="width:100%" data-testid="map-modal-primary" disabled>${escHtml(t("map.scoutBtn"))}</button>`
+        :`<button class="btn gold" style="width:100%" data-testid="map-modal-primary" onclick="closeGameModal();doScout(${tile.x},${tile.y})">${t("map.scoutBtn")}</button>`;
+    }
+  }
+  if(primary) h+=`<div class="game-modal-section game-modal-primary-cta">${primary}</div>`;
+  const secondary=[];
+  if(!mine) secondary.push(`<button class="btn sm" onclick="closeGameModal();doTravel(${tile.x},${tile.y})">${t("map.travelBtn")}</button>`);
+  const deckKind=dt?String(dt.action_kind||"").toLowerCase():"";
+  const primaryIsScout=primary.includes("doScout");
+  const scoutDeckBlocked=dt&&String(dt.action_kind||"").toLowerCase()==="scout"&&dt.action&&dt.action.enabled===false;
+  if(!mine&&!primaryIsScout&&deckKind!=="scout"){
+    if(scoutDeckBlocked){
+      secondary.push(`<button class="btn sm" disabled>${escHtml(t("map.scoutBtn"))}</button>`);
+    } else {
+      secondary.push(`<button class="btn sm" onclick="closeGameModal();doScout(${tile.x},${tile.y})">${t("map.scoutBtn")}</button>`);
+    }
+  }
+  if(secondary.length){
+    const moreLbl=(t("map.moreActions")!=="map.moreActions")?t("map.moreActions"):t("map.travelBtn")+"…";
+    h+=`<details class="game-modal-section game-modal-more"><summary>${escHtml(moreLbl)}</summary>
+      <div class="game-modal-actions-row">${secondary.join("")}</div></details>`;
+  }
+  const expHtml=typeof renderExpeditionSidePanelHtml==="function"?renderExpeditionSidePanelHtml(tile,guide,{secondaryOnly:!!primary}):"";
+  if(expHtml){
+    h+=`<details class="game-modal-section game-modal-expedition"><summary>${t("expedition.panelTitle")}</summary>${expHtml}</details>`;
+  }
+  if(guide&&guide.tile){
+    const reasonText=resolveLabel(guide)||t("map.reason.nearest_unexplored");
+    h+=`<div class="game-modal-section hint map-guide-card map-guide-compact" data-testid="map-recommended-jump" onclick="closeGameModal();centerMapOnGuide()" style="cursor:pointer">${t("map.recommended")}: (${guide.tile.x}, ${guide.tile.y})</div>`;
+  }
+  h+=`</div>`;
+  return h;
+}
+function sidePanel(tile, guide){
+  let h="";
+  const st=S.status||{};
+  let keyCount=Number(st.dungeon_keys||0);
+  if(!keyCount&&st.keys_owned&&typeof st.keys_owned==="object"){
+    keyCount=Object.values(st.keys_owned).reduce((a,v)=>a+Math.max(0,Number(v||0)),0);
+  }
+  if(keyCount>0){
+    h+=`<div class="map-poi-hint k" data-testid="map-dungeon-key-hint"><span>🗝️</span><b>${escHtml(t("map.dungeonKeyHint",{n:keyCount}))}</b></div>`;
+  }
+  h+=`<div class="card"><h3>${t("map.selectedTile")}</h3>`;
+  if(!tile){ h+=`<div class="k" style="color:var(--ink3)">${t("map.clickTile")}</div>`; }
+  else{
+    h+=`<div class="k"><span>${t("map.coords")}</span><b>${formatMapCoords(tile.x,tile.y)}</b></div>
+        <div class="k"><span>${t("map.terrain")}</span><b>${terrLabel(tile.type||tile.terrain_type)}</b></div>`;
+    if(tile.poi) h+=poiSideHint(tile.poi);
+    if(tile.resources)h+=`<div class="k"><span>🪵 ${resName("wood")}</span><b>${tile.resources.wood||0}</b></div>
+        <div class="k"><span>🧱 ${resName("clay")}</span><b>${tile.resources.clay||0}</b></div>
+        <div class="k"><span>⛏ ${resName("iron")}</span><b>${tile.resources.iron||0}</b></div>
+        <div class="k"><span>🌾 ${resName("food")}</span><b>${tile.resources.crop||tile.resources.food||0}</b></div>`;
+    const marches=travelsAtTile(tile.x,tile.y);
+    if(marches.length){
+      h+=`<div class="card" style="border-color:var(--violet);margin-top:8px"><h3 style="color:var(--violet)">${t("map.marches")}</h3>`;
+      marches.forEach(tr=>{
+        const eta=travelEtaTicks(tr);
+        h+=`<div class="k" style="font-size:11px">${travelTroopIcon(tr)} ${escHtml(formatMarchSummary(tr))}</div>`;
+        if(eta<=3) h+=`<div class="k" style="font-size:10px;color:var(--gold)">${t("map.marchArriving")}</div>`;
+      });
+      h+=`</div>`;
+    }
+    const sg=siegeAtTile(tile.x,tile.y);
+    if(sg){
+      const pct=Math.min(100,Math.round(100*Number(sg.progress_ticks||0)/Math.max(1,Number(sg.required_ticks||1))));
+      h+=`<div class="card" style="border-color:var(--bad);margin-top:8px"><h3 style="color:var(--bad)">${t("map.siege")}</h3>
+        <div class="k"><span>${t("map.progress")}</span><b>${pct}%</b></div>
+        ${sg.breach_ready?'<div class="k" style="color:var(--gold)">'+t("map.breachReady")+'</div>':''}</div>`;
+    }
+    const dt=deckTargetAt(tile.x,tile.y);
+    if(dt){
+      const flavor=(dt.target_flavor||{});
+      const selMil=expeditionMilitia();
+      const selTotal=squadSelectedTotal();
+      h+=`<div class="card" style="border-color:var(--gold);margin-top:8px"><h3 style="color:var(--gold)">🎯 ${escHtml(resolveDeckHeadline(dt)||resolveLabel(dt)||t("map.target"))}</h3>`;
+      if(flavor.hook) h+=`<div class="k" style="color:var(--ink3);font-size:11px;line-height:1.4">${escHtml(flavor.hook)}</div>`;
+      if(dt.risk||dt.stakes) h+=`<div class="k"><span>${t("map.risk")}</span><b style="color:${riskColor(dt.risk)}">${escHtml(resolveRiskLabel(dt.risk, dt.stakes))}</b></div>`;
+      const etaMarches=marches.filter(tr=>travelEtaTicks(tr)>=0);
+      if(etaMarches.length){
+        const soon=etaMarches.reduce((best,tr)=>Math.min(best,travelEtaTicks(tr)),9999);
+        h+=`<div class="k"><span>${t("map.marchEta")}</span><b>${t("common.ticks",{n:soon})}</b></div>`;
+      }
+      if(selTotal>0) h+=`<div class="k"><span>${t("army.squadStrength")}</span><b>${selTotal}</b> · ${t("map.withMilitia",{n:selMil})}</div>`;
+      const rec=((dt.recommended_troops||{}).militia)||0;
+      if(rec&&selMil>0&&selMil<rec) h+=`<div class="k" style="color:var(--amber);font-size:11px">${t("army.squadRiskHint",{n:rec})}</div>`;
+      if(typeof deckActionButtonHtml==="function") h+=deckActionButtonHtml(dt,{testid:"map-deck-action"});
+      h+=`</div>`;
+    }
+    const exp=expeditionTroops();
+    const selMil=exp.militia;
+    const selTotal=squadSelectedTotal();
+    h+=`<div style="margin-top:10px;display:flex;gap:7px;flex-wrap:wrap">
+        <button class="btn sm" onclick="doScout(${tile.x},${tile.y})">${t("map.scoutBtn")}${selTotal>0?" · "+t("army.selectedCount",{n:selTotal}):""}</button>
+        <button class="btn sm" onclick="doTravel(${tile.x},${tile.y})">${t("map.travelBtn")}</button></div>`;
+  }
+  h+=`</div>`;
+  if(tile && tile.poi && String(tile.poi.type||tile.poi.kind||"").toLowerCase().includes("dungeon")){
+    const tier=tile.poi.tier||1;
+    const mil=expeditionMilitia();
+    if(typeof renderDungeonSidePanelHtml==="function"){
+      h+=renderDungeonSidePanelHtml(tile.x,tile.y,tier,mil);
+    } else {
+      h+=`<div class="card" style="border-color:var(--violet)"><h3 style="color:var(--violet)">${t("map.dungeon",{tier})}</h3>
+        <button class="btn gold sm" style="margin-top:9px;width:100%" ${mil<=0?"disabled":""} onclick="doRaid(${tile.x},${tile.y})">${t("map.raidWith",{n:mil})}</button></div>`;
+    }
+  }
+  if(typeof renderExpeditionSidePanelHtml==="function"){
+    h+=renderExpeditionSidePanelHtml(tile, guide);
+  }
+  const occ = tile && tile.occupied_by && !(S.sess && tile.occupied_by===S.sess.village_id);
+  const npcPoi = tile && tile.poi && /npc|camp/i.test(String(tile.poi.type||tile.poi.kind||""));
+  if(tile && (occ || npcPoi)){
+    const mil=expeditionMilitia();
+    const dt=deckTargetAt(tile.x,tile.y);
+    const flavor=(dt&&dt.target_flavor)||{};
+    const rec=((dt&&dt.recommended_troops)||{}).militia||Math.max(1,Math.floor(mil*0.6));
+    h+=`<div class="card" style="border-color:var(--amber)">
+      <h3 style="color:var(--amber)">${t("map.raidTarget",{title:escHtml(resolveDeckHeadline(dt)||resolveLabel(dt)||t("map.target"))})}</h3>
+      ${flavor.hook?`<div class="k" style="color:var(--ink3);font-size:11px;line-height:1.4">${escHtml(flavor.hook)}</div>`:""}
+      ${tile.occupied_by?`<div class="k"><span>${t("map.occupied")}</span><b>${escHtml(t("map.enemyHold"))}</b></div>`:""}
+      <div class="k"><span>${t("map.yourMilitia")}</span><b>${mil}</b></div>
+      <div class="k" style="color:var(--ink3);font-size:11px;line-height:1.4">${t("map.raidStyleHint")}</div>
+      ${dt&&typeof deckActionButtonHtml==="function"?deckActionButtonHtml(dt,{testid:"map-deck-raid-action"}):""}
+      ${(!dt||!dt.action||String(dt.action_kind||"").toLowerCase()!=="raid")?renderRaidChoiceButtons(tile.x,tile.y,rec,mil):""}
+    </div>`;
+  }
+  if(guide&&guide.tile){
+    const reasonText=resolveLabel(guide)||t("map.reason.nearest_unexplored");
+    const gx=guide.tile.x, gy=guide.tile.y;
+    h+=`<div class="card map-guide-card clickable" data-testid="map-recommended-jump" onclick="centerMapOnGuide()"><h3>${t("map.recommended")}</h3><div class="k"><span>${t("map.goTo")}</span><b>(${gx}, ${gy})</b></div><div class="k" style="color:var(--ink3);font-size:11px">${escHtml(reasonText)}</div><div class="k" style="color:var(--gold);font-size:11px;margin-top:4px">${t("map.centerOnRecommended")}</div></div>`;
+  }
+  return h;
+}
+async function doClaimTile(x,y){
+  if(!statusHasVillage()){ toast(t("common.needVillageFirst"),true); return; }
+  if(S.busy) return; S.busy=true;
+  try{
+    await apiPostConfirm("/api/game/command",{type:"CLAIM_TILE",payload:{x:x,y:y}});
+    toast(t("map.claimOk",{x,y}));
+    await refresh(true);
+    if(S.tab==="map") await renderMap();
+    // CLAIM_TILE applies on a tick; re-pull the map shortly after so the owned tile shows.
+    setTimeout(async()=>{ try{ if(S.tab==="map"){ await refresh(true); await renderMap(); } }catch(_e){} }, 1600);
+  }catch(e){ toast(t("map.claimErr",{msg:rejectReasonLabel({reason:e.message})}),true); }
+  finally{ S.busy=false; }
+}
+window.doClaimTile=doClaimTile;
+async function doRaid(x,y){
+  const tile=tileAtCoords(x,y)||S.sel;
+  if(isDungeonTile(tile)){
+    if(typeof openDungeonRaidModal==="function"){
+      openDungeonRaidModal(x,y,(tile.poi&&tile.poi.tier)||1);
+      return;
+    }
+  }
+  return doAttackNpc(x,y);
+}
+async function pollRaidResult(x,y,milBefore){
+  for(let i=0;i<4;i++){
+    await new Promise(r=>setTimeout(r,2200));
+    try{
+      const d=await apiGet("/api/game/dungeons/recent?limit=20");
+      const run=(d.items||[]).find(it=>Number(it.x)===Number(x)&&Number(it.y)===Number(y));
+      if(run){
+        const win = run.winner==="attacker" || String(run.outcome||"").toLowerCase()==="win";
+        await refresh();
+        toast(win ? ("🏆 ("+x+","+y+")!") : ("💀 ("+x+","+y+")."), !win);
+        if(S.tab==="map") await renderMap();
+        return;
+      }
+    }catch(_e){}
+  }
+  await refresh();
+  const milAfter=Math.floor(((S.status&&S.status.troops)||{}).militia||0);
+  if(milAfter<milBefore) toast("⚔️ ("+x+","+y+")");
+  else toast("⚔️ — Reporty");
+  if(S.tab==="map") await renderMap();
+}
+function selectTile(tile,tileEl,grid){
+  S.sel=tile;
+  S.selectedBuilding=null;
+  if(grid) grid.querySelectorAll(".tile.sel").forEach(e=>e.classList.remove("sel"));
+  if(tileEl) tileEl.classList.add("sel");
+  const guide=mapPrimaryGuide();
+  if(isTravianShell()&&typeof openMapBottomSheet==="function"){
+    openMapBottomSheet(mapTileModalHtml(tile, guide), t("map.selectedTile")+" · "+formatMapCoords(tile.x,tile.y));
+    return;
+  }
+  if(isTravianShell()&&typeof openGameModal==="function"){
+    openGameModal({
+      title:t("map.selectedTile")+" · "+formatMapCoords(tile.x,tile.y),
+      bodyHtml:mapTileModalHtml(tile, guide),
+      testId:"map-tile-modal"
+    });
+    return;
+  }
+  const sd=$("#mapSide");
+  if(sd){ sd.innerHTML=sidePanel(tile, guide); sd.dataset.testid="map-side-filled"; }
+  if(typeof renderInspectorPanel==="function") renderInspectorPanel();
+}
+async function doScout(x,y){
+  if(!statusHasVillage()){
+    toast(t("common.needVillageFirst"), true);
+    await repairMissingVillage();
+    return;
+  }
+  if(S.busy)return; S.busy=true;
+  try{
+    const r=await apiPostConfirm("/api/game/quick/scout",{x:x,y:y});
+    if(handleTravelPostResult(r, ()=>doScout(x,y), "🔭 ("+x+","+y+")")){
+      await refresh(true);
+      const deck=(S.status&&Array.isArray(S.status.target_deck))?S.status.target_deck:[];
+      const top=deck.find(t=>t&&t.action_kind==="raid")||deck[0];
+      if(top&&String(top.action_kind||"")==="raid") toast(t("map.scoutReadyRaid"));
+      if(S.tab==="map") await renderMap();
+    }
+  }catch(e){ toast(t("map.scoutErr",{msg:rejectReasonLabel({reason:e.message})}),true); }
+  finally{ S.busy=false; }
+}
+async function doTravel(x,y){
+  if(!statusHasVillage()){
+    toast(t("common.needVillageFirst"), true);
+    await repairMissingVillage();
+    return;
+  }
+  if(S.busy)return; S.busy=true;
+  try{
+    const r=await apiPostConfirm("/api/game/command",{type:"TRAVEL_START",payload:{to_x:x,to_y:y,mode:"walk"}});
+    handleTravelPostResult(r, ()=>doTravel(x,y), "🚶 ("+x+","+y+")");
+  }catch(e){ toast(t("map.travelErr",{msg:rejectReasonLabel({reason:e.message})}),true); }
+  finally{ S.busy=false; }
+}
+async function doAttackNpc(x,y,n){
+  if(!statusHasVillage()){
+    toast(t("common.needVillageFirst"), true);
+    await repairMissingVillage();
+    return;
+  }
+  if(typeof openAttackModal==="function"){
+    openAttackModal(x,y,n);
+    return;
+  }
+  if(S.busy)return; S.busy=true;
+  try{
+    const b={x:x,y:y};
+    const troops=expeditionTroops();
+    const nUse=(n&&n>0)?Math.min(n,troops.militia||0):troops.militia;
+    if(nUse&&nUse>0) b.militia=nUse;
+    if(troops.archer>0) b.archer=troops.archer;
+    const r=await apiPostConfirm("/api/game/quick/raid",b);
+    if(handleTravelPostResult(r, ()=>doAttackNpc(x,y,nUse), "⚔️ ("+x+","+y+") "+((nUse&&nUse>0)?t("map.withMilitia",{n:nUse}):t("map.wholeArmy")))){
+      setTimeout(async()=>{ try{ await refresh(true); if(S.tab==="map") await renderMap(); }catch(_e){} },4600);
+    }
+  }catch(e){
+    toast(t("map.raidErr",{msg:rejectReasonLabel({reason:e.message})}),true);
+  }finally{
+    S.busy=false;
+  }
+}

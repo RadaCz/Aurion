@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Aurion Studio</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/">Aurion</a>
+    <nav class="nav">
+      <a href="/">Aurion</a>
+      <a class="active" href="/studio/">Studio</a>
+      <a href="/game/">Game</a>
+    </nav>
+    <div id="guestContinueMount" data-testid="studio-guest-continue-mount" hidden></div>
+  </header>
+
+  <section class="card">
+    <h2>Quick start</h2>
+    <ul>
+      <li><a href="/studio/ui/products.html?product_id=starter_pack_v1">Starter Pack (prefilled)</a></li>
+      <li><a href="/studio/ui/products.html">All products</a></li>
+      <li><a href="/studio/ui/orders.html">My Orders</a></li>
+      <li><a href="/studio/ui/receipt.html">Receipt / Trust Proof</a></li>
+      <li><a href="/studio/crypto.html">Crypto Payment status</a></li>
+      <li><a href="/studio/referral.html">Referral codes</a></li>
+    </ul>
+    <p class="muted">Tip: create an order → download DEMO → Mark Paid (demo) → download FULL → verify with bundle_verify_cli.</p>
+  </section>
+
+
+  <main class="container">
+    <h1>Studio</h1>
+    <p class="muted">
+      Studio je objednávková vrstva nad deterministickým Core: intake → demo → platba → delivery.
+      V téhle AAA lokální verzi běží Studio API na portu <b>8080</b>.
+    </p>
+
+    <section class="card">
+      <h2>Co umí Studio v tomhle buildu</h2>
+      <ul>
+        <li><b>Jedna pipeline</b>: objednávka → deterministický export (demo/full) → download.</li>
+        <li><b>Audit & determinismus</b>: exporty mají manifest + kanonickou serializaci (truth style).</li>
+        <li><b>Auth (volitelně)</b>: lokální uživatelé přes <code>/auth/*</code>; token je v prohlížeči.</li>
+        <li><b>UI</b>: minimalistický klient na portu 8080 (s volbou template).</li>
+      </ul>
+      <div class="hr"></div>
+      <p class="muted" style="margin:0;">
+        Registrace/přihlášení patří až do momentu, kdy chceš odeslat objednávku nebo spravovat exporty.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>Přístup</h2>
+      <p class="muted" style="margin-top:0;">
+        Tahle stránka je launcher. Cíl: <b>rychlá objednávka</b> a <b>rychlý návrat k receiptům</b>.
+      </p>
+      <p style="margin-top:10px;">
+        <a id="open_featured" class="btn" href="/studio/ui/product.html" target="_blank" rel="noreferrer">Otevřít Featured Product</a>
+        <a id="open_orders" class="btn btnGhost" href="/studio/ui/orders.html" target="_blank" rel="noreferrer">My Orders</a>
+        <a id="open_index" class="btn" href="/studio/ui/index.html" target="_blank" rel="noreferrer">Catalog</a>
+      </p>
+
+      <p class="muted" style="margin-top:12px; margin-bottom:0;">
+        <b>Belief layer</b>: Featured Product je kanonický entrypoint (z backendu přes <code>featured_template_id</code>).
+        Pokud Studio server neběží, launcher to řekne přímo.
+      </p>
+
+      <div class="hr"></div>
+      <pre id="launch_status" class="muted" style="white-space:pre-wrap; margin:0;">READY</pre>
+    </section>
+  </main>
+
+  <script src="/js/session_guest_stub.js"></script>
+  <script>
+    const STUDIO = (String(location.port || '') === '8080') ? location.origin : (location.origin + '/studio');
+    const KEY = "aurion_studio_token";
+
+    function qsFromObj(obj) {
+      const u = new URLSearchParams();
+      Object.keys(obj).sort().forEach((k) => {
+        const v = obj[k];
+        if (typeof v === 'string' && v.length > 0) u.set(k, v);
+      });
+      return u.toString();
+    }
+
+    function status(s) {
+      const el = document.getElementById('launch_status');
+      if (!el) return;
+      el.textContent = String(s);
+    }
+
+    function getToken() {
+      let tok = "";
+      try { tok = localStorage.getItem(KEY) || ""; } catch(_e) { tok = ""; }
+      return (typeof tok === 'string') ? tok.trim() : "";
+    }
+
+    function setLinks({ featuredTemplateId }) {
+      const tok = getToken();
+      const openFeatured = document.getElementById('open_featured');
+      const openOrders = document.getElementById('open_orders');
+      const openIndex = document.getElementById('open_index');
+
+      const baseFeatured = STUDIO + '/ui/product.html';
+      const baseOrders = STUDIO + '/ui/orders.html';
+      const baseIndex = STUDIO + '/ui/index.html';
+
+      // NOTE: URLSearchParams performs encoding; do not pre-encode values.
+      const featuredQs = qsFromObj({
+        token: tok ? tok : "",
+        template_id: featuredTemplateId ? String(featuredTemplateId) : "",
+      });
+      const ordersQs = qsFromObj({ token: tok ? tok : "" });
+      const indexQs = qsFromObj({ token: tok ? tok : "" });
+
+      if (openFeatured) openFeatured.href = featuredQs ? (baseFeatured + '?' + featuredQs) : baseFeatured;
+      if (openOrders) openOrders.href = ordersQs ? (baseOrders + '?' + ordersQs) : baseOrders;
+      if (openIndex) openIndex.href = indexQs ? (baseIndex + '?' + indexQs) : baseIndex;
+    }
+
+    async function loadFeaturedTemplateId() {
+      // Deterministic launcher: read catalog contract from Studio server.
+      // If unavailable, fall back to product.html without template_id.
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), 1200);
+      try {
+        const r = await fetch(STUDIO + '/catalog', { method: 'GET', signal: ctrl.signal });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const j = await r.json();
+        const fid = (j && j.featured_template_id) ? String(j.featured_template_id) : "";
+        return fid;
+      } finally {
+        clearTimeout(t);
+      }
+    }
+
+    function parseLauncherMode() {
+      // /studio/?featured=1 or /studio/?orders=1
+      try {
+        const u = new URL(window.location.href);
+        return {
+          featured: u.searchParams.get('featured') === '1',
+          orders: u.searchParams.get('orders') === '1',
+        };
+      } catch (_e) {
+        return { featured: false, orders: false };
+      }
+    }
+
+    (async function boot() {
+      if (typeof AurionGuestSession !== "undefined") AurionGuestSession.renderChip();
+      const mode = parseLauncherMode();
+      status('Loading Studio catalog…');
+      let fid = "";
+      try {
+        fid = await loadFeaturedTemplateId();
+        status(fid ? ('OK: featured_template_id=' + fid) : 'OK: catalog loaded (no featured id)');
+      } catch (e) {
+        status('Studio API not ready: ' + String(e && (e.message || e)));
+      }
+
+      setLinks({ featuredTemplateId: fid });
+
+      // If portal asked for featured/orders mode, auto-open in the same tab.
+      if (mode.featured) {
+        const a = document.getElementById('open_featured');
+        if (a && a.href) window.location.assign(a.href);
+      }
+      if (mode.orders) {
+        const a = document.getElementById('open_orders');
+        if (a && a.href) window.location.assign(a.href);
+      }
+    })();
+  </script>
+</body>
+</html>

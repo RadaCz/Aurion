@@ -1,0 +1,11 @@
+Aurion v149
+
+UI: after-action highlight + map belief gate
+
+Changes
+- Toast: when status contains a new report, the UI shows a compact recap (winner / loot / losses).
+- Map Mission: if a new report exists and has not been opened yet, the mission forces "AFTER ACTION" as the next step.
+- Reports: opening a report marks it as opened (per player_id) so the mission can advance.
+
+Intent
+- Convert engine output into an immediate player-visible event.

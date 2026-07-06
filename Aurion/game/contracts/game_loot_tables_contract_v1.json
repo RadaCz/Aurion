@@ -1,0 +1,26 @@
+{
+  "schema": "game_loot_tables_contract_v1",
+  "dungeon_tier_order": [
+    "1",
+    "2",
+    "3"
+  ],
+  "hero_gear_drop": {
+    "rarity_key": "rarity_weights",
+    "rarity_weight_min": 1,
+    "rarity_weight_max": 1000000
+  },
+  "squad_blueprint_drop": {
+    "blueprint_key_prefix": "bp_",
+    "weight_min": 1,
+    "weight_max": 1000000
+  },
+  "reject_codes": {
+    "contract_invalid": "loot_tables_contract_invalid",
+    "loot_tables_invalid": "loot_tables_invalid",
+    "loot_tables_missing_tier": "loot_tables_missing_tier",
+    "loot_tables_bad_rarity_key": "loot_tables_bad_rarity_key",
+    "loot_tables_bad_blueprint_key": "loot_tables_bad_blueprint_key",
+    "loot_tables_forbidden_squad_item_drop": "loot_tables_forbidden_squad_item_drop"
+  }
+}

@@ -1,0 +1,10 @@
+Aurion v154
+
+Changed files:
+- clients/game_api/web_ui/ui/modules/ui_map.js
+- clients/game_api/web_ui/ui/modules/ui_dungeon.js
+- game/content/quests/tutorial_questline_v2.json
+
+Purpose:
+- Tutorial dungeon steps now have a working CTA: dungeon:raid:safe (runs one safe dungeon room on nearest visible dungeon).
+- Dungeon enter call is compatible with the web UI caller.

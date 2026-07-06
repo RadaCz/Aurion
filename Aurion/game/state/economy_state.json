@@ -1,0 +1,26 @@
+{
+  "schema": "economy_state_v1",
+  "schema_version": 1,
+  "tick": 0,
+  "tax_rates": {
+    "storage_tax_milli": 0
+  },
+  "caps": {
+    "max_offers_per_player": 10,
+    "max_daily_accepts": 50,
+    "storage_cap_mult_milli": 1000
+  },
+  "fees": {
+    "market_listing_fee": {},
+    "market_accept_fee": {},
+    "dungeon_entry_fee": {
+      "food": 1
+    },
+    "repair_heal_fee": {}
+  },
+  "upkeep_rates": {
+    "food_per_10_troops": 0
+  },
+  "alerts": [],
+  "last_adjust_tick": 0
+}

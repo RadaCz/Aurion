@@ -1,0 +1,16 @@
+@echo off
+setlocal
+
+if "%~1"=="" (
+  echo Usage: %~nx0 ^<workdir^>
+  exit /b 2
+)
+
+set "WD=%~1"
+
+python -m tools.aurion_cli season_trigger_v1 --workdir "%WD%"
+set RC=%ERRORLEVEL%
+if not "%RC%"=="0" (
+  echo [AURION] season_trigger_v1 failed rc=%RC%
+)
+exit /b %RC%

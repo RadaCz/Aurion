@@ -1,0 +1,193 @@
+{
+  "schema": "expedition_nodes_v1",
+  "version": 1,
+  "tiers": {
+    "t1": {
+      "start_node": "n_start",
+      "nodes": {
+        "n_start": {
+          "id": "n_start",
+          "title": "Forest Path",
+          "desc": "You enter a dense forest. Two paths branch ahead.",
+          "choices": [
+            {
+              "id": "A",
+              "label": "Take the left path",
+              "effects": [],
+              "next": "n_left"
+            },
+            {
+              "id": "B",
+              "label": "Take the right path",
+              "effects": [],
+              "next": "n_right"
+            }
+          ]
+        },
+        "n_left": {
+          "id": "n_left",
+          "title": "Ancient Clearing",
+          "desc": "You find an old clearing with a small cache.",
+          "choices": [
+            {
+              "id": "A",
+              "label": "Search the cache",
+              "effects": [
+                {"type": "grant_resources", "wood": 20, "clay": 10}
+              ],
+              "next": "n_end"
+            },
+            {
+              "id": "B",
+              "label": "Continue forward",
+              "effects": [],
+              "next": "n_end"
+            }
+          ]
+        },
+        "n_right": {
+          "id": "n_right",
+          "title": "Bandit Ambush",
+          "desc": "Bandits block your path!",
+          "choices": [
+            {
+              "id": "A",
+              "label": "Fight",
+              "effects": [
+                {"type": "battle_npc", "tier": 1},
+                {"type": "grant_resources", "wood": 15, "iron": 5}
+              ],
+              "next": "n_end"
+            },
+            {
+              "id": "B",
+              "label": "Retreat",
+              "effects": [
+                {"type": "injury", "ticks": 3}
+              ],
+              "next": "n_end"
+            }
+          ]
+        },
+        "n_end": {
+          "id": "n_end",
+          "title": "Expedition Complete",
+          "desc": "You return safely.",
+          "choices": []
+        }
+      }
+    },
+    "t2": {
+      "start_node": "n_start",
+      "nodes": {
+        "n_start": {
+          "id": "n_start",
+          "title": "Mountain Trail",
+          "desc": "A steep trail leads up the mountain.",
+          "choices": [
+            {
+              "id": "A",
+              "label": "Climb carefully",
+              "effects": [],
+              "next": "n_cave"
+            },
+            {
+              "id": "B",
+              "label": "Take the shortcut",
+              "effects": [
+                {"type": "injury", "ticks": 2}
+              ],
+              "next": "n_cave"
+            }
+          ]
+        },
+        "n_cave": {
+          "id": "n_cave",
+          "title": "Hidden Cave",
+          "desc": "You discover a cave entrance.",
+          "choices": [
+            {
+              "id": "A",
+              "label": "Enter the cave",
+              "effects": [
+                {"type": "battle_npc", "tier": 2},
+                {"type": "grant_item", "item_id": "key/dungeon_t2", "qty": 1},
+                {"type": "grant_resources", "wood": 30, "clay": 20, "iron": 15}
+              ],
+              "next": "n_end"
+            },
+            {
+              "id": "B",
+              "label": "Skip the cave",
+              "effects": [
+                {"type": "grant_resources", "wood": 10}
+              ],
+              "next": "n_end"
+            }
+          ]
+        },
+        "n_end": {
+          "id": "n_end",
+          "title": "Expedition Complete",
+          "desc": "You return with your findings.",
+          "choices": []
+        }
+      }
+    },
+    "t3": {
+      "start_node": "n_start",
+      "nodes": {
+        "n_start": {
+          "id": "n_start",
+          "title": "Ancient Ruins",
+          "desc": "Crumbling ruins stand before you.",
+          "choices": [
+            {
+              "id": "A",
+              "label": "Explore the ruins",
+              "effects": [],
+              "next": "n_chamber"
+            },
+            {
+              "id": "B",
+              "label": "Search the perimeter",
+              "effects": [
+                {"type": "grant_resources", "wood": 25, "clay": 25}
+              ],
+              "next": "n_end"
+            }
+          ]
+        },
+        "n_chamber": {
+          "id": "n_chamber",
+          "title": "Treasure Chamber",
+          "desc": "A hidden chamber contains ancient treasures.",
+          "choices": [
+            {
+              "id": "A",
+              "label": "Claim the treasure",
+              "effects": [
+                {"type": "battle_npc", "tier": 3},
+                {"type": "grant_item", "item_id": "key/dungeon_t3", "qty": 1},
+                {"type": "grant_resources", "wood": 50, "clay": 50, "iron": 30, "food": 20}
+              ],
+              "next": "n_end"
+            },
+            {
+              "id": "B",
+              "label": "Leave it",
+              "effects": [],
+              "next": "n_end"
+            }
+          ]
+        },
+        "n_end": {
+          "id": "n_end",
+          "title": "Expedition Complete",
+          "desc": "You return safely.",
+          "choices": []
+        }
+      }
+    }
+  }
+}

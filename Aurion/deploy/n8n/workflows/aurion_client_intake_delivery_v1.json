@@ -1,0 +1,234 @@
+{
+  "id": "aurionclientintake01",
+  "name": "Aurion — Client Intake Delivery V1",
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "aurion-client-intake-v1",
+        "responseMode": "responseNode",
+        "options": { "rawBody": true }
+      },
+      "id": "node-webhook",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0],
+      "webhookId": "aurion-client-intake-v1"
+    },
+    {
+      "parameters": {
+        "action": "hmac",
+        "type": "SHA256",
+        "binaryData": true,
+        "dataPropertyName": "data",
+        "secret": "={{ $env.AURION_STUDIO_WEBHOOK_SECRET }}",
+        "options": {}
+      },
+      "id": "node-hmac",
+      "name": "Compute HMAC",
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 1,
+      "position": [220, 0]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "typeValidation": "loose" },
+          "combinator": "and",
+          "conditions": [
+            {
+              "leftValue": "={{ 'sha256=' + $json.data }}",
+              "rightValue": "={{ $node['Webhook'].json.headers['x-aurion-signature'] }}",
+              "operator": { "type": "string", "operation": "equals" }
+            },
+            {
+              "leftValue": "={{ $node['Webhook'].json.body.action_type }}",
+              "rightValue": "client_intake_delivery_v1",
+              "operator": { "type": "string", "operation": "equals" }
+            },
+            {
+              "leftValue": "={{ !!($node['Webhook'].json.body.schema && $node['Webhook'].json.body.action_id && $node['Webhook'].json.body.idempotency_key && $node['Webhook'].json.body.order_id && $node['Webhook'].json.body.run_id && $node['Webhook'].json.body.business_name && $node['Webhook'].json.body.desired_output && $node['Webhook'].json.body.client_reply_draft && $node['Webhook'].json.body.approval_binding && $node['Webhook'].json.body.owner_id && $node['Webhook'].json.body.recurring_task && $node['Webhook'].json.body.frequency && $node['Webhook'].json.body.risk_level && $node['Webhook'].json.body.approval_status === 'approved' && $node['Webhook'].json.body.sequence !== undefined) }}",
+              "rightValue": true,
+              "operator": { "type": "boolean", "operation": "equals" }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-validate",
+      "name": "Valid signed request?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [440, 0]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            { "id": "f1", "name": "action_id", "value": "={{ $node['Webhook'].json.body.action_id }}", "type": "string" },
+            { "id": "f2", "name": "order_id", "value": "={{ $node['Webhook'].json.body.order_id }}", "type": "string" },
+            { "id": "f2b", "name": "owner_id", "value": "={{ $node['Webhook'].json.body.owner_id }}", "type": "string" },
+            { "id": "f3", "name": "run_id", "value": "={{ $node['Webhook'].json.body.run_id }}", "type": "string" },
+            { "id": "f4", "name": "business_name", "value": "={{ $node['Webhook'].json.body.business_name }}", "type": "string" },
+            { "id": "f4b", "name": "recurring_task", "value": "={{ $node['Webhook'].json.body.recurring_task }}", "type": "string" },
+            { "id": "f4c", "name": "frequency", "value": "={{ $node['Webhook'].json.body.frequency }}", "type": "string" },
+            { "id": "f4d", "name": "required_inputs", "value": "={{ ($node['Webhook'].json.body.required_inputs || []).join('; ') }}", "type": "string" },
+            { "id": "f5", "name": "desired_output", "value": "={{ $node['Webhook'].json.body.desired_output }}", "type": "string" },
+            { "id": "f5b", "name": "risk_level", "value": "={{ $node['Webhook'].json.body.risk_level }}", "type": "string" },
+            { "id": "f5c", "name": "approval_status", "value": "={{ $node['Webhook'].json.body.approval_status }}", "type": "string" },
+            { "id": "f5d", "name": "received_sequence", "value": "={{ $node['Webhook'].json.body.sequence }}", "type": "string" },
+            { "id": "f6", "name": "approval_binding", "value": "={{ JSON.stringify($node['Webhook'].json.body.approval_binding) }}", "type": "string" },
+            { "id": "f7", "name": "delivery_status", "value": "recorded", "type": "string" },
+            { "id": "f8", "name": "prepared_email_subject", "value": "=New client intake ready to send: {{ $node['Webhook'].json.body.business_name }}", "type": "string" },
+            { "id": "f9", "name": "prepared_email_body", "value": "={{ $node['Webhook'].json.body.client_reply_draft }}", "type": "string" }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "node-extract",
+      "name": "Build intake record",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [660, -60]
+    },
+    {
+      "parameters": { "operation": "toJson", "options": {} },
+      "id": "node-record-tofile",
+      "name": "Record to file",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [1100, -220]
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "=/aurion-data/records/{{ $node['Webhook'].json.body.action_id }}.json",
+        "dataPropertyName": "data",
+        "options": {}
+      },
+      "id": "node-record-write",
+      "name": "Write business record",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [1320, -220]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            { "id": "d1", "name": "draft_kind", "value": "email_draft_artifact_v1", "type": "string" },
+            { "id": "d2", "name": "recipient", "value": "REPLACE_WITH_CLIENT_EMAIL_BEFORE_SENDING", "type": "string" },
+            { "id": "d3", "name": "subject", "value": "=New client intake ready to send: {{ $node['Webhook'].json.body.business_name }}", "type": "string" },
+            { "id": "d4", "name": "body", "value": "={{ $node['Webhook'].json.body.client_reply_draft }}", "type": "string" },
+            { "id": "d5", "name": "source_action_id", "value": "={{ $node['Webhook'].json.body.action_id }}", "type": "string" },
+            { "id": "d6", "name": "approval_required", "value": "human_must_review_and_send_manually", "type": "string" },
+            { "id": "d7", "name": "draft_mode", "value": "artifact_pending_gmail_oauth", "type": "string" }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "node-draft",
+      "name": "Build email draft",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1540, -220]
+    },
+    {
+      "parameters": { "operation": "toJson", "options": {} },
+      "id": "node-draft-tofile",
+      "name": "Draft to file",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [1760, -220]
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "=/aurion-data/drafts/{{ $node['Webhook'].json.body.action_id }}.json",
+        "dataPropertyName": "data",
+        "options": {}
+      },
+      "id": "node-draft-write",
+      "name": "Write email draft",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [1980, -220]
+    },
+    {
+      "parameters": {
+        "operation": "removeItemsSeenInPreviousExecutions",
+        "logic": "removeItemsWithAlreadySeenKeyValues",
+        "dedupeValue": "={{ $json.action_id }}",
+        "options": { "scope": "workflow" }
+      },
+      "id": "node-dedup",
+      "name": "Dedup by action_id",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [880, -60]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, action_id: $node['Webhook'].json.body.action_id, duplicate: false, effect: 'intake_record_created', status: 'DRAFT_CREATED', record_id: $node['Webhook'].json.body.action_id, draft_id: $node['Webhook'].json.body.action_id, draft_mode: 'artifact_pending_gmail_oauth', reason_code: '' }) }}",
+        "options": {}
+      },
+      "id": "node-resp-created",
+      "name": "Respond created",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [2200, -220]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, action_id: $node['Webhook'].json.body.action_id, duplicate: true, effect: 'already_recorded', status: 'RECORDED', record_id: $node['Webhook'].json.body.action_id, draft_id: $node['Webhook'].json.body.action_id, draft_mode: 'artifact_pending_gmail_oauth', reason_code: 'duplicate' }) }}",
+        "options": {}
+      },
+      "id": "node-resp-dup",
+      "name": "Respond duplicate",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [1100, 120]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, permanent: true, error: 'invalid_signature_or_payload' }) }}",
+        "options": { "responseCode": 401 }
+      },
+      "id": "node-resp-reject",
+      "name": "Respond rejected",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [660, 160]
+    }
+  ],
+  "connections": {
+    "Webhook": { "main": [[{ "node": "Compute HMAC", "type": "main", "index": 0 }]] },
+    "Compute HMAC": { "main": [[{ "node": "Valid signed request?", "type": "main", "index": 0 }]] },
+    "Valid signed request?": {
+      "main": [
+        [{ "node": "Build intake record", "type": "main", "index": 0 }],
+        [{ "node": "Respond rejected", "type": "main", "index": 0 }]
+      ]
+    },
+    "Build intake record": { "main": [[{ "node": "Dedup by action_id", "type": "main", "index": 0 }]] },
+    "Dedup by action_id": {
+      "main": [
+        [{ "node": "Record to file", "type": "main", "index": 0 }],
+        [{ "node": "Respond duplicate", "type": "main", "index": 0 }]
+      ]
+    },
+    "Record to file": { "main": [[{ "node": "Write business record", "type": "main", "index": 0 }]] },
+    "Write business record": { "main": [[{ "node": "Build email draft", "type": "main", "index": 0 }]] },
+    "Build email draft": { "main": [[{ "node": "Draft to file", "type": "main", "index": 0 }]] },
+    "Draft to file": { "main": [[{ "node": "Write email draft", "type": "main", "index": 0 }]] },
+    "Write email draft": { "main": [[{ "node": "Respond created", "type": "main", "index": 0 }]] }
+  }
+}

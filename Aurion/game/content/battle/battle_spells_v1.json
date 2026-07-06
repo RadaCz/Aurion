@@ -1,0 +1,105 @@
+{
+  "spells": {
+    "BANNER_RESOLVE": {
+      "cooldown_ticks": 8,
+      "effect": {
+        "amount": 0.08,
+        "target": "attacker_army",
+        "type": "morale_boost"
+      },
+      "gate": {
+        "requires_item": "staff_resolve"
+      },
+      "phase": "morale"
+    },
+    "BANNER_RESOLVE_MAJOR": {
+      "cooldown_ticks": 10,
+      "effect": {
+        "amount": 0.09,
+        "target": "attacker_army",
+        "type": "morale_boost"
+      },
+      "gate": {
+        "requires_item": "staff_resolve"
+      },
+      "phase": "morale"
+    },
+    "BANNER_RESOLVE_MINOR": {
+      "cooldown_ticks": 4,
+      "effect": {
+        "amount": 0.05,
+        "target": "attacker_army",
+        "type": "morale_boost"
+      },
+      "gate": {
+        "requires_item": "staff_resolve"
+      },
+      "phase": "morale"
+    },
+    "RALLY_RESOLVE": {
+      "cooldown_ticks": 10,
+      "effect": {
+        "amount": 0.12,
+        "target": "attacker_army",
+        "type": "morale_boost"
+      },
+      "gate": {
+        "requires_item": "staff_resolve"
+      },
+      "phase": "morale"
+    },
+    "SIPHON_CLAY": {
+      "cooldown_ticks": 5,
+      "effect": {
+        "amount": 25,
+        "resource": "clay",
+        "target": "defender_village",
+        "type": "drain_resource"
+      },
+      "gate": {
+        "requires_item": "scroll_siphon"
+      },
+      "phase": "clash"
+    },
+    "SIPHON_FOOD": {
+      "cooldown_ticks": 5,
+      "effect": {
+        "amount": 40,
+        "resource": "food",
+        "target": "defender_village",
+        "type": "drain_resource"
+      },
+      "gate": {
+        "requires_item": "scroll_siphon"
+      },
+      "phase": "clash"
+    },
+    "SIPHON_IRON": {
+      "cooldown_ticks": 6,
+      "effect": {
+        "amount": 25,
+        "resource": "iron",
+        "target": "defender_village",
+        "type": "drain_resource"
+      },
+      "gate": {
+        "requires_item": "scroll_siphon"
+      },
+      "phase": "clash"
+    },
+    "SIPHON_WOOD": {
+      "cooldown_ticks": 5,
+      "effect": {
+        "amount": 30,
+        "resource": "wood",
+        "target": "defender_village",
+        "type": "drain_resource"
+      },
+      "gate": {
+        "requires_item": "scroll_siphon"
+      },
+      "phase": "clash"
+    }
+  },
+  "version": 1
+}

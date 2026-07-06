@@ -1,0 +1,99 @@
+{
+  "schema": "questline_v2",
+  "version": 1,
+  "questlines": {
+    "tutorial_vs1": {
+      "title": "Vertical Slice 1.0 — combat first",
+      "quests": [
+        {
+          "id": "t2_found_village",
+          "title": "Found Village",
+          "description": "Start your journey by creating your first village.",
+          "complete_when": {"type": "VILLAGE_EXISTS"},
+          "reward": {"food": 50},
+          "cta": {"label": "Create Village", "action": "system:start_village"}
+        },
+        {
+          "id": "t2_build_farm",
+          "title": "Build Crop Field Level 1",
+          "description": "Your village needs food. Build a crop field to start generating resources.",
+          "complete_when": {"type": "BUILDING_LEVEL", "building": "farm", "gte": 1},
+          "reward": {"wood": 50},
+          "cta": {"label": "Build Crop Field", "action": "tab:village"}
+        },
+        {
+          "id": "t2_build_barracks",
+          "title": "Build Barracks Level 1",
+          "description": "Train troops to defend and raid. Build barracks first.",
+          "complete_when": {"type": "BUILDING_LEVEL", "building": "barracks", "gte": 1},
+          "reward": {"wood": 40, "iron": 40},
+          "cta": {"label": "Build Barracks", "action": "tab:village"}
+        },
+        {
+          "id": "t2_train_militia",
+          "title": "Train 3 Militia",
+          "description": "Train at least 3 militia — enough for your first raid.",
+          "complete_when": {"type": "TROOP_COUNT", "unit": "militia", "gte": 3},
+          "reward": {"clay": 30, "wood": 30},
+          "cta": {"label": "Train Militia", "action": "tab:village"}
+        },
+        {
+          "id": "t2_npc_win",
+          "title": "Win Your First Battle",
+          "description": "Attack a nearby NPC camp and win. Watch the battle replay in Reports.",
+          "complete_when": {"type": "NPC_WINS", "tier": 1, "gte": 1},
+          "reward": {"food": 60, "iron": 60},
+          "cta": {"label": "Attack NPC Camp", "action": "map:attack:npc:safe"}
+        },
+        {
+          "id": "t2_salvage_hero_gear",
+          "title": "Salvage Loot",
+          "description": "Salvage gear from your raid loot into crafting shards.",
+          "complete_when": {"type": "HERO_SALVAGE_COMPLETED", "gte": 1},
+          "reward": {"food": 40},
+          "cta": {"label": "Salvage Gear", "action": "tab:inventory"}
+        },
+        {
+          "id": "t2_craft_from_shards",
+          "title": "Craft an Upgrade",
+          "description": "Use shards to craft a simple gear upgrade.",
+          "complete_when": {"type": "HERO_SHARD_RECIPE_CRAFTED", "gte": 1},
+          "reward": {"wood": 30, "clay": 30, "iron": 30},
+          "cta": {"label": "Craft from Shards", "action": "craft:shards"}
+        },
+        {
+          "id": "t2_create_market_offer",
+          "title": "Post a Market Offer",
+          "description": "Trade surplus resources at the market.",
+          "complete_when": {"type": "MARKET_CREATED", "gte": 1},
+          "reward": {"clay": 40, "wood": 40},
+          "cta": {"label": "Open Market", "action": "tab:season_meta"}
+        },
+        {
+          "id": "t2_accept_market_offer",
+          "title": "Complete an NPC Trade",
+          "description": "Accept a trader offer — one click from the taskmaster.",
+          "complete_when": {"type": "MARKET_ACCEPTED", "gte": 1},
+          "reward": {"food": 40, "iron": 40},
+          "cta": {"label": "Trade with NPC", "action": "tab:season_meta"}
+        },
+        {
+          "id": "t2_spend_dungeon_key",
+          "title": "Enter a Dungeon",
+          "description": "Use a dungeon key and enter tier 1 ruins.",
+          "complete_when": {"type": "KEYS_SPENT", "gte": 1},
+          "reward": {"iron": 40, "food": 40},
+          "cta": {"label": "Enter Dungeon", "action": "dungeon:raid:safe"}
+        },
+        {
+          "id": "t2_complete_dungeon_run",
+          "title": "Finish a Dungeon Run",
+          "description": "Clear the dungeon and read the report.",
+          "complete_when": {"type": "DUNGEON_RUN_COMPLETED", "gte": 1},
+          "reward": {"wood": 50, "clay": 50, "iron": 50},
+          "cta": {"label": "Continue Dungeon", "action": "dungeon:raid:safe"}
+        }
+      ]
+    }
+  }
+}

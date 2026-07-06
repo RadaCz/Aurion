@@ -1,0 +1,22 @@
+{
+  "schema": "dungeon_key_drops_v1",
+  "notes": {
+    "unit": "weights",
+    "scale": "per_10000",
+    "meaning": "Each tier has a weighted list of outcomes. item_id=null means no key drop."
+  },
+  "drops": {
+    "tier_1": [
+      {"weight": 8000, "item_id": null},
+      {"weight": 2000, "item_id": "key/dungeon_t2"}
+    ],
+    "tier_2": [
+      {"weight": 7000, "item_id": null},
+      {"weight": 3000, "item_id": "key/dungeon_t3"}
+    ],
+    "tier_3": [
+      {"weight": 9500, "item_id": null},
+      {"weight": 500, "item_id": "key/dungeon_t3"}
+    ]
+  }
+}

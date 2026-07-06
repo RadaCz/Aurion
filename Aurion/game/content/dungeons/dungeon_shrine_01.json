@@ -1,0 +1,75 @@
+{
+  "difficulty": 2,
+  "key": "shrine_01",
+  "recommended_power": 16,
+  "schema": "dungeon_template_v1",
+  "steps": [
+    {
+      "id": "s0_steps",
+      "options": [
+        {
+          "id": "A",
+          "label": "Offer a ration",
+          "outcome": {
+            "loot": {
+              "food": 10
+            },
+            "type": "loot"
+          }
+        },
+        {
+          "id": "B",
+          "label": "Break the seal",
+          "outcome": {
+            "enemy": "shrine_guard",
+            "type": "fight_stub"
+          }
+        },
+        {
+          "id": "C",
+          "label": "Pray and leave",
+          "outcome": {
+            "note": "You leave the shrine undisturbed.",
+            "type": "end"
+          }
+        }
+      ],
+      "text": "A mossy shrine stands in the trees. Stone steps lead to an altar with dried wax and old runes."
+    },
+    {
+      "id": "s1_chamber",
+      "options": [
+        {
+          "id": "A",
+          "label": "Open the coffer",
+          "outcome": {
+            "loot": {
+              "iron": 8,
+              "wood": 6
+            },
+            "type": "loot"
+          }
+        },
+        {
+          "id": "B",
+          "label": "Drink from the basin",
+          "outcome": {
+            "damage": 1,
+            "type": "trap"
+          }
+        },
+        {
+          "id": "C",
+          "label": "Seal it back",
+          "outcome": {
+            "note": "You restore the stones and depart.",
+            "type": "end"
+          }
+        }
+      ],
+      "text": "Behind the altar a narrow chamber holds a cracked basin and a small metal coffer."
+    }
+  ],
+  "tier": 2,
+  "title": "Shrine: The Quiet Oath"
+}

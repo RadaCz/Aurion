@@ -1,0 +1,186 @@
+{
+  "perks": {
+    "PERK_CLAYHAND_I": {
+      "class_gate": [
+        "warrior",
+        "rogue",
+        "mage"
+      ],
+      "cost_points": 1,
+      "effects": [
+        {
+          "delta": 50,
+          "key": "production_clay_milli",
+          "type": "village_modifier_milli"
+        }
+      ],
+      "requires_level": 2
+    },
+    "PERK_FORESTER_I": {
+      "class_gate": [
+        "warrior",
+        "rogue",
+        "mage"
+      ],
+      "cost_points": 1,
+      "effects": [
+        {
+          "delta": 50,
+          "key": "production_wood_milli",
+          "type": "village_modifier_milli"
+        }
+      ],
+      "requires_level": 1
+    },
+    "PERK_FORESTER_II": {
+      "class_gate": [
+        "warrior",
+        "rogue",
+        "mage"
+      ],
+      "cost_points": 1,
+      "effects": [
+        {
+          "delta": 75,
+          "key": "production_wood_milli",
+          "type": "village_modifier_milli"
+        }
+      ],
+      "requires_level": 3
+    },
+    "PERK_LOGISTICS_I": {
+      "class_gate": [
+        "warrior",
+        "rogue",
+        "mage"
+      ],
+      "cost_points": 1,
+      "effects": [
+        {
+          "delta": 50,
+          "key": "production_food_milli",
+          "type": "village_modifier_milli"
+        }
+      ],
+      "requires_level": 2
+    },
+    "PERK_LOGISTICS_II": {
+      "class_gate": [
+        "warrior",
+        "rogue",
+        "mage"
+      ],
+      "cost_points": 1,
+      "effects": [
+        {
+          "delta": 75,
+          "key": "production_food_milli",
+          "type": "village_modifier_milli"
+        }
+      ],
+      "requires_level": 4
+    },
+    "PERK_MAGE_FOCUS_I": {
+      "class_gate": [
+        "mage"
+      ],
+      "cost_points": 1,
+      "effects": [
+        {
+          "delta": -1,
+          "key": "cooldown_delta",
+          "type": "spell_modifier_int"
+        }
+      ],
+      "requires_level": 2
+    },
+    "PERK_MAGE_FOCUS_II": {
+      "class_gate": [
+        "mage"
+      ],
+      "cost_points": 1,
+      "effects": [
+        {
+          "delta": -1,
+          "key": "cooldown_delta",
+          "type": "spell_modifier_int"
+        }
+      ],
+      "requires_level": 4
+    },
+    "PERK_MINER_I": {
+      "class_gate": [
+        "warrior",
+        "rogue",
+        "mage"
+      ],
+      "cost_points": 1,
+      "effects": [
+        {
+          "delta": 50,
+          "key": "production_iron_milli",
+          "type": "village_modifier_milli"
+        }
+      ],
+      "requires_level": 2
+    },
+    "PERK_ROGUE_SCOUT_I": {
+      "class_gate": [
+        "rogue"
+      ],
+      "cost_points": 1,
+      "effects": [
+        {
+          "delta": 1,
+          "key": "scan_radius_bonus",
+          "type": "player_modifier_int"
+        }
+      ],
+      "requires_level": 2
+    },
+    "PERK_ROGUE_SCOUT_II": {
+      "class_gate": [
+        "rogue"
+      ],
+      "cost_points": 1,
+      "effects": [
+        {
+          "delta": 1,
+          "key": "scan_radius_bonus",
+          "type": "player_modifier_int"
+        }
+      ],
+      "requires_level": 4
+    },
+    "PERK_WARRIOR_GRIT_I": {
+      "class_gate": [
+        "warrior"
+      ],
+      "cost_points": 1,
+      "effects": [
+        {
+          "delta": 50,
+          "key": "defense_milli",
+          "type": "village_modifier_milli"
+        }
+      ],
+      "requires_level": 2
+    },
+    "PERK_WARRIOR_GRIT_II": {
+      "class_gate": [
+        "warrior"
+      ],
+      "cost_points": 1,
+      "effects": [
+        {
+          "delta": 75,
+          "key": "defense_milli",
+          "type": "village_modifier_milli"
+        }
+      ],
+      "requires_level": 4
+    }
+  },
+  "schema": "perks_v1",
+  "version": 1
+}

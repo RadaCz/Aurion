@@ -1,0 +1,16 @@
+{
+  "schema": "economy_metrics_v1",
+  "schema_version": 1,
+  "tick": 0,
+  "supply": {
+    "wood": 0,
+    "clay": 0,
+    "iron": 0,
+    "food": 0,
+    "gold": 0
+  },
+  "market_volume": 0,
+  "wallet_supply": 0,
+  "shards_supply": 0,
+  "active_players": 0
+}

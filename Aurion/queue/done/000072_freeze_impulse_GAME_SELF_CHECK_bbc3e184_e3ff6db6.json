@@ -1,0 +1,24 @@
+{
+  "constraints": {
+    "no_nondeterminism": true
+  },
+  "goal": "GAME_SELF_CHECK: run game invariant checks and repair if needed",
+  "impulse_id": "GAME_SELF_CHECK_bbc3e184",
+  "required_tests": [
+    "core_smoke"
+  ],
+  "retries_max": 3,
+  "risk_level": "LOW",
+  "scope": [
+    "game/"
+  ],
+  "smoke": false,
+  "success_criteria": [
+    "test_suite_pass"
+  ],
+  "tags": [
+    "game",
+    "self_check",
+    "impulse"
+  ]
+}

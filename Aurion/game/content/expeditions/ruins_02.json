@@ -1,0 +1,139 @@
+{
+  "key": "ruins_02",
+  "rewards": {
+    "fail": {
+      "fatigue": 8,
+      "injury_ticks": 0,
+      "loot": [
+        {
+          "loot": {
+            "stone": 4
+          },
+          "weight": 2
+        },
+        {
+          "loot": {
+            "iron": 3
+          },
+          "weight": 1
+        }
+      ],
+      "xp": 2
+    },
+    "success": {
+      "drops": [
+        {
+          "items": {
+            "book/basic": 1
+          },
+          "weight": 10000
+        }
+      ],
+      "key_drop_table": "tier_1",
+      "loot": [
+        {
+          "loot": {
+            "stone": 12
+          },
+          "weight": 3
+        },
+        {
+          "loot": {
+            "iron": 8
+          },
+          "weight": 2
+        },
+        {
+          "loot": {
+            "clay": 10
+          },
+          "weight": 1
+        }
+      ],
+      "xp": 6
+    }
+  },
+  "schema": "expedition_template_v1",
+  "steps": [
+    {
+      "choices": [
+        {
+          "dc": 4,
+          "id": "slow",
+          "label": "Move slowly and listen",
+          "next_step_id": "s1",
+          "stat": "int"
+        },
+        {
+          "dc": 4,
+          "id": "mark",
+          "label": "Mark the walls and push on",
+          "next_step_id": "s2",
+          "stat": "dex"
+        }
+      ],
+      "id": "s0",
+      "text": "In a collapsed hallway, dust hangs like fog. A faint echo repeats your steps."
+    },
+    {
+      "choices": [
+        {
+          "dc": 5,
+          "id": "pry",
+          "label": "Pry the panel loose",
+          "next_step_id": "s3_end",
+          "stat": "str"
+        },
+        {
+          "dc": 5,
+          "id": "probe",
+          "label": "Probe for traps first",
+          "next_step_id": "s3_end",
+          "stat": "dex"
+        }
+      ],
+      "id": "s1",
+      "text": "You hear dripping water behind a cracked stone panel. It might hide a cache."
+    },
+    {
+      "choices": [
+        {
+          "dc": 5,
+          "id": "jump",
+          "label": "Jump between safe stones",
+          "next_step_id": "s3_end",
+          "stat": "dex"
+        },
+        {
+          "dc": 5,
+          "id": "plan",
+          "label": "Plan the route carefully",
+          "next_step_id": "s3_end",
+          "stat": "int"
+        }
+      ],
+      "id": "s2",
+      "text": "A side chamber opens. The floor is uneven, but you see something metal glint."
+    },
+    {
+      "choices": [
+        {
+          "dc": 3,
+          "id": "keep",
+          "label": "Keep the find",
+          "stat": "int"
+        },
+        {
+          "dc": 3,
+          "id": "stash",
+          "label": "Stash part of it for later",
+          "stat": "dex"
+        }
+      ],
+      "id": "s3_end",
+      "is_end": true,
+      "text": "You come out with dust in your lungs and something solid in your pouch."
+    }
+  ],
+  "travel_ticks": 2
+}

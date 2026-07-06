@@ -1,0 +1,218 @@
+"""Scout intel (v647): turn a scouted tile into a strategic decision, not just "you looked at it".
+
+Pure + deterministic. Produces target_type / terrain / resources_hint / defense_estimate / risk /
+recommended_troops / possible_loot / recommended_action from what is KNOWN about a tile.
+
+Fog-of-war invariants (enforced here, at the projection boundary):
+  - An UNSCOUTED tile must NEVER leak exact defender values — defender data is ignored unless scouted.
+  - If there is no defense data, risk is "unknown" (we do not invent numbers).
+  - recommended_troops + risk are deterministic functions of the inputs (no random, no wall-clock).
+"""
+
+from __future__ import annotations
+
+from typing import Any, Dict, List, Optional
+
+
+def _amount_band(n: int) -> str:
+    if n <= 0:
+        return "none"
+    if n < 10:
+        return "low"
+    if n < 40:
+        return "medium"
+    return "high"
+
+
+def _loot_band_text(loot: Dict[str, Any]) -> str:
+    """Fog-safe loot hint: bands only, no exact totals in flavor copy."""
+    parts: List[str] = []
+    for k, label in (("wood", "wood"), ("clay", "clay"), ("iron", "iron"), ("food", "food")):
+        v = int(loot.get(k) or 0)
+        if v <= 0:
+            continue
+        band = _amount_band(v)
+        if band == "low":
+            parts.append(f"little {label}")
+        elif band == "medium":
+            parts.append(label)
+        else:
+            parts.append(f"lots of {label}")
+    return ", ".join(parts[:3]) if parts else "unknown loot"
+
+
+def _build_target_flavor(
+    *,
+    target_type: str,
+    terrain: str,
+    scouted: bool,
+    risk: str,
+    tier: str,
+    possible_loot: Dict[str, Any],
+    occupied: bool,
+) -> Dict[str, str]:
+    """Deterministic presentation copy for a tile/target. Never leaks unscouted defense data."""
+    tt = str(target_type or "empty_tile")
+    rk = str(risk or "unknown")
+
+    if not occupied:
+        if scouted:
+            return {
+                "title": "Empty expansion tile",
+                "hook": f"{terrain} terrain — good for scouting or claiming.",
+                "payoff": "Extends your reach for the next targets.",
+            }
+        return {
+            "title": "Unexplored tile",
+            "hook": "Send scouts first — resources or free land may be here.",
+            "temptation": "Every scout reveals a new opportunity.",
+        }
+
+    if not scouted:
+        if tt == "npc_camp":
+            return {
+                "title": "Unknown camp",
+                "hook": "Something lives here — send scouts first.",
+                "temptation": "First step toward a raid.",
+            }
+        if tt == "rival_village":
+            return {
+                "title": "Unknown village",
+                "hook": "A foreign settlement — defense shows after scouting.",
+                "temptation": "Risky, but may carry rich loot.",
+            }
+        return {
+            "title": "Unknown target",
+            "hook": "Send scouts first.",
+            "temptation": "Scouting reveals what's worth it.",
+        }
+
+    loot_hint = _loot_band_text(possible_loot if isinstance(possible_loot, dict) else {})
+    if tt == "npc_camp":
+        titles = {"weak": "Weak supply camp", "medium": "Fortified camp",
+                  "strong": "Strong NPC garrison", "unknown": "NPC camp"}
+        threats = {"weak": "light guard", "medium": "medium defense", "strong": "heavy garrison",
+                   "unknown": "unknown strength"}
+        title = titles.get(tier, "NPC camp")
+        threat = threats.get(tier, "unknown defense")
+        hook = f"Has {threat}."
+        if loot_hint and loot_hint != "unknown loot":
+            hook += f" Scouts see {loot_hint}."
+        payoff = ("Good first raid." if rk == "low"
+                  else "Careful — you may lose units." if rk == "high"
+                  else "Balanced target for the next wave.")
+        return {"title": title, "hook": hook, "threat": threat, "payoff": payoff}
+
+    title = "Rival village"
+    hook = f"Defense estimated as {rk} risk."
+    if loot_hint and loot_hint != "unknown loot":
+        hook += f" Possible loot: {loot_hint}."
+    return {
+        "title": title,
+        "hook": hook,
+        "threat": f"{rk} risk",
+        "temptation": "PvP raid — high reward, high risk.",
+    }
+
+
+def _defender_strength(troops: Dict[str, Any]) -> int:
+    # Simple deterministic combat-weight (mirrors the militia/archer/scout upkeep ordering).
+    try:
+        return int(troops.get("militia") or 0) + 2 * int(troops.get("archer") or 0) + int(troops.get("scout") or 0)
+    except (TypeError, ValueError):
+        return 0
+
+
+def build_scout_intel(*, tile: Dict[str, Any], scouted: bool, defender: Optional[Dict[str, Any]],
+                      player_militia: int) -> Dict[str, Any]:
+    tile = tile if isinstance(tile, dict) else {}
+    x, y = tile.get("x"), tile.get("y")
+    terrain = str(tile.get("terrain_type") or tile.get("type") or "unknown")
+    occupied = tile.get("occupied_by")
+    resources = tile.get("resources") if isinstance(tile.get("resources"), dict) else {}
+    pm = max(0, int(player_militia or 0))
+
+    if occupied:
+        target_type = "npc_camp" if str(occupied).lower().startswith("npc") else "rival_village"
+    elif tile.get("poi"):
+        target_type = "poi"
+    else:
+        target_type = "empty_tile"
+
+    resources_hint = {k: _amount_band(int(resources.get(k) or 0)) for k in ("wood", "clay", "iron", "food", "crop")
+                      if k in resources}
+
+    # FOG GATE: only consider defender data when the tile is actually scouted.
+    eff_def = defender if (scouted and isinstance(defender, dict)) else None
+    out: Dict[str, Any] = {
+        "schema": "scout_intel_v1",
+        "tile": {"x": x, "y": y},
+        "target_type": target_type,
+        "terrain": terrain,
+        "resources_hint": resources_hint,
+    }
+
+    if not occupied:
+        ploot = {k: int(resources.get(k) or 0) for k in ("wood", "clay", "iron", "food") if k in resources}
+        out.update({
+            "defense_estimate": {"tier": "none", "confidence": "scouted" if scouted else "unscouted"},
+            "risk": "none",
+            "risk_band": "none",
+            "recommended_troops": {},
+            "possible_loot": ploot,
+            "loot_estimate": dict(ploot),
+            "travel_ticks": max(1, abs(int(x or 0)) + abs(int(y or 0))) if x is not None and y is not None else 1,
+            "recommended_action": "explore" if scouted else "scout",
+            "target_flavor": _build_target_flavor(
+                target_type=target_type, terrain=terrain, scouted=scouted, risk="none",
+                tier="none", possible_loot=ploot, occupied=False),
+        })
+        return out
+
+    if eff_def is None:
+        # Occupied but no revealed defense -> never invent numbers.
+        out.update({
+            "defense_estimate": {"tier": "unknown", "confidence": "unscouted" if not scouted else "no_data"},
+            "risk": "unknown",
+            "risk_band": "unknown",
+            "recommended_troops": {"militia": min(3, pm)} if pm > 0 else {},
+            "possible_loot": {},
+            "loot_estimate": {},
+            "travel_ticks": max(1, abs(int(x or 0)) + abs(int(y or 0))) if x is not None and y is not None else 1,
+            "recommended_action": "scout",
+            "target_flavor": _build_target_flavor(
+                target_type=target_type, terrain=terrain, scouted=scouted, risk="unknown",
+                tier="unknown", possible_loot={}, occupied=True),
+        })
+        return out
+
+    # Scouted + defense known: estimate risk + recommended army deterministically.
+    troops = eff_def.get("troops") if isinstance(eff_def.get("troops"), dict) else {}
+    strength = _defender_strength(troops)
+    tier = "weak" if strength < 6 else ("medium" if strength < 15 else "strong")
+    # Recommend ~1.5x defender strength in militia, clamped to what the player has (min 1).
+    rec = max(1, int(strength * 1.5)) if strength > 0 else 1
+    rec = min(rec, pm) if pm > 0 else rec
+    if pm <= 0:
+        risk = "high"
+    elif strength <= pm * 0.5:
+        risk = "low"
+    elif strength <= pm:
+        risk = "medium"
+    else:
+        risk = "high"
+    loot = {k: int(int(resources.get(k) or 0) * 0.3) for k in ("wood", "clay", "iron", "food") if k in resources}
+    out.update({
+        "defense_estimate": {"tier": tier, "known_units": dict(troops), "confidence": "scouted"},
+        "risk": risk,
+        "risk_band": risk,
+        "recommended_troops": {"militia": rec},
+        "possible_loot": loot,
+        "loot_estimate": dict(loot),
+        "travel_ticks": max(1, abs(int(x or 0)) + abs(int(y or 0))) if x is not None and y is not None else 1,
+        "recommended_action": "raid" if (pm > 0 and risk in ("low", "medium")) else "train_more",
+        "target_flavor": _build_target_flavor(
+            target_type=target_type, terrain=terrain, scouted=True, risk=risk,
+            tier=tier, possible_loot=loot, occupied=True),
+    })
+    return out

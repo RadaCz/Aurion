@@ -1,0 +1,99 @@
+{
+  "schema": "spells_v1",
+  "spells": {
+    "fortify_aura": {
+      "cooldown_ticks": 5,
+      "effect": "buff_village",
+      "mana_cost": 0,
+      "payload": {
+        "buff_key": "fortify",
+        "duration_ticks": 10,
+        "stats": {
+          "def": 3,
+          "morale": 1
+        }
+      },
+      "scroll_key": "scroll_fortify"
+    },
+    "haste_aura": {
+      "cooldown_ticks": 5,
+      "effect": "buff_village",
+      "mana_cost": 0,
+      "payload": {
+        "buff_key": "haste",
+        "duration_ticks": 10,
+        "stats": {
+          "morale": 1,
+          "speed": 2
+        }
+      },
+      "scroll_key": "scroll_fortify"
+    },
+    "heal_rations": {
+      "cooldown_ticks": 6,
+      "effect": "restore_resources",
+      "mana_cost": 0,
+      "payload": {
+        "amount": 5,
+        "resource": "food"
+      },
+      "scroll_key": "scroll_heal"
+    },
+    "siphon_food": {
+      "cooldown_ticks": 5,
+      "effect": "drain_resources",
+      "mana_cost": 0,
+      "payload": {
+        "amount": 3,
+        "resource": "food"
+      },
+      "scroll_key": "scroll_siphon"
+    },
+    "spark_clay": {
+      "cooldown_ticks": 5,
+      "effect": "restore_resources",
+      "mana_cost": 0,
+      "payload": {
+        "amount": 4,
+        "resource": "clay"
+      },
+      "scroll_key": "scroll_spark"
+    },
+    "spark_wood": {
+      "cooldown_ticks": 5,
+      "effect": "restore_resources",
+      "mana_cost": 0,
+      "payload": {
+        "amount": 4,
+        "resource": "wood"
+      },
+      "scroll_key": "scroll_spark"
+    },
+    "ward_iron": {
+      "cooldown_ticks": 6,
+      "effect": "buff_village",
+      "mana_cost": 0,
+      "payload": {
+        "buff_key": "ward_iron",
+        "duration_ticks": 12,
+        "stats": {
+          "prod_iron": 2
+        }
+      },
+      "scroll_key": "scroll_ward"
+    },
+    "ward_wood": {
+      "cooldown_ticks": 6,
+      "effect": "buff_village",
+      "mana_cost": 0,
+      "payload": {
+        "buff_key": "ward_wood",
+        "duration_ticks": 12,
+        "stats": {
+          "prod_wood": 2
+        }
+      },
+      "scroll_key": "scroll_ward"
+    }
+  }
+}

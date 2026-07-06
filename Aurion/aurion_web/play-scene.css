@@ -1,0 +1,158 @@
+/* v700 — scene authority: village + map own the playfield */
+
+body.game-play .wrap.game-wrap {
+  padding: 0;
+  max-width: none;
+  height: 100%;
+}
+
+body.game-play #primaryScene,
+body.game-play #view {
+  min-height: calc(100vh - var(--hud-h) - var(--dock-h));
+}
+
+body.game-play .village-scene-full,
+body.game-play .map-scene-full,
+body.game-play .army-scene-full {
+  min-height: 72vh;
+  height: 100%;
+}
+
+body.game-play .isoStage.travian-stage {
+  min-height: 68vh;
+  width: 100%;
+}
+
+body.game-play .travian-fields-scene,
+body.game-play .travian-interior-scene {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 520px;
+}
+
+body.game-play .landscape-backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+body.game-play .field-art-asset,
+body.game-play .isoBld .field-art {
+  min-width: 72px;
+  min-height: 72px;
+}
+
+body.game-play.vs-mode #vsProgressWidget {
+  display: block !important;
+  position: fixed;
+  right: 12px;
+  bottom: calc(var(--dock-h, 68px) + 12px);
+  z-index: 45;
+  max-width: 280px;
+}
+
+body.game-play .map-mission-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 8px 0 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(232, 192, 96, 0.45);
+  background: linear-gradient(135deg, rgba(40, 28, 8, 0.92), rgba(20, 16, 10, 0.88));
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+}
+body.game-play .map-mission-text {
+  flex: 1 1 180px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+body.game-play .map-mission-text b {
+  color: var(--gold, #e8c060);
+  font-size: 14px;
+}
+body.game-play .tile.npc-camp {
+  box-shadow: inset 0 0 0 2px rgba(200, 80, 80, 0.65);
+}
+body.game-play .combat-first-raid-hint {
+  margin: 0 0 10px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(232, 192, 96, 0.35);
+  background: rgba(232, 192, 96, 0.08);
+  color: var(--gold, #e8c060);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+body.game-play .map-skeleton-scene{
+  position:relative;
+  background:linear-gradient(180deg,#0c1a14 0%,#070a12 100%);
+}
+body.game-play .map-skeleton-title{
+  position:absolute;
+  top:88px;
+  left:50%;
+  transform:translateX(-50%);
+  color:var(--gold, #e8c060);
+  font-weight:900;
+  z-index:2;
+}
+body.game-play .map-skeleton-grid{
+  position:absolute;
+  left:50%;
+  top:52%;
+  transform:translate(-50%,-50%);
+  display:grid;
+  grid-template-columns:repeat(7,42px);
+  gap:5px;
+}
+body.game-play .map-skeleton-tile{
+  width:42px;
+  height:42px;
+  border-radius:8px;
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,206,92,.14);
+  animation:skeletonPulse 1.2s infinite ease-in-out;
+}
+@keyframes skeletonPulse{
+  0%,100%{opacity:.35}
+  50%{opacity:.75}
+}
+body.game-play .battle-summary-box{
+  margin:0 0 12px;
+  padding:10px 12px;
+  border-radius:12px;
+  border:1px solid rgba(255,206,92,.35);
+  background:rgba(20,16,8,.55);
+  font-size:13px;
+  line-height:1.5;
+}
+body.game-play .attack-intel .k {
+  font-size: 12px;
+}
+
+/* v708 — marches dock + touch targets + reports scene hero */
+.marches-card{
+  margin-top:8px;padding:10px 12px;border-radius:12px;
+  border:1px solid rgba(255,206,92,.22);background:rgba(12,10,6,.72);
+}
+.marches-card-idle{padding:7px 10px;background:rgba(12,10,6,.48)}
+.marches-card-idle .marches-head{margin-bottom:2px}
+.marches-card-idle .marches-empty{padding:0;font-size:11px;opacity:.72}
+.marches-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.marches-title{font-weight:700;font-size:13px}
+.marches-counts{display:flex;gap:8px;font-size:12px}
+.marches-row{display:flex;justify-content:space-between;gap:8px;padding:4px 0;font-size:12px;border-top:1px solid rgba(255,255,255,.06)}
+.marches-empty{padding:4px 0;font-size:12px}
+.reports-scene-hero{margin:10px 0 14px;padding:12px;border-radius:14px;border:2px solid rgba(255,206,92,.45);background:rgba(20,16,8,.65)}
+.reports-scene-kicker{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--gold)}
+.reports-scene-title{font-size:16px;font-weight:700;margin-top:4px}
+.map-season-pressure{display:flex;align-items:center;gap:8px;margin:8px 0;padding:8px 10px;border-radius:10px;background:linear-gradient(90deg,rgba(120,40,40,.35),rgba(20,16,8,.2));font-size:12px}
+@media (max-width:720px){
+  body.game-play .btn,.map-filter-btn,.tab{min-height:44px;min-width:44px}
+  body.game-play .marches-map-btn{width:100%;margin-top:8px}
+}

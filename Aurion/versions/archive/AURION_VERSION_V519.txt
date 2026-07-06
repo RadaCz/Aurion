@@ -1,0 +1,6 @@
+Aurion v519
+
+- UI: Support / Bug report panel (Web + Telegram) with deterministic support bundle export + action log copy.
+- Backend: /api/ops/support_bundle/export + /api/ops/support_bundle/download endpoints (optional AURION_OPS_API_KEY).
+- Tooling: tools/support_bundle_export.py (deterministic ZIP, canonical manifest).
+- Docs: TESTER_ONBOARDING.md added.

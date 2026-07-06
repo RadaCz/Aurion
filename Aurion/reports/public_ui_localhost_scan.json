@@ -1,0 +1,1 @@
+{"enforced_roots":["aurion_web","studio/ui","clients/game_api/web_ui","clients/telegram_mini_app/static"],"offenders":[],"ok":true,"schema":"public_ui_localhost_scan_v1","verdict":"PUBLIC_UI_NO_LOCALHOST_PASS"}

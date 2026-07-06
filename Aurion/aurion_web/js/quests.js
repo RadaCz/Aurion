@@ -1,0 +1,142 @@
+"use strict";
+function questDefaultVisible(items){
+  const visible=[];
+  const seen=new Set();
+  const add=(q)=>{
+    const id=String((q&&q.id)||"");
+    if(!q||seen.has(id)) return;
+    seen.add(id);
+    visible.push(q);
+  };
+  items.filter(q=>q&&q.done&&!q.claimed).forEach(add);
+  const activeIdx=items.findIndex(q=>q&&!q.done);
+  if(activeIdx>=0){
+    add(items[activeIdx]);
+    items.slice(activeIdx+1, activeIdx+3).filter(q=>q&&!q.done).forEach(add);
+  } else if(!visible.length&&items.length){
+    add(items[0]);
+  }
+  return visible;
+}
+
+async function renderQuestsBodyHtml(){
+  const ql=(S.status&&S.status.questline_id)||((S.status&&S.status.quest_rail&&S.status.quest_rail.questline_id)||"");
+  const qUrl=ql?`/api/game/quests?questline=${encodeURIComponent(ql)}`:"/api/game/quests";
+  try{ S.quests=await apiGet(qUrl); }
+  catch(e){ return `<div class="empty">${escHtml(t("quests.unavailable",{msg:e.message}))}</div>`; }
+  const qdoc=S.quests||{}; const items=(qdoc.items||[]).slice();
+  const activeIdx=items.findIndex(q=>q&&!q.done);
+  const showAll=S.showAllQuests;
+  const visible=showAll?items:questDefaultVisible(items);
+  let h=`<div class="quests-modal-body" data-testid="quests-modal">
+    <p class="hint">${escHtml(t("quests.doneCount",{done:items.filter(q=>q.done).length,total:items.length}))}</p>
+    <p class="lead">${escHtml(t("quests.lead"))}</p>`;
+  if(!items.length) h+=`<div class="empty">${escHtml(t("quests.empty"))}</div>`;
+  visible.forEach(q=>{
+    const done=!!q.done;
+    const active=!done && items.indexOf(q)===activeIdx;
+    const pct=Math.min(100,Math.round(100*(q.progress||0)/(q.target||1)));
+    const rew=Object.entries(q.reward||{}).map(([k,v])=>`<span class="chip">+${v} ${k}</span>`).join("");
+    const tag = done?`<span class="tag ok">${t("quests.done")}</span>`:(active?`<span class="tag now">${t("quests.now")}</span>`:"");
+    let ctaBtn="";
+    if(done && !q.claimed){ ctaBtn=`<button class="btn gold sm" style="margin-top:9px" onclick="claimQuest('${q.id}')">${t("quests.claimReward")}</button>`; }
+    else if(!done && q.cta){ const act=q.cta.action||""; ctaBtn=`<button class="btn gold sm" style="margin-top:9px" onclick="closeGameModal();questCta('${act}')">${escHtml(q.cta.label||t("quests.go"))}</button>`; }
+    h+=`<div class="quest${done?" done":(active?" active":"")}" style="margin-top:10px">
+      <div class="qic">${done?"✅":(active?"⭐":"⬜")}</div>
+      <div class="qbody"><div class="qt">${escHtml(resolveLabel(q)||q.title||"")} ${tag}</div>
+      <div class="qd">${escHtml(q.description||"")}</div>
+      <div class="qpb"><i style="width:${pct}%"></i></div>
+      <div style="margin-top:8px">${rew}</div>${ctaBtn}</div></div>`;
+  });
+  if(items.length>1){
+    h+=`<button class="btn sm" style="margin-top:10px" onclick="toggleQuestsModalView()">${escHtml(showAll?t("quests.hideAll"):t("quests.showAll",{n:items.length}))}</button>`;
+  }
+  h+=`</div>`;
+  refreshQuestBadge();
+  return h;
+}
+
+function toggleQuestsModalView(){
+  S.showAllQuests=!S.showAllQuests;
+  openQuestsModal();
+}
+
+async function openQuestsModal(){
+  if(typeof openGameModal!=="function") return;
+  const body=await renderQuestsBodyHtml();
+  openGameModal({title:t("quests.firstDay"), bodyHtml:body, testId:"quests-modal"});
+}
+window.openQuestsModal=openQuestsModal;
+
+async function renderQuests(){
+  $("#view").innerHTML='<div class="panel"><div class="boot" style="height:160px"><div class="spin"></div></div></div>';
+  const body=await renderQuestsBodyHtml();
+  const root=el("div"); root.innerHTML=`<div class="panel">${body}</div>`;
+  $("#view").innerHTML=""; $("#view").appendChild(root.firstChild||root);
+}
+function questCta(action){
+  if(action==="system:start_village"){
+    restartSessionFromUi();
+    return;
+  }
+  const primary=(typeof flowPrimaryAction==="function")?flowPrimaryAction():null;
+  if(primary&&primary.enabled!==false&&primary.api&&typeof doFlowAction==="function"){
+    doFlowAction(primary);
+    return;
+  }
+  if(action==="tab:season_meta"||action==="tab:market"){
+    if(typeof openMarketModal==="function"){ openMarketModal(); return; }
+  }
+  if(action==="tab:inventory"||action==="craft:shards"){
+    switchTab("army");
+    if(typeof openGearFlowAction==="function") openGearFlowAction(action==="craft:shards"?"craft":"salvage");
+    return;
+  }
+  if(action&&action.indexOf("dungeon:")===0){
+    if(typeof dungeonSuggestionAction==="function"){ dungeonSuggestionAction(); return; }
+    if(typeof openDungeonHubModal==="function"){ openDungeonHubModal(); return; }
+  }
+  if(action==="map:claim:best"||(action&&action.indexOf("map:claim")===0)){
+    switchTab("map");
+    const claim=(S.status&&S.status.claim_suggestion)||null;
+    if(claim&&claim.x!=null&&typeof doClaimTile==="function"){
+      setTimeout(()=>doClaimTile(Number(claim.x),Number(claim.y)),400);
+    }
+    return;
+  }
+  if(action==="map:attack:npc:safe"||(action&&action.indexOf("map:attack")===0)){
+    const flowAct=(typeof flowPrimaryAction==="function")?flowPrimaryAction():null;
+    if(flowAct&&flowAct.api&&typeof doFlowAction==="function"){ doFlowAction(flowAct); return; }
+    switchTab("map");
+    setTimeout(()=>{ if(typeof centerMapOnGuide==="function") centerMapOnGuide(); },400);
+    return;
+  }
+  if(action&&action.indexOf("tab:")===0){
+    const tab=action.slice(4);
+    if(tab==="quests"){ if(typeof openQuestsModal==="function") openQuestsModal(); else switchTab(tab); return; }
+    switchTab(tab);
+    return;
+  }
+  if(action&&action.indexOf("map:")===0){
+    switchTab("map");
+    return;
+  }
+  switchTab("village");
+}
+async function claimQuest(id){
+  if(S.busy) return; S.busy=true;
+  try{
+    await apiPostConfirm("/api/game/quests/claim", {quest_id: id});
+    setTimeout(async()=>{ try{ await refresh(true); if(typeof openQuestsModal==="function"&&$("#gameModalRoot")&&$("#gameModalRoot").classList.contains("open")) await openQuestsModal(); else if(S.tab==="quests") await renderQuests(); }catch(_e){} }, 2400);
+  }catch(e){ toast(t("quests.rewardErr",{msg:e.message}), true); }
+  finally{ S.busy=false; }
+}
+function refreshQuestBadge(){
+  const b=$("#qBadge"); if(!b) return;
+  const qr=(S.status&&S.status.quest_rail)||{};
+  const claimable=Array.isArray(qr.claimable)?qr.claimable.length:0;
+  const items=(S.quests&&S.quests.items)||[];
+  const open=items.filter(q=>q&&!q.done).length;
+  const n=claimable||open;
+  if(n>0){ b.style.display=""; b.textContent=String(n); } else b.style.display="none";
+}

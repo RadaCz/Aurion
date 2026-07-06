@@ -1,0 +1,44 @@
+{
+  "schema": "balance_v2",
+  "version": 2,
+  "npc_tier": {
+    "defense_multiplier": {
+      "tier_1": 1.0,
+      "tier_2": 1.2,
+      "tier_3": 1.5,
+      "formula": "1.0 + (tier - 1) * 0.2"
+    },
+    "loot_multiplier": {
+      "tier_1": 1.0,
+      "tier_2": 1.5,
+      "tier_3": 2.0,
+      "formula": "1.0 + (tier - 1) * 0.5"
+    }
+  },
+  "npc_kind": {
+    "raid": {
+      "defense_multiplier": 0.8,
+      "loot_multiplier": 0.7,
+      "description": "Rychlé, malý loot, nižší obrana"
+    },
+    "caravan": {
+      "defense_multiplier": 0.9,
+      "loot_multiplier": 1.2,
+      "description": "Loot na cestě, nižší obrana"
+    },
+    "fortress": {
+      "defense_multiplier": 1.3,
+      "loot_multiplier": 1.5,
+      "description": "Těžké, velký loot"
+    }
+  },
+  "scout": {
+    "travel_reduction": {
+      "scouts_per_reduction": 5,
+      "reduction_per_batch": 1,
+      "min_reduction": 3,
+      "max_reduction": null,
+      "description": "Každých N scoutů zkracuje travel time o X ticků, minimálně Y ticků"
+    }
+  }
+}

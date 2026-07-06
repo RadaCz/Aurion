@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Aurion Studio — Admin</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root{
+      --bg:#0a0e1a;--bg-dark:#050810;
+      --card:rgba(20,28,42,.95);
+      --border:rgba(255,255,255,.12);
+      --text:#f0f4f8;--muted:#8b9dc3;
+      --accent:#4ade80;--accent2:#60a5fa;
+      --danger:#f87171;--warning:#fbbf24;
+      --shadow:0 8px 32px rgba(0,0,0,.5);
+    }
+    *{box-sizing:border-box;}
+    body{
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      margin:0;padding:22px;max-width:1200px;
+      color:var(--text);
+      background:
+        radial-gradient(ellipse 1200px 700px at 20% -5%,rgba(96,165,250,.16),transparent 50%),
+        radial-gradient(ellipse 1200px 700px at 80% 10%,rgba(74,222,128,.12),transparent 50%),
+        linear-gradient(180deg,var(--bg) 0%,var(--bg-dark) 100%);
+      background-attachment:fixed;min-height:100vh;
+    }
+    h1{margin:0 0 4px;font-size:24px;color:#fff;}
+    .kicker{font-size:12px;color:var(--muted);margin-bottom:20px;}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-bottom:24px;}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px;}
+    .card h2{margin:0 0 10px;font-size:16px;color:var(--accent2);}
+    .stat{font-size:28px;font-weight:700;color:#fff;}
+    .label{font-size:12px;color:var(--muted);margin-top:4px;}
+    table{width:100%;border-collapse:collapse;font-size:13px;}
+    th{text-align:left;color:var(--muted);padding:6px 10px;border-bottom:1px solid var(--border);}
+    td{padding:7px 10px;border-bottom:1px solid rgba(255,255,255,.05);}
+    .badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600;}
+    .badge-ok{background:rgba(74,222,128,.15);color:#4ade80;}
+    .badge-pending{background:rgba(251,191,36,.15);color:#fbbf24;}
+    .badge-error{background:rgba(248,113,113,.15);color:#f87171;}
+    .section{margin-bottom:28px;}
+    .section h2{font-size:18px;margin:0 0 12px;color:var(--accent2);}
+    .refresh{float:right;font-size:12px;color:var(--muted);cursor:pointer;text-decoration:underline;}
+    .muted{color:var(--muted);}
+    #adminNote{
+      background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.25);
+      border-radius:8px;padding:10px 14px;font-size:13px;color:var(--warning);
+      margin-bottom:20px;
+    }
+    nav{margin-bottom:20px;}
+    nav a{color:var(--accent2);text-decoration:none;margin-right:16px;font-size:14px;}
+    nav a:hover{text-decoration:underline;}
+  </style>
+</head>
+<body>
+  <h1>Aurion Studio — Admin Panel</h1>
+  <div class="kicker">Operator view — system health, order stats, payment status</div>
+
+  <div id="adminNote">
+    Closed Alpha — admin panel is read-only. All mutations go through API.
+    Data loads from <code>/api/studio/admin/stats</code> (falls back to catalog health check).
+  </div>
+
+  <nav>
+    <a href="./index.html">Home</a>
+    <a href="./products.html">Products</a>
+    <a href="./orders.html">Orders</a>
+    <a href="./operator.html">Operator Queue</a>
+    <a href="./receipt.html">Receipt</a>
+    <a href="/" target="_blank">Portal</a>
+  </nav>
+
+  <div class="grid">
+    <div class="card" id="healthCard">
+      <h2>Studio Health</h2>
+      <div class="stat" id="healthStat">—</div>
+      <div class="label">Studio HTTP API (port 8080)</div>
+    </div>
+    <div class="card" id="ordersCard">
+      <h2>Total Orders</h2>
+      <div class="stat" id="ordersStat">—</div>
+      <div class="label">All time (from <code>studio/out/orders/</code>)</div>
+    </div>
+    <div class="card" id="catalogCard">
+      <h2>Products in Catalog</h2>
+      <div class="stat" id="catalogStat">—</div>
+      <div class="label">Active products (<code>catalog_v1.json</code>)</div>
+    </div>
+    <div class="card" id="paymentCard">
+      <h2>Payment Stub</h2>
+      <div class="stat" id="paymentStat">—</div>
+      <div class="label">Stub mode (Closed Alpha — no real payments)</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Recent Orders <span class="refresh" onclick="loadOrders()">refresh</span></h2>
+    <div id="ordersTableWrap">
+      <table>
+        <thead><tr><th>Order ID</th><th>Product</th><th>Stage</th><th>Status</th></tr></thead>
+        <tbody id="ordersBody"><tr><td colspan="4" class="muted">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>System Checks</h2>
+    <div id="systemChecks" class="muted">Loading…</div>
+  </div>
+
+  <script>
+    const STUDIO_BASE = (String(location.port || '') === '8080') ? '' : '/studio';
+    function studioURL(p){ p = String(p == null ? '' : p); if (/^https?:\/\//i.test(p)) return p; if (p.charAt(0) === '/') return location.origin + STUDIO_BASE + p; return new URL(p, location.origin + STUDIO_BASE + '/').toString(); }
+
+    async function tryFetch(url, options) {
+      try {
+        const r = await fetch(studioURL(url), options || {});
+        const ct = r.headers.get('content-type') || '';
+        if (ct.includes('json')) return { ok: r.ok, status: r.status, data: await r.json() };
+        return { ok: r.ok, status: r.status, data: null };
+      } catch (e) {
+        return { ok: false, status: 0, data: null, error: String(e) };
+      }
+    }
+
+    function badge(text, type) {
+      return `<span class="badge badge-${type}">${text}</span>`;
+    }
+
+    async function loadHealth() {
+      const r = await tryFetch('/health');
+      const stat = document.getElementById('healthStat');
+      if (r.ok) {
+        stat.innerHTML = badge('OK', 'ok');
+      } else {
+        stat.innerHTML = badge('OFFLINE', 'error');
+      }
+    }
+
+    async function loadCatalog() {
+      const r = await tryFetch('/catalog');
+      const stat = document.getElementById('catalogStat');
+      if (r.ok && r.data && r.data.status === 'ok') {
+        const count = (r.data.templates || r.data.products || []).length;
+        stat.textContent = count;
+      } else {
+        stat.innerHTML = badge('ERR', 'error');
+      }
+    }
+
+    async function loadOrders() {
+      const r = await tryFetch('/orders');
+      const tbody = document.getElementById('ordersBody');
+      const stat = document.getElementById('ordersStat');
+      if (r.ok && r.data) {
+        const orders = Array.isArray(r.data) ? r.data : (r.data.orders || []);
+        stat.textContent = orders.length;
+        if (orders.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="4" class="muted">No orders yet.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = orders.slice(-20).reverse().map(o => `
+          <tr>
+            <td style="font-family:monospace;font-size:11px">${o.order_id || o.id || '—'}</td>
+            <td>${o.product_id || '—'}</td>
+            <td>${badge(o.stage || 'NEW', 'pending')}</td>
+            <td>${badge(o.status || '?', o.status === 'ok' ? 'ok' : 'pending')}</td>
+          </tr>`).join('');
+      } else {
+        stat.innerHTML = badge('ERR', 'error');
+        tbody.innerHTML = '<tr><td colspan="4" class="muted">Could not load orders.</td></tr>';
+      }
+    }
+
+    async function loadPayment() {
+      const stat = document.getElementById('paymentStat');
+      // In Closed Alpha, payment is always stub mode
+      stat.innerHTML = badge('STUB', 'pending');
+    }
+
+    async function loadSystemChecks() {
+      const el = document.getElementById('systemChecks');
+      const checks = [
+        { name: 'Studio HTTP API', url: '/health' },
+        { name: 'Catalog endpoint', url: '/catalog' },
+        { name: 'Orders endpoint', url: '/orders' },
+      ];
+      const results = await Promise.all(checks.map(async c => {
+        const r = await tryFetch(c.url);
+        return `<div style="margin-bottom:6px">${badge(r.ok ? 'OK' : 'FAIL', r.ok ? 'ok' : 'error')} ${c.name}</div>`;
+      }));
+      el.innerHTML = results.join('');
+    }
+
+    // Load all on startup
+    Promise.all([loadHealth(), loadCatalog(), loadOrders(), loadPayment(), loadSystemChecks()]);
+  </script>
+</body>
+</html>

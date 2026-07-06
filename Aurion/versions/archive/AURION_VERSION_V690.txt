@@ -1,0 +1,20 @@
+AURION V690 — Open Beta 1.0 Final
+
+Build: v690
+
+## Since v680
+
+- Dungeon navigator hub modal (nearest POIs, keys, recent runs)
+- Alliance wars lite in alliance hub (declare / accept / surrender)
+- Season hub wired to /season/status + /season/objectives
+- Social rail + dungeon suggestion rail on map inspector
+- Spawn register skips when onboarding active
+- Hero paper-doll 6-slot equipment grid fix
+- HUD dungeon-key badge opens dungeon hub
+
+## Gates
+
+```powershell
+pytest tests/test_open_beta_final_v690_v1.py tests/test_roadmap_open_beta_v1.py -q
+python -m tools.run_dev_tests_v1
+```

@@ -1,0 +1,121 @@
+{
+  "entry_condition": {
+    "player_state": "ACTIVE"
+  },
+  "flow_id": "onboarding_v1",
+  "steps": [
+    {
+      "complete_when": {
+        "key": "welcome_seen",
+        "type": "CLIENT_ACK"
+      },
+      "id": "welcome",
+      "title": "Vítej ve světě",
+      "type": "UI",
+      "hint": "Tvoje vesnice právě vznikla. Za 5–10 minut: postavíš farmu, natrénuješ milici a provedeš první nájezd na NPC.",
+      "ui_directives": [
+        {
+          "type": "FOCUS",
+          "panel": "village"
+        }
+      ]
+    },
+    {
+      "id": "choose_path",
+      "type": "UI",
+      "title": "Vyber si první směr",
+      "hint": "Chceš nejdřív ekonomiku (rychlejší růst) nebo akci (rychlejší boj)?",
+      "complete_when": {
+        "type": "CLIENT_ACK",
+        "key": "path_chosen"
+      }
+    },
+    {
+      "complete_when": {
+        "key": "map_opened",
+        "type": "CLIENT_ACK"
+      },
+      "id": "open_map",
+      "title": "Podívej se na mapu",
+      "type": "READ",
+      "ui_directives": [
+        {
+          "panel": "map",
+          "type": "FOCUS"
+        }
+      ],
+      "hint": "Mapa je tvůj svět: NPC kempy, hráči a budoucí expanze."
+    },
+    {
+      "complete_when": {
+        "gte": 1,
+        "path": "village.buildings.farm.level",
+        "type": "STATE_CHECK"
+      },
+      "goal": {
+        "building": "farm",
+        "cmd": "BUILD",
+        "level": 1
+      },
+      "hint": "Ve Village klikni na Farm → Build. Tohle zvedne cap na jídlo a umožní armádu.",
+      "id": "build_farm",
+      "title": "Postav farmu (level 1)",
+      "type": "ACTION"
+    },
+    {
+      "complete_when": {
+        "gte": 5,
+        "path": "village.troops.militia",
+        "type": "STATE_CHECK"
+      },
+      "goal": {
+        "cmd": "TRAIN",
+        "count": 5,
+        "unit": "militia"
+      },
+      "hint": "Ve Village → Barracks → Train 5× militia.",
+      "id": "train_units",
+      "title": "Natrénuj 5× milicia",
+      "type": "ACTION"
+    },
+    {
+      "complete_when": {
+        "kind": "combat",
+        "type": "REPORT_CREATED"
+      },
+      "goal": {
+        "cmd": "ATTACK",
+        "radius": 6,
+        "target_type": "NPC_NEARBY"
+      },
+      "hint": "Na Map vyber NPC kemp a dej Attack s 5× militia. Po ticku přijde report + replay.",
+      "id": "attack_npc",
+      "title": "První nájezd na NPC",
+      "type": "ACTION"
+    },
+    {
+      "complete_when": {
+        "key": "report_opened",
+        "type": "CLIENT_ACK"
+      },
+      "id": "view_report_replay",
+      "title": "Podívej se na report a replay",
+      "type": "READ",
+      "hint": "Otevři Reports, klikni na battle report a pusť replay. Tohle je důkaz, že svět běží."
+    },
+    {
+      "complete_when": {
+        "not_null": true,
+        "path": "player.name",
+        "type": "STATE_CHECK"
+      },
+      "goal": {
+        "cmd": "CLAIM_NAME"
+      },
+      "id": "claim_identity",
+      "title": "Vyber si jméno",
+      "type": "OPTIONAL"
+    }
+  ],
+  "version": 2
+}

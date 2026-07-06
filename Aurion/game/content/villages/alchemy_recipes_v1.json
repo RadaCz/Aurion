@@ -1,0 +1,22 @@
+{
+  "schema": "village_alchemy_recipes_v1",
+  "version": 1,
+  "recipes": [
+    {
+      "recipe_id": "tonic_small",
+      "cost": {"wood": 20, "clay": 10, "iron": 0, "food": 5},
+      "duration_ticks": 3,
+      "outcome": {
+        "resources": {"food": 5}
+      }
+    },
+    {
+      "recipe_id": "transmute_wood_to_iron",
+      "cost": {"wood": 40, "clay": 0, "iron": 0, "food": 0},
+      "duration_ticks": 5,
+      "outcome": {
+        "resources": {"iron": 10}
+      }
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+Aurion_v222_studio_mvp_commerce_gate.zip
+
+Changes:
+- Studio: runtime-only entitlement gate (payment_required 402 for FULL export/download when unpaid)
+- Studio: entitlements written by /pay and by studio.payments.process_payment (auto-payment paths)
+- Studio UI: Payment required handling + Pay button (product.html)
+- Tests: test_studio_payment_entitlement_gate_v1

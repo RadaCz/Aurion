@@ -1,0 +1,126 @@
+"use strict";
+/* Market — list, create, accept offers */
+
+async function fetchMarketOffers(){
+  try{
+    const d=await apiGet("/api/game/market/list_offers?status=OPEN&limit=24");
+    return (d&&d.offers)||(d&&d.items)||[];
+  }catch(_e){
+    try{
+      const d2=await apiGet("/api/game/market/offers?limit=24");
+      return (d2&&d2.items)||(d2&&d2.offers)||[];
+    }catch(_e2){ return []; }
+  }
+}
+
+function formatOfferResources(obj){
+  if(!obj||typeof obj!=="object") return "—";
+  const chips=formatLootChips(obj);
+  if(chips) return chips;
+  const ic={wood:"🪵",clay:"🧱",iron:"⛏",food:"🌾",crop:"🌾"};
+  return Object.entries(obj).filter(([,v])=>Number(v)>0).map(([k,v])=>(ic[k]||k)+" "+v).join(" ");
+}
+
+async function renderMarketBodyHtml(){
+  if(!statusHasVillage()){
+    return `<div class="empty">${escHtml(t("common.needVillageFirst"))}</div>`;
+  }
+  const offers=await fetchMarketOffers();
+  const sug=(S.status&&S.status.market_suggestion)||null;
+  let h=`<div class="market-modal-body" data-testid="market-modal">`;
+  h+=`<p class="hint">${escHtml(t("market.hint"))}</p>`;
+  h+=`<div class="game-modal-actions-row" style="margin-bottom:10px">
+    <button type="button" class="btn gold sm" data-testid="market-create-suggested" onclick="doMarketCreateSuggested()">${escHtml(t("market.createSuggested"))}</button>
+    <button type="button" class="btn sm" data-testid="market-accept-npc" onclick="doMarketAcceptNpc()">${escHtml(t("market.acceptNpc"))}</button>
+  </div>`;
+  if(sug&&sug.label){
+    h+=`<div class="hint market-suggestion-hint" data-testid="market-suggestion">${escHtml(resolveLabel(sug)||sug.label)}</div>`;
+  }
+  if(!offers.length){
+    const npc=sug&&sug.npc_give?`<div class="market-starter-card" data-testid="market-starter-card">
+      <div class="market-starter-portrait" aria-hidden="true">🧙</div>
+      <div class="task-title">${escHtml(t("market.starterTitle"))}</div>
+      <div class="hint">${escHtml(t("market.starterHint"))}</div>
+      <div class="hint">${formatOfferResources(sug.npc_give||{})} → ${formatOfferResources(sug.npc_want||{})}</div>
+    </div>`:`<div class="empty">${escHtml(t("market.empty"))}</div>`;
+    h+=npc;
+  } else {
+    offers.slice(0,20).forEach(o=>{
+      const oid=String(o.offer_id||o.id||"");
+      const give=o.give||o.offer||{};
+      const want=o.get||o.price||o.want||{};
+      const mine=String(o.seller_id||o.player_id||"")===String(pid());
+      h+=`<div class="market-offer" data-testid="market-offer">
+        <div><b>${escHtml(oid.slice(0,12))}</b>${mine?` <span class="chip">${escHtml(t("market.yours"))}</span>`:""}</div>
+        <div class="hint">${formatOfferResources(give)} → ${formatOfferResources(want)}</div>
+        ${!mine&&oid?`<button type="button" class="btn sm gold" style="margin-top:6px" data-testid="market-accept-${escHtml(oid.slice(0,8))}" onclick="doMarketAccept('${escHtml(oid.replace(/'/g,""))}')">${escHtml(t("market.accept"))}</button>`:""}
+      </div>`;
+    });
+  }
+  h+=`</div>`;
+  return h;
+}
+
+async function openMarketModal(){
+  if(typeof openGameModal!=="function") return;
+  openGameModal({title:t("market.title"), bodyHtml:`<div class="boot" style="height:60px"><div class="spin"></div></div>`, testId:"market-modal"});
+  const body=await renderMarketBodyHtml();
+  const root=document.querySelector("#gameModalRoot [data-testid='market-modal']");
+  if(root) root.innerHTML=body;
+  else openGameModal({title:t("market.title"), bodyHtml:body, testId:"market-modal", wide:true});
+}
+
+async function doMarketCreateSuggested(){
+  if(S.busy) return; S.busy=true;
+  try{
+    await apiPostConfirm("/api/game/quick/market_create_suggested",{});
+    toast(t("market.created"));
+    await refresh(true);
+    await openMarketModal();
+  }catch(e){ toast(t("market.err",{msg:e.message}),true); }
+  finally{ S.busy=false; }
+}
+
+async function doMarketAcceptNpc(){
+  if(S.busy) return; S.busy=true;
+  try{
+    await apiPostConfirm("/api/game/quick/market_accept_npc",{});
+    toast(t("market.accepted"));
+    await refresh(true);
+    await openMarketModal();
+  }catch(e){ toast(t("market.err",{msg:e.message}),true); }
+  finally{ S.busy=false; }
+}
+
+async function doMarketAccept(offerId){
+  if(S.busy||!offerId) return; S.busy=true;
+  try{
+    await apiPostConfirm("/api/game/market/accept_offer",{offer_id:offerId});
+    toast(t("market.accepted"));
+    await refresh(true);
+    await openMarketModal();
+  }catch(e){ toast(t("market.err",{msg:e.message}),true); }
+  finally{ S.busy=false; }
+}
+
+async function renderMarket(){
+  if(!statusHasVillage()){
+    $("#view").innerHTML=`<div class="panel"><div class="empty">${escHtml(t("common.needVillageFirst"))}</div></div>`;
+    return;
+  }
+  $("#view").innerHTML=`<div class="panel"><div class="boot" style="height:120px"><div class="spin"></div></div></div>`;
+  const body=await renderMarketBodyHtml();
+  const root=el("div");
+  const p=el("div","panel market-panel typo-premium");
+  p.dataset.testid="market-panel";
+  p.innerHTML=`<div class="panelhead"><h2>${t("market.title")}</h2></div>${body}`;
+  root.appendChild(p);
+  $("#view").innerHTML="";
+  $("#view").appendChild(root);
+}
+
+window.openMarketModal=openMarketModal;
+window.renderMarket=renderMarket;
+window.doMarketCreateSuggested=doMarketCreateSuggested;
+window.doMarketAcceptNpc=doMarketAcceptNpc;
+window.doMarketAccept=doMarketAccept;

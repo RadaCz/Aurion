@@ -1,0 +1,10 @@
+Aurion build: V143
+
+Focus:
+- Fix: /api/game/beta/start must NEVER crash the connection on malformed/empty JSON.
+  Symptom before: browser console showed net::ERR_EMPTY_RESPONSE for POST /api/game/beta/start.
+  Now: returns 400 {"error":"bad_json"} with detail.
+
+Changed files:
+- clients/game_api/service.py
+- AURION_BUILD_V143.txt

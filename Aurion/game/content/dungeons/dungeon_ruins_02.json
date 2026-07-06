@@ -1,0 +1,75 @@
+{
+  "difficulty": 1,
+  "key": "ruins_02",
+  "recommended_power": 8,
+  "schema": "dungeon_template_v1",
+  "steps": [
+    {
+      "id": "s0_entry",
+      "options": [
+        {
+          "id": "A",
+          "label": "Take the dry corridor",
+          "outcome": {
+            "loot": {
+              "clay": 6,
+              "wood": 8
+            },
+            "type": "loot"
+          }
+        },
+        {
+          "id": "B",
+          "label": "Take the mold corridor",
+          "outcome": {
+            "damage": 1,
+            "type": "trap"
+          }
+        },
+        {
+          "id": "C",
+          "label": "Mark the entrance and leave",
+          "outcome": {
+            "note": "You withdraw. The ruin remains.",
+            "type": "end"
+          }
+        }
+      ],
+      "text": "A cracked archway leads into a ruin with two corridors. One reeks of mold. The other is dry and silent."
+    },
+    {
+      "id": "s1_bones",
+      "options": [
+        {
+          "id": "A",
+          "label": "Search for a stash",
+          "outcome": {
+            "loot": {
+              "iron": 6
+            },
+            "type": "loot"
+          }
+        },
+        {
+          "id": "B",
+          "label": "Push forward",
+          "outcome": {
+            "enemy": "skitter_swarm",
+            "type": "fight_stub"
+          }
+        },
+        {
+          "id": "C",
+          "label": "Seal the door",
+          "outcome": {
+            "note": "You block the corridor with stones.",
+            "type": "end"
+          }
+        }
+      ],
+      "text": "You find old bones and a rusted emblem. Something has been living here."
+    }
+  ],
+  "tier": 1,
+  "title": "Ruins: The Split Corridor"
+}

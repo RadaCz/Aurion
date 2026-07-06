@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Aurion — start playing</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">AURION<small>command post</small></div>
+    <nav class="tabs">
+      <a class="tab" href="/">Portal</a>
+      <a class="tab" href="/play.html">Game</a>
+      <a class="tab" href="/studio/">Studio</a>
+      <a class="tab active" href="/onboard.html">Start</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="card hero">
+      <h1 class="heroTitle" data-i18n="portal.onboard.title">Start playing</h1>
+      <p class="heroLead muted" data-i18n="portal.onboard.lead">
+        Play as guest now, or leave your email for a future account.
+      </p>
+
+      <div class="actions">
+        <a class="btn btnPrimary portal-cta" href="/play.html?onboard=1" data-testid="portal-guest" data-i18n="portal.onboard.guest">Continue as guest</a>
+      </div>
+
+      <form id="accountForm" class="onboard-form" style="margin-top:18px">
+        <h2 style="font-size:18px;margin:0 0 10px" data-i18n="portal.onboard.createAccount">Create account</h2>
+        <div class="field">
+          <label for="accountEmail" data-i18n="portal.onboard.email">Email</label>
+          <input type="email" id="accountEmail" name="email" autocomplete="email" required placeholder="you@example.com" data-testid="portal-account-email" />
+        </div>
+        <div class="actions">
+          <button type="submit" class="btn btnGhost" data-testid="portal-create-account" data-i18n="portal.onboard.createAccount">Create account</button>
+        </div>
+      </form>
+
+      <div id="accountMsg" class="status" style="display:none" role="status" data-testid="portal-account-msg"></div>
+    </section>
+
+    <footer class="footer">
+      <span class="muted"><a href="/">← Portal home</a></span>
+    </footer>
+  </main>
+
+  <script src="i18n/en.js"></script>
+  <script src="i18n/cs.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/onboard_portal.js"></script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+Aurion v174 — FIX: studio/http_api.py indentation/syntax restored; /orders/<id> again returns derived.manifest_sha256 + latest deliverable evidence for receipt trust.

@@ -1,0 +1,81 @@
+{
+  "products": [
+    {
+      "allowed_templates": [
+        "custom_ai"
+      ],
+      "description": "Describe what you want in plain language — AI generates a working, tested project. You get a zip that actually runs.",
+      "id": "custom_ai_v1",
+      "max_outputs": 1,
+      "name": "Custom AI Project",
+      "price_demo": 0,
+      "price_full": 199,
+      "required_entitlements": [],
+      "sla_note": "Free demo scaffold. Full AI-generated code + tests after payment. Verified bundle with hash proof.",
+      "featured": true,
+      "badge": "NEW — AI Powered"
+    },
+    {
+      "allowed_templates": [
+        "client_intake_agent"
+      ],
+      "description": "Audited client intake workflow agent: scope draft, missing-info questions, checklist, reply draft. Human approval and monitoring included. Nothing is sent automatically.",
+      "id": "client_intake_agent_v1",
+      "max_outputs": 1,
+      "name": "Client Intake Agent",
+      "price_demo": 0,
+      "price_full": 149,
+      "required_entitlements": [],
+      "sla_note": "Deterministic local workflow (no AI key required). MEDIUM risk, human_review_required. Delivery bundle with SHA-256 manifest after human approval."
+    },
+    {
+      "allowed_templates": [
+        "python_cli",
+        "static_docs",
+        "static_website"
+      ],
+      "description": "Fast, low-risk starter pack: a small deliverable you can review in minutes.",
+      "id": "starter_pack_v1",
+      "max_outputs": 3,
+      "name": "Starter Pack",
+      "price_demo": 0,
+      "price_full": 29,
+      "required_entitlements": [],
+      "sla_note": "Demo in minutes; full after payment marker. Deterministic bundle + manifest."
+    },
+    {
+      "allowed_templates": [
+        "fastapi_service",
+        "worker_service"
+      ],
+      "description": "A production-ready service skeleton with deterministic verification and a clean handoff.",
+      "id": "service_bundle_v1",
+      "max_outputs": 5,
+      "name": "Service Bundle",
+      "price_demo": 19,
+      "price_full": 99,
+      "required_entitlements": [
+        "full_access"
+      ],
+      "sla_note": "Service skeleton with tests + verify. Full requires entitlement + payment marker."
+    },
+    {
+      "allowed_templates": [
+        "python_library",
+        "data_pipeline"
+      ],
+      "description": "Reusable code package with tests, docs, and a verified deterministic build.",
+      "id": "library_pack_v1",
+      "max_outputs": 5,
+      "name": "Library Pack",
+      "price_demo": 9,
+      "price_full": 79,
+      "required_entitlements": [
+        "full_access"
+      ],
+      "sla_note": "Library/pipeline package with canonical proofs. Full requires entitlement + payment marker."
+    }
+  ],
+  "schema": "studio_catalog_v1",
+  "version": 1
+}

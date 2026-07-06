@@ -1,0 +1,9 @@
+AURION v705 — EN-only + UIX presentation sprint
+
+Phases shipped in this cut:
+- v705: English-only client (removed CS locale switch + cs.js bundle)
+- v705: Backend player copy EN (player_flow, player_feed, session_flow)
+- v705: UIX layer (play-uix.css) — report cards, replay readability, map/village/modal polish
+
+Gates: EN copy contract, post-combat reports, player flow suite
+Next: human playtest on EN build; public deploy when ready

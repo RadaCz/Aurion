@@ -1,0 +1,168 @@
+/* C8.2 — retaliation defense decision surface */
+
+#gameModalRoot.open[data-testid="defense-decision-modal"]{z-index:9000}
+body.defense-decision-open .onboard-overlay{display:none!important;pointer-events:none!important}
+body.defense-decision-open .onboard-play-highlight{
+  position:relative!important;z-index:auto!important;pointer-events:none!important;
+  box-shadow:none!important;
+}
+body.defense-decision-open #onboardRing,
+body.defense-decision-open #onboardCard,
+body.defense-decision-open #onboardBackdrop{display:none!important}
+
+#defenseWarningHost{margin-bottom:6px}
+
+.defense-warning{
+  display:flex;align-items:center;gap:10px;width:100%;
+  padding:10px 12px;border:1px solid rgba(220,80,60,.55);border-radius:10px;
+  background:linear-gradient(135deg,rgba(80,20,12,.88),rgba(40,12,8,.92));
+  color:#fff;text-align:left;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25);
+}
+.defense-warning-imminent{animation:defense-pulse 1.2s ease-in-out infinite;border-color:#ff6b4a}
+@keyframes defense-pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,90,60,.35)}50%{box-shadow:0 0 0 6px rgba(255,90,60,0)}}
+.defense-warning-icon{font-size:20px;line-height:1}
+.defense-warning-copy{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.defense-warning-copy b{font-size:13px}
+.defense-warning-meta{font-size:11px;opacity:.9}
+.defense-warning-cta{font-size:12px;font-weight:700;white-space:nowrap;color:#ffd4a8}
+.defense-warning.defense-loading,.defense-warning.defense-error{cursor:default}
+
+.game-modal-box.game-modal-defense{
+  width:min(560px,calc(100vw - 20px));max-height:min(88vh,calc(100dvh - 72px));
+  margin:max(10px,env(safe-area-inset-top,10px)) auto max(72px,env(safe-area-inset-bottom,72px));
+  display:flex;flex-direction:column;
+}
+.game-modal-box.game-modal-defense .game-modal-body{
+  padding:8px 12px 12px;overflow:hidden;flex:1 1 auto;min-height:0;
+  display:flex;flex-direction:column;
+}
+
+.defense-decision{display:flex;flex-direction:column;gap:8px;min-height:0;flex:1 1 auto}
+
+.defense-summary{
+  padding:6px 8px;border-radius:8px;flex:0 0 auto;
+  background:rgba(106,80,48,.12);border:1px solid rgba(106,80,48,.22);
+}
+.defense-summary-row{display:flex;justify-content:space-between;gap:8px;font-size:11px;padding:1px 0}
+.defense-reco-hint{margin:4px 0 0;font-size:10px;line-height:1.35}
+
+.defense-choice-picker{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;flex:0 0 auto;
+}
+.defense-pick-btn{
+  display:flex;flex-direction:column;align-items:flex-start;gap:2px;
+  padding:8px 6px;border:1px solid rgba(106,80,48,.32);border-radius:10px;
+  background:rgba(255,252,245,.72);cursor:pointer;text-align:left;min-width:0;
+  font:inherit;color:#2a2010;
+}
+.defense-pick-btn.is-selected{
+  border-color:rgba(180,130,40,.75);box-shadow:0 0 0 1px rgba(212,168,75,.35);
+  background:rgba(255,248,232,.95);
+}
+.defense-pick-btn.is-reco:not(.is-selected){border-color:rgba(180,130,40,.45)}
+.defense-pick-btn.is-disabled{opacity:.72;cursor:not-allowed}
+.defense-pick-btn:focus-visible{outline:2px solid #c89830;outline-offset:2px}
+.defense-pick-icon{font-size:16px;line-height:1}
+.defense-pick-label{font-size:11px;font-weight:800;line-height:1.25;word-break:break-word;hyphens:auto}
+.defense-pick-brief{font-size:10px;line-height:1.3;opacity:.85;word-break:break-word}
+.defense-pick-reco{
+  font-size:9px;font-weight:800;padding:1px 5px;border-radius:999px;
+  background:rgba(212,168,75,.25);color:#6a4800;
+}
+
+.defense-choice-detail-wrap{flex:1 1 auto;min-height:0;overflow:auto}
+
+.defense-choice{
+  border:1px solid rgba(106,80,48,.28);border-radius:10px;padding:10px;
+  background:rgba(255,252,245,.65);
+}
+.defense-choice-reco{border-color:rgba(180,130,40,.65);box-shadow:0 0 0 1px rgba(212,168,75,.25)}
+.defense-choice-disabled{opacity:.82}
+.defense-choice-head{display:flex;gap:10px;align-items:flex-start;margin-bottom:8px}
+.defense-choice-icon{font-size:22px;line-height:1;flex:0 0 auto}
+.defense-choice-head h3{margin:0;font-size:13px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.defense-choice-head p{margin:4px 0 0;font-size:11px}
+.defense-reco-badge,.defense-pending-badge{
+  font-size:10px;font-weight:700;padding:2px 6px;border-radius:999px;
+  background:rgba(212,168,75,.2);color:#7a4e00;
+}
+.defense-pending-badge{background:rgba(80,120,200,.15);color:#1a4070}
+.defense-choice-facts{margin:0;font-size:11px}
+.defense-choice-facts>div{display:grid;grid-template-columns:minmax(72px,88px) 1fr;gap:6px;padding:3px 0;border-top:1px solid rgba(0,0,0,.06)}
+.defense-choice-facts dt{margin:0;opacity:.75}
+.defense-choice-facts dd{margin:0;min-width:0}
+.defense-cost-chips{
+  display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start;align-content:flex-start;
+  width:100%;max-width:100%;
+}
+.defense-cost-chips .loot-chip{
+  display:inline-flex;align-items:center;gap:4px;
+  position:static;margin:0;max-width:100%;
+  white-space:normal;word-break:break-word;
+  font-size:11px;font-weight:700;line-height:1.25;
+  padding:4px 8px;border-radius:8px;
+  background:rgba(42,32,16,.08);border:1px solid rgba(106,80,48,.28);color:#2a2010;
+  animation:none;
+}
+.defense-disabled{color:var(--bad,#9a2a2a);margin:6px 0 0;font-size:11px}
+.defense-choice-cta{width:100%;margin-top:8px;min-height:40px}
+.defense-choice-cta-secondary{
+  background-color:#e6d6b8;
+  background-image:linear-gradient(180deg,#f4ead6,#e6d6b8);
+  border-color:rgba(106,80,48,.55);color:#2a2010;
+}
+.defense-choice-cta-secondary:hover{
+  filter:brightness(1.04);border-color:rgba(106,80,48,.75);
+}
+.defense-choice-cta-secondary:disabled{
+  background:#e8e0d0;border-color:rgba(106,80,48,.25);color:#7a6e5a;opacity:.72;
+}
+.defense-choice-cta:focus-visible{outline:2px solid #c89830;outline-offset:2px}
+
+.defense-outcome{
+  margin-top:4px;padding:8px 10px;border-radius:8px;font-size:12px;flex:0 0 auto;
+  border:1px solid rgba(106,80,48,.2);background:rgba(255,255,255,.5);
+}
+.defense-outcome-cancelled,.defense-outcome-resolved{border-color:rgba(60,140,80,.35);background:rgba(60,140,80,.08)}
+.defense-outcome-lost{border-color:rgba(180,60,60,.35);background:rgba(180,60,60,.08)}
+.defense-outcome-won{border-color:rgba(60,140,80,.45);background:rgba(60,140,80,.12)}
+.defense-outcome-accepted{border-color:rgba(80,120,200,.35);background:rgba(80,120,200,.08)}
+.defense-outcome-row{display:flex;justify-content:space-between;gap:8px;font-size:11px;padding:2px 0}
+.defense-outcome-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.defense-accepted{
+  border:1px solid rgba(80,120,200,.35);border-radius:10px;padding:10px;
+  background:rgba(240,246,255,.65);flex:0 0 auto;
+}
+.defense-accepted-completed{border-color:rgba(60,140,80,.45);background:rgba(60,140,80,.08)}
+.defense-accepted-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.defense-accepted-head h3{margin:0;font-size:13px}
+.defense-accepted-kind{font-size:11px;font-weight:700;color:#1a4070}
+.defense-accepted-state{margin:0 0 8px;font-size:11px}
+.defense-accepted-facts{margin:0;font-size:11px}
+.defense-accepted-facts>div{display:grid;grid-template-columns:minmax(100px,1fr) 1fr;gap:6px;padding:2px 0;border-top:1px solid rgba(0,0,0,.06)}
+.defense-accepted-facts dt{margin:0;opacity:.75}
+.defense-accepted-facts dd{margin:0}
+.defense-accepted-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.defense-outcome-rejected{border-color:rgba(180,60,60,.35);background:rgba(180,60,60,.08)}
+.defense-outcome-imminent{border-color:rgba(220,100,40,.45);background:rgba(220,100,40,.1)}
+.defense-decision-foot{margin-top:4px;display:flex;justify-content:flex-end;flex:0 0 auto}
+
+.defense-marches-entry{cursor:pointer;color:#ffb4a0;font-weight:600}
+
+@media (max-width:520px){
+  .game-modal-box.game-modal-defense{
+    width:calc(100vw - 12px);max-height:calc(100dvh - 88px);
+    margin-bottom:max(80px,env(safe-area-inset-bottom,80px));
+  }
+  .defense-choice-facts>div{grid-template-columns:1fr;gap:2px}
+  .defense-choice-facts dt{font-weight:700;opacity:.9}
+  .defense-pick-label{font-size:10px}
+  .defense-pick-brief{font-size:9px}
+  .defense-warning{flex-wrap:wrap}
+  .defense-warning-cta{width:100%;text-align:right}
+}
+
+@media (min-width:521px){
+  .defense-summary{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px}
+  .defense-reco-hint{grid-column:1/-1}
+}

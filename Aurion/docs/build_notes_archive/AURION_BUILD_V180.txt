@@ -1,0 +1,21 @@
+AURION BUILD NOTE — V180
+
+Focus: Studio belief layer (customer trust UX)
+
+Changes
+- New page: /ui/orders.html (My Orders)
+  - Uses local browser memory key: aurion.studio.order_ids.v1
+  - Shows per-order: stage + short manifest_sha256 + download link when available
+  - Provides receipt deeplink + copy link
+- One‑Product (/ui/product.html)
+  - Remembers created order_id into aurion.studio.order_ids.v1
+  - Adds "Copy receipt link" button
+  - Keeps deep-link mode (?order_id=...) working
+- Customer Intake (/ui/customer.html)
+  - Remembers created order_id into aurion.studio.order_ids.v1
+- Admin UI (/ui/index.html)
+  - Adds navigation link to My Orders
+
+Notes
+- UI-only change: no changes to deterministic Core truth scope.
+- All local lists are sorted for stable rendering.

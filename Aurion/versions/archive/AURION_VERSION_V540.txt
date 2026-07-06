@@ -1,0 +1,8 @@
+Aurion v540
+
+Delta vs v539:
+- Studio receipt UX: entitlement + payment marker reason codes surfaced (server + UI).
+- Receipt: copy-all trust proof block (order_id, sha256, deterministic URLs, verify command).
+- Studio products UI: supports product_id prefill via query param; adds missing styles.css and highlight.
+- Game launcher: Studio CTA links to Products with prefilled starter_pack_v1.
+- Status page: richer ops summary headline (cycle/stop_reason/oracle queue deltas) from /api/game/ops/summary.

@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Aurion — deterministic strategy command post</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">AURION<small>command post</small></div>
+    <nav class="tabs">
+      <a class="tab active" href="/">Portal</a>
+      <a class="tab" href="/play.html">Game</a>
+      <a class="tab" href="/studio/">Studio</a>
+      <a class="tab" href="/status/">Status</a>
+      <a class="tab" href="/governance/">Governance</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="card hero portal-hero">
+      <div class="heroGrid">
+        <div>
+          <div class="heroKicker">Autonomous Unified Runtime Intelligence &amp; Orchestration Network</div>
+          <h1 class="heroTitle">Deterministic strategy — not a Travian clone</h1>
+          <p class="heroLead">
+            Same familiar village → map → raid loop as an on-ramp, but Aurion runs on a
+            <b>deterministic core</b>: every action leaves a verifiable trace, season pressure
+            shapes risk, and hero gear / dungeon loops differentiate the expedition.
+          </p>
+          <p class="heroGdd muted" data-testid="portal-gdd-vision" style="margin-top:12px;font-size:14px">
+            Gear squads · Heroes · Deterministic tick
+          </p>
+
+          <div class="actions portal-actions">
+            <a class="btn btnPrimary portal-cta" href="/play.html" data-testid="portal-play">▶ Play Strategy</a>
+            <a class="btn btnPrimary portal-cta portal-onboard-primary" href="/onboard.html" data-testid="portal-onboard-primary">New player? Start onboarding →</a>
+            <a class="btn btnGhost portal-cta" href="/studio/" data-testid="portal-studio-templates">Browse Studio templates</a>
+            <a class="btn btnGhost portal-cta" href="/studio/" data-testid="portal-studio">Aurion Studio</a>
+            <a class="btn btnGhost portal-cta" href="/onboard.html" data-testid="portal-onboard">Guest / account</a>
+          </div>
+
+          <div class="heroFoot muted">
+            Early access (alpha): playable today, not every system finished — see limitations below.
+            No hidden RNG: outcomes are replayable and auditable.
+          </div>
+        </div>
+
+        <div class="heroSide">
+          <div class="heroSideTitle">Why Aurion</div>
+          <ul class="heroList">
+            <li><b>Your action has impact</b> — claim tiles, expand territory, season pressure responds</li>
+            <li><b>No hidden RNG</b> — deterministic reports and replayable battle outcomes</li>
+            <li><b>You see why</b> — every command produces a readable trace</li>
+            <li><b>Free to start</b> — click Play Strategy, no signup required</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Quick paths</h2>
+      <div class="grid">
+        <div>
+          <h3>Game</h3>
+          <p class="muted">
+            Map is the main stage. Expand territory, read season pressure, scout fog,
+            build milestones in the village, and push the golden loop forward.
+          </p>
+          <div class="actions">
+            <a class="btn" href="/play.html">Play Strategy</a>
+            <a class="btn btnGhost" href="/game/?autostart=1">Play Now (Classic UI)</a>
+          </div>
+        </div>
+        <div>
+          <h3>Studio</h3>
+          <p class="muted">
+            One product flow: describe an order → demo bundle → full bundle.
+            Every delivery ships with receipt and manifest so you can verify what you got.
+          </p>
+          <div class="actions">
+            <a class="btn" href="/studio/?featured=1">Open Featured Product</a>
+            <a class="btn btnGhost" href="/studio/?orders=1">My Studio Orders</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="builtOnEngineSection" data-testid="portal-built-on-engine">
+      <h2>Built on the same engine</h2>
+      <p class="muted">
+        The strategy game and Aurion Studio share one deterministic core: replayable state,
+        canonical manifests, and verifiable delivery. Play the game for free — order a custom
+        tool when you need the same quality as software.
+      </p>
+      <div class="actions">
+        <a class="btn btnPrimary" href="/studio/?featured=starter_pack_v1" data-testid="portal-studio-starter">Starter Pack — demo free, full $29</a>
+        <a class="btn btnGhost" href="/status/proofs.html" data-testid="portal-proofs-link">See proofs</a>
+      </div>
+    </section>
+
+    <section class="card">
+      <ol>
+        <li><b>You are in the world</b> (village + map + a clear next step).</li>
+        <li><b>Your action matters</b> (claim → bonus, expansion → pressure).</li>
+        <li><b>Pressure has a place</b> (map hotspots) and <b>a response</b> (scout / raid CTA).</li>
+        <li><b>Buildings are not cosmetic</b> (milestone rail + per-tick growth).</li>
+      </ol>
+      <p class="muted">
+        If that loop does not happen, it is a UX bug — tell us.
+      </p>
+    </section>
+
+    <section class="card" id="proofsSection">
+      <h2>Verifiability</h2>
+      <p class="muted">Aurion is not a black box — every action leaves a trace you can audit.</p>
+      <div class="grid">
+        <div>
+          <h3>Game Export Proof</h3>
+          <p class="muted">Deterministic bundle: map, battle replay, economic ledger — all SHA256 verifiable.</p>
+          <div class="actions">
+            <a class="btn" href="/status/proofs.html">Proof Hub</a>
+          </div>
+        </div>
+        <div>
+          <h3>Studio Order Proof</h3>
+          <p class="muted">Order → DEMO bundle → FULL bundle. Each step has receipt and manifest.</p>
+          <div class="actions">
+            <a class="btn" href="/studio/?orders=1">My Orders</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="limitationsSection">
+      <h2>Early access — what works and what does not yet</h2>
+      <ul class="muted" style="line-height:1.8">
+        <li><b>PvP:</b> basic only — battle resolver exists, full matchmaking not yet</li>
+        <li><b>DAO:</b> basic param vote only — no full governance UI yet</li>
+        <li><b>Studio:</b> demo mode only — no production payments, no real delivery</li>
+        <li><b>Telegram:</b> MVP parity in progress — Game UI is primary</li>
+        <li><b>Mafia:</b> visibility &amp; extort wired — counterplay (defend/counter) not yet implemented</li>
+        <li><b>Hero:</b> HERO_CREATE wired — hero class abilities and equipment slots in progress</li>
+        <li><b>Research:</b> RESEARCH_START wired — tech tree UI not yet fully rendered</li>
+        <li><b>No public launch</b> — this is an early-access alpha, not a finished product</li>
+      </ul>
+      <p class="muted" style="margin-top:8px;font-size:13px">
+        Everything above is intentionally limited. Systems are <i>wired</i> (structurally responsive) but not
+        <i>finished</i>. Alpha validates determinism and the golden loop — not a complete product.
+        No financial promises, no real payments.
+      </p>
+    </section>
+
+    <footer class="footer">
+      <span class="muted">Aurion — early access. <a href="/play.html">Play Strategy</a> ·
+        <a href="/studio/">Studio</a> · <a href="/status/">Status &amp; proofs</a></span>
+    </footer>
+  </main>
+</body>
+</html>

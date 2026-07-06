@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "tiers": {
+    "1": {
+      "variants": [
+        {
+          "id": "t1_camp",
+          "difficulty": "Easy",
+          "cooldown_win": 120,
+          "cooldown_loss": 60,
+          "refill_resources": {"wood": 300, "clay": 300, "iron": 200, "food": 200},
+          "refill_troops": {"militia": 6, "archer": 0}
+        },
+        {
+          "id": "t1_ruins",
+          "difficulty": "Easy",
+          "cooldown_win": 150,
+          "cooldown_loss": 75,
+          "refill_resources": {"wood": 260, "clay": 260, "iron": 160, "food": 240},
+          "refill_troops": {"militia": 5, "archer": 1}
+        },
+        {
+          "id": "t1_caravan",
+          "difficulty": "Easy",
+          "cooldown_win": 180,
+          "cooldown_loss": 90,
+          "refill_resources": {"wood": 220, "clay": 220, "iron": 140, "food": 280},
+          "refill_troops": {"militia": 4, "archer": 2}
+        }
+      ]
+    },
+    "2": {
+      "variants": [
+        {
+          "id": "t2_outpost",
+          "difficulty": "Normal",
+          "cooldown_win": 240,
+          "cooldown_loss": 120,
+          "refill_resources": {"wood": 380, "clay": 380, "iron": 260, "food": 260},
+          "refill_troops": {"militia": 8, "archer": 2}
+        },
+        {
+          "id": "t2_fort",
+          "difficulty": "Normal",
+          "cooldown_win": 300,
+          "cooldown_loss": 150,
+          "refill_resources": {"wood": 320, "clay": 420, "iron": 300, "food": 240},
+          "refill_troops": {"militia": 7, "archer": 3}
+        },
+        {
+          "id": "t2_garrison",
+          "difficulty": "Normal",
+          "cooldown_win": 270,
+          "cooldown_loss": 135,
+          "refill_resources": {"wood": 420, "clay": 320, "iron": 300, "food": 240},
+          "refill_troops": {"militia": 6, "archer": 4}
+        }
+      ]
+    },
+    "3": {
+      "variants": [
+        {
+          "id": "t3_stronghold",
+          "difficulty": "Hard",
+          "cooldown_win": 420,
+          "cooldown_loss": 210,
+          "refill_resources": {"wood": 520, "clay": 520, "iron": 360, "food": 360},
+          "refill_troops": {"militia": 10, "archer": 6}
+        },
+        {
+          "id": "t3_watchtower",
+          "difficulty": "Hard",
+          "cooldown_win": 480,
+          "cooldown_loss": 240,
+          "refill_resources": {"wood": 460, "clay": 560, "iron": 400, "food": 340},
+          "refill_troops": {"militia": 9, "archer": 7}
+        },
+        {
+          "id": "t3_warlord",
+          "difficulty": "Hard",
+          "cooldown_win": 540,
+          "cooldown_loss": 270,
+          "refill_resources": {"wood": 600, "clay": 460, "iron": 420, "food": 340},
+          "refill_troops": {"militia": 8, "archer": 8}
+        }
+      ]
+    }
+  }
+}

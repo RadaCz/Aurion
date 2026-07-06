@@ -1,0 +1,16 @@
+AURION BUILD V145
+
+Target: Portal launcher UX.
+
+User-facing behavior
+- Single primary CTA: "Start → otevřít hru"
+- Optional: "Spustit 60s onboarding (demo)" as a checkbox
+- Advanced: "Otevřít UI (bez session)" link
+
+Technical
+- POST /api/game/beta/start payload remains contract-aligned:
+  {client, version, desired_name, scan_radius, immediate_apply}
+- Launcher persists only {player_id, session_token} in localStorage.
+
+Changed files
+- aurion_web/game/index.html

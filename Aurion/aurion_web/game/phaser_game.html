@@ -1,0 +1,1508 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Aurion — Game</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; }
+    body { background: radial-gradient(1200px 800px at 50% 0%, #161636 0%, #0a0a1a 60%, #06060f 100%);
+           display: flex; justify-content: center; align-items: center;
+           min-height: 100vh; overflow: hidden; }
+    #phaser-root { width: 100vw; height: 100vh; display: flex;
+                   justify-content: center; align-items: center; }
+    canvas { display: block; box-shadow: 0 0 60px rgba(0,0,0,.6); border-radius: 6px; }
+  </style>
+</head>
+<body>
+<div id="phaser-root"></div>
+<script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
+<script>
+"use strict";
+// ================================================================
+// AURION — Phaser 3 game client  v2
+// Scenes: Boot → HUD (persistent overlay)
+//         WorldMap / Village / Battle / Inventory / Market
+// Connects to game API at port 8098; falls back to demo data.
+// Phase 5 upgrades:
+//   • Biome tile map with animated threat pulsing
+//   • Building production rates (+X/tick)
+//   • Dungeon key gate (costs 1 key to enter)
+//   • Floating damage numbers in battle
+//   • Post-battle stat persistence (HP/XP/Keys flow back to HUD)
+//   • Event feed on map
+//   • Better hero panel with ATK/DEF/XP
+// ================================================================
+
+const W = 800, H = 600;
+// API base: same-origin in production (nginx proxies /api/ → game API) and when
+// served by the API itself (port 8098); explicit localhost for the static dev
+// server (7070/7777) and file:// opens.
+const GAME_API = (location.protocol === "file:" || ["7070", "7777"].includes(location.port))
+  ? "http://127.0.0.1:8098" /* LOCAL_DEV_ONLY */ : "";
+const SESSION_KEY = "aurion.game.guest_session.v1";
+
+const C = {
+  bg: 0x0a0a1a, panel: 0x14142a, border: 0x2a2a4a,
+  hero: 0x7ec8e3, enemy: 0xe36b7e, gold: 0xffd866,
+  green: 0x4adb8a, red: 0xe34a4a,
+  tilePly: 0x1e3a5a, tileNeu: 0x121224, tileEne: 0x3a1212, tileHot: 0x2a2a0a,
+  // Biome palette
+  bForest: 0x0e2614, bPlains: 0x141e10, bHills: 0x1e1c10, bSwamp: 0x0a141a, bDesert: 0x1e1808,
+};
+
+const BIOME_BASE = [C.bForest, C.bPlains, C.bHills, C.bSwamp, C.bDesert];
+const BIOME_NAMES = ["Forest", "Plains", "Hills", "Swamp", "Desert"];
+
+// ---- shared state ----
+const G = {
+  session: null,
+  player:  null,
+  events:  [],          // recent events for the feed
+
+  loadSession() {
+    try {
+      const r = localStorage.getItem(SESSION_KEY);
+      if (r) {
+        const s = JSON.parse(r);
+        if (s && s.player_id && s.session_token) { this.session = s; return true; }
+      }
+    } catch (_e) {}
+    return false;
+  },
+  saveSession(s) { try { localStorage.setItem(SESSION_KEY, JSON.stringify(s)); } catch (_e) {} },
+
+  addEvent(msg) {
+    this.events.unshift(msg);
+    if (this.events.length > 8) this.events.pop();
+  },
+
+  async apiGet(path) {
+    // Append session params, handling paths that already have query strings
+    const sep = path.includes("?") ? "&" : "?";
+    const q = this.session
+      ? sep + "player_id=" + encodeURIComponent(this.session.player_id)
+        + "&session_token=" + encodeURIComponent(this.session.session_token)
+      : "";
+    const r = await fetch(GAME_API + path + q, { cache: "no-store" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return r.json();
+  },
+
+  async apiPost(path, body) {
+    // Append session params to path (handles ?building=farm style paths)
+    const sep = path.includes("?") ? "&" : "?";
+    const pathWithSession = this.session
+      ? path + sep + "player_id=" + encodeURIComponent(this.session.player_id)
+      : path;
+    // Production hardening: writes are authorised via the X-AURION-SESSION
+    // header (body token is ignored server-side outside localhost dev).
+    const headers = { "Content-Type": "application/json" };
+    if (this.session && this.session.session_token) {
+      headers["X-AURION-SESSION"] = this.session.session_token;
+    }
+    const r = await fetch(GAME_API + pathWithSession, {
+      method: "POST", headers,
+      body: JSON.stringify({ ...(body || {}), ...(this.session || {}) }),
+    });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return r.json();
+  },
+
+  demoPlayer() {
+    return {
+      player_id: "demo_p1", nick: "Hero", level: 3,
+      gold: 420, keys: 2, hp: 85, hp_max: 100,
+      atk: 22, def: 8, xp: 340, xp_next: 500,
+    };
+  },
+  demoMap() {
+    const tiles = [];
+    for (let y = 0; y < 6; y++) {
+      for (let x = 0; x < 8; x++) {
+        let owner = "neutral";
+        if (x < 3 && y < 3) owner = "player";
+        else if (x >= 6 || y >= 5) owner = "enemy";
+        const biome = (x * 3 + y * 7) % BIOME_BASE.length;
+        tiles.push({ x, y, owner, biome,
+          threat: owner === "enemy" ? ((x * 3 + y * 7) % 5) + 1 : 0,
+          hotspot: x === 4 && y === 2,
+          name: BIOME_NAMES[biome],
+        });
+      }
+    }
+    return { tiles, player_territory: 9, threat_total: 10 };
+  },
+  demoVillage() {
+    return {
+      gold: 420, milestone: { label: "Upgrade Barracks Lv2", progress: 0.62 },
+      buildings: [
+        { id: "town_hall",  name: "Town Hall",  level: 2, max_level: 5, cost: 200,
+          effect: "+5% all",     icon: "H", production: { type: "morale", per_tick: 2 } },
+        { id: "barracks",   name: "Barracks",   level: 1, max_level: 5, cost: 150,
+          effect: "+10 ATK/lv",  icon: "B", production: { type: "atk",   per_tick: 4 } },
+        { id: "farm",       name: "Farm",        level: 2, max_level: 5, cost: 100,
+          effect: "+5 Gold/tick", icon: "F", production: { type: "gold",  per_tick: 5 } },
+        { id: "market",     name: "Market",      level: 1, max_level: 5, cost: 180,
+          effect: "Trade items",  icon: "M", production: { type: "trade", per_tick: 0 } },
+        { id: "wall",       name: "Wall",        level: 1, max_level: 5, cost: 120,
+          effect: "+5 DEF/lv",   icon: "W", production: { type: "def",   per_tick: 3 } },
+        { id: "laboratory", name: "Laboratory",  level: 0, max_level: 5, cost: 300,
+          effect: "Research",    icon: "L", production: { type: "xp",    per_tick: 0 } },
+      ],
+    };
+  },
+  demoInventory() {
+    return {
+      equipped: { weapon: "sword_iron", helm: "helm_leather" },
+      items: [
+        { id: "sword_iron",   name: "Iron Sword",    type: "weapon", atk: 12, def: 0,  rarity: "common" },
+        { id: "helm_leather", name: "Leather Helm",  type: "helm",   atk: 0,  def: 5,  rarity: "common" },
+        { id: "potion_hp",    name: "HP Potion",     type: "potion", atk: 0,  def: 0,  effect: "Heal 30 HP", qty: 3, rarity: "common" },
+        { id: "boots_iron",   name: "Iron Boots",    type: "boots",  atk: 0,  def: 3,  rarity: "uncommon" },
+        { id: "ring_power",   name: "Ring of Power", type: "ring",   atk: 5,  def: 2,  rarity: "rare" },
+      ],
+    };
+  },
+  demoMarket() {
+    return { offers: [
+      { id: "sword_steel",  name: "Steel Sword",   type: "weapon", price: 150, atk: 20, def: 0 },
+      { id: "chest_chain",  name: "Chain Chest",   type: "chest",  price: 200, atk: 0,  def: 15 },
+      { id: "potion_hp",    name: "HP Potion",     type: "potion", price: 30,  effect: "Heal 30 HP" },
+      { id: "key_dungeon",  name: "Dungeon Key",   type: "key",    price: 80,  effect: "Unlock dungeon run" },
+      { id: "ring_speed",   name: "Ring of Speed", type: "ring",   price: 220, atk: 3,  def: 1 },
+    ]};
+  },
+};
+
+// ---- shared UI helpers ----
+function mkBtn(sc, x, y, w, h, label, onClick, color) {
+  const bg = sc.add.rectangle(x, y, w, h, color != null ? color : C.panel).setInteractive();
+  const tx = sc.add.text(x, y, label, { font: "12px monospace", fill: "#ddd" }).setOrigin(0.5);
+  bg.on("pointerover",  () => bg.setFillStyle(0x2a2a5a));
+  bg.on("pointerout",   () => bg.setFillStyle(color != null ? color : C.panel));
+  bg.on("pointerdown",  () => { bg.setFillStyle(0x3a3a7a); onClick(); });
+  bg.on("pointerup",    () => bg.setFillStyle(0x2a2a5a));
+  return { bg, tx };
+}
+
+function mkPanel(sc, x, y, w, h) {
+  const g = sc.add.graphics();
+  g.fillStyle(C.panel, 0.97);
+  g.fillRoundedRect(x, y, w, h, 6);
+  g.lineStyle(1, C.border, 1);
+  g.strokeRoundedRect(x, y, w, h, 6);
+  return g;
+}
+
+function drawHpBar(g, x, y, w, hp, hpMax, baseColor) {
+  g.clear();
+  g.fillStyle(0x111122);
+  g.fillRect(x, y, w, 7);
+  const f = hpMax > 0 ? Math.max(0, Math.min(1, hp / hpMax)) : 0;
+  g.fillStyle(f > 0.5 ? baseColor : f > 0.25 ? 0xf0a830 : 0xe34a4a);
+  g.fillRect(x, y, Math.round(w * f), 7);
+}
+
+function floatText(sc, x, y, msg, color) {
+  const t = sc.add.text(x, y, msg, {
+    font: "bold 16px monospace", fill: color || "#e36b7e",
+    stroke: "#000", strokeThickness: 2,
+  }).setOrigin(0.5).setDepth(30);
+  sc.tweens.add({ targets: t, y: y - 54, alpha: 0, duration: 950, ease: "Power2",
+    onComplete: () => { if (t.active) t.destroy(); } });
+}
+
+function notify(sc, msg) {
+  G.addEvent(msg);
+  const n = sc.add.text(W / 2, H - 52, msg, {
+    font: "13px monospace", fill: "#ffd866",
+    backgroundColor: "#141422", padding: { x: 12, y: 6 },
+  }).setOrigin(0.5).setDepth(60);
+  sc.tweens.add({ targets: n, y: H - 72, alpha: 0, duration: 2600,
+    onComplete: () => { if (n.active) n.destroy(); } });
+}
+
+function mkSep(sc) {
+  const g = sc.add.graphics();
+  g.lineStyle(1, C.border, 0.4);
+  g.lineBetween(0, 76, W, 76);
+}
+
+// ================================================================
+// BOOT SCENE
+// ================================================================
+class BootScene extends Phaser.Scene {
+  constructor() { super("Boot"); }
+
+  create() {
+    this.add.rectangle(W / 2, H / 2, W, H, C.bg);
+
+    // Title animation
+    const logo = this.add.text(W / 2, H / 2 - 84, "AURION", {
+      font: "bold 72px monospace", fill: "#7ec8e3",
+      stroke: "#0a1a3a", strokeThickness: 3,
+    }).setOrigin(0.5).setAlpha(0);
+    this.tweens.add({ targets: logo, alpha: 1, duration: 700, ease: "Power2" });
+
+    this.add.text(W / 2, H / 2 - 16,
+      "Autonomous Unified Runtime Intelligence & Orchestration Network",
+      { font: "10px monospace", fill: "#2a2a44" }).setOrigin(0.5);
+
+    this._status = this.add.text(W / 2, H / 2 + 44, "Initializing…",
+      { font: "14px monospace", fill: "#555" }).setOrigin(0.5);
+
+    this.add.text(W - 6, H - 6, "v597 · Phaser 3.80",
+      { font: "9px monospace", fill: "#1e1e30" }).setOrigin(1);
+
+    this.time.delayedCall(600, () => this._boot());
+  }
+
+  async _boot() {
+    let ok = false;
+    try {
+      if (G.loadSession()) {
+        this._say("Resuming session…");
+        try {
+          const me = await G.apiGet("/api/game/me");
+          if (me && me.has_village) { await this._populatePlayer(me); ok = true; }
+        } catch (_e) {}
+      }
+      if (!ok) {
+        this._say("Creating guest session…");
+        try {
+          const d = await G.apiPost("/api/game/beta/start", {
+            client: "phaser3_v2", version: "v2", scan_radius: 3, immediate_apply: true,
+          });
+          G.session = { player_id: d.player_id, session_token: d.session_token };
+          G.saveSession(G.session);
+          const me = await G.apiGet("/api/game/me");
+          await this._populatePlayer(me);
+          ok = true;
+        } catch (_e) {}
+      }
+    } catch (_e) {}
+    if (!ok) { G.player = G.demoPlayer(); this._say("Demo mode — no server"); }
+
+    this.time.delayedCall(460, () => {
+      this.cameras.main.fadeOut(300, 0, 0, 0);
+      this.cameras.main.once("camerafadeoutcomplete", () => {
+        this.scene.launch("HUD");
+        this.scene.start("WorldMap");
+      });
+    });
+  }
+
+  async _populatePlayer(me) {
+    // me = {player_id, village_id, has_village, tick}
+    // Ensure hero exists — create one if not (fire-and-forget; tick runner applies it)
+    try {
+      const heroCheck = await G.apiGet("/api/game/hero");
+      if (!heroCheck.exists) {
+        const pid = me.player_id;
+        const heroId = "hero_" + pid;
+        await G.apiPost("/api/game/command", {
+          type: "HERO_CREATE", payload: { hero_id: heroId, name: "Hero" },
+          client_request_id: "auto_hero_" + pid,
+        });
+        // Advance a tick so hero is committed
+        await G.apiPost("/api/game/dev/tick?n=1", {}).catch(() => {});
+      }
+    } catch (_e) {}
+
+    // Fetch full status for resources/hero data
+    let status = null;
+    try { status = await G.apiGet("/api/game/status"); } catch (_e) {}
+    const vill  = (status && status.village) || {};
+    const res   = vill.resources || {};
+    const hero  = (status && status.hero)    || {};
+    // Keys come from items_fungible: sum all key/* entries
+    const fungi = (status && status.items_fungible) || {};
+    let keys = 0;
+    Object.keys(fungi).forEach(k => { if (k.startsWith("key/")) keys += (fungi[k] || 0); });
+
+    G.player = {
+      player_id:  me.player_id,
+      village_id: me.village_id,
+      nick:       me.player_id || "Hero",
+      level:      hero.level  || 1,
+      gold:       (res.wood || 0),   // wood acts as gold proxy (visible resource)
+      keys,
+      hp:         100,
+      hp_max:     100,
+      atk:        10 + (hero.level || 0) * 2,
+      def:        5,
+      xp:         (hero.level || 0) * 100,
+      xp_next:    ((hero.level || 0) + 1) * 100,
+      // Raw resources for Village scene
+      resources:  res,
+      tick:       me.tick || 0,
+      // Hero ID for dungeon entry
+      hero_id:    hero.hero_id || ("hero_" + me.player_id),
+      // Local optimistic adjustments vs server wood (market buys / battle rewards)
+      goldDelta:  0,
+      // Village buildings snapshot (drives onboarding goal banner)
+      buildings:  vill.buildings || {},
+      // Troops (sent into DUNGEON_RAID — training makes raids stronger)
+      troops:     (status && status.troops) || { militia: 1 },
+    };
+  }
+
+  _say(t) { if (this._status && this._status.active) this._status.setText(t); }
+}
+
+// ================================================================
+// HUD SCENE — persistent overlay
+// ================================================================
+class HUDScene extends Phaser.Scene {
+  constructor() { super({ key: "HUD", active: false }); }
+
+  create() {
+    const topH = 52;
+    this.add.rectangle(W / 2, topH / 2, W, topH, 0x0c0c1e, 0.97).setDepth(100);
+
+    this._name  = this.add.text(8,  8,  "—",        { font: "bold 12px monospace", fill: "#7ec8e3" }).setDepth(101);
+    this._gold  = this.add.text(8,  28, "Gold: —",  { font: "11px monospace",      fill: "#ffd866" }).setDepth(101);
+    this._keys  = this.add.text(140,28, "Keys: —",  { font: "11px monospace",      fill: "#7ec8e3" }).setDepth(101);
+    this._hp    = this.add.text(240,28, "HP: —/—",  { font: "11px monospace",      fill: "#4adb8a" }).setDepth(101);
+    this._atk   = this.add.text(360,28, "ATK: —",   { font: "11px monospace",      fill: "#e36b7e" }).setDepth(101);
+    this._wallet= this.add.text(460,28, "",         { font: "11px monospace",      fill: "#c08fff" }).setDepth(101);
+    this._xpBar = this.add.rectangle(W / 2, topH - 3, W, 5, 0x111122).setDepth(101);
+    this._xpFill= this.add.rectangle(0, topH - 3, 1, 5, 0x7ec8e3).setDepth(102).setOrigin(0, 0.5);
+
+    const tabs = [["Map","WorldMap"],["Village","Village"],["Battle","Battle"],["Inv","Inventory"],["Market","Market"],["DAO","DAO"]];
+    tabs.forEach(([lbl, key], i) => {
+      const bx = W - 8 - (tabs.length - 1 - i) * 66;
+      const t = this.add.text(bx, 10, lbl, {
+        font: "12px monospace", fill: "#888", backgroundColor: "#18183a", padding: { x: 8, y: 5 },
+      }).setInteractive().setDepth(102);
+      t.on("pointerover",  () => t.setStyle({ fill: "#7ec8e3" }));
+      t.on("pointerout",   () => t.setStyle({ fill: "#888" }));
+      t.on("pointerdown",  () => this.switchTo(key));
+    });
+
+    this.time.addEvent({ delay: 800, loop: true, callback: this._refresh, callbackScope: this });
+    // Server sync: pull live resources every 5s so the HUD reflects per-tick production
+    this.time.addEvent({ delay: 5000, loop: true, callback: this._sync, callbackScope: this });
+    this._refresh();
+
+    // SaaS funnel: the game is the demo — Studio is the product.
+    const studioUrl = (location.port === "8098")
+      ? "http://127.0.0.1:7070/studio/?featured=1&utm_source=game" /* LOCAL_DEV_ONLY */
+      : "/studio/?featured=1&utm_source=game";
+    const studio = this.add.text(W - 6, H - 4, "⚡ Built with Aurion Studio — order yours",
+      { font: "9px monospace", fill: "#3a3a5a" }).setOrigin(1, 1).setDepth(101).setInteractive();
+    studio.on("pointerover", () => studio.setStyle({ fill: "#7ec8e3" }));
+    studio.on("pointerout",  () => studio.setStyle({ fill: "#3a3a5a" }));
+    studio.on("pointerdown", () => window.open(studioUrl, "_blank"));
+  }
+
+  async _sync() {
+    if (!G.session || !G.player) return;
+    try {
+      const status = await G.apiGet("/api/game/status");
+      const res = (status && status.village && status.village.resources) || null;
+      if (res) {
+        G.player.resources = res;
+        // goldDelta tracks optimistic local spend (market) / rewards (battle)
+        G.player.gold = Math.max(0, (res.wood || 0) + (G.player.goldDelta || 0));
+        const fungi = (status && status.items_fungible) || {};
+        let keys = 0;
+        Object.keys(fungi).forEach(k => { if (k.startsWith("key/")) keys += (fungi[k] || 0); });
+        G.player.keys = Math.max(G.player.keys || 0, keys);
+        G.player.buildings = (status.village && status.village.buildings) || G.player.buildings || {};
+        G.player.troops = status.troops || G.player.troops || { militia: 1 };
+      }
+      // P2E wallet: deterministic ledger balance (exportable for settlement)
+      try {
+        const wb = await G.apiGet("/api/wallet/balance");
+        if (wb && wb.ok && wb.balance) G.player.wallet = wb.balance;
+      } catch (_e2) {}
+    } catch (_e) {}
+  }
+
+  switchTo(target) {
+    const running = this.scene.manager.getScenes(true)
+      .map(s => s.sys.key).filter(k => k !== "HUD");
+    running.forEach(k => { if (k !== target) this.scene.stop(k); });
+    if (!this.scene.isActive(target)) this.scene.start(target);
+  }
+
+  _refresh() {
+    const p = G.player; if (!p) return;
+    this._name.setText((p.nick || "Hero") + "  Lv" + (p.level || 1));
+    this._gold.setText("Gold: " + (p.gold || 0));
+    this._keys.setText("Keys: " + (p.keys || 0));
+    const hp = p.hp || 0, hm = p.hp_max || 100;
+    this._hp.setText("HP: " + hp + "/" + hm);
+    this._hp.setStyle({ fill: hp / hm > 0.5 ? "#4adb8a" : hp / hm > 0.25 ? "#f0a830" : "#e34a4a" });
+    this._atk.setText("ATK: " + (p.atk || 0));
+    // P2E wallet balance (ledger truth); hidden until first earn
+    const w = p.wallet || {};
+    const wKeys = Object.keys(w).filter(k => (w[k] || 0) !== 0).sort();
+    this._wallet.setText(wKeys.length
+      ? "◈ " + wKeys.map(k => w[k] + " " + k.toUpperCase()).join("  ")
+      : "");
+    const xf = p.xp_next > 0 ? Math.min(1, (p.xp || 0) / p.xp_next) : 0;
+    this._xpFill.width = Math.max(1, Math.round(W * xf));
+  }
+}
+
+// ================================================================
+// WORLD MAP SCENE — biome tiles + event feed + animated threats
+// ================================================================
+class WorldMapScene extends Phaser.Scene {
+  constructor() { super("WorldMap"); }
+
+  create() {
+    this.cameras.main.fadeIn(300, 0, 0, 0);
+    this._popup    = null;
+    this._pulseGs  = [];  // animated threat graphics
+    this._pulseT   = 0;
+    this.add.rectangle(W / 2, H / 2, W, H, C.bg);
+    this.add.text(8, 58, "WORLD MAP", { font: "bold 13px monospace", fill: "#7ec8e3" });
+    mkSep(this);
+    this.input.keyboard.on("keydown-ESC", () => this._closePopup());
+    this.input.keyboard.on("keydown-V",   () => this._hud().switchTo("Village"));
+    this._loadMap();
+    this._renderGoal();
+  }
+
+  _renderGoal() {
+    // Deterministic onboarding ladder: farm → dungeon key → clear dungeon.
+    const p = G.player || {};
+    const b = p.buildings || {};
+    const goal = !(b.farm > 0)
+      ? "Goal: Build a Farm — open Village (V)"
+      : (p.keys || 0) < 1
+      ? "Goal: Buy a Dungeon Key in the Market"
+      : "Goal: Clear the dungeon at the highlighted tile";
+    this.add.text(W / 2, H - 16, "🎯 " + goal,
+      { font: "11px monospace", fill: "#ffd866", backgroundColor: "#14142a",
+        padding: { x: 10, y: 4 } }).setOrigin(0.5).setDepth(50);
+  }
+
+  update(time) {
+    // Pulse threat rings
+    const alpha = 0.4 + 0.4 * Math.abs(Math.sin(time * 0.002));
+    this._pulseGs.forEach(g => { if (g.active) g.setAlpha(alpha); });
+  }
+
+  async _loadMap() {
+    let d;
+    try {
+      // Real API: /api/game/map?cx=0&cy=0&r=6&player_id=...
+      const pid = G.session ? G.session.player_id : "";
+      // Roaming position + travel state first (so tiles can mark "@ you are here")
+      try {
+        const prof = await G.apiGet("/api/game/profile");
+        if (prof && G.player) {
+          G.player.px = prof.px != null ? prof.px : prof.x;
+          G.player.py = prof.py != null ? prof.py : prof.y;
+          G.player.travel = prof.travel || { active: false };
+        }
+      } catch (_e2) {}
+      const raw = await G.apiGet("/api/game/map?cx=0&cy=0&r=6" + (pid ? "&player_id=" + encodeURIComponent(pid) : ""));
+      d = this._transformMap(raw);
+    }
+    catch (_e) { d = G.demoMap(); }
+    this._renderMap(d);
+    this._renderEventFeed();
+    this._renderLeaderboard();
+    this._renderTravelStatus();
+  }
+
+  _renderTravelStatus() {
+    const tr = G.player && G.player.travel;
+    if (!tr || !tr.active) return;
+    const to = tr.to || {};
+    const eta = Math.max(0, (tr.arrive_tick || 0) - ((G.player && G.player.tick) || 0));
+    this.add.text(8, H - 38,
+      "→ Traveling to (" + (to.x ?? "?") + "," + (to.y ?? "?") + ")  ETA ~" + eta + " ticks",
+      { font: "10px monospace", fill: "#7ec8e3", backgroundColor: "#0c1828",
+        padding: { x: 8, y: 3 } }).setDepth(50);
+  }
+
+  async _renderLeaderboard() {
+    const lbX = W - 164, lbY = 222;
+    let rows = [];
+    try {
+      const d = await G.apiGet("/api/game/leaderboard?limit=6");
+      rows = (d && d.items) || [];
+    } catch (_e) {}
+    if (!this.scene.isActive()) return;  // player switched scenes while loading
+    mkPanel(this, lbX, lbY, 154, 148);
+    this.add.text(lbX + 6, lbY + 4, "Top players", { font: "9px monospace", fill: "#555" });
+    if (!rows.length) {
+      this.add.text(lbX + 6, lbY + 20, "No players yet", { font: "10px monospace", fill: "#444" });
+      return;
+    }
+    const myPid = G.session && G.session.player_id;
+    rows.slice(0, 6).forEach((r, i) => {
+      const me = r.player_id === myPid;
+      this.add.text(lbX + 6, lbY + 20 + i * 20,
+        (i + 1) + ". " + String(r.player_id || "?").replace("guest_0", "g") + "  " + (r.score_total || 0),
+        { font: "10px monospace", fill: me ? "#ffd866" : "#666" });
+    });
+  }
+
+  // Map real API map {tiles:[{type,terrain_type,occupied_by,resources,x,y}]} to display format
+  _transformMap(raw) {
+    if (!raw || !Array.isArray(raw.tiles)) return G.demoMap();
+    const TERRAIN_BIOME = { forest:0, plain:1, plains:1, hills:2, swamp:3, desert:4, lake:3, mountains:2 };
+    const pid = G.session ? G.session.player_id : "";
+    let playerTiles = 0, threat = 0;
+
+    const myVid = (G.player && G.player.village_id) || "";
+    const tiles = raw.tiles.map(t => {
+      if (t.unknown) {
+        return { x: t.x, y: t.y, owner: "unknown", biome: 0, threat: 0, hotspot: false, name: "???" };
+      }
+      // Determine owner from occupied_by (carries the VILLAGE id, not player id)
+      let owner = "neutral";
+      const occ = t.occupied_by;
+      if (occ && typeof occ === "string") {
+        owner = (occ === myVid) ? "player"
+              : occ.startsWith("npc") ? "enemy"
+              : "enemy";
+      }
+      if (owner === "player") playerTiles++;
+      const biome = TERRAIN_BIOME[t.terrain_type] != null ? TERRAIN_BIOME[t.terrain_type]
+                  : (Math.abs(t.x * 3 + t.y * 7)) % BIOME_BASE.length;
+      const tileTheat = (t.resources && owner === "enemy") ? 1 : 0;
+      threat += tileTheat;
+      const isDungeon = !!(t.poi && t.poi.type === "dungeon");
+      return {
+        x: t.x, y: t.y,
+        owner, biome, threat: tileTheat,
+        hotspot: isDungeon,           // dungeon POIs get the highlight treatment
+        poi: t.poi || null,
+        name: BIOME_NAMES[biome],
+        resources: t.resources,
+        terrain_type: t.terrain_type,
+      };
+    });
+    // Remap to 0-based grid for display (real coords can be negative)
+    const xs = tiles.map(t => t.x), ys = tiles.map(t => t.y);
+    const minX = Math.min(...xs), minY = Math.min(...ys);
+    tiles.forEach(t => { t._dx = t.x - minX; t._dy = t.y - minY; });
+    // Sort by grid position
+    tiles.sort((a,b) => a._dy !== b._dy ? a._dy - b._dy : a._dx - b._dx);
+    return { tiles, player_territory: playerTiles, threat_total: threat };
+  }
+
+  _renderMap(data) {
+    const TW = 72, TH = 66;
+    // Use display coords (_dx/_dy) if present, else fall back to x/y
+    const tiles = data.tiles || [];
+    const dxs = tiles.map(t => t._dx != null ? t._dx : t.x);
+    const dys = tiles.map(t => t._dy != null ? t._dy : t.y);
+    const COLS = (dxs.length ? Math.max(...dxs) + 1 : 8);
+    const ROWS = (dys.length ? Math.max(...dys) + 1 : 6);
+    const ox = Math.round((W - Math.min(COLS, 8) * TW) / 2);
+    const oy = 82;
+
+    this.add.text(W / 2, 79,
+      "Territory: " + (data.player_territory || 0) + "/" + tiles.length
+      + "  •  Threat: " + (data.threat_total || 0),
+      { font: "10px monospace", fill: "#444" }).setOrigin(0.5, 0);
+
+    tiles.forEach(t => {
+      const gx = t._dx != null ? t._dx : t.x;
+      const gy = t._dy != null ? t._dy : t.y;
+      // Clip to visible area
+      if (gx < 0 || gx >= 8 || gy < 0 || gy >= 6) return;
+      const px = ox + gx * TW + TW / 2;
+      const py = oy + gy * TH + TH / 2;
+
+      // Normalize owner — API may return owner_id / ctrl / control / undefined
+      const owner = (t.owner || t.owner_id || t.ctrl || t.control || "neutral").toLowerCase();
+
+      // Biome base + owner overlay
+      const biomeBase = BIOME_BASE[t.biome != null ? t.biome : ((t.x * 3 + t.y * 7) % BIOME_BASE.length)];
+      let col = owner === "player"
+        ? Phaser.Display.Color.IntegerToColor(biomeBase).brighten(22).color
+        : owner === "enemy"
+        ? Phaser.Display.Color.IntegerToColor(0x3a1212).darken(10).color
+        : biomeBase;
+      if (t.hotspot) col = C.tileHot;
+
+      const r = this.add.rectangle(px, py, TW - 2, TH - 2, col).setInteractive();
+      const tileG = this.add.graphics();
+      tileG.lineStyle(1, t.hotspot ? C.gold : (owner === "player" ? 0x2a5a8a : C.border), t.hotspot ? 0.9 : 0.45);
+      tileG.strokeRect(px - TW / 2 + 1, py - TH / 2 + 1, TW - 2, TH - 2);
+
+      // Owner marker
+      const ownerIcon = owner === "player" ? "+" : owner === "enemy" ? "x" : ".";
+      const ownerCol  = owner === "player" ? "#7ec8e3" : owner === "enemy" ? "#e36b7e" : "#444";
+      this.add.text(px, py - 8, ownerIcon, { font: "16px monospace", fill: ownerCol }).setOrigin(0.5);
+
+      // "@ you are here" — player's roaming position (moves via Travel)
+      if (G.player && G.player.px === t.x && G.player.py === t.y) {
+        this.add.text(px - 22, py - 22, "@", { font: "bold 14px monospace", fill: "#4adb8a" }).setOrigin(0.5);
+      }
+
+      // Animated threat ring
+      if (t.threat > 0) {
+        const pg = this.add.graphics();
+        pg.lineStyle(2, 0xe36b7e, 0.6);
+        pg.strokeRect(px - TW / 2 + 3, py - TH / 2 + 3, TW - 6, TH - 6);
+        this._pulseGs.push(pg);
+        // Threat pips
+        for (let ti = 0; ti < Math.min(t.threat, 5); ti++) {
+          this.add.circle(px - 14 + ti * 7, py + 22, 3, 0xe36b7e, 0.8);
+        }
+      }
+      if (t.hotspot) {
+        this.add.text(px + 24, py - 22, "!", { font: "bold 11px monospace", fill: "#ffd866" }).setOrigin(0.5);
+      }
+
+      r.on("pointerover", () => r.setFillStyle(Phaser.Display.Color.IntegerToColor(col).lighten(14).color));
+      r.on("pointerout",  () => r.setFillStyle(col));
+      // Pass normalised tile so _selectTile never sees undefined owner
+      r.on("pointerdown", () => this._selectTile({ ...t, owner }, px, py));
+    });
+  }
+
+  _renderEventFeed() {
+    const feedX = W - 164, feedY = 84;
+    mkPanel(this, feedX, feedY, 154, 130);
+    this.add.text(feedX + 6, feedY + 4, "Recent events", { font: "9px monospace", fill: "#555" });
+    const feed = G.events.slice(0, 6);
+    if (!feed.length) feed.push("No events yet");
+    feed.forEach((msg, i) => {
+      this.add.text(feedX + 6, feedY + 18 + i * 18, msg,
+        { font: "10px monospace", fill: "#666", wordWrap: { width: 140 } });
+    });
+  }
+
+  _selectTile(t, px, py) {
+    this._closePopup();
+    // Defensive normalisation — tile may arrive from live API with missing/alternate field
+    const owner = (t.owner || "neutral").toLowerCase();
+
+    const scout = () => {
+      this._closePopup();
+      G.apiPost("/api/game/quick/scout", { x: t.x, y: t.y,
+        client_request_id: "scout_" + t.x + "_" + t.y + "_" + Date.now() }).catch(_e => {});
+      notify(this, "Scout sent to " + t.x + "," + t.y);
+      G.addEvent("Scout sent to (" + t.x + "," + t.y + ")");
+    };
+    const isDungeon = !!(t.poi && t.poi.type === "dungeon");
+    const actions = isDungeon
+      ? [["Enter Dungeon",  () => { this._closePopup(); G.battleCoords = { x: t.x, y: t.y }; this._hud().switchTo("Battle"); }],
+         ["Scout",          scout]]
+      : owner === "player"
+      ? [["Enter Village",  () => { this._closePopup(); this._hud().switchTo("Village"); }],
+         ["Scout",          scout]]
+      : owner === "enemy"
+      ? [["Raid -> Battle", () => { this._closePopup(); this._hud().switchTo("Battle"); }],
+         ["Scout",          scout]]
+      : [["Scout",          scout]];
+
+    // Travel: move the player character to any known tile (tick-based ETA).
+    const atHere = G.player && G.player.px === t.x && G.player.py === t.y;
+    const traveling = G.player && G.player.travel && G.player.travel.active;
+    if (owner !== "unknown" && !atHere && !traveling) {
+      actions.push(["Travel here", () => {
+        this._closePopup();
+        G.apiPost("/api/game/command", {
+          type: "TRAVEL_START",
+          payload: { to_x: t.x, to_y: t.y },
+          client_request_id: "travel_" + t.x + "_" + t.y + "_" + Date.now(),
+        }).catch(_e => {});
+        notify(this, "Traveling to (" + t.x + "," + t.y + ")…");
+        G.addEvent("Travel → (" + t.x + "," + t.y + ")");
+        this.time.delayedCall(900, () => this.scene.restart());
+      }]);
+    }
+
+    const pw = 190, ph = 44 + actions.length * 34;
+    const bx = Math.min(px + 40, W - pw - 6);
+    const by = Math.max(80, Math.min(py - 18, H - ph - 6));
+
+    const ctr = this.add.container(0, 0);
+    ctr.add(mkPanel(this, bx, by, pw, ph));
+    ctr.add(this.add.text(bx + 8, by + 6,
+      owner.toUpperCase() + " (" + (t.x ?? "?") + "," + (t.y ?? "?") + ")"
+      + (t.hotspot ? " !" : "") + "  [" + (BIOME_NAMES[t.biome] || "?") + "]",
+      { font: "9px monospace", fill: "#555" }));
+
+    actions.forEach(([lbl, fn], i) => {
+      const { bg, tx } = mkBtn(this, bx + pw / 2, by + 38 + i * 34, pw - 16, 28, lbl, fn);
+      ctr.add(bg); ctr.add(tx);
+    });
+    this._popup = ctr;
+  }
+
+  _closePopup() { if (this._popup) { this._popup.destroy(true); this._popup = null; } }
+  _hud() { return this.scene.manager.getScene("HUD"); }
+}
+
+// ================================================================
+// VILLAGE SCENE — production rates + dungeon key gate
+// ================================================================
+class VillageScene extends Phaser.Scene {
+  constructor() { super("Village"); }
+
+  create() {
+    this.cameras.main.fadeIn(300, 0, 0, 0);
+    this._panel = null;
+    this.add.rectangle(W / 2, H / 2, W, H, C.bg);
+    this.add.text(8, 58, "VILLAGE", { font: "bold 13px monospace", fill: "#ffd866" });
+    mkSep(this);
+    this.input.keyboard.on("keydown-ESC", () => this._closePanel());
+    this.input.keyboard.on("keydown-B",   () => this._tryEnterDungeon());
+    this._loadVillage();
+  }
+
+  async _loadVillage() {
+    let d = null;
+    try {
+      const vid = G.player && G.player.village_id;
+      if (vid) {
+        const raw = await G.apiGet("/api/game/village?vid=" + encodeURIComponent(vid));
+        d = this._transformVillage(raw);
+      }
+    } catch (_e) {}
+    if (!d) d = G.demoVillage();
+    this._renderVillage(d);
+  }
+
+  // Map real API village {buildings:{hq:1,...}, resources:{wood,clay,...}} to render format
+  _transformVillage(raw) {
+    if (!raw || typeof raw !== "object") return null;
+    const buildings = raw.buildings || {};
+    const res = raw.resources || {};
+    const gold = (G.player && G.player.gold) || res.wood || 0;
+
+    const DEFS = {
+      hq:         { name: "HQ",         icon: "H", effect: "+cmd slots",   cost: 300, max: 5, production: null },
+      barracks:   { name: "Barracks",    icon: "B", effect: "+ATK/lv",      cost: 150, max: 5, production: {type:"atk", per_tick:4} },
+      farm:       { name: "Farm",        icon: "F", effect: "+food/tick",   cost: 100, max: 5, production: {type:"food", per_tick:5} },
+      warehouse:  { name: "Warehouse",   icon: "W", effect: "+resource cap",cost: 200, max: 5, production: null },
+      lumberyard: { name: "Lumberyard",  icon: "L", effect: "+wood/tick",   cost: 120, max: 5, production: {type:"wood", per_tick:4} },
+      clay_pit:   { name: "Clay Pit",    icon: "C", effect: "+clay/tick",   cost: 120, max: 5, production: {type:"clay", per_tick:4} },
+      iron_mine:  { name: "Iron Mine",   icon: "I", effect: "+iron/tick",   cost: 140, max: 5, production: {type:"iron", per_tick:3} },
+      scout_hut:  { name: "Scout Hut",   icon: "S", effect: "+scan range",  cost: 180, max: 5, production: null },
+      crop_field: { name: "Crop Field",  icon: "G", effect: "+food/tick",   cost: 110, max: 5, production: {type:"food", per_tick:3} },
+    };
+
+    const blds = [];
+    const SHOW_ORDER = ["hq","barracks","farm","lumberyard","clay_pit","iron_mine","warehouse","scout_hut","crop_field"];
+    for (const id of SHOW_ORDER) {
+      const def = DEFS[id]; if (!def) continue;
+      const level = buildings[id] || 0;
+      blds.push({ id, name: def.name, icon: def.icon, level, max_level: def.max, cost: def.cost,
+                  effect: def.effect, production: def.production });
+    }
+    return { gold, buildings: blds,
+             milestone: null,
+             resources: res };
+  }
+
+  _renderVillage(d) {
+    const blds = d.buildings || [];
+    const gold = d.gold != null ? d.gold : (G.player ? G.player.gold : 0);
+    const keys = G.player ? (G.player.keys || 0) : 0;
+
+    const res = d.resources || {};
+    // Show wood as primary resource (used as currency)
+    const wood = res.wood != null ? res.wood : gold;
+    this.add.text(8, 79, "Wood: " + wood, { font: "11px monospace", fill: "#ffd866" });
+    this.add.text(120, 79, "Clay: " + (res.clay || 0), { font: "10px monospace", fill: "#c8a060" });
+    this.add.text(210, 79, "Iron: " + (res.iron || 0), { font: "10px monospace", fill: "#8888cc" });
+    this.add.text(295, 79, "Food: " + (res.food || 0), { font: "10px monospace", fill: "#4adb8a" });
+    this.add.text(380, 79, "Keys: " + keys,             { font: "11px monospace", fill: "#7ec8e3" });
+
+    // Milestone bar
+    if (d.milestone) {
+      const { label, progress } = d.milestone;
+      this.add.text(W / 2, 79, "-> " + label,
+        { font: "10px monospace", fill: "#7ec8e3" }).setOrigin(0.5, 0);
+      const mg = this.add.graphics();
+      mg.fillStyle(0x111122); mg.fillRect(W / 2 - 100, 93, 200, 5);
+      mg.fillStyle(0x7ec8e3); mg.fillRect(W / 2 - 100, 93, Math.round(200 * (progress || 0)), 5);
+    }
+
+    const TW = 120, TH = 118, COLS = 3;
+    const ox = Math.round((W - COLS * TW) / 2);
+    const oy = 100;
+    const BLD_FILL = {
+      town_hall: 0x142640, barracks: 0x141440, farm: 0x142418,
+      market: 0x2a1e10, wall: 0x1c1c1c, laboratory: 0x1a1028,
+    };
+    const PROD_COL = { gold: "#ffd866", atk: "#e36b7e", def: "#7ec8e3", xp: "#c08fff", trade: "#4adb8a", morale: "#aaa" };
+
+    blds.forEach((b, i) => {
+      const col = i % COLS, row = Math.floor(i / COLS);
+      const px = ox + col * TW + TW / 2, py = oy + row * TH + TH / 2;
+      const locked = b.level === 0;
+      const fill = locked ? 0x0c0c18 : (BLD_FILL[b.id] || C.panel);
+
+      const r = this.add.rectangle(px, py, TW - 6, TH - 6, fill);
+      const gx = this.add.graphics();
+      gx.lineStyle(1, locked ? 0x1e1e30 : C.border, 0.8);
+      gx.strokeRect(px - TW / 2 + 3, py - TH / 2 + 3, TW - 6, TH - 6);
+
+      this.add.text(px, py - 32, b.icon || b.id[0].toUpperCase(),
+        { font: "20px monospace", fill: locked ? "#1e1e30" : "#ddd" }).setOrigin(0.5);
+      this.add.text(px, py + 2, b.name,
+        { font: "10px monospace", fill: locked ? "#2a2a40" : "#ccc" }).setOrigin(0.5);
+      this.add.text(px, py + 16, locked ? "Locked" : "Lv " + b.level + "/" + b.max_level,
+        { font: "9px monospace", fill: locked ? "#222" : "#666" }).setOrigin(0.5);
+
+      // Production rate display
+      if (!locked && b.production && b.production.per_tick > 0) {
+        const pType = b.production.type;
+        const pVal  = b.production.per_tick;
+        const pCol  = PROD_COL[pType] || "#888";
+        this.add.text(px, py + 30, "+" + pVal + " " + pType + "/tick",
+          { font: "9px monospace", fill: pCol }).setOrigin(0.5);
+      }
+
+      if (!locked) {
+        r.setInteractive();
+        r.on("pointerover", () => r.setFillStyle(Phaser.Display.Color.IntegerToColor(fill).lighten(14).color));
+        r.on("pointerout",  () => r.setFillStyle(fill));
+        r.on("pointerdown", () => this._selectBuilding(b, px, py, gold));
+      }
+    });
+
+    // Dungeon key gate
+    const hasKey = keys > 0;
+    const { bg, tx } = mkBtn(this, W - 96, H - 26, 172, 32,
+      hasKey ? "Enter Dungeon (-1 Key)" : "Need Dungeon Key",
+      () => this._tryEnterDungeon(),
+      hasKey ? 0x28080a : 0x1a1a1a);
+    bg.setDepth(5); tx.setDepth(6);
+    tx.setStyle({ fill: hasKey ? "#e36b7e" : "#444", font: "12px monospace" });
+
+    // Troops + training (militia feed DUNGEON_RAID strength)
+    const militia = (G.player && G.player.troops && G.player.troops.militia) || 0;
+    this.add.text(8, H - 34, "Troops: militia × " + militia,
+      { font: "11px monospace", fill: "#7ec8e3" }).setDepth(5);
+    const { bg: tBg, tx: tTx } = mkBtn(this, 96, H - 12, 172, 20, "Train +5 Militia",
+      () => this._trainMilitia(5), 0x102810);
+    tBg.setDepth(5); tTx.setDepth(6);
+    tTx.setStyle({ fill: "#4adb8a", font: "10px monospace" });
+  }
+
+  _trainMilitia(n) {
+    G.apiPost("/api/game/quick/train?unit=militia&n=" + n, {
+      client_request_id: "train_militia_" + Date.now(),
+    }).catch(_e => {});
+    if (G.player) {
+      G.player.troops = G.player.troops || {};
+      G.player.troops.militia = (G.player.troops.militia || 0) + n;
+    }
+    notify(this, "Training " + n + " militia…");
+    G.addEvent("Training " + n + " militia");
+    this.time.delayedCall(700, () => this.scene.restart());
+  }
+
+  _tryEnterDungeon() {
+    const keys = G.player ? (G.player.keys || 0) : 0;
+    if (keys < 1) {
+      notify(this, "Need a Dungeon Key — buy one in the Market!");
+      return;
+    }
+    // Deduct key optimistically
+    if (G.player) G.player.keys = Math.max(0, keys - 1);
+    G.addEvent("Entered dungeon (-1 key)");
+    this._hud().switchTo("Battle");
+  }
+
+  _selectBuilding(b, px, py, gold) {
+    this._closePanel();
+    const pw = 204, ph = 148;
+    const bx = Math.min(px + 62, W - pw - 6);
+    const by = Math.max(80, Math.min(py - 36, H - ph - 6));
+
+    const ctr = this.add.container(0, 0);
+    ctr.add(mkPanel(this, bx, by, pw, ph));
+    ctr.add(this.add.text(bx + 8, by + 7, b.name + "  Lv" + b.level,
+      { font: "bold 12px monospace", fill: "#ddd" }));
+    ctr.add(this.add.text(bx + 8, by + 24, b.effect, { font: "10px monospace", fill: "#888" }));
+    ctr.add(this.add.text(bx + 8, by + 40, "Upgrade cost: " + b.cost + " g",
+      { font: "10px monospace", fill: "#ffd866" }));
+    if (b.production && b.production.per_tick > 0) {
+      ctr.add(this.add.text(bx + 8, by + 56, "Output: +" + b.production.per_tick + " " + b.production.type + "/tick",
+        { font: "10px monospace", fill: "#888" }));
+    }
+
+    const atMax = b.level >= b.max_level, canAfford = gold >= b.cost;
+    const upColor = atMax ? 0x1a1a1a : canAfford ? 0x12301a : 0x28100a;
+    const upLabel = atMax ? "MAX LEVEL" : canAfford ? "Upgrade" : "Need " + b.cost + "g";
+    const upFill  = atMax ? "#555" : canAfford ? "#4adb8a" : "#e36b7e";
+    const upBg = this.add.rectangle(bx + pw / 2, by + 88, pw - 20, 30, upColor).setInteractive();
+    const upTx = this.add.text(bx + pw / 2, by + 88, upLabel,
+      { font: "12px monospace", fill: upFill }).setOrigin(0.5);
+    if (!atMax && canAfford) {
+      upBg.on("pointerover",  () => upBg.setFillStyle(0x1a5a2a));
+      upBg.on("pointerout",   () => upBg.setFillStyle(upColor));
+      upBg.on("pointerdown",  () => {
+        this._closePanel();
+        // Real API: POST /api/game/quick/build?building=<id>  with village_id in body
+        const vid = G.player && G.player.village_id;
+        G.apiPost("/api/game/quick/build?building=" + encodeURIComponent(b.id),
+          { village_id: vid, client_request_id: "build_" + b.id + "_" + Date.now() }).catch(_e => {});
+        if (G.player) G.player.gold = Math.max(0, (G.player.gold || 0) - b.cost);
+        G.addEvent("Upgrading " + b.name + " to Lv" + (b.level + 1));
+        notify(this, "Upgrading " + b.name + "…");
+        this.time.delayedCall(800, () => this.scene.restart());
+      });
+    }
+    const cBg = this.add.rectangle(bx + pw / 2, by + 124, pw - 20, 22, 0x1a1a2a).setInteractive();
+    const cTx = this.add.text(bx + pw / 2, by + 124, "Close",
+      { font: "10px monospace", fill: "#555" }).setOrigin(0.5);
+    cBg.on("pointerdown", () => this._closePanel());
+    ctr.add([upBg, upTx, cBg, cTx]);
+    this._panel = ctr;
+  }
+
+  _closePanel() { if (this._panel) { this._panel.destroy(true); this._panel = null; } }
+  _hud() { return this.scene.manager.getScene("HUD"); }
+}
+
+// ================================================================
+// BATTLE SCENE — floating damage + post-battle persistence
+// ================================================================
+class BattleScene extends Phaser.Scene {
+  constructor() { super("Battle"); }
+
+  create() {
+    this.cameras.main.fadeIn(300, 0, 0, 0);
+    this._roundIdx = 0;
+    this.add.rectangle(W / 2, H / 2, W, H, C.bg);
+    this.add.text(8, 58, "BATTLE", { font: "bold 13px monospace", fill: "#e36b7e" });
+    mkSep(this);
+    this._loadBattle();
+  }
+
+  async _loadBattle() {
+    // Initialize dungeon run server-side (GET creates run in dungeon_runs.json).
+    // Coords come from the map (clicked dungeon POI) or default to the nearest known dungeon.
+    this._dungeonCoords = G.battleCoords || { x: 3, y: 4 };
+    this._tier = 1;
+    try {
+      const pid = G.session && G.session.player_id;
+      if (pid) {
+        const dc = this._dungeonCoords;
+        const resp = await G.apiGet("/api/game/dungeon_run?x=" + dc.x + "&y=" + dc.y).catch(() => null);
+        if (resp && resp.run && resp.run.tier) this._tier = Math.max(1, parseInt(resp.run.tier, 10) || 1);
+      }
+    } catch (_e) {}
+    this._b = this._demo();
+    this._render();
+  }
+
+  _demo() {
+    const p = G.player || G.demoPlayer();
+    const hero = { name: p.nick || "Hero", hp: p.hp || 100, hp_max: p.hp_max || 100, atk: p.atk || 22, def: p.def || 8 };
+    // Scale enemies by dungeon tier (server truth from dungeon_run)
+    const tier = this._tier || 1;
+    const mult = 1 + 0.35 * (tier - 1);
+    const SETS = [["Goblin", "Skeleton"], ["Orc", "Dark Mage"], ["Troll", "Wraith"]];
+    const names = SETS[Math.min(tier - 1, SETS.length - 1)];
+    const e0hp = Math.round(45 * mult), e1hp = Math.round(65 * mult);
+    const enemies = [
+      { name: names[0], hp: e0hp, hp_max: e0hp, atk: Math.round(10 * mult), def: Math.round(2 * mult) },
+      { name: names[1], hp: e1hp, hp_max: e1hp, atk: Math.round(15 * mult), def: Math.round(5 * mult) },
+    ];
+    const rounds = [];
+    let hHp = hero.hp;
+    const eHps = [e0hp, e1hp];
+    let rng = 1337;
+    const roll = (lo, hi) => { rng = (rng * 1664525 + 1013904223) >>> 0; return lo + rng % (hi - lo + 1); };
+    let alive = [0, 1];
+    for (let ri = 0; ri < 14 && alive.length > 0 && hHp > 0; ri++) {
+      const acts = [];
+      const ti = alive[0];
+      const dmg = Math.max(0, roll(hero.atk - 4, hero.atk + 6) - enemies[ti].def);
+      eHps[ti] = Math.max(0, eHps[ti] - dmg);
+      acts.push({ type: "hero_atk", target: ti, dmg, ehp: eHps[ti] });
+      if (eHps[ti] === 0) { acts.push({ type: "enemy_die", target: ti }); alive = alive.filter(k => k !== ti); }
+      for (const ei of alive) {
+        const hd = Math.max(0, roll(enemies[ei].atk - 2, enemies[ei].atk + 4) - hero.def);
+        hHp = Math.max(0, hHp - hd);
+        acts.push({ type: "enemy_atk", source: ei, dmg: hd, hhp: hHp });
+        if (hHp === 0) break;
+      }
+      rounds.push({ round: ri + 1, hero_hp: hHp, ehps: [eHps[0], eHps[1]], acts });
+      if (hHp === 0) break;
+    }
+    const outcome = hHp > 0 ? (alive.length === 0 ? "VICTORY" : "ONGOING") : "DEFEAT";
+    return { hero, enemies, rounds, xp_reward: outcome === "VICTORY" ? 150 : 40,
+             gold_reward: outcome === "VICTORY" ? 30 : 0, outcome };
+  }
+
+  _norm(raw) {
+    return {
+      hero:       raw.hero || { name: "Hero", hp: 100, hp_max: 100 },
+      enemies:    Array.isArray(raw.enemies) ? raw.enemies : [],
+      rounds:     Array.isArray(raw.rounds) ? raw.rounds : [],
+      xp_reward:  raw.xp_reward || 0,
+      gold_reward: raw.gold_reward || 0,
+      outcome:    raw.outcome || "UNKNOWN",
+    };
+  }
+
+  _render() {
+    const b = this._b;
+    const HX = 110, HY = 270;
+
+    const dc = this._dungeonCoords || { x: "?", y: "?" };
+    this.add.text(W - 8, 58,
+      "Dungeon T" + (this._tier || 1) + " @ (" + dc.x + "," + dc.y + ")",
+      { font: "10px monospace", fill: "#555" }).setOrigin(1, 0);
+
+    this._outTxt = this.add.text(W / 2, 84, "", {
+      font: "bold 24px monospace", fill: "#4adb8a",
+    }).setOrigin(0.5).setAlpha(0);
+
+    // Hero
+    this._heroRect = this.add.rectangle(HX, HY, 86, 86, 0x101c28);
+    this.add.rectangle(HX, HY, 84, 84, 0, 0).setStrokeStyle(2, C.hero, 0.85);
+    this.add.text(HX, HY - 54, b.hero.name,
+      { font: "bold 11px monospace", fill: "#7ec8e3" }).setOrigin(0.5);
+    this.add.text(HX, HY, "<<>>", { font: "18px monospace", fill: "#7ec8e3" }).setOrigin(0.5);
+    this.add.text(HX, HY + 12, "ATK " + b.hero.atk + "  DEF " + b.hero.def,
+      { font: "9px monospace", fill: "#444" }).setOrigin(0.5);
+    this._heroHpG   = this.add.graphics();
+    this._heroHpTxt = this.add.text(HX, HY + 56, "", { font: "9px monospace", fill: "#ccc" }).setOrigin(0.5);
+    this._heroHpX   = HX - 43; this._heroHpY = HY + 44;
+    drawHpBar(this._heroHpG, this._heroHpX, this._heroHpY, 86, b.hero.hp, b.hero.hp_max, C.hero);
+    this._heroHpTxt.setText(b.hero.hp + "/" + b.hero.hp_max);
+    this._heroX = HX; this._heroY = HY;
+
+    // Enemies
+    this._eObjs = [];
+    const ne = b.enemies.length;
+    b.enemies.forEach((e, i) => {
+      const EX = W - 120 - (ne - 1 - i) * 112;
+      const EY = 256 + (i % 2) * 44;
+      const eBg = this.add.rectangle(EX, EY, 86, 86, 0x200808);
+      this.add.rectangle(EX, EY, 84, 84, 0, 0).setStrokeStyle(2, C.enemy, 0.85);
+      const lbl = this.add.text(EX, EY - 54, e.name,
+        { font: "bold 11px monospace", fill: "#e36b7e" }).setOrigin(0.5);
+      this.add.text(EX, EY, "[X]", { font: "16px monospace", fill: "#e36b7e" }).setOrigin(0.5);
+      const hpG   = this.add.graphics();
+      const hpTxt = this.add.text(EX, EY + 56, "", { font: "9px monospace", fill: "#ccc" }).setOrigin(0.5);
+      drawHpBar(hpG, EX - 43, EY + 44, 86, e.hp, e.hp_max, C.enemy);
+      hpTxt.setText(e.hp + "/" + e.hp_max);
+      this._eObjs.push({ eBg, lbl, hpG, hpTxt, hp: e.hp, hp_max: e.hp_max, x: EX, y: EY, dead: false });
+    });
+
+    // Log panel
+    mkPanel(this, 6, H - 158, W - 12, 100);
+    this._logTxt = this.add.text(14, H - 152, "Battle begins…",
+      { font: "12px monospace", fill: "#ccc", wordWrap: { width: W - 28 } });
+
+    const { bg: playBg, tx: playTx } = mkBtn(this, W / 2, H - 22, 170, 30,
+      "Auto-play rounds", () => { playBg.destroy(); playTx.destroy(); this._nextRound(); });
+  }
+
+  _nextRound() {
+    if (this._roundIdx >= this._b.rounds.length) { this._showOutcome(); return; }
+    const rd = this._b.rounds[this._roundIdx++];
+
+    const lines = ["Round " + rd.round + ":"];
+    for (const a of (rd.acts || [])) {
+      if (a.type === "hero_atk") {
+        const eo = this._eObjs[a.target];
+        if (eo) floatText(this, eo.x, eo.y - 30, "-" + a.dmg, "#e36b7e");
+        const en = this._b.enemies[a.target] ? this._b.enemies[a.target].name : "Enemy";
+        lines.push("  " + this._b.hero.name + " hits " + en + " for " + a.dmg + " (HP:" + a.ehp + ")");
+      } else if (a.type === "enemy_atk") {
+        floatText(this, this._heroX, this._heroY - 30, "-" + a.dmg, "#7ec8e3");
+        const en = this._b.enemies[a.source] ? this._b.enemies[a.source].name : "Enemy";
+        lines.push("  " + en + " hits " + this._b.hero.name + " for " + a.dmg + " (HP:" + a.hhp + ")");
+      } else if (a.type === "enemy_die") {
+        const en = this._b.enemies[a.target] ? this._b.enemies[a.target].name : "Enemy";
+        floatText(this, this._eObjs[a.target]?.x || 400, (this._eObjs[a.target]?.y || 270) - 30, "DEAD", "#ffd866");
+        lines.push("  * " + en + " defeated!");
+      }
+    }
+    this._logTxt.setText(lines.slice(0, 5).join("\n"));
+
+    // Hero lunge
+    this.tweens.add({ targets: this._heroRect, x: this._heroRect.x + 38, duration: 100, yoyo: true });
+
+    // Update hero HP bar
+    drawHpBar(this._heroHpG, this._heroHpX, this._heroHpY, 86, rd.hero_hp, this._b.hero.hp_max, C.hero);
+    this._heroHpTxt.setText(rd.hero_hp + "/" + this._b.hero.hp_max);
+
+    // Update enemy HP bars
+    const ehps = rd.ehps || [];
+    this._eObjs.forEach((eo, i) => {
+      const newHp = ehps[i] != null ? ehps[i] : eo.hp;
+      if (newHp !== eo.hp) {
+        eo.hp = newHp;
+        drawHpBar(eo.hpG, eo.x - 43, eo.y + 44, 86, newHp, eo.hp_max, C.enemy);
+        eo.hpTxt.setText(newHp + "/" + eo.hp_max);
+        // Flash red on hit
+        this.tweens.add({ targets: eo.eBg, fillColor: 0xff2222, duration: 80, yoyo: true });
+      }
+      if (eo.hp === 0 && !eo.dead) {
+        eo.dead = true;
+        eo.eBg.setFillStyle(0x111111);
+        this.tweens.add({ targets: [eo.eBg, eo.lbl], alpha: 0.2, duration: 380 });
+      }
+    });
+
+    this.time.delayedCall(840, () => this._nextRound());
+  }
+
+  _showOutcome() {
+    const b = this._b;
+    const victory = b.outcome === "VICTORY";
+    const col = victory ? "#4adb8a" : b.outcome === "DEFEAT" ? "#e34a4a" : "#ffd866";
+    this._outTxt.setText(b.outcome).setStyle({ fill: col }).setAlpha(1);
+    this.tweens.add({ targets: this._outTxt, scaleX: 1.2, scaleY: 1.2, yoyo: true, duration: 180 });
+
+    // Persist stats to G.player
+    const lastRound = b.rounds[b.rounds.length - 1];
+    if (lastRound && G.player) {
+      G.player.hp = Math.max(0, lastRound.hero_hp);
+    }
+    if (victory && G.player) {
+      G.player.xp   = (G.player.xp || 0) + (b.xp_reward || 0);
+      G.player.gold = (G.player.gold || 0) + (b.gold_reward || 0);
+      G.player.goldDelta = (G.player.goldDelta || 0) + (b.gold_reward || 0);
+    }
+
+    const rewards = victory
+      ? "+" + b.xp_reward + " XP  +" + b.gold_reward + " Gold  Loot dropped!"
+      : "No loot this time";
+    this.add.text(W / 2, H / 2 - 8, rewards, { font: "12px monospace", fill: col }).setOrigin(0.5);
+    G.addEvent(b.outcome + " in dungeon — " + (victory ? "+" + b.xp_reward + " XP" : "defeated"));
+
+    // Report battle to server via DUNGEON_RAID (fire-and-forget).
+    // Send the player's real militia count — training troops makes raids stronger.
+    const dc = this._dungeonCoords || { x: 3, y: 4 };
+    const militia = Math.max(1, (G.player && G.player.troops && G.player.troops.militia) || 1);
+    G.apiPost("/api/game/command", {
+      type: "DUNGEON_RAID",
+      payload: { x: dc.x, y: dc.y, choice: victory ? "breach" : "hold",
+                 troops: { militia } },
+      client_request_id: "dungeon_raid_" + Date.now(),
+    }).catch(() => {});
+
+    mkBtn(this, W / 2 - 90, H / 2 + 46, 140, 32, "Play Again",  () => this.scene.restart());
+    mkBtn(this, W / 2 + 90, H / 2 + 46, 140, 32, "Back to Map", () => this._hud().switchTo("WorldMap"));
+  }
+
+  _hud() { return this.scene.manager.getScene("HUD"); }
+}
+
+// ================================================================
+// INVENTORY SCENE
+// ================================================================
+class InventoryScene extends Phaser.Scene {
+  constructor() { super("Inventory"); }
+
+  create() {
+    this.cameras.main.fadeIn(300, 0, 0, 0);
+    this._popup = null;
+    this.add.rectangle(W / 2, H / 2, W, H, C.bg);
+    this.add.text(8, 58, "INVENTORY", { font: "bold 13px monospace", fill: "#4adb8a" });
+    mkSep(this);
+    this.input.keyboard.on("keydown-ESC", () => this._closePopup());
+    this._loadInventory();
+  }
+
+  async _loadInventory() {
+    // Real data: items_fungible (keys, potions, blueprints, unit gear) + inventory.stash
+    let d = null;
+    try {
+      const status = await G.apiGet("/api/game/status");
+      const fungi = (status && status.items_fungible) || {};
+      const inv   = (status && status.inventory) || {};
+      const stash = Array.isArray(inv.stash) ? inv.stash : [];
+      const NICE = {
+        "key/dungeon_t1":       { name: "Dungeon Key", rarity: "rare",   type: "key" },
+        "key/dungeon_t2":       { name: "Dungeon Key II", rarity: "rare", type: "key" },
+        "consumable/hp_potion": { name: "HP Potion",   rarity: "common", type: "potion" },
+      };
+      const items = [];
+      Object.keys(fungi).sort().forEach(k => {
+        const qty = fungi[k] || 0;
+        if (qty <= 0) return;
+        const meta = NICE[k];
+        let name = meta ? meta.name : k.split("/").pop().replace(/_/g, " ");
+        let rarity = meta ? meta.rarity : (k.startsWith("bp/") ? "uncommon" : "common");
+        if (k.startsWith("bp/")) name = "BP: " + name;
+        if (k.startsWith("unitgear/")) rarity = "uncommon";
+        items.push({ id: k, name, rarity, qty, type: meta ? meta.type : "mat" });
+      });
+      stash.forEach((it, i) => {
+        if (!it || typeof it !== "object") return;
+        items.push({ id: it.id || ("stash_" + i), name: it.name || it.item_id || "Item",
+                     rarity: it.rarity || "common", qty: it.qty || 1, type: it.type || "item" });
+      });
+      if (items.length) d = { items, equipped: inv.equipped || {} };
+    } catch (_e) {}
+    this._render(d || G.demoInventory());
+  }
+
+  _render(d) {
+    const RARITY_COL = { common: "#888", uncommon: "#4adb8a", rare: "#7ec8e3", epic: "#c08fff" };
+    const items = d.items || [], equipped = d.equipped || {};
+
+    this.add.text(10, 82, "Equipped", { font: "10px monospace", fill: "#555" });
+    ["weapon", "helm", "chest", "boots"].forEach((slot, i) => {
+      const sx = 56, sy = 100 + i * 68;
+      const equip = items.find(it => it.id === equipped[slot]);
+      this.add.rectangle(sx, sy, 96, 60, equip ? 0x12281a : C.panel);
+      const gx = this.add.graphics();
+      gx.lineStyle(1, equip ? 0x1e4a2a : C.border, 0.8);
+      gx.strokeRect(sx - 48, sy - 30, 96, 60);
+      this.add.text(sx, sy - 18, slot.toUpperCase(), { font: "8px monospace", fill: "#444" }).setOrigin(0.5);
+      this.add.text(sx, sy + 2,
+        equip ? equip.name : "— empty",
+        { font: "9px monospace", fill: equip ? (RARITY_COL[equip.rarity] || "#ccc") : "#2a2a40" }).setOrigin(0.5);
+    });
+
+    this.add.text(118, 82, "Bag", { font: "10px monospace", fill: "#555" });
+    const SW = 94, SH = 70, COLS = 6;
+    items.forEach((item, i) => {
+      const col = i % COLS, row = Math.floor(i / COLS);
+      const ix = 118 + col * (SW + 4) + SW / 2, iy = 98 + row * (SH + 4) + SH / 2;
+      const r = this.add.rectangle(ix, iy, SW, SH, C.panel).setInteractive();
+      const gx = this.add.graphics();
+      gx.lineStyle(1, C.border, 0.6);
+      gx.strokeRect(ix - SW / 2, iy - SH / 2, SW, SH);
+      this.add.text(ix, iy - 14, item.name,
+        { font: "9px monospace", fill: RARITY_COL[item.rarity] || "#ccc", wordWrap: { width: SW - 4 } }).setOrigin(0.5);
+      if (item.qty) this.add.text(ix + SW / 2 - 3, iy + SH / 2 - 3, "x" + item.qty, { font: "9px monospace", fill: "#777" }).setOrigin(1);
+      const isEq = Object.values(equipped).includes(item.id);
+      if (isEq) this.add.text(ix - SW / 2 + 3, iy - SH / 2 + 3, "E", { font: "9px monospace", fill: "#4adb8a" }).setOrigin(0, 0);
+      r.on("pointerover", () => r.setFillStyle(0x1a281a));
+      r.on("pointerout",  () => r.setFillStyle(C.panel));
+      r.on("pointerdown", () => this._itemPopup(item, ix, iy));
+    });
+  }
+
+  _itemPopup(item, ix, iy) {
+    this._closePopup();
+    const pw = 164, ph = 130;
+    const bx = Math.min(ix + 50, W - pw - 6);
+    const by = Math.max(80, iy - 42);
+    const ctr = this.add.container(0, 0);
+    ctr.add(mkPanel(this, bx, by, pw, ph));
+    ctr.add(this.add.text(bx + 8, by + 6, item.name, { font: "bold 11px monospace", fill: "#ddd" }));
+    const stats = (item.atk ? "ATK+" + item.atk + "  " : "") + (item.def ? "DEF+" + item.def : item.effect || "");
+    ctr.add(this.add.text(bx + 8, by + 22, stats, { font: "10px monospace", fill: "#888" }));
+    const actionLabel = item.type === "potion" ? "Use" : "Equip";
+    const ab1 = this.add.rectangle(bx + pw / 2, by + 68, pw - 18, 28, 0x122810).setInteractive();
+    const at1 = this.add.text(bx + pw / 2, by + 68, actionLabel, { font: "11px monospace", fill: "#4adb8a" }).setOrigin(0.5);
+    ab1.on("pointerdown", () => { this._closePopup(); notify(this, actionLabel + "d: " + item.name); });
+    const ab2 = this.add.rectangle(bx + pw / 2, by + 102, pw - 18, 28, 0x280808).setInteractive();
+    const at2 = this.add.text(bx + pw / 2, by + 102, "Drop", { font: "11px monospace", fill: "#e36b7e" }).setOrigin(0.5);
+    ab2.on("pointerdown", () => { this._closePopup(); notify(this, "Dropped: " + item.name); });
+    ctr.add([ab1, at1, ab2, at2]);
+    this._popup = ctr;
+  }
+
+  _closePopup() { if (this._popup) { this._popup.destroy(true); this._popup = null; } }
+}
+
+// ================================================================
+// MARKET SCENE
+// ================================================================
+class MarketScene extends Phaser.Scene {
+  constructor() { super("Market"); }
+
+  create() {
+    this.cameras.main.fadeIn(300, 0, 0, 0);
+    this.add.rectangle(W / 2, H / 2, W, H, C.bg);
+    this.add.text(8, 58, "MARKET", { font: "bold 13px monospace", fill: "#ffd866" });
+    mkSep(this);
+    this._gold = G.player ? (G.player.gold || 0) : 420;
+    this._goldTxt = this.add.text(W - 8, 79, "Wood: " + this._gold,
+      { font: "12px monospace", fill: "#ffd866" }).setOrigin(1, 0);
+    this._loadMarket();
+  }
+
+  async _loadMarket() {
+    let d = null;
+    try {
+      const raw = await G.apiGet("/api/game/market/list_offers");
+      if (raw && Array.isArray(raw.offers) && raw.offers.length > 0) {
+        // Transform API offers to render format
+        d = { offers: raw.offers.map(o => ({
+          id:     o.offer_id || o.id,
+          name:   o.name || o.item_id || "Item",
+          type:   (o.item_type || "item").replace("armor","helm"),
+          price:  o.price || 0,
+          effect: o.description || "",
+          atk:    o.item_type === "weapon" ? 12 : 0,
+          def:    o.item_type === "armor"  ? 5  : 0,
+        }))};
+      }
+    } catch (_e) {}
+    this._render(d || G.demoMarket());
+  }
+
+  _render(d) {
+    const TYPE_COL = {
+      weapon: "#7ec8e3", helm: "#aaa", chest: "#aaa", boots: "#aaa",
+      potion: "#4adb8a", key: "#ffd866", ring: "#c08fff",
+    };
+    const offers = d.offers || [];
+    this.add.text(8, 82, "Available items — click to buy:", { font: "10px monospace", fill: "#555" });
+    const g = this.add.graphics(); g.lineStyle(1, C.border, 0.3); g.lineBetween(0, 100, W, 100);
+    ["Name", "Type", "Stats", "Price", ""].forEach((h, i) => {
+      const xs = [14, 220, 340, 460, 576];
+      this.add.text(xs[i], 87, h, { font: "9px monospace", fill: "#444" });
+    });
+    const COLS_X = [14, 220, 340, 460, 576];
+    offers.forEach((o, i) => {
+      const ry = 103 + i * 47;
+      this.add.rectangle(W / 2, ry + 19, W - 8, 45, i % 2 === 0 ? 0x0c0c1c : 0x0e0e22);
+      this.add.text(COLS_X[0], ry + 6, o.name, { font: "12px monospace", fill: "#ddd" });
+      this.add.text(COLS_X[1], ry + 6, o.type, { font: "10px monospace", fill: TYPE_COL[o.type] || "#888" });
+      const stats = (o.atk ? "ATK+" + o.atk + "  " : "") + (o.def ? "DEF+" + o.def : o.effect || "");
+      this.add.text(COLS_X[2], ry + 6, stats, { font: "10px monospace", fill: "#888" });
+      this.add.text(COLS_X[3], ry + 6, o.price + " g", { font: "bold 12px monospace", fill: "#ffd866" });
+      const canAfford = this._gold >= o.price;
+      const buyBg = this.add.rectangle(COLS_X[4] + 38, ry + 18, 78, 28, canAfford ? 0x122810 : 0x181818);
+      const buyTx = this.add.text(COLS_X[4] + 38, ry + 18, canAfford ? "Buy" : "—",
+        { font: "11px monospace", fill: canAfford ? "#4adb8a" : "#444" }).setOrigin(0.5);
+      if (canAfford) {
+        buyBg.setInteractive();
+        buyBg.on("pointerover",  () => buyBg.setFillStyle(0x1a4820));
+        buyBg.on("pointerout",   () => buyBg.setFillStyle(0x122810));
+        buyBg.on("pointerdown",  () => this._buy(o, buyBg, buyTx));
+      }
+    });
+    this.add.text(8, H - 44, "Sell: open Inventory (I) and use the Drop action.",
+      { font: "10px monospace", fill: "#444" });
+    mkBtn(this, 188, H - 24, 180, 28, "Open Inventory",
+      () => this.scene.manager.getScene("HUD").switchTo("Inventory"));
+  }
+
+  _buy(o, buyBg, buyTx) {
+    if (this._gold < o.price) return;
+    this._gold -= o.price;
+    if (G.player) {
+      G.player.gold = this._gold;
+      G.player.goldDelta = (G.player.goldDelta || 0) - o.price;
+      if (o.type === "key") G.player.keys = (G.player.keys || 0) + 1;
+    }
+    this._goldTxt.setText("Wood: " + this._gold);
+    buyBg.setFillStyle(0x181818).disableInteractive();
+    buyTx.setText("Bought").setStyle({ fill: "#555" });
+    notify(this, "Bought " + o.name + " for " + o.price + " wood");
+    G.addEvent("Bought " + o.name + " (" + o.price + " wood)");
+  }
+}
+
+// ================================================================
+// DAO SCENE — governance: proposals shape the world ruleset
+// ================================================================
+class DAOScene extends Phaser.Scene {
+  constructor() { super("DAO"); }
+
+  create() {
+    this.cameras.main.fadeIn(300, 0, 0, 0);
+    this.add.rectangle(W / 2, H / 2, W, H, C.bg);
+    this.add.text(8, 58, "DAO GOVERNANCE", { font: "bold 13px monospace", fill: "#c08fff" });
+    mkSep(this);
+    this._load();
+  }
+
+  async _load() {
+    let props = [];
+    try {
+      const d = await G.apiGet("/api/dao/proposals");
+      props = Array.isArray(d.active_proposals) ? d.active_proposals : [];
+    } catch (_e) {}
+    if (!this.scene.isActive()) return;
+    this._render(props);
+  }
+
+  _render(props) {
+    this.add.text(8, 82, "Active proposals — accepted votes patch the world (ruleset / epoch / season):",
+      { font: "10px monospace", fill: "#555" });
+
+    if (!props.length) {
+      this.add.text(W / 2, 200, "No active proposals.",
+        { font: "13px monospace", fill: "#444" }).setOrigin(0.5);
+      this.add.text(W / 2, 224, "Be the first — propose a world change below.",
+        { font: "10px monospace", fill: "#333" }).setOrigin(0.5);
+    }
+
+    const myPid = G.session && G.session.player_id;
+    props.slice(0, 6).forEach((p, i) => {
+      const ry = 104 + i * 62;
+      this.add.rectangle(W / 2, ry + 24, W - 12, 58, i % 2 === 0 ? 0x100c1c : 0x120e22);
+      this.add.text(14, ry + 4, (p.proposal_id || "?") + "  [" + (p.type || "?") + "]",
+        { font: "bold 11px monospace", fill: "#c08fff" });
+      this.add.text(14, ry + 20, p.summary || "(no summary)",
+        { font: "10px monospace", fill: "#888", wordWrap: { width: W - 240 } });
+      const votes = p.votes || { yes: [], no: [] };
+      const yes = (votes.yes || []).length, no = (votes.no || []).length;
+      const mineYes = myPid && (votes.yes || []).includes(myPid);
+      const mineNo  = myPid && (votes.no  || []).includes(myPid);
+      this.add.text(W - 246, ry + 4, "YES " + yes + "  /  NO " + no
+        + (mineYes ? "  (you: YES)" : mineNo ? "  (you: NO)" : ""),
+        { font: "10px monospace", fill: "#666" });
+      if (!mineYes && !mineNo) {
+        const { bg: yB, tx: yT } = mkBtn(this, W - 196, ry + 36, 84, 24, "Vote YES",
+          () => this._vote(p, "yes"), 0x10280f);
+        yT.setStyle({ fill: "#4adb8a", font: "10px monospace" });
+        const { bg: nB, tx: nT } = mkBtn(this, W - 96, ry + 36, 84, 24, "Vote NO",
+          () => this._vote(p, "no"), 0x280f0f);
+        nT.setStyle({ fill: "#e36b7e", font: "10px monospace" });
+      }
+    });
+
+    // Propose: END_SEASON is the simplest valid world-changing proposal type.
+    mkBtn(this, W / 2, H - 64, 260, 30, "Propose: End Season",
+      () => this._propose("END_SEASON", {}), 0x180f28);
+    this.add.text(W / 2, H - 40,
+      "Proposal types: CHANGE_RULESET · START_NEW_EPOCH · PATCH_RULESET · END_SEASON",
+      { font: "9px monospace", fill: "#333" }).setOrigin(0.5);
+  }
+
+  _vote(p, v) {
+    const pid = G.session && G.session.player_id;
+    G.apiPost("/api/dao/vote", {
+      proposal_id: p.proposal_id, vote: v, voter: pid,
+      client_request_id: "vote_" + p.proposal_id + "_" + Date.now(),
+    }).catch(_e => {});
+    notify(this, "Voted " + v.toUpperCase() + " on " + p.proposal_id);
+    G.addEvent("DAO vote " + v.toUpperCase() + " → " + p.proposal_id);
+    this.time.delayedCall(900, () => this.scene.restart());
+  }
+
+  _propose(type, payload) {
+    const pid = G.session && G.session.player_id;
+    G.apiPost("/api/dao/propose", {
+      created_by: pid, type, payload,
+      client_request_id: "propose_" + type + "_" + Date.now(),
+    }).catch(_e => {});
+    notify(this, "Proposal submitted: " + type);
+    G.addEvent("DAO proposal → " + type);
+    this.time.delayedCall(900, () => this.scene.restart());
+  }
+}
+
+// ================================================================
+// PHASER GAME
+// ================================================================
+new Phaser.Game({
+  type: Phaser.AUTO,
+  width: W, height: H,
+  backgroundColor: "#0a0a1a",
+  parent: "phaser-root",
+  scene: [BootScene, HUDScene, WorldMapScene, VillageScene, BattleScene, InventoryScene, MarketScene, DAOScene],
+  scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
+  input: { mouse: { preventDefaultWheel: false } },
+});
+</script>
+</body>
+</html>

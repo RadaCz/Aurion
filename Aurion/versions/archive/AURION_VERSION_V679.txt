@@ -1,0 +1,17 @@
+AURION V679 — Kingdoms visual pass + SFX removed
+
+Build: v679
+
+## Since v678
+
+- All SFX disabled (juice.js, shell.js) — no AudioContext beeps
+- HUD #topRow horizontal flex; locale/tick/user hidden in game-play
+- Map: top-down Kingdoms tiles, warm fog, fields_bg backdrop, filter bar overlay
+- Village: larger field art, softer ring, compact gate button
+- map-cell-void for sparse grid cells
+
+## Gates
+
+```powershell
+pytest tests/test_ui_kingdoms_v1.py tests/test_aurion_ui_reset_v1.py tests/test_travian_shell_v1.py tests/test_immersion_v*.py -q
+```

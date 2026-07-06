@@ -1,0 +1,4 @@
+Aurion v156
+- Region control: claimed tiles grant flat per-tick production bonus (cap 20 tiles).
+- Tutorial: new quest 'Claim 3 Tiles' with map:claim:best CTA.
+- Map mission HUD surfaces territory progress + per-tick bonus string.

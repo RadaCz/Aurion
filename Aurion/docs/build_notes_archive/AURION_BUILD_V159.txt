@@ -1,0 +1,6 @@
+Build: Aurion_v159
+Focus: Threat escalations + Patrol (defensive action) + UI belief signals
+- Tick: Threat growth now emits threat_report_v1 when crossing CALM->WARY->DANGER
+- New command: PATROL (cost 10 food, -15 threat) + report
+- UI: Village WhatNow suggests Patrol when Threat high
+- UI: Map badge can show '!' on threat hotspot from recent threat reports (no coords yet)

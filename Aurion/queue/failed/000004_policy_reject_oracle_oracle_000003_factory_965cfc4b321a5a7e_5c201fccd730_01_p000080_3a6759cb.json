@@ -1,0 +1,28 @@
+{
+  "constraints": {
+    "no_nondeterminism": true
+  },
+  "goal": "Oracle fix for oracle_000003_factory_965cfc4b321a5a7e_5c201fccd730 (candidate 1)",
+  "max_iterations": 1,
+  "oracle": {
+    "candidate_rank": 1,
+    "confidence": 0.08,
+    "patch_bundle_hash": "627ba10f055ec4c2c63f8ed0f44abe25925b02d7e32dc2ebc83fabeadfc0534d",
+    "rationale": "Unable to safely craft a rollback without repository context or a baseline diff for aurion_core/. Tests pass and no failing evidence identifies specific changes to revert. Please supply a directory tree and file contents under aurion_core/ or a baseline diff limited to aurion_core/ so I can prepare a precise rollback patch.",
+    "request_id": "oracle_000003_factory_965cfc4b321a5a7e_5c201fccd730",
+    "score": 80
+  },
+  "patch_bundle": {
+    "deletes": [],
+    "writes": []
+  },
+  "priority": 80,
+  "required_tests": [
+    "core_full"
+  ],
+  "risk_level": "HIGH",
+  "scope": [
+    "aurion_core/"
+  ],
+  "success_criteria": []
+}

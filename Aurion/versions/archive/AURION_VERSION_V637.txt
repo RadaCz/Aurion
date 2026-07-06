@@ -1,0 +1,25 @@
+AURION V637 — Golden Loop: Scheduler Starvation Fix + Last-Action Feed + UI Contract
+
+Closes the player gameflow loop at the engine + contract level.
+
+ENGINE (game/mvp/tick_runner.py): fixed event-loop starvation. The append-only event log is in
+EMISSION order, not execute_tick order, so a DUE event (e.g. TRAIN_COMPLETE) was starved behind a
+farther-future event (the old loop did `break` on the first future event) — which is why trained
+troops never appeared in the multi-guest live world. Now future events are SKIPPED (not break), due
+events past the gap are applied, and `cursors.applied_events_ahead` tracks them so each event applies
+EXACTLY ONCE. In-order logs are byte-identical (the key is only written when non-empty) → golden-safe.
+Determinism preserved; game_golden_baseline + freeze verify unchanged.
+
+FEED (clients/game_api/last_action_report.py, called from the quick/* success path): every accepted
+quick action (build/train/scout/raid) now writes a player-facing last_action_report (summary +
+next_hint). Logic lives OUT of service.py to honor the service.py size contract.
+
+UI CONTRACT (aurion_web/play.html): scout sends coords in the BODY; travel sends canonical
+`payload.{to_x,to_y,mode}`; NPC raid CTA → `quick/raid`; Reports tab renders last_action_report.
+Backend quick/scout no longer 500s on missing coords (TypeError caught → 400 bad_coords).
+
+TESTS: test_event_scheduler_no_starvation_v1, test_event_scheduler_applied_ahead_exactly_once_v1,
+test_play_html_command_contracts_v1, test_last_action_report_helper_v1.
+
+Human playtest still required; canonical-player-client + browser golden-loop gate + launcher ticker
+remain open (see KNOWN_ISSUES.md).

@@ -1,0 +1,31 @@
+AURION V654 — Quest Rail + World Progress + Manifest Class-Methods (Blocks v649 / v651 / v654)
+
+No tick_runner.py / truth change (game_golden_baseline unchanged). service.py untouched (freeze unaffected).
+
+v649 — Quest Rail (real conditions, reward-once):
+  - game/mvp/quests_v1.build_quest_rail projects the EXISTING real-condition quest system
+    (complete_when world-state conditions; reward-once via players.claimed_quests) into a compact rail:
+    {active_id, label, progress{current,target}, reward, next_preview, done, claimed}.
+  - Exposed as status.quest_rail + player_flow.quest_rail; rendered in the play loop board.
+  - Tests: advances only from real world state (build farm -> farm quest done), NOT from reads/clicks;
+    a claimed quest is never re-offered (reward-once).
+
+v651 — World Progress / ticker liveness:
+  - tools/serve_and_smoke_v1 ticker now writes ops/ticker_heartbeat.json {tick, wall_ts, last_error}
+    (wall-clock allowed in the ORCHESTRATION layer only).
+  - game/mvp/world_progress_v1.build_world_progress -> status.world_progress {mode, tick,
+    heartbeat_tick, last_tick_error}. NO wall-clock in the read path -> deterministic.
+  - play.html tracks tick-stall across refreshes and shows an explicit "Svět se nehýbe — restartuj
+    launcher" warning (and ticker-error) instead of a silent frozen world.
+
+v654 — Manifest class methods:
+  - tools/tests_manifest.py now also collects pytest class tests (`class Test*: def test_*`) with
+    qualified Class.method names — closing the audit blind spot (tests/test_command_scripts_v1.py and
+    its 85 class methods are now counted; total manifest entries 2234).
+  - Tests: tests/test_tests_manifest_class_methods_v1.py.
+
+Ruff (E9+F) + forbidden-patterns + golden baseline + freeze + closed-alpha all green.
+
+Open next: v650 combat-loop depth (multi-unit raid troops, RAID_RESULT loot/losses/survivors/next_hint);
+v652 browser DOM-click gate (Playwright); v653 Studio AI-mode badge (data ready via ai_mode.json);
+v655 public HTTPS deploy + v656 Stripe sandbox + v657 Telegram route (need owner host/domain/secrets).

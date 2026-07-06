@@ -1,0 +1,3 @@
+AURION V636 — First Day Guide
+
+Adds a UI-only first-day guide layer over the runtime-green /game/ scene flow. The guide explains what to click, why it matters, what reward/result to look for, and where to go next across Village, Map, Quests, Reports and More. This is a deterministic human-proxy guidance layer, not a real human fun verdict.

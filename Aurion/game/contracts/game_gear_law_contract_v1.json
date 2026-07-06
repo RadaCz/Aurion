@@ -1,0 +1,69 @@
+{
+  "hero_gear_rules": {
+    "blueprint_required": false,
+    "rarity_allowed": true,
+    "rarity_order": [
+      "common",
+      "uncommon",
+      "rare",
+      "epic",
+      "legendary",
+      "mythic"
+    ],
+    "rng_stats_allowed": true,
+    "salvage_allowed": true,
+    "salvage_yield_amount_by_rarity": {
+      "common": 2,
+      "epic": 1,
+      "legendary": 1,
+      "mythic": 1,
+      "rare": 1,
+      "uncommon": 1
+    },
+    "salvage_yield_map": {
+      "common": "uncommon_shard",
+      "epic": "legendary_shard",
+      "legendary": "mythic_essence",
+      "mythic": "mythic_essence",
+      "rare": "epic_shard",
+      "uncommon": "rare_shard"
+    }
+  },
+  "hero_salvage_reject_code": "gear_law_hero_salvage_forbidden",
+  "hero_shard_token_order": [
+    "uncommon_shard",
+    "rare_shard",
+    "epic_shard",
+    "legendary_shard",
+    "mythic_essence"
+  ],
+  "schema": "game_gear_law_contract_v1",
+  "shard_recipe": {
+    "output": "random_item_same_rarity",
+    "shards_required": 10,
+    "shards_required_by_token": {
+      "epic_shard": 14,
+      "legendary_shard": 16,
+      "mythic_essence": 20,
+      "rare_shard": 12,
+      "uncommon_shard": 10
+    }
+  },
+  "squad_gear_rules": {
+    "blueprint_required": true,
+    "rarity_allowed": false,
+    "rng_stats_allowed": false,
+    "salvage_allowed": false
+  },
+  "squad_salvage_reject_code": "gear_law_squad_salvage_forbidden",
+  "squad_tier_detect_suffix_map": {
+    "_t1": "t1",
+    "_t2": "t2",
+    "_t3": "t3"
+  },
+  "squad_tier_order": [
+    "t1",
+    "t2",
+    "t3"
+  ]
+}

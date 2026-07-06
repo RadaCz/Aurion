@@ -1,0 +1,4 @@
+{
+  "schema": "villages_v0",
+  "structure": "{village_id: {owner_id:str, resources:{wood:int,clay:int,iron:int,food:int}, buildings:{hq:int,barracks:int}, troops:{militia:int}, build_queue:[...], train_queue:[...]}}"
+}

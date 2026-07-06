@@ -1,0 +1,11 @@
+{
+  "schema": "objectives_v1",
+  "daily": [
+    { "id": "daily_expedition", "title": "Complete 1 expedition", "metric": "expeditions_resolved", "target": 1 },
+    { "id": "daily_trade", "title": "Complete 1 trade", "metric": "market_trades", "target": 1 }
+  ],
+  "weekly": [
+    { "id": "weekly_dominance", "title": "Gain 20 dominance points", "metric": "dominance_points_gained", "target": 20 },
+    { "id": "weekly_pvp_win", "title": "Win 1 PvP battle", "metric": "pvp_wins", "target": 1 }
+  ]
+}

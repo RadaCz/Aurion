@@ -1,0 +1,29 @@
+{
+  "schema": "game_export_endpoint_contract_v2",
+  "schema_version": 2,
+  "required_fields": [
+    "schema",
+    "schema_version",
+    "stage",
+    "bundle_path",
+    "bundle_sha256",
+    "world_snapshot_sha256",
+    "contract_path",
+    "contract_sha256",
+    "inputs_hash",
+    "generated_by"
+  ],
+  "enforce": {
+    "schema": "game_export_response_v1",
+    "schema_version": 1,
+    "stage": "MVP_READY",
+    "bundle_path": "exports/game_mvp_v1.zip",
+    "contract_path": "game/contracts/game_export_contract_v1.json"
+  },
+  "notes": {
+    "timestamps": "Forbidden",
+    "determinism": "Response JSON must be byte-identical for repeated calls on the same work_root.",
+    "snapshot": "world_snapshot_sha256 must match work_root/reports/game_world_snapshot.json bytes.",
+    "side_effects": "Endpoint must be pure when export already exists (no re-export)."
+  }
+}

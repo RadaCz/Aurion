@@ -1,0 +1,2 @@
+{"client_request_id":"reg_alice","id":"9bf34560c3a23666","payload":{"nickname":"Alice","village_name":"A","x":0,"y":0},"player_id":"alice","schema":"command_v0","tick":0,"type":"REGISTER"}
+{"client_request_id":"reg_bob","id":"4d575899432ad6d6","payload":{"nickname":"Bob","village_name":"B","x":4,"y":0},"player_id":"bob","schema":"command_v0","tick":0,"type":"REGISTER"}

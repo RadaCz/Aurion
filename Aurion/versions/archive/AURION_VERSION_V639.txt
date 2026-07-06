@@ -1,0 +1,33 @@
+AURION V639 — Canonical Player Route + Browser/Served Golden-Loop Gate (Blok 639 + 640)
+
+No engine/truth path changed. service.py + tick_runner.py unchanged
+(freeze verify + game_golden_baseline unaffected).
+
+Blok 639 — CANONICAL_PLAYER_ROUTE_PASS (every player launcher + the online smoke point at play.html):
+  - RUN_PUBLIC_BETA.cmd retargeted: launches `python -m tools.serve_and_smoke_v1 --ticker --hold`
+    (single-origin play.html + /api + Studio) and prints the /play.html + /studio URLs. No longer
+    serves clients/game_api/web_ui at /game.
+  - tools/serve_and_smoke_v1.py: added `--bind` (default 127.0.0.1). The PUBLIC reverse proxy honors it
+    (use 0.0.0.0 for LAN/public beta); game + studio backends always stay on loopback.
+  - tools/aurion_online_smoke_v2.py: added `canonical_player_ui` check (GET /play.html -> 200 + the
+    play markers data-tab="village" and id="view"); the old /game check is kept as `legacy_game_ui`.
+  - Guard test: tests/test_canonical_player_route_v1.py.
+
+Blok 640 — PLAY_HTML_GOLDEN_LOOP_PASS (the "player can actually play" gate):
+  - tools/play_html_golden_loop_gate_v1.py boots the REAL single-origin stack (aurion_web/play.html +
+    /api on ONE origin through tools/local_reverse_proxy_v1) and drives the canonical loop through the
+    SAME HTTP endpoints play.html calls:
+        open /play.html -> beta/start -> build farm -> train militia -> scout -> raid NPC -> reports
+    Each step is asserted against TRUTH (play.html served with markers; farm level >= 1; militia
+    credited 2 -> 5; scout accepted; raid accepted on an NPC village; player feed populated). The world
+    is advanced DETERMINISTICALLY via run_tick between actions (no real-time ticker), so the gate is
+    fast (~7s) and reproducible.
+  - Outputs: reports/play_html_golden_loop_v1.json + .md. Verdict PLAY_HTML_GOLDEN_LOOP_PASS.
+  - CI guard: tests/test_play_html_golden_loop_v1.py.
+
+This is the repeatable version of the loop that was already driven end-to-end live in the Claude
+preview browser (build->train->scout->raid->report, militia credited in the multi-guest world).
+
+Open next: truthful completion feed (BUILD/TRAIN/SCOUT/RAID finished, status accepted/in_progress/
+completed/failed) — Blok 641 / P0.7; train accepted_count vs requested_count — P0.8; Studio custom_ai
+HTTP E2E test — Blok 642 / P0.9; legacy ui_runtime_flow_gate retarget — P0.3; real public HTTPS — P1.3.

@@ -1,0 +1,96 @@
+{
+  "schema": "buildings_v1",
+  "version": 1,
+  "buildings": {
+    "hq": {
+      "cost_curve": {
+        "wood": {"base": 50, "multiplier": 1.5},
+        "clay": {"base": 50, "multiplier": 1.5},
+        "iron": {"base": 30, "multiplier": 1.5},
+        "food": {"base": 30, "multiplier": 1.5}
+      },
+      "duration_curve": {"base": 3, "per_level": 1}
+    },
+    "farm": {
+      "cost_curve": {
+        "wood": {"base": 40, "multiplier": 1.4},
+        "clay": {"base": 30, "multiplier": 1.4},
+        "iron": {"base": 20, "multiplier": 1.4},
+        "food": {"base": 10, "multiplier": 1.4}
+      },
+      "duration_curve": {"base": 2, "per_level": 1}
+    },
+    "warehouse": {
+      "cost_curve": {
+        "wood": {"base": 60, "multiplier": 1.6},
+        "clay": {"base": 50, "multiplier": 1.6},
+        "iron": {"base": 40, "multiplier": 1.6},
+        "food": {"base": 20, "multiplier": 1.6}
+      },
+      "duration_curve": {"base": 4, "per_level": 1}
+    },
+    "barracks": {
+      "cost_curve": {
+        "wood": {"base": 70, "multiplier": 1.7},
+        "clay": {"base": 60, "multiplier": 1.7},
+        "iron": {"base": 50, "multiplier": 1.7},
+        "food": {"base": 30, "multiplier": 1.7}
+      },
+      "duration_curve": {"base": 5, "per_level": 1}
+    },
+    "wall": {
+      "cost_curve": {
+        "wood": {"base": 50, "multiplier": 1.5},
+        "clay": {"base": 80, "multiplier": 1.5},
+        "iron": {"base": 30, "multiplier": 1.5},
+        "food": {"base": 20, "multiplier": 1.5}
+      },
+      "duration_curve": {"base": 3, "per_level": 1}
+    },
+    "lumberyard": {
+      "cost_curve": {
+        "wood": {"base": 40, "multiplier": 1.4},
+        "clay": {"base": 30, "multiplier": 1.4},
+        "iron": {"base": 20, "multiplier": 1.4},
+        "food": {"base": 10, "multiplier": 1.4}
+      },
+      "duration_curve": {"base": 2, "per_level": 1}
+    },
+    "clay_pit": {
+      "cost_curve": {
+        "wood": {"base": 40, "multiplier": 1.4},
+        "clay": {"base": 30, "multiplier": 1.4},
+        "iron": {"base": 20, "multiplier": 1.4},
+        "food": {"base": 10, "multiplier": 1.4}
+      },
+      "duration_curve": {"base": 2, "per_level": 1}
+    },
+    "iron_mine": {
+      "cost_curve": {
+        "wood": {"base": 40, "multiplier": 1.4},
+        "clay": {"base": 30, "multiplier": 1.4},
+        "iron": {"base": 20, "multiplier": 1.4},
+        "food": {"base": 10, "multiplier": 1.4}
+      },
+      "duration_curve": {"base": 2, "per_level": 1}
+    },
+    "crop_field": {
+      "cost_curve": {
+        "wood": {"base": 40, "multiplier": 1.4},
+        "clay": {"base": 30, "multiplier": 1.4},
+        "iron": {"base": 20, "multiplier": 1.4},
+        "food": {"base": 10, "multiplier": 1.4}
+      },
+      "duration_curve": {"base": 2, "per_level": 1}
+    },
+    "scout_hut": {
+      "cost_curve": {
+        "wood": {"base": 50, "multiplier": 1.5},
+        "clay": {"base": 40, "multiplier": 1.5},
+        "iron": {"base": 30, "multiplier": 1.5},
+        "food": {"base": 20, "multiplier": 1.5}
+      },
+      "duration_curve": {"base": 3, "per_level": 1}
+    }
+  }
+}

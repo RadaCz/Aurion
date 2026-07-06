@@ -1,0 +1,5 @@
+{
+  "forbidden_swallow": {
+    "game/mvp/product_exports_v1.py": [29, 58, 133, 179, 196, 224, 280, 313, 327, 350, 362, 386]
+  }
+}

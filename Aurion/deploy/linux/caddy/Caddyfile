@@ -1,0 +1,33 @@
+# Aurion — minimal single-domain Caddy variant (api-only respond fallback).
+#
+# The CANONICAL production Caddyfile is deploy/linux/Caddyfile (it also serves
+# the static portal + /status + /reports). This file is the trimmed variant for
+# a backend-only host without the static portal.
+#
+# Canonical production ports (must match deploy/linux/systemd/*):
+#   Game service   127.0.0.1:18098
+#   Studio service 127.0.0.1:18080
+#
+# Replace YOUR_DOMAIN with your domain.
+YOUR_DOMAIN {
+  encode gzip
+
+  # Studio UI/API: strip /studio so the service sees its own root.
+  handle_path /studio* {
+    reverse_proxy 127.0.0.1:18080
+  }
+
+  # Game API: KEEP the /api prefix (service routes on /api/...).
+  handle /api/* {
+    reverse_proxy 127.0.0.1:18098
+  }
+
+  # Game UI: strip /game so the service sees its own root.
+  handle_path /game* {
+    reverse_proxy 127.0.0.1:18098
+  }
+
+  handle {
+    respond "Aurion is running" 200
+  }
+}

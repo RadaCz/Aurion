@@ -1,0 +1,79 @@
+{
+  "schema": "research_tree_v1",
+  "groups": [
+    {
+      "group_id": "path",
+      "choices": ["A", "B"],
+      "mutually_exclusive": true,
+      "prerequisites": []
+    },
+    {
+      "group_id": "military_doctrine",
+      "choices": ["shieldwall", "raiders"],
+      "mutually_exclusive": true,
+      "prerequisites": ["path"]
+    },
+    {
+      "group_id": "economy_craft",
+      "choices": ["artisan", "logistics"],
+      "mutually_exclusive": true,
+      "prerequisites": ["path"]
+    },
+    {
+      "group_id": "pve_mastery",
+      "choices": ["scavenger", "delver"],
+      "mutually_exclusive": true,
+      "prerequisites": []
+    },
+    {
+      "group_id": "intel_logistics",
+      "choices": ["scouts", "signals"],
+      "mutually_exclusive": true,
+      "prerequisites": []
+    },
+    {
+      "group_id": "production_efficiency",
+      "choices": ["farming", "ore_processing"],
+      "mutually_exclusive": true,
+      "prerequisites": []
+    },
+    {
+      "group_id": "defense_architecture",
+      "choices": ["fortifications", "mobility"],
+      "mutually_exclusive": true,
+      "prerequisites": ["military_doctrine"]
+    },
+    {
+      "group_id": "trade_networks",
+      "choices": ["merchants", "caravans"],
+      "mutually_exclusive": true,
+      "prerequisites": ["economy_craft"]
+    }
+  ],
+  "books": {
+    "book/soulbound_path_a": {"group_id": "path", "choice": "A", "soulbound": true, "prerequisites": [], "identity_tags": ["economy"], "blocks_branches": ["military_doctrine"]},
+    "book/trade_path_a": {"group_id": "path", "choice": "A", "soulbound": false, "prerequisites": [], "identity_tags": ["economy"], "blocks_branches": ["military_doctrine"]},
+    "book/tradeable_path_b": {"group_id": "path", "choice": "B", "soulbound": false, "prerequisites": [], "identity_tags": ["military"], "blocks_branches": ["economy_craft"]},
+
+    "book/soulbound_doctrine_shieldwall": {"group_id": "military_doctrine", "choice": "shieldwall", "soulbound": true, "prerequisites": ["path"], "identity_tags": ["pvp", "defense"], "blocks_branches": ["economy_craft", "pve_mastery"]},
+    "book/trade_doctrine_raiders": {"group_id": "military_doctrine", "choice": "raiders", "soulbound": false, "prerequisites": ["path"], "identity_tags": ["pvp", "offense"], "blocks_branches": ["economy_craft", "pve_mastery"]},
+
+    "book/soulbound_economy_artisan": {"group_id": "economy_craft", "choice": "artisan", "soulbound": true, "prerequisites": ["path"], "identity_tags": ["economy", "crafting"], "blocks_branches": ["military_doctrine", "pve_mastery"]},
+    "book/trade_economy_logistics": {"group_id": "economy_craft", "choice": "logistics", "soulbound": false, "prerequisites": ["path"], "identity_tags": ["economy", "trade"], "blocks_branches": ["military_doctrine", "pve_mastery"]},
+
+    "book/soulbound_pve_scavenger": {"group_id": "pve_mastery", "choice": "scavenger", "soulbound": true, "prerequisites": [], "identity_tags": ["pve", "resources"], "blocks_branches": ["military_doctrine"]},
+    "book/trade_pve_delver": {"group_id": "pve_mastery", "choice": "delver", "soulbound": false, "prerequisites": [], "identity_tags": ["pve", "exploration"], "blocks_branches": ["military_doctrine"]},
+
+    "book/soulbound_intel_scouts": {"group_id": "intel_logistics", "choice": "scouts", "soulbound": true, "prerequisites": [], "identity_tags": ["intel", "pvp"], "blocks_branches": []},
+    "book/trade_intel_signals": {"group_id": "intel_logistics", "choice": "signals", "soulbound": false, "prerequisites": [], "identity_tags": ["intel", "alliance"], "blocks_branches": []},
+
+    "book/soulbound_production_farming": {"group_id": "production_efficiency", "choice": "farming", "soulbound": true, "prerequisites": [], "identity_tags": ["economy", "production"], "blocks_branches": []},
+    "book/trade_production_ore_processing": {"group_id": "production_efficiency", "choice": "ore_processing", "soulbound": false, "prerequisites": [], "identity_tags": ["economy", "production"], "blocks_branches": []},
+
+    "book/soulbound_defense_fortifications": {"group_id": "defense_architecture", "choice": "fortifications", "soulbound": true, "prerequisites": ["military_doctrine"], "identity_tags": ["pvp", "defense"], "blocks_branches": ["trade_networks"]},
+    "book/trade_defense_mobility": {"group_id": "defense_architecture", "choice": "mobility", "soulbound": false, "prerequisites": ["military_doctrine"], "identity_tags": ["pvp", "offense"], "blocks_branches": ["trade_networks"]},
+
+    "book/soulbound_trade_merchants": {"group_id": "trade_networks", "choice": "merchants", "soulbound": true, "prerequisites": ["economy_craft"], "identity_tags": ["economy", "trade"], "blocks_branches": ["defense_architecture"]},
+    "book/trade_trade_caravans": {"group_id": "trade_networks", "choice": "caravans", "soulbound": false, "prerequisites": ["economy_craft"], "identity_tags": ["economy", "trade"], "blocks_branches": ["defense_architecture"]}
+  }
+}

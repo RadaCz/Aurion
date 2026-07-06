@@ -1,0 +1,14 @@
+[Unit]
+Description=Aurion Studio HTTP API
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/aurion
+Environment=PYTHONHASHSEED=0
+ExecStart=/usr/bin/python3 -m studio.http_api_cli /var/lib/aurion/studio_work --host 127.0.0.1 --port 18080
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,116 @@
+"""NPC trader offer for the first market loop (Phase D second loop).
+
+Deterministic fixed-rate NPC trade — no player order book, no wall-clock, integer-only.
+The NPC posts an OPEN offer; the player accepts it for MARKET_ACCEPTED quest progress.
+
+Pure suggestion helpers + ensure_npc_trader_offer (workdir IO, called from quick routes only).
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any, Dict, Optional, Tuple
+
+from aurion_core.canonical_json import canonical_dumps
+
+NPC_TRADER_ID = "npc_trader"
+NPC_VILLAGE_ID = "v_npc_trader"
+
+
+def npc_trade_rates(*, world_seed: int = 1) -> Tuple[Dict[str, int], Dict[str, int]]:
+    """NPC gives clay, wants wood — deterministic from seed (currently fixed MVP rate)."""
+    _ = int(world_seed)
+    return {"clay": 30}, {"wood": 50}
+
+
+def suggest_player_create_offer(resources: Dict[str, Any]) -> Optional[Tuple[Dict[str, int], Dict[str, int]]]:
+    """Affordable create-offer for MARKET_CREATED quest: sell wood, buy clay."""
+    res = resources if isinstance(resources, dict) else {}
+    wood = int(res.get("wood") or 0)
+    if wood < 20:
+        return None
+    give_w = min(50, max(20, wood // 4))
+    get_c = max(10, (give_w * 3) // 5)
+    return {"wood": int(give_w)}, {"clay": int(get_c)}
+
+
+def find_npc_open_offer(market_doc: Dict[str, Any]) -> Optional[str]:
+    offers = market_doc.get("offers") if isinstance(market_doc, dict) else None
+    if not isinstance(offers, dict):
+        return None
+    npc_give, npc_want = npc_trade_rates()
+    for oid, off in sorted(offers.items(), key=lambda kv: str(kv[0])):
+        if not isinstance(off, dict):
+            continue
+        if str(off.get("creator_id") or "") != NPC_TRADER_ID:
+            continue
+        if str(off.get("status") or "") != "OPEN":
+            continue
+        if dict(off.get("give") or {}) == npc_give and dict(off.get("get") or {}) == npc_want:
+            return str(oid)
+    return None
+
+
+def _read_json(path: Path, default: dict) -> dict:
+    if not path.is_file():
+        return dict(default)
+    obj = json.loads(path.read_text(encoding="utf-8"))
+    return obj if isinstance(obj, dict) else dict(default)
+
+
+def _write_json_atomic(path: Path, doc: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(canonical_dumps(doc) + "\n", encoding="utf-8", newline="\n")
+    tmp.replace(path)
+
+
+def ensure_npc_trader_offer(workdir: str, *, world_seed: int = 1) -> str:
+    """Ensure NPC village + OPEN trader offer. Returns offer_id."""
+    wd = Path(str(workdir))
+    give, want = npc_trade_rates(world_seed=int(world_seed))
+
+    mpath = wd / "market.json"
+    mdoc = _read_json(mpath, {"schema": "market_v0", "schema_version": 1, "seq": 1, "offers": {}})
+    existing = find_npc_open_offer(mdoc)
+    if existing:
+        return existing
+
+    vpath = wd / "villages.json"
+    vdoc = _read_json(vpath, {"schema": "villages_v0", "villages": {}})
+    vm = vdoc.setdefault("villages", {})
+    if not isinstance(vm, dict):
+        vm = {}
+        vdoc["villages"] = vm
+    if NPC_VILLAGE_ID not in vm:
+        vm[NPC_VILLAGE_ID] = {
+            "owner_id": NPC_TRADER_ID,
+            "x": 99,
+            "y": 99,
+            "resources": {"wood": 500, "clay": 500, "iron": 200, "food": 200},
+            "buildings": {"hq": 1},
+        }
+    else:
+        vrec = vm[NPC_VILLAGE_ID]
+        if isinstance(vrec, dict):
+            res = vrec.get("resources")
+            if not isinstance(res, dict):
+                res = {}
+                vrec["resources"] = res
+            for k, v in give.items():
+                res[k] = max(int(res.get(k) or 0), int(v) + 100)
+
+    ppath = wd / "players.json"
+    pdoc = _read_json(ppath, {"schema": "players_v0", "players": {}})
+    pm = pdoc.setdefault("players", {})
+    if isinstance(pm, dict) and NPC_TRADER_ID not in pm:
+        pm[NPC_TRADER_ID] = {"village_id": NPC_VILLAGE_ID}
+
+    _write_json_atomic(vpath, vdoc)
+    _write_json_atomic(ppath, pdoc)
+
+    from game.mvp.market import create_offer
+
+    created = create_offer(str(wd), player_id=NPC_TRADER_ID, give=give, get=want)
+    return str(created["offer_id"])

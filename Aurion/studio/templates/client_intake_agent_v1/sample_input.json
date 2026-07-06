@@ -1,0 +1,13 @@
+{
+  "recurring_task": "Process new client inquiries for a web design studio and prepare a project scope draft",
+  "frequency": "3-5 times per week",
+  "current_time_cost": "about 45 minutes per inquiry",
+  "tools_and_sources": ["contact form export (CSV)", "shared inbox (read-only)", "price list document"],
+  "required_inputs": ["client name", "project description", "budget range", "deadline"],
+  "desired_output": "A scope draft, a checklist of missing details, and a reply draft I can review and send myself",
+  "worst_failure": "Sending a wrong quote or promising a deadline we cannot meet",
+  "human_approval_points": ["before any reply is sent to the client", "before the scope is confirmed"],
+  "success_definition": "I open the draft, fix at most small details, and send it within 5 minutes",
+  "failure_definition": "Draft misses key client requirements or invents details the client never wrote",
+  "escalation_contact": "operator@studio.local"
+}

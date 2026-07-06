@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Aurion Studio • Products</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <div class="brand">Aurion Studio</div>
+      <nav class="nav">
+        <a href="./index.html">Home</a>
+        <a href="./product.html">Templates</a>
+        <a class="active" href="./products.html">Products</a>
+        <a href="./orders.html">My Orders</a>
+        <a href="./admin.html">Admin</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <h1>Products</h1>
+      <p class="muted">Pricing truth comes from <code>studio/catalog_v1.json</code>.</p>
+      <p id="studioGetStarted" class="muted">
+        <b>Jak začít:</b> Vyber produkt → klikni "Order Demo" → dostaneš DEMO bundle s manifestem a receipt.
+        Pro full delivery upgraduj na FULL bundle. Každý krok je auditovatelný.
+      </p>
+    </section>
+
+    <section id="status" class="status">Loading…</section>
+
+    <section id="grid" class="grid"></section>
+
+    <section class="footnote">
+      <p class="muted">Orders created here call <code>/api/studio/intake</code> with <code>product_id</code>.</p>
+    </section>
+  </main>
+
+  <script>
+    async function fetchJsonPreferApi(pathNoApi) {
+      const candidates = [
+        '/api/studio' + pathNoApi,
+        pathNoApi,
+      ];
+      let lastErr = null;
+      for (const url of candidates) {
+        try {
+          const r = await fetch(url, { method: 'GET' });
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          return await r.json();
+        } catch (e) {
+          lastErr = e;
+        }
+      }
+      throw lastErr || new Error('fetch failed');
+    }
+
+    function money(n) {
+      if (typeof n !== 'number') return String(n);
+      return n.toFixed(2).replace(/\.00$/, '');
+    }
+
+    function el(tag, attrs, ...children) {
+      const node = document.createElement(tag);
+      if (attrs) {
+        for (const [k, v] of Object.entries(attrs)) {
+          if (k === 'class') node.className = v;
+          else if (k === 'onclick') node.onclick = v;
+          else node.setAttribute(k, v);
+        }
+      }
+      for (const c of children) {
+        if (c == null) continue;
+        node.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
+      }
+      return node;
+    }
+
+    async function createOrder(productId) {
+  const status = document.getElementById('status');
+  status.textContent = 'Creating order…';
+  status.className = 'status';
+
+  const payload = {
+    product_id: productId,
+    options: {},
+  };
+
+  const endpoints = ['/api/studio/intake', '/intake'];
+  let lastErr = null;
+  for (const url of endpoints) {
+    try {
+      const r = await fetch(url, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || (j && j.ok === false)) {
+        throw new Error(j && j.error ? j.error : `HTTP ${r.status}`);
+      }
+
+      const oid = j && j.order_id ? String(j.order_id) : '';
+      status.textContent = `Order created: ${oid || 'OK'}`;
+      status.className = 'status ok';
+
+      // Persist order_id for Orders UI (local-only storage).
+      if (oid) {
+        try {
+          const key = 'aurion.studio.order_ids.v1';
+          const raw = localStorage.getItem(key);
+          const arr = raw ? JSON.parse(raw) : [];
+          const next = Array.isArray(arr) ? arr.slice() : [];
+          next.push(oid);
+          const uniq = Array.from(new Set(next.map((x) => String(x || '')).filter((x) => x.length > 0)));
+          uniq.sort();
+          localStorage.setItem(key, JSON.stringify(uniq));
+        } catch (_e) {}
+      }
+
+      // Provide a direct receipt link.
+      if (oid) {
+        const a = document.createElement('a');
+        a.href = './receipt.html?order_id=' + encodeURIComponent(oid);
+        a.textContent = 'Open receipt';
+        a.style.marginLeft = '10px';
+        a.style.color = '#60a5fa';
+        status.appendChild(document.createTextNode(' '));
+        status.appendChild(a);
+      }
+      return;
+    } catch (e) {
+      lastErr = e;
+    }
+  }
+  status.textContent = `Order failed: ${String(lastErr || 'unknown')}`;
+  status.className = 'status err';
+}
+
+async function main(
+) {
+      const status = document.getElementById('status');
+      const grid = document.getElementById('grid');
+      try {
+        const data = await fetchJsonPreferApi('/products');
+        const products = (data && data.products) ? data.products : [];
+        const params = new URLSearchParams(String(location.search || ""));
+        const prePid = String(params.get("product_id") || "");
+        if (!products.length) {
+          status.textContent = 'No products found.';
+          status.className = 'status err';
+          return;
+        }
+        status.textContent = `Loaded ${products.length} products.`;
+        status.className = 'status ok';
+
+        for (const p of list) {
+          const card = el('div', { class: 'card' },
+            el('div', { class: 'cardHeader' },
+              el('div', { class: 'cardTitle' }, p.name || p.id),
+              el('div', { class: 'cardSub muted' }, p.id)
+            ),
+            el('div', { class: 'cardBody' },
+              el('p', { class: 'muted' }, p.description || ''),
+              (p.sla_note ? el('p', { class: 'muted' }, 'SLA: ' + String(p.sla_note)) : null),
+              el('div', { class: 'muted' }, 'Allowed templates:'),
+              el('div', { class: 'muted' }, (p.allowed_templates || []).slice().sort().join(', ') || '—'),
+              el('div', { class: 'prices' },
+                el('div', { class: 'priceRow' },
+                  el('span', { class: 'label' }, 'Demo:'),
+                  el('span', { class: 'value' }, money(p.price_demo))
+                ),
+                el('div', { class: 'priceRow' },
+                  el('span', { class: 'label' }, 'Full:'),
+                  el('span', { class: 'value' }, money(p.price_full))
+                )
+              ),
+              el('div', { class: 'pillRow' },
+                el('span', { class: 'pill' }, `max_outputs: ${p.max_outputs}`),
+                el('span', { class: 'pill' }, `templates: ${(p.allowed_templates || []).length}`)
+              ),
+              el('button', { class: 'btn', onclick: () => createOrder(p.id) }, 'Order')
+            )
+          );
+          grid.appendChild(card);
+        }
+      } catch (e) {
+        status.textContent = `Failed to load products: ${String(e)}`;
+        status.className = 'status err';
+      }
+    }
+
+    main();
+  </script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+# Open Beta Browser Gate — OPEN_BETA_BROWSER_PASS
+
+- [PASS] **play_html_loads** — GET http://127.0.0.1:57162/play.html
+- [PASS] **village_ready** — resource HUD or village board visible
+- [PASS] **attention_primary_cta** — clicked=True
+- [PASS] **village_build_or_train** — primary CTA already exercised
+- [PASS] **army_squad_panel** — locked_pre_barracks
+- [PASS] **map_loaded** — tiles=326
+- [PASS] **map_tile_sidepanel** — click=recommended side_ok=True
+- [PASS] **locale_en_only** — EN_default=Village/Army switcher=True
+- [PASS] **dom_no_czech** — hits=[]
+- [PASS] **no_console_errors** — 0 console error(s)
+- [PASS] **no_page_errors** — 0 page error(s)
+- [PASS] **assets_200** — 0 bad asset(s)
+- [PASS] **p1_load_no_errors** — console=0 page=0
+- [PASS] **p2_no_overlay_conflict** — no_spawn_onboard_fight=True
+- [PASS] **p3_build_train_map** — cta=cta tile=True modal=True
+- [PASS] **p4_fields_readable** — fields_ok=True workers=False state={"fieldsOk": true, "mapDetailOpen": false, "modalOpen": false, "tab": "village", "viewChildren": 1, "viewFirstClass": "village-scene-full"}
+- [PASS] **p5_tile_modal_cta** — primary=True claim_optional=False
+- [PASS] **p6_toast_on_bad** — hud_alive=True
+- [PASS] **v690_dungeon_hub** — via_js
+- [PASS] **v690_alliance_hub** — wars_section=False
+- [PASS] **v690_season_hub** — pill_no_modal_ok
+- [PASS] **v690_hero_paper_doll** — army_locked_skip
+- [PASS] **v690_rally_panel** — army_locked_skip
+- [PASS] **v690_market_modal** — market_open
+- [PASS] **v691_kingdom_hub** — kingdom_modal
+- [PASS] **v692_taskmaster_dock** — taskmaster_visible
+- [PASS] **v692_map_cache_paint** — map_tiles
+- [PASS] **v693_build_queue_dock** — build_queue_visible
+- [PASS] **v699_single_primary_cta** — cta_count=1
+- [PASS] **p7_fun_score** — skipped_human — subjective 1–10 not automatable
+

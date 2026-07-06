@@ -1,0 +1,8 @@
+v260
+
+MEGATASK v260 — STUDIO FULL ORDER E2E PROOF
+
+- Added tools/studio_full_order_e2e_proof.py writing reports/studio_full_order_e2e_proof.json
+- Wired scoreboard_verify required reports + progress_proof objective studio_full_order_e2e_ok
+- Extended anti-gaming report->generator mapping
+- Updated scoreboard orchestration test to require the new report

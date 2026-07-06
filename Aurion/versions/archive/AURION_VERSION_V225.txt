@@ -1,0 +1,5 @@
+Aurion v225
+
+- Studio: auto_payment now sets studio_entitlements + writes trust manifest/receipt into work_root/studio/out/demo.
+- Scoreboard: stable inputs_hash (excludes truth/scoreboard.json) + clean work_root bootstrap via studio_mvp_smoke.
+- Game: onboarding smoke updated to current file paths/markers; player_belief_summary makes a deterministic mini-loop.

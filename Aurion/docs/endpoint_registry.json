@@ -1,0 +1,180 @@
+{
+  "_comment": "C1 — Endpoint registry kontrakt (Aurion 598). Každý NOVÝ endpoint musí být zaregistrován zde PŘED vložením do service.py. Pole jsou informativní, ne runtime konfigurace.",
+  "_schema_version": "1",
+  "_baseline_date": "2026-06-10",
+  "_rule": "Do not add a new branch to do_GET/do_POST without first adding an entry here. See docs/SERVICE_PY_RULES.md.",
+  "registered_endpoints": [
+    {
+      "path": "/api/status",
+      "method": "GET",
+      "added_version": "pre-598",
+      "owner": "unassigned",
+      "scope": "ops"
+    },
+    {
+      "path": "/api/health",
+      "method": "GET",
+      "added_version": "pre-598",
+      "owner": "unassigned",
+      "scope": "ops"
+    },
+    {
+      "path": "/api/game/state",
+      "method": "GET",
+      "added_version": "pre-598",
+      "owner": "unassigned",
+      "scope": "game"
+    },
+    {
+      "path": "/api/game/meta/hud",
+      "method": "GET",
+      "added_version": "pre-598",
+      "owner": "unassigned",
+      "scope": "game"
+    },
+    {
+      "path": "/api/game/village",
+      "method": "GET",
+      "added_version": "pre-598",
+      "owner": "unassigned",
+      "scope": "game",
+      "note": "DUPLICATE — appears at L6111 and L11398, needs merge"
+    },
+    {
+      "path": "/api/game/village/state",
+      "method": "GET",
+      "added_version": "pre-598",
+      "owner": "unassigned",
+      "scope": "game"
+    },
+    {
+      "path": "/api/game/hero",
+      "method": "GET",
+      "added_version": "pre-598",
+      "owner": "unassigned",
+      "scope": "game"
+    },
+    {
+      "path": "/api/game/squads",
+      "method": "GET",
+      "added_version": "pre-598",
+      "owner": "unassigned",
+      "scope": "game"
+    },
+    {
+      "path": "/api/game/inventory",
+      "method": "GET",
+      "added_version": "pre-598",
+      "owner": "unassigned",
+      "scope": "game"
+    },
+    {
+      "path": "/api/game/dungeons",
+      "method": "GET",
+      "added_version": "pre-598",
+      "owner": "unassigned",
+      "scope": "pve"
+    },
+    {
+      "path": "/api/game/dungeon_run",
+      "method": "GET",
+      "added_version": "pre-598",
+      "owner": "unassigned",
+      "scope": "pve"
+    },
+    {
+      "path": "/api/game/expeditions",
+      "method": "GET",
+      "added_version": "pre-598",
+      "owner": "unassigned",
+      "scope": "pve"
+    },
+    {
+      "path": "/api/game/quests",
+      "method": "GET",
+      "added_version": "pre-598",
+      "owner": "unassigned",
+      "scope": "game"
+    },
+    {
+      "path": "/api/game/research",
+      "method": "GET",
+      "added_version": "pre-598",
+      "owner": "unassigned",
+      "scope": "game"
+    },
+    {
+      "path": "/api/game/mafia",
+      "method": "GET",
+      "added_version": "pre-598",
+      "owner": "unassigned",
+      "scope": "game"
+    },
+    {
+      "path": "/api/dao/proposals",
+      "method": "GET",
+      "added_version": "598",
+      "owner": "unassigned",
+      "scope": "dao",
+      "note": "DUPLICATE — appears at L4452 (stub) and L11439 (real), needs merge"
+    },
+    {
+      "path": "/api/game/dao/proposals",
+      "method": "GET",
+      "added_version": "pre-598",
+      "owner": "unassigned",
+      "scope": "dao"
+    },
+    {
+      "path": "/api/game/dao/vote",
+      "method": "POST",
+      "added_version": "pre-598",
+      "owner": "unassigned",
+      "scope": "dao"
+    },
+    {
+      "path": "/api/game/leaderboard",
+      "method": "GET",
+      "added_version": "pre-598",
+      "owner": "unassigned",
+      "scope": "game"
+    },
+    {
+      "path": "/api/game/season",
+      "method": "GET",
+      "added_version": "pre-598",
+      "owner": "unassigned",
+      "scope": "game",
+      "note": "DUPLICATE — appears at L5285 and L6054, needs merge"
+    },
+    {
+      "path": "/api/game/replay",
+      "method": "GET",
+      "added_version": "pre-598",
+      "owner": "unassigned",
+      "scope": "game"
+    },
+    {
+      "path": "/api/game/map",
+      "method": "GET",
+      "added_version": "pre-598",
+      "owner": "unassigned",
+      "scope": "game"
+    },
+    {
+      "path": "/api/game/spawn/options",
+      "method": "GET",
+      "added_version": "pre-598",
+      "owner": "unassigned",
+      "scope": "game"
+    }
+  ],
+  "new_endpoint_template": {
+    "path": "/api/game/example",
+    "method": "GET|POST",
+    "added_version": "NNN",
+    "owner": "team-name",
+    "scope": "game|ops|dao|pve|studio",
+    "note": "reason for new endpoint"
+  }
+}

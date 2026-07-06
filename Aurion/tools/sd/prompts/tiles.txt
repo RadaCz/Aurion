@@ -1,0 +1,6 @@
+plains terrain tile, seamless
+forest terrain tile, seamless
+hills terrain tile, seamless
+mountains terrain tile, seamless
+swamp terrain tile, seamless
+lake terrain tile, seamless

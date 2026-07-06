@@ -1,0 +1,43 @@
+AURION V648 — Player-Flow-Driven Loop (Blocks v644–v648)
+
+No tick_runner.py / truth change (game_golden_baseline unchanged). service.py gained ONE thin route
+(player_flow) with logic in a helper → docs/GOLD_0.md regenerated; size contract 14523 <= 14523.
+
+v644 — Evidence Truth Cleanup:
+  - PLAYER_CANONICAL_ENTRYPOINT.md: RUN_PUBLIC_BETA.cmd = canonical LAN/public-beta launcher;
+    play_html_golden_loop_gate_v1 = canonical player gate; ui_runtime_flow_gate_v1 = legacy /game.
+  - KNOWN_ISSUES.md: launcher ticker RESOLVED; P0.10 fail-soft DONE; P1.1 boundary DONE.
+  - reports/aurion_online_smoke_v2.json regenerated (canonical_player_ui + legacy_game_ui, no bare game_ui).
+  - Gate: tests/test_docs_truth_v644.py.
+
+v645 — Player Flow API:
+  - status.player_flow now populated (was computed but dropped); thin GET /api/game/player_flow
+    (clients/game_api/player_flow_route.py) with 400/403/404/409/500 modes.
+  - player_flow_v1: phase, current_goal{label,reason}, available_actions[{api,query,payload,enabled}],
+    latest_results (from player_feed), warnings (economy_pressure + last_rejected). Deterministic; no writes.
+  - Tests: test_player_flow_contract_v1, test_status_exposes_player_flow_v1, test_player_flow_api_v1.
+
+v646 — Play Loop Board:
+  - aurion_web/play.html #flowboard renders current goal + server recommended action (executed verbatim
+    via doFlowAction) + latest result + warnings; refresh() drives it.
+  - Gate: tools/play_html_golden_loop_gate_v2.py (player_flow-driven) + flow steps added to v1 gate.
+  - Test: test_play_html_renders_player_flow_v1.
+
+v647 — Scout Intel:
+  - game/mvp/scout_intel_v1.build_scout_intel: target_type/terrain/resources_hint/defense_estimate/
+    risk/recommended_troops/possible_loot/recommended_action. Fog-safe: defender ignored unless scouted;
+    no defense data -> risk "unknown" (never invented). Attached to SCOUT_RESULT feed items + UI render.
+  - Tests: test_scout_intel_v1, test_scout_intel_no_fog_leak_v1.
+
+v648 — Target Deck:
+  - game/mvp/target_deck_v1.build_target_deck -> status.target_deck: server-ranked raid/scout cards
+    (id/kind/label/tile/risk/recommended_troops/possible_reward/known/action{api,payload}). Stable order
+    (risk, distance, id); recommends SCOUT before raid for unscouted; never recommends raid with no units;
+    no fog leak. Map-tab panel executes the action verbatim via doFlowAction.
+  - Tests: test_target_deck_v1, test_target_deck_fog_gate_v1, test_play_html_target_deck_and_intel_v1.
+
+~30 new tests; ruff (E9+F) + forbidden-patterns + golden baseline + freeze + size all green.
+
+Open next: v649 quest rail (real-condition advance, reward-once); v650 combat-loop depth (troops payload,
+RAID_RESULT loot/losses/survivors); v651 world_progress/ticker status; v652 browser DOM-click gate;
+v653 Studio AI badge; v654 manifest class methods; v655 public HTTPS deploy (needs owner secrets).

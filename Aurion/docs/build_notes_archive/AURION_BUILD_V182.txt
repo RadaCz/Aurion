@@ -1,0 +1,10 @@
+AURION BUILD NOTE — V182
+
+Focus: Portal ↔ Studio handoff + trust continuity
+
+Changes
+- Portal: Studio CTAs use launcher modes
+  - /studio/?featured=1 (auto-open Featured Product)
+  - /studio/?orders=1 (auto-open My Orders)
+- Launcher: reads featured_template_id from Studio /catalog and builds deterministic links.
+- Product UI: receipt panel adds Copy receipt link + Open My Orders; JS structure fixed.

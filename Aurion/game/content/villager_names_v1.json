@@ -1,0 +1,16 @@
+{
+  "schema": "villager_names_v1",
+  "schema_version": 1,
+  "name_pool": [
+    "Jarek", "Mila", "Tomas", "Eva", "Petr", "Anna", "Jan", "Marie", "Pavel", "Lucie",
+    "Martin", "Tereza", "David", "Karolina", "Jakub", "Veronika", "Lukas", "Barbora", "Michal", "Kristyna",
+    "Filip", "Nikola", "Ondrej", "Adela", "Daniel", "Klara", "Matous", "Sara", "Vojtech", "Eliska",
+    "Adam", "Natasha", "Simon", "Zuzana", "Matej", "Hana", "Karel", "Jana", "Vaclav", "Marketa",
+    "Radek", "Lenka", "Jiri", "Alena", "Marek", "Ivana", "Honza", "Radka", "Tadeas", "Monika",
+    "Ota", "Petra", "Stepan", "Jitka", "Roman", "Zdenka", "Patrik", "Dana", "Josef", "Helena",
+    "Viktor", "Renata", "Lubos", "Martina", "Stanislav", "Jarmila", "Frantisek", "Blanka", "Miroslav", "Jaroslava",
+    "Zbynek", "Olga", "Jindrich", "Bozena", "Kamil", "Vlasta", "Rudolf", "Milada", "Bohumil", "Anezka",
+    "Emil", "Libuse", "Cyril", "Jarmila", "Oldrich", "Vera", "Bohuslav", "Ludmila", "Vladimir", "Jana",
+    "Jaromir", "Alzbeta", "Zdenek", "Marie", "Ladislav", "Frantiska", "Antonin", "Emilie", "Bedrich", "Anna"
+  ]
+}

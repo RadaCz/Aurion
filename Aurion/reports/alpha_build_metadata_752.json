@@ -1,0 +1,1 @@
+{"build_label":"aurion-v604-closed-alpha","gate_verdicts":{"closed_alpha_gate":"CLOSED_ALPHA_CANDIDATE_PASS","game_alpha_depth":null,"game_loop_gate":null,"game_mvp_matrix":true,"studio_alpha_gate":"STUDIO_ALPHA_PASS","studio_product_matrix":null,"studio_saas_matrix":true},"ok":true,"schema":"alpha_build_metadata_v1","test_count":1811,"test_files":828,"version":"v604"}

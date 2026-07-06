@@ -1,0 +1,3 @@
+Aurion v266
+
+Studio FULL order seed routine extracted for deterministic, reproducible dev certification.

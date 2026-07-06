@@ -1,0 +1,31 @@
+AURION V660 (version marker) — First-Hour Balance Probe (plan block v660)
+
+No truth change.
+
+game/content/balance_first_hour_v1.json — first-hour pacing thresholds + the documented combat gap.
+tools/balance_first_hour_probe_v1.py — runs the 60min autoplayer and checks the early pacing against
+the config, then measures the starter NPC's effective defense vs an early army.
+
+Pacing (all PASS today):
+  - time_to_first_build <= 3 ticks      (observed 1)
+  - time_to_first_train <= 12 ticks     (observed 11)
+  - time_to_first_scout <= 20 ticks     (observed 14)
+  - idle_steps == 0                     (anti-idle)
+  - rejection_rate <= 0.15              (observed 0.000)
+  - feed_results >= 1                   (observed 15)
+
+Combat-balance GAP (measured + reported, NOT failed on):
+  - starter NPC npc_village_0 effective defense ~= 50 (militia 25 + 2*archer 10 + scout 5)
+  - first_camp_target_defense = 6
+  - first_raid_reachable_early = False
+  - Fixing it (a weak FIRST camp, defense <= ~6, so the loop closes on combat) changes starter NPC
+    troops at world-init -> GOLDEN-AFFECTING. Tracked as a deliberate balance task (golden regen +
+    review), not rushed.
+
+Verdict: FIRST_HOUR_BALANCE_PASS. Test: tests/test_balance_first_hour_v1.py. Added to the
+release-candidate gate curated list.
+
+This completes the non-blocked plan (v644-v660). Remaining: the weak-first-camp balance tuning
+(deliberate, golden regen); public HTTPS deploy + Stripe sandbox + Telegram canonical route
+(v662/v663, blocked on owner host/domain/secrets — run `release_candidate_gate_v1 --release-candidate
+--base https://<domain>` once they exist).

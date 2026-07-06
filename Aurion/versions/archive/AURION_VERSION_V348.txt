@@ -1,0 +1,1 @@
+v348: Map tile_explain exposes village_id + village_state_hint; Map UI village preview + upgrade CTA; ui_village_contract_proof ship-gated; tests for tile_explain + reject human_hint.

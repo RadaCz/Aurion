@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Aurion Studio — Receipt / Trust Proof</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root{
+      --bg:#0a0e1a;
+      --bg-dark:#050810;
+      --card:rgba(20,28,42,.95);
+      --border:rgba(255,255,255,.12);
+      --border2:rgba(255,255,255,.20);
+      --text:#f0f4f8;
+      --muted:#8b9dc3;
+      --accent:#4ade80;
+      --accent2:#60a5fa;
+      --danger:#f87171;
+      --warning:#fbbf24;
+      --shadow:0 8px 32px rgba(0,0,0,.5), 0 2px 8px rgba(0,0,0,.3);
+    }
+    *{ box-sizing:border-box; }
+    body{ margin:0; font-family: ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial; background: radial-gradient(1100px 700px at 20% -10%, rgba(96,165,250,.18), transparent 60%), radial-gradient(1100px 700px at 100% 0%, rgba(74,222,128,.14), transparent 55%), var(--bg); color:var(--text); }
+    a{ color:inherit; }
+    .topbar{ position:sticky; top:0; z-index:10; background: linear-gradient(180deg, rgba(5,8,16,.95), rgba(5,8,16,.70)); border-bottom:1px solid var(--border); backdrop-filter: blur(10px); }
+    .wrap{ max-width: 1100px; margin:0 auto; padding: 16px; }
+    .row{ display:flex; align-items:center; gap:12px; justify-content:space-between; }
+    .brand{ display:flex; gap:10px; align-items:center; font-weight:800; letter-spacing:.6px; }
+    .pill{ font-size:12px; padding:4px 10px; border:1px solid var(--border); border-radius:999px; background: rgba(255,255,255,.06); color: var(--muted); }
+    .nav{ display:flex; gap:10px; flex-wrap:wrap; }
+    .nav a{ text-decoration:none; padding:8px 12px; border:1px solid var(--border); border-radius:12px; background: rgba(255,255,255,.04); }
+    .nav a.active{ border-color: var(--border2); background: rgba(96,165,250,.10); }
+    .card{ background: var(--card); border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow); padding: 16px; }
+    .grid{ display:grid; grid-template-columns: 1.1fr .9fr; gap: 14px; }
+    @media(max-width: 900px){ .grid{ grid-template-columns: 1fr; } }
+    .muted{ color: var(--muted); }
+    .title{ font-size: 22px; font-weight: 900; letter-spacing: .2px; }
+    .kv{ display:grid; grid-template-columns: 200px 1fr; gap: 8px 14px; margin-top: 12px; }
+    @media(max-width: 700px){ .kv{ grid-template-columns: 1fr; } }
+    code, pre, textarea{ font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    pre{ margin: 10px 0 0 0; padding: 12px; border-radius: 14px; border:1px solid var(--border); background: rgba(0,0,0,.25); overflow:auto; }
+    textarea{ width:100%; min-height: 150px; margin-top: 10px; padding: 12px; border-radius: 14px; border:1px solid var(--border); background: rgba(0,0,0,.25); color: var(--text); }
+    .btn{ cursor:pointer; border:1px solid var(--border); background: rgba(255,255,255,.06); color:var(--text); padding:10px 12px; border-radius: 14px; font-weight: 700; text-decoration:none; display:inline-flex; gap:8px; align-items:center; }
+    .btn.primary{ background: linear-gradient(180deg, rgba(74,222,128,.22), rgba(74,222,128,.10)); border-color: rgba(74,222,128,.35); }
+    .btn.ghost{ background: rgba(96,165,250,.10); border-color: rgba(96,165,250,.30); }
+    .btn.link{ padding: 6px 10px; border-radius: 12px; font-weight: 800; }
+    .danger{ color: var(--danger); }
+    .ok{ color: var(--accent); }
+    .warn{ color: var(--warning); }
+    .badge{ display:inline-flex; align-items:center; padding:2px 8px; border-radius:999px; font-size:11px; border:1px solid rgba(255,255,255,.18); background: rgba(0,0,0,.22); color: var(--muted); margin-left:8px; }
+    .badge.ok{ border-color: rgba(74,222,128,.40); background: rgba(74,222,128,.10); color: var(--text); }
+    .badge.bad{ border-color: rgba(248,113,113,.55); background: rgba(248,113,113,.10); color: var(--text); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <div class="row">
+        <div class="brand">Aurion Studio <span class="pill">Receipt / Trust Proof</span></div>
+        <nav class="nav">
+          <a href="./index.html">Home</a>
+          <a href="./product.html">Templates</a>
+          <a href="./products.html">Products</a>
+          <a class="active" href="./orders.html">My Orders</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="grid">
+      <section class="card">
+        <div class="title">Order receipt</div>
+        <div class="muted" style="margin-top:6px;">Read-only: renders <code>/orders/&lt;id&gt;</code> and provides deterministic download + verify steps.</div>
+
+        <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+          <input id="order_id" style="flex: 1 1 320px; padding:10px 12px; border-radius:14px; border:1px solid var(--border); background: rgba(0,0,0,.20); color: var(--text);" placeholder="order_id" />
+          <button class="btn" id="btn_load" type="button">Load</button>
+          <a class="btn" id="btn_back" href="./orders.html">Back to Orders</a>
+        </div>
+
+        <div id="msg" class="muted" style="margin-top:10px;">—</div>
+
+        <div class="kv" id="kv" style="display:none;"></div>
+
+        <div id="downloads" style="margin-top:14px; display:none;">
+          <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+            <a id="dl_demo" class="btn ghost" href="#">Download DEMO</a>
+            <a id="dl_full" class="btn primary" href="#">Download FULL</a>
+            <button id="btn_pay_demo" class="btn" type="button" title="Dev-only: writes payment marker + entitlement">Mark Paid (demo)</button>
+            <button id="btn_copy_sha" class="btn link" type="button">Copy manifest sha</button>
+            <button id="btn_copy_all" class="btn link" type="button">Copy all</button>
+          </div>
+          <div style="margin-top:10px;">
+            <div class="muted">Verify command</div>
+            <pre id="verify_cmd">python -m studio.bundle_verify_cli &lt;downloaded_bundle.zip&gt;</pre>
+          </div>
+          <div style="margin-top:10px;">
+            <div class="muted">Share block</div>
+            <textarea id="copy_all" readonly>(not loaded)</textarea>
+          </div>
+        </div>
+      </section>
+
+      <aside class="card" id="gameExportProofCard">
+        <div class="title">Game Export Proof</div>
+        <div class="muted" style="margin-top:6px;">Deterministický důkaz Game enginu — ověř, že hra a Studio sdílejí stejnou pravdu.</div>
+        <div style="margin-top:10px;">
+          <a class="btn" href="/api/game/export?stage=MVP_READY" target="_blank" rel="noopener">View Game Export JSON</a>
+          <a class="btn" href="/status/proofs.html" target="_blank" rel="noopener" style="margin-left:8px;">Proof Hub</a>
+        </div>
+      </aside>
+
+      <aside class="card">
+        <div class="title">Gate reason codes</div>
+        <div class="muted" style="margin-top:8px;">
+          This panel shows why FULL is blocked (if blocked) using server-provided reason codes.
+        </div>
+        <div style="margin-top:10px;">
+          <div class="muted">Payment marker path</div>
+          <pre>workdir/payments/&lt;order_id&gt;.json</pre>
+        </div>
+        <div id="gate_box" class="muted" style="margin-top:10px;">—</div>
+      </aside>
+    </div>
+
+    <section class="card" style="margin-top:14px;">
+      <div class="title">Raw payload</div>
+      <pre id="raw">(not loaded)</pre>
+    </section>
+  </main>
+
+  <script>
+    const STUDIO_BASE = (String(location.port || '') === '8080') ? '' : '/studio';
+    const STUDIO_ORIGIN = location.origin + STUDIO_BASE;
+    // Build Studio URLs so absolute paths keep the /studio prefix behind the public proxy.
+    function studioURL(p){ p = String(p == null ? '' : p); if (/^https?:\/\//i.test(p)) return p; if (p.charAt(0) === '/') return location.origin + STUDIO_BASE + p; return new URL(p, location.origin + STUDIO_BASE + '/').toString(); }
+
+    function $(id){ return document.getElementById(id); }
+
+    function qsOrderId(){
+      try{
+        const u = new URL(window.location.href);
+        const v = String(u.searchParams.get('order_id') || '').trim();
+        return v;
+      } catch (_e){
+        return '';
+      }
+    }
+
+    async function apiGet(path){
+      const full = studioURL(path);
+      return await fetch(full, { method: 'GET' });
+    }
+
+    async function apiPostJson(path, body){
+      const full = studioURL(path);
+      return await fetch(full, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body || {})
+      });
+    }
+
+    function setMsg(text, cls){
+      const el = $('msg');
+      el.textContent = text;
+      el.className = cls ? cls : 'muted';
+    }
+
+    function kvRow(k, v){
+      const kk = document.createElement('div');
+      kk.className = 'muted';
+      kk.textContent = k;
+      const vv = document.createElement('div');
+      vv.style.fontWeight = '750';
+      vv.textContent = v;
+      return [kk, vv];
+    }
+
+    function normalizeStage(obj){
+      if (!obj || typeof obj !== 'object') return '';
+      const derived = (obj.derived && typeof obj.derived === 'object') ? obj.derived : {};
+      const order = (obj.order && typeof obj.order === 'object') ? obj.order : obj;
+      return String(derived.stage || order.stage || order.status || obj.stage || obj.status || '');
+    }
+
+    function getDerived(obj){
+      const d = (obj && typeof obj === 'object' && obj.derived && typeof obj.derived === 'object') ? obj.derived : {};
+      return d;
+    }
+
+    function trustFrom(obj){
+      const derived = getDerived(obj);
+      const sha = String(derived.manifest_sha256 || '');
+      const hasDemo = Boolean(derived.has_demo);
+      const hasFull = Boolean(derived.has_full);
+      return { sha256: sha, has_demo: hasDemo, has_full: hasFull };
+    }
+
+    function gateFrom(obj){
+      const d = getDerived(obj);
+      const ent = (d.entitlement && typeof d.entitlement === 'object') ? d.entitlement : null;
+      const fullCheck = (d.entitlement_full_check && typeof d.entitlement_full_check === 'object') ? d.entitlement_full_check : null;
+      const pay = (d.payment_marker && typeof d.payment_marker === 'object') ? d.payment_marker : null;
+      return { ent, fullCheck, pay };
+    }
+
+    function badge(text, kind){
+      const s = document.createElement('span');
+      s.className = 'badge' + (kind ? (' ' + kind) : '');
+      s.textContent = text;
+      return s;
+    }
+
+    function buildCopyAllBlock({orderId, stage, sha256, demoUrlAbs, fullUrlAbs}){
+      const lines = [];
+      lines.push('AURION_STUDIO_RECEIPT');
+      lines.push('order_id=' + orderId);
+      lines.push('stage=' + stage);
+      lines.push('manifest_sha256=' + sha256);
+      lines.push('download_demo=' + demoUrlAbs);
+      lines.push('download_full=' + fullUrlAbs);
+      lines.push('verify=python -m studio.bundle_verify_cli <downloaded_bundle.zip>');
+      return lines.join('\n');
+    }
+
+    async function loadOrder(oid){
+      const id = String(oid || '').trim();
+      if (!id){
+        setMsg('Missing order_id.', 'danger');
+        return;
+      }
+
+      setMsg('Loading…', 'muted');
+      $('kv').style.display = 'none';
+      $('downloads').style.display = 'none';
+      $('raw').textContent = '(loading)';
+      $('gate_box').textContent = '—';
+
+      try{
+        const r = await apiGet('/orders/' + encodeURIComponent(id));
+        if (!r.ok){
+          setMsg('HTTP ' + r.status, 'danger');
+          $('raw').textContent = '(http ' + r.status + ')';
+          return;
+        }
+        const j = await r.json();
+        $('raw').textContent = JSON.stringify(j, null, 2);
+
+        const stage = normalizeStage(j) || '—';
+        const trust = trustFrom(j);
+        const gate = gateFrom(j);
+
+        const kv = $('kv');
+        kv.innerHTML = '';
+        const stageLine = document.createElement('div');
+        stageLine.style.display = 'flex';
+        stageLine.style.alignItems = 'center';
+        stageLine.style.gap = '10px';
+
+        const stageVal = document.createElement('div');
+        stageVal.style.fontWeight = '850';
+        stageVal.textContent = stage;
+
+        if (gate && gate.fullCheck && gate.fullCheck.ok === false) stageVal.appendChild(badge('FULL BLOCKED', 'bad'));
+        if (gate && gate.fullCheck && gate.fullCheck.ok === true) stageVal.appendChild(badge('FULL OK', 'ok'));
+
+        // Render KV
+        const items = [
+          ['order_id', id],
+          ['stage', stage],
+          ['manifest_sha256', trust.sha256 ? trust.sha256 : '—'],
+          ['demo_ready', trust.has_demo ? 'yes' : 'no'],
+          ['full_ready', trust.has_full ? 'yes' : 'no'],
+        ];
+        for (const [k,v] of items){
+          const [a,b] = kvRow(k,v);
+          kv.appendChild(a);
+          kv.appendChild(b);
+        }
+        kv.style.display = '';
+
+        // Deterministic download links.
+        const demoHref = '/orders/' + encodeURIComponent(id) + '/download?stage=DEMO_READY&latest=1';
+        const fullHref = '/orders/' + encodeURIComponent(id) + '/download?stage=FULL_READY&latest=1';
+        $('dl_demo').href = demoHref;
+        $('dl_full').href = fullHref;
+
+        // Dev-only: allow writing payment marker + entitlement via POST /pay.
+        // Button is disabled when FULL gate is already OK.
+        const fullOk = Boolean(gate && gate.fullCheck && gate.fullCheck.ok === true);
+        const btnPay = $('btn_pay_demo');
+        btnPay.disabled = fullOk;
+        btnPay.onclick = async () => {
+          try{
+            btnPay.disabled = true;
+            setMsg('Writing payment marker…', 'muted');
+            const pr = await apiPostJson('/pay', { order_id: id, adapter: 'local_marker', payload: {}, run_e2e: false });
+            if (!pr.ok){
+              setMsg('Payment marker failed (HTTP ' + pr.status + ')', 'danger');
+              btnPay.disabled = false;
+              return;
+            }
+            await loadOrder(id);
+          } catch (e){
+            setMsg('Payment marker failed: ' + String(e || 'error'), 'danger');
+            btnPay.disabled = false;
+          }
+        };
+
+        // Copy buttons.
+        $('btn_copy_sha').disabled = !trust.sha256;
+        $('btn_copy_sha').onclick = () => {
+          if (!trust.sha256) return;
+          navigator.clipboard.writeText(trust.sha256).catch(() => {});
+        };
+
+        // Build share block (absolute URLs for copy).
+        const demoAbs = studioURL(demoHref);
+        const fullAbs = studioURL(fullHref);
+        const shareBlock = buildCopyAllBlock({orderId: id, stage, sha256: trust.sha256 || '', demoUrlAbs: demoAbs, fullUrlAbs: fullAbs});
+        $('copy_all').value = shareBlock;
+        $('btn_copy_all').onclick = () => {
+          navigator.clipboard.writeText(shareBlock).catch(() => {});
+        };
+
+        if (trust.has_demo || trust.has_full || trust.sha256){
+          $('downloads').style.display = '';
+        }
+
+        // Gate reason codes panel.
+        const gb = $('gate_box');
+        gb.innerHTML = '';
+        const ent = gate ? gate.ent : null;
+        const fullCheck = gate ? gate.fullCheck : null;
+        const pay = gate ? gate.pay : null;
+
+        const paid = (ent && ent.paid === true);
+        const stageAllowed = (ent && Array.isArray(ent.stage_allowed)) ? ent.stage_allowed.map(String) : [];
+        const payPresent = (pay && pay.present === true);
+        const payStatus = (pay && typeof pay.status === 'string') ? pay.status : '';
+
+        const lines = [];
+        lines.push('paid=' + (paid ? 'true' : 'false'));
+        lines.push('stage_allowed=' + (stageAllowed.length ? stageAllowed.join(',') : '—'));
+        lines.push('payment_marker_present=' + (payPresent ? 'true' : 'false'));
+        lines.push('payment_marker_status=' + (payStatus || '—'));
+        if (fullCheck && fullCheck.ok === false){
+          lines.push('full_gate_code=' + String(fullCheck.code || 'payment_required'));
+          lines.push('full_gate_reason=' + String(fullCheck.reason || ''));
+        }
+        if (fullCheck && fullCheck.ok === true){
+          lines.push('full_gate_ok=true');
+        }
+
+        const pre = document.createElement('pre');
+        pre.textContent = lines.join('\n');
+        gb.appendChild(pre);
+
+        setMsg('Loaded.', 'ok');
+      } catch (e){
+        setMsg('Error: ' + String(e), 'danger');
+        $('raw').textContent = '(error)';
+      }
+    }
+
+    $('btn_load').onclick = () => loadOrder($('order_id').value);
+
+    const init = qsOrderId();
+    if (init){
+      $('order_id').value = init;
+      loadOrder(init);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+{
+  "fields": {
+    "cursors": {
+      "fields": {
+        "commands_cursor": "int",
+        "events_cursor": "int"
+      },
+      "type": "object"
+    },
+    "params": {
+      "fields": {
+        "resource_cap": "int",
+        "resource_rate_per_tick": "int",
+        "travel_time_ticks": "int",
+        "tick_seconds": "int?",
+        "ticks_per_day": "int?"
+      },
+      "type": "object"
+    },
+    "schema": {
+      "const": "world_v0",
+      "type": "string"
+    },
+    "season": {
+      "fields": {
+        "length_ticks": "int",
+        "length_days": "int?",
+        "day": "int?",
+        "phase": "string?",
+        "season_id": "string"
+      },
+      "type": "object"
+    },
+    "seed": {
+      "type": "int"
+    },
+    "tick": {
+      "min": 0,
+      "type": "int"
+    }
+  },
+  "schema": "world_v0"
+}

@@ -1,0 +1,10 @@
+Aurion v259
+
+MVP_READY VALIDATION PROOF (game_mvp_ready_validation_v1)
+
+This release adds a deterministic, contract-driven report that validates:
+  - MVP_READY required reports exist
+  - export bundle sha matches disk
+  - payload sha links match the on-disk artifacts
+  - bundle contains required paths
+  - minimal sanity signals are non-zero

@@ -1,0 +1,21 @@
+{
+  "schema": "balance_first_hour_v1",
+  "_comment": "First-hour pacing for VS1 (tutorial_vs1 at beta/start): combat-first chain — build farm/barracks, train 3 militia, scout once, raid, then second-loop quests. Territory-claim depth is tutorial_v2 / post-VS1, so min_tiles_claimed=0 here.",
+  "max_ticks_to_first_build": 3,
+  "max_ticks_to_first_train": 34,
+  "max_ticks_to_first_scout": 58,
+  "max_ticks_to_first_raid": 72,
+  "max_idle_steps": 0,
+  "max_rejection_rate": 0.15,
+  "min_feed_results": 1,
+  "min_quests_advanced": 3,
+  "min_tiles_claimed": 0,
+  "min_rewards_claimed": 4,
+  "max_raid_count": 10,
+  "raid_balance": {
+    "_comment": "RESOLVED (weak first camp, golden regen done): the starter NPC npc_village_0 now spawns with effective defense 4 (militia 4), beatable by an early army (~5 militia), so the player can complete a first raid and the loop closes on combat. The NPC tier (for qB2_win_npc_tier1) is derived from owner_id, not troop count, so the tier-1 quest stays valid and is now winnable. baseline_v4.json was regenerated. Effective defense = militia + 2*archer + scout.",
+    "starter_npc_effective_defense": 4,
+    "first_camp_target_defense": 6,
+    "requires_golden_regen": false
+  }
+}

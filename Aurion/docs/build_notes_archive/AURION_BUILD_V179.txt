@@ -1,0 +1,17 @@
+AURION BUILD NOTE — v179
+
+Focus: Studio S-tier UX belief layer + catalog entrypoints.
+
+Changes:
+- Studio UI (studio/ui/index.html): Featured Catalog cards with deterministic ordering + search + One-Product links.
+- Studio UI (studio/ui/product.html): query-string support
+  - ?template_id=<id> preselects template
+  - ?order_id=<id> loads receipt + manifest evidence via /orders/<id>
+  - generates a receipt permalink hint
+- Tests: tests/test_studio_ui_belief_catalog.py
+  - Locks Featured Catalog + One-Product deeplink contract
+  - Locks product deeplink support (template_id + order_id)
+
+Determinism notes:
+- Catalog card ordering is stable (template_id lexical).
+- UI-only changes; truth remains owned by Studio API / orders JSON.

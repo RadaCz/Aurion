@@ -1,0 +1,11 @@
+AURION BUILD NOTE — V193
+
+Focus: Game replay readability (sticky outcome overlay)
+
+Changes
+- Added replayOutcomeOverlay (sticky) to replay panel
+- Reports module renders outcome overlay (loot/losses/highlights) when opening replay-ready reports
+- Added belief test: test_game_replay_outcome_overlay_belief.py
+
+Notes
+- UI-only. Deterministic truth/tick/ledger unchanged.

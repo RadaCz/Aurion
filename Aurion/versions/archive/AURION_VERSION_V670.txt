@@ -1,0 +1,32 @@
+AURION V670 — Doc truth rebaseline + canonical play shell
+
+Build: v670 · Status: Closed alpha / UI sprint complete (V0–V6 architecture)
+
+## Current truth (read first)
+
+- VERSION.txt = v670 (dynamic; tests must not hardcode v666)
+- Scope: docs/product/CURRENT_SCOPE.md
+- Status (1 screen): docs/STATUS.md
+- Doc map: docs/README.md
+- Player UI: aurion_web/play.html (modular js/)
+- Launch: AURION.cmd play → tools/play_launcher_v1.py
+
+## Since v666
+
+- Play client split from monolith; attention rails; ui/home + ui/world
+- Play launcher fixes stale :8080 502 proxy
+- Human playtest protocol v669
+- pytest green; doc guards decoupled from v666 freeze
+
+## Historical v666 milestone (archived)
+
+Open Alpha phases A→G automated complete — see reports/releases/OPEN_ALPHA_PHASES_COMPLETE_V666.md
+Human playtest: reports/playtests/HUMAN_PLAYTEST_15MIN_V669.md (v666 5P packet archived under reports/playtests/)
+
+## Gates
+
+```powershell
+AURION.cmd verify
+pytest -n auto -q
+python -m tools.play_launcher_v1 --no-browser
+```

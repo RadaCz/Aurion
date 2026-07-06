@@ -1,0 +1,20 @@
+{
+  "catalyst_key": "cracked_gem_dust",
+  "notes": "Deterministic enchant upgrades for equipment. Uses salvage catalyst from hero inventory. No RNG.",
+  "schema": "enchant_v1",
+  "schema_version": 1,
+  "upgrades": {
+    "ring_of_dust": {
+      "catalyst_cost": 1,
+      "to": "ring_of_dust_t1"
+    },
+    "ring_of_dust_t1": {
+      "catalyst_cost": 2,
+      "to": "ring_of_dust_t2"
+    },
+    "ring_of_dust_t2": {
+      "catalyst_cost": 3,
+      "to": "ring_of_dust_t3"
+    }
+  }
+}

@@ -1,0 +1,139 @@
+{
+  "key": "woods_02",
+  "rewards": {
+    "fail": {
+      "fatigue": 8,
+      "injury_ticks": 0,
+      "loot": [
+        {
+          "loot": {
+            "wood": 5
+          },
+          "weight": 2
+        },
+        {
+          "loot": {
+            "clay": 5
+          },
+          "weight": 1
+        }
+      ],
+      "xp": 2
+    },
+    "success": {
+      "drops": [
+        {
+          "items": {
+            "book/basic": 1
+          },
+          "weight": 10000
+        }
+      ],
+      "key_drop_table": "tier_1",
+      "loot": [
+        {
+          "loot": {
+            "wood": 12
+          },
+          "weight": 3
+        },
+        {
+          "loot": {
+            "clay": 10
+          },
+          "weight": 2
+        },
+        {
+          "loot": {
+            "iron": 8
+          },
+          "weight": 1
+        }
+      ],
+      "xp": 6
+    }
+  },
+  "schema": "expedition_template_v1",
+  "steps": [
+    {
+      "choices": [
+        {
+          "dc": 4,
+          "id": "disarm",
+          "label": "Disarm it carefully",
+          "next_step_id": "s1",
+          "stat": "dex"
+        },
+        {
+          "dc": 4,
+          "id": "follow",
+          "label": "Follow the footprints",
+          "next_step_id": "s2",
+          "stat": "int"
+        }
+      ],
+      "id": "s0",
+      "text": "You find an old hunting snare tied to a bent branch. Fresh footprints circle the area."
+    },
+    {
+      "choices": [
+        {
+          "dc": 5,
+          "id": "stash",
+          "label": "Take the wire for later",
+          "next_step_id": "s3_end",
+          "stat": "int"
+        },
+        {
+          "dc": 5,
+          "id": "leave",
+          "label": "Leave it and move on",
+          "next_step_id": "s3_end",
+          "stat": "dex"
+        }
+      ],
+      "id": "s1",
+      "text": "The knot is tight and wet. One slip and the wire bites."
+    },
+    {
+      "choices": [
+        {
+          "dc": 5,
+          "id": "wait",
+          "label": "Wait in cover",
+          "next_step_id": "s3_end",
+          "stat": "dex"
+        },
+        {
+          "dc": 5,
+          "id": "search",
+          "label": "Search the ring for clues",
+          "next_step_id": "s3_end",
+          "stat": "int"
+        }
+      ],
+      "id": "s2",
+      "text": "The trail leads to disturbed leaves and a small campfire ring, still warm."
+    },
+    {
+      "choices": [
+        {
+          "dc": 3,
+          "id": "take",
+          "label": "Take it",
+          "stat": "int"
+        },
+        {
+          "dc": 3,
+          "id": "hide",
+          "label": "Hide it again",
+          "stat": "dex"
+        }
+      ],
+      "id": "s3_end",
+      "is_end": true,
+      "text": "You find a small pouch wrapped in cloth. It smells of smoke and resin."
+    }
+  ],
+  "travel_ticks": 2
+}

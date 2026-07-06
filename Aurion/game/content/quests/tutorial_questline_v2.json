@@ -1,0 +1,443 @@
+{
+  "schema": "questline_v2",
+  "version": 8,
+  "questlines": {
+    "tutorial_v2": {
+      "title": "Tutorial Questline v2",
+      "quests": [
+        {
+          "id": "t2_found_village",
+          "title": "Found Village",
+          "description": "Start your journey by creating your first village.",
+          "complete_when": {
+            "type": "VILLAGE_EXISTS"
+          },
+          "reward": {
+            "food": 50
+          },
+          "cta": {
+            "label": "Create Village",
+            "action": "system:start_village"
+          }
+        },
+        {
+          "id": "t2_build_farm",
+          "title": "Build Farm Level 1",
+          "description": "Your village needs food production. Build a farm to start generating resources.",
+          "complete_when": {
+            "type": "BUILDING_LEVEL",
+            "building": "farm",
+            "gte": 1
+          },
+          "reward": {
+            "wood": 50
+          },
+          "cta": {
+            "label": "Build Farm",
+            "action": "tab:village"
+          }
+        },
+        {
+          "id": "t2_build_warehouse",
+          "title": "Build Warehouse Level 1",
+          "description": "Storage is power. Build a warehouse so your resources don't cap out while you expand.",
+          "complete_when": {
+            "type": "BUILDING_LEVEL",
+            "building": "warehouse",
+            "gte": 1
+          },
+          "reward": {
+            "clay": 50
+          },
+          "cta": {
+            "label": "Build Warehouse",
+            "action": "tab:village"
+          }
+        },
+        {
+          "id": "t2_build_barracks",
+          "title": "Build Barracks Level 1",
+          "description": "To project power on the map, you need troops. Build barracks to unlock training.",
+          "complete_when": {
+            "type": "BUILDING_LEVEL",
+            "building": "barracks",
+            "gte": 1
+          },
+          "reward": {
+            "wood": 40,
+            "iron": 40
+          },
+          "cta": {
+            "label": "Build Barracks",
+            "action": "tab:village"
+          }
+        },
+        {
+          "id": "t2_train_militia",
+          "title": "Train 5 Militia",
+          "description": "Protect your village! Train at least 5 militia units.",
+          "complete_when": {
+            "type": "TROOP_COUNT",
+            "unit": "militia",
+            "gte": 5
+          },
+          "reward": {
+            "clay": 30,
+            "wood": 30
+          },
+          "cta": {
+            "label": "Train Militia",
+            "action": "tab:village"
+          }
+        },
+        {
+          "id": "t2_claim_first_tile",
+          "title": "Claim Your First Tile",
+          "description": "Expand your territory. Claim a wild tile next to your village to start controlling the map.",
+          "complete_when": {
+            "type": "TILES_CLAIMED",
+            "gte": 1
+          },
+          "reward": {
+            "wood": 40,
+            "clay": 40,
+            "food": 40
+          },
+          "cta": {
+            "label": "Claim best adjacent tile",
+            "action": "map:claim:best"
+          }
+        },
+        {
+          "id": "t2_claim_three_tiles",
+          "title": "Expand: Claim 3 Tiles",
+          "description": "Your influence grows with territory. Claim two more adjacent tiles to boost your production each tick.",
+          "complete_when": {
+            "type": "TILES_CLAIMED",
+            "gte": 3
+          },
+          "reward": {
+            "wood": 80,
+            "clay": 80,
+            "iron": 40,
+            "food": 80
+          },
+          "cta": {
+            "label": "Claim Best Adjacent Tile",
+            "action": "map:claim:best"
+          }
+        },
+        {
+          "id": "t2_claim_five_tiles",
+          "title": "Territory Milestone: Claim 5 Tiles",
+          "description": "Territory is power. Reach 5 claimed tiles to lock in a visible per-tick production boost.",
+          "complete_when": {
+            "type": "TILES_CLAIMED",
+            "gte": 5
+          },
+          "reward": {
+            "wood": 120,
+            "clay": 120,
+            "iron": 80,
+            "food": 120
+          },
+          "cta": {
+            "label": "Claim Best Adjacent Tile",
+            "action": "map:claim:best"
+          }
+        },
+        {
+          "id": "t2_pressure_reaches_wary",
+          "title": "Pressure: You Are Being Noticed",
+          "description": "As your territory grows, nearby forces notice you. Let threat reach WARY to unlock defensive play.",
+          "complete_when": {
+            "type": "THREAT_AT_LEAST",
+            "gte": 60
+          },
+          "reward": {
+            "wood": 60,
+            "clay": 60,
+            "food": 60
+          },
+          "cta": {
+            "label": "Wait / Grow Territory",
+            "action": "tab:map"
+          }
+        },
+        {
+          "id": "t2_hold_the_line",
+          "title": "Hold the Line: Reduce Threat",
+          "description": "Threat is rising. Win an NPC fight to push it back under control.",
+          "complete_when": {
+            "type": "THREAT_BELOW",
+            "lte": 40
+          },
+          "reward": {
+            "iron": 80,
+            "food": 80
+          },
+          "cta": {
+            "label": "Attack NPC to reduce threat",
+            "action": "map:attack:npc:safe"
+          }
+        },
+        {
+          "id": "t2_npc_win",
+          "title": "Win vs NPC Tier 1",
+          "description": "Time for your first battle! Attack and defeat an NPC village (Tier 1).",
+          "complete_when": {
+            "type": "NPC_WINS",
+            "tier": 1,
+            "gte": 1
+          },
+          "reward": {
+            "food": 60,
+            "iron": 60
+          },
+          "cta": {
+            "label": "Attack NPC",
+            "action": "map:attack:npc:safe"
+          }
+        },
+        {
+          "id": "t2_create_market_offer",
+          "title": "Create Market Offer",
+          "description": "Trade resources with other players. Create your first market offer.",
+          "complete_when": {
+            "type": "MARKET_CREATED",
+            "gte": 1
+          },
+          "reward": {
+            "clay": 40,
+            "wood": 40
+          },
+          "cta": {
+            "label": "Go to Market",
+            "action": "tab:season_meta"
+          }
+        },
+        {
+          "id": "t2_accept_market_offer",
+          "title": "Accept Market Offer",
+          "description": "Complete a trade! Accept a market offer from another player.",
+          "complete_when": {
+            "type": "MARKET_ACCEPTED",
+            "gte": 1
+          },
+          "reward": {
+            "food": 40,
+            "iron": 40
+          },
+          "cta": {
+            "label": "Go to Market",
+            "action": "tab:season_meta"
+          }
+        },
+        {
+          "id": "t2_claim_quest_reward",
+          "title": "Claim Quest Reward",
+          "description": "Claim your first quest reward to unlock more quests.",
+          "complete_when": {
+            "type": "CLAIMED_QUESTS",
+            "gte": 1
+          },
+          "reward": {
+            "wood": 20,
+            "clay": 20
+          },
+          "cta": {
+            "label": "View Quests",
+            "action": "tab:quests"
+          }
+        },
+        {
+          "id": "t2_dd_expedition",
+          "title": "Complete DD Expedition",
+          "description": "Explore the world! Complete a D&D-style expedition.",
+          "complete_when": {
+            "type": "DD_EXPEDITION_COMPLETED",
+            "gte": 1
+          },
+          "reward": {
+            "iron": 50,
+            "food": 50
+          },
+          "cta": {
+            "label": "Go to Expeditions",
+            "action": "tab:season_meta"
+          }
+        },
+        {
+          "id": "t2_keys_minted",
+          "title": "Get a Key Minted",
+          "description": "Obtain a dungeon key from expeditions or rewards.",
+          "complete_when": {
+            "type": "KEYS_MINTED",
+            "gte": 1
+          },
+          "reward": {
+            "iron": 30,
+            "wood": 30
+          },
+          "cta": {
+            "label": "View Keys",
+            "action": "tab:season_meta"
+          }
+        },
+        {
+          "id": "t2_spend_dungeon_key",
+          "title": "Spend a Dungeon Key",
+          "description": "Use a dungeon key to enter a tier 2+ dungeon.",
+          "complete_when": {
+            "type": "KEYS_SPENT",
+            "gte": 1
+          },
+          "reward": {
+            "iron": 40,
+            "food": 40
+          },
+          "cta": {
+            "label": "Run Dungeon (Safe)",
+            "action": "dungeon:raid:safe"
+          }
+        },
+        {
+          "id": "t2_complete_dungeon_run",
+          "title": "Complete a Dungeon Run",
+          "description": "Finish a complete dungeon run (all 3 rooms).",
+          "complete_when": {
+            "type": "DUNGEON_RUN_COMPLETED",
+            "gte": 1
+          },
+          "reward": {
+            "wood": 50,
+            "clay": 50,
+            "iron": 50
+          },
+          "cta": {
+            "label": "Continue Dungeon",
+            "action": "dungeon:raid:safe"
+          }
+        },
+        {
+          "id": "t2_salvage_hero_gear",
+          "title": "Salvage Hero Gear",
+          "description": "Salvage one hero equipment item to extract rarity shards.",
+          "complete_when": {
+            "type": "HERO_SALVAGE_COMPLETED",
+            "gte": 1
+          },
+          "reward": {
+            "food": 40
+          },
+          "cta": {
+            "label": "Open Inventory",
+            "action": "tab:inventory"
+          }
+        },
+        {
+          "id": "t2_craft_from_shards",
+          "title": "Craft from Shards",
+          "description": "Use rarity shards to craft a new hero item.",
+          "complete_when": {
+            "type": "HERO_SHARD_RECIPE_CRAFTED",
+            "gte": 1
+          },
+          "reward": {
+            "wood": 30,
+            "clay": 30,
+            "iron": 30
+          },
+          "cta": {
+            "label": "Craft with Shards",
+            "action": "craft:shards"
+          }
+        },
+        {
+          "id": "t2_join_alliance",
+          "title": "Join an Alliance",
+          "description": "Team up with other players! Join or create an alliance.",
+          "complete_when": {
+            "type": "ALLIANCE_MEMBER"
+          },
+          "reward": {
+            "iron": 30,
+            "wood": 30
+          },
+          "cta": {
+            "label": "Go to Alliance",
+            "action": "tab:more"
+          }
+        },
+        {
+          "id": "t2_alliance_war_action",
+          "title": "Alliance War Action",
+          "description": "Participate in alliance warfare! Declare an alliance war or view war context.",
+          "complete_when": {
+            "type": "ALLIANCE_WAR_ACTION",
+            "gte": 1
+          },
+          "reward": {
+            "clay": 50,
+            "iron": 50
+          },
+          "cta": {
+            "label": "View Wars",
+            "action": "tab:season_meta"
+          }
+        },
+        {
+          "id": "t2_view_season",
+          "title": "View Season Summary",
+          "description": "Check the season leaderboard and objectives.",
+          "complete_when": {
+            "type": "SEASON_VIEWED",
+            "gte": 1
+          },
+          "reward": {
+            "wood": 40,
+            "clay": 40
+          },
+          "cta": {
+            "label": "View Season",
+            "action": "tab:season_meta"
+          }
+        },
+        {
+          "id": "t2_claim_daily",
+          "title": "Claim Daily Reward",
+          "description": "Claim your daily reward for completing daily quests.",
+          "complete_when": {
+            "type": "DAILY_CLAIMED",
+            "gte": 1
+          },
+          "reward": {
+            "food": 50,
+            "wood": 50
+          },
+          "cta": {
+            "label": "Claim Daily",
+            "action": "tab:season_meta"
+          }
+        },
+        {
+          "id": "t2_view_season_end",
+          "title": "View Season End State",
+          "description": "Check the season end state and leaderboard.",
+          "complete_when": {
+            "type": "SEASON_END_STATE_VIEWED",
+            "gte": 1
+          },
+          "reward": {
+            "clay": 40,
+            "iron": 40
+          },
+          "cta": {
+            "label": "View Season End",
+            "action": "tab:season_meta"
+          }
+        }
+      ]
+    }
+  }
+}

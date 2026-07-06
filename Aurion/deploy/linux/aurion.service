@@ -1,0 +1,20 @@
+# LEGACY combined variant. CANONICAL units: deploy/linux/systemd/aurion-game.service
+# + aurion-studio.service. Port aligned to canonical production: 18098.
+[Unit]
+Description=Aurion server
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/aurion/app
+Environment=AURION_PUBLIC_MODE=1
+Environment=AURION_OPS_API_KEY=CHANGE_ME_LONG_RANDOM
+Environment=AURION_WORKDIR=/var/lib/aurion/work
+Environment=AURION_HOST=127.0.0.1
+Environment=AURION_PORT=18098
+ExecStart=/usr/bin/python3 -m clients.game_api.service
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

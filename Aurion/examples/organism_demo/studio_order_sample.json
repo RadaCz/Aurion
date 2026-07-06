@@ -1,0 +1,8 @@
+{
+  "order_id": "demo_001",
+  "status": "NEW",
+  "demo_spec": {
+    "template_id": "python_cli",
+    "options": {}
+  }
+}

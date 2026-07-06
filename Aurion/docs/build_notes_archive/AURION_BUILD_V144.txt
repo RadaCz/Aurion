@@ -1,0 +1,17 @@
+Aurion build: v144
+
+Goal:
+- Make the AAA portal "Game" launcher (7070 /game/) resilient and contract-aligned.
+
+Changes:
+- Portal launcher now calls GET /api/health before POST /api/game/beta/start.
+- beta/start payload aligned to server contract: {client, version, desired_name}.
+- Fetch is hardened: explicit CORS mode, no-store, JSON Accept, always sends a JSON body.
+- LocalStorage session no longer stores local timestamps (avoid accidental nondeterminism leaks).
+
+Symptom addressed:
+- Launcher showing "FAIL: Failed to fetch" / devtools showing net::ERR_EMPTY_RESPONSE for /api/game/beta/start.
+
+Files:
+- aurion_web/game/index.html
+- AURION_BUILD_V144.txt

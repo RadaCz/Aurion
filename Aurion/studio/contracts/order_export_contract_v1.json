@@ -1,0 +1,39 @@
+{
+  "schema": "order_export_contract_v1",
+  "schema_version": 1,
+  "export_response_schema": "studio_order_export_response_v1",
+  "required_export_response_fields": [
+    "schema",
+    "schema_version",
+    "order_id",
+    "stage",
+    "run_id",
+    "zip",
+    "sha256",
+    "bundle_sha256",
+    "manifest_sha256",
+    "receipt_sha256",
+    "inputs_hash",
+    "generated_by"
+  ],
+  "required_reports": [
+    "reports/studio_receipt_proof.json",
+    "reports/studio_trust_gate_proof.json",
+    "reports/studio_commerce_proof.json",
+    "reports/studio_contract_evidence.json"
+  ],
+  "required_sha_fields": [
+    "manifest_sha256",
+    "receipt_sha256",
+    "bundle_sha256"
+  ],
+  "stage_rules": {
+    "exportable_stages": ["FULL_READY"],
+    "rule": "FULL_READY only exportable"
+  },
+  "export_surface_rules": {
+    "pure_if_latest_deliverable_exists": true,
+    "no_trust_surface_rewrite": true,
+    "trust_files_bootstrap_only_if_missing": true
+  }
+}

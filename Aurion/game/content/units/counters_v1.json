@@ -1,0 +1,48 @@
+{
+  "schema": "counters_v1",
+  "version": 1,
+  "base_bp": 10000,
+  "max_total_bonus_bp": 4000,
+  "rules": [
+    {
+      "attacker_tag": "anti_cav",
+      "defender_tag": "cavalry",
+      "bonus_bp": 1500
+    },
+    {
+      "attacker_tag": "anti_infantry",
+      "defender_tag": "infantry",
+      "bonus_bp": 1500
+    },
+    {
+      "attacker_tag": "anti_ranged",
+      "defender_tag": "ranged",
+      "bonus_bp": 1500
+    },
+    {
+      "attacker_tag": "anti_siege",
+      "defender_tag": "siege",
+      "bonus_bp": 1500
+    },
+    {
+      "attacker_tag": "anti_wall",
+      "defender_tag": "wall",
+      "bonus_bp": 2500
+    },
+    {
+      "attacker_tag": "anti_defense_structures",
+      "defender_tag": "defense_structures",
+      "bonus_bp": 2000
+    },
+    {
+      "attacker_tag": "raider",
+      "defender_tag": "slow",
+      "bonus_bp": 500
+    },
+    {
+      "attacker_tag": "armored",
+      "defender_tag": "archer",
+      "bonus_bp": 500
+    }
+  ]
+}

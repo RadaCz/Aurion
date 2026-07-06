@@ -1,0 +1,3212 @@
+{
+  "items": [
+    {
+      "bucket": "ops",
+      "depends_on": [],
+      "evidence_hint": "Studio log file exists",
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "OPS: Stack supervisor spousti Studio subprocess (python -m studio.http_api_cli) a zapisuje pid lock + health",
+      "id": "ops-0001",
+      "priority": 5,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "MEDIUM",
+      "scope": [
+        "aurion/tools/",
+        "studio/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass",
+        "artifact_written:.aurion/logs/studio.log"
+      ],
+      "tags": [
+        "ops",
+        "supervisor",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "ops",
+      "depends_on": [],
+      "evidence_hint": "Game ticker log file exists",
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "OPS: Stack supervisor spousti Game ticker subprocess (python -m clients.ticker.ticker_service) a zapisuje pid lock + health",
+      "id": "ops-0002",
+      "priority": 5,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "MEDIUM",
+      "scope": [
+        "aurion/tools/",
+        "game/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass",
+        "artifact_written:.aurion/logs/game_ticker.log"
+      ],
+      "tags": [
+        "ops",
+        "supervisor",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "ops",
+      "depends_on": [
+        "ops-0001",
+        "ops-0002"
+      ],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "OPS: Supervisor restart policy (max restarts per cycle, crash_count, backoff bez time.sleep) a audit event pri restartu",
+      "id": "ops-0003",
+      "priority": 4,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "MEDIUM",
+      "scope": [
+        "aurion/tools/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass"
+      ],
+      "tags": [
+        "ops",
+        "supervisor",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "ops",
+      "depends_on": [],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "OPS: Archive oracle files zapisuje audit event pri rename fail (bez ticheho pass)",
+      "id": "ops-0004",
+      "priority": 3,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 2,
+      "risk_level": "LOW",
+      "scope": [
+        "aurion/tools/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass"
+      ],
+      "tags": [
+        "ops",
+        "oracle",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "ops",
+      "depends_on": [
+        "ops-0001",
+        "ops-0002"
+      ],
+      "evidence_hint": "Status JSON contains process health",
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "OPS: Status metrics - deterministicky zapis stack_status.json s process health, oracle counters, roadmap progress",
+      "id": "ops-0005",
+      "priority": 4,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 2,
+      "risk_level": "LOW",
+      "scope": [
+        "aurion/tools/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass",
+        "artifact_written:.aurion/status/stack_status.json",
+        "status_field_equals:processes.studio.alive==true"
+      ],
+      "tags": [
+        "ops",
+        "status",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "ops",
+      "depends_on": [],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "OPS: Clean work-root - deterministicky mazat stale runs/artifacts podle retention policy",
+      "id": "ops-0006",
+      "priority": 2,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 2,
+      "risk_level": "LOW",
+      "scope": [
+        "aurion/tools/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass"
+      ],
+      "tags": [
+        "ops",
+        "cleanup",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "ops",
+      "depends_on": [
+        "ops-0001",
+        "ops-0002"
+      ],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "OPS: Oracle poller subprocess management - spawn/health/restart s PID lock",
+      "id": "ops-0007",
+      "priority": 4,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "MEDIUM",
+      "scope": [
+        "aurion/tools/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass",
+        "status_field_equals:processes.game.alive==true"
+      ],
+      "tags": [
+        "ops",
+        "oracle",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "ops",
+      "depends_on": [
+        "ops-0001",
+        "ops-0002"
+      ],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "OPS: Health check endpoints - Studio /health, Game /health, deterministicky validovat",
+      "id": "ops-0008",
+      "priority": 3,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 2,
+      "risk_level": "LOW",
+      "scope": [
+        "aurion/tools/",
+        "studio/",
+        "game/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass",
+        "artifact_written:.aurion/status/stack_status.json"
+      ],
+      "tags": [
+        "ops",
+        "health",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "ops",
+      "depends_on": [],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "OPS: Cycle boundaries - explicitni start/end markers v audit logu pro forenziku",
+      "id": "ops-0009",
+      "priority": 2,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 2,
+      "risk_level": "LOW",
+      "scope": [
+        "aurion/tools/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass",
+        "artifact_written:.aurion/logs/supervisor_audit.jsonl"
+      ],
+      "tags": [
+        "ops",
+        "audit",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "ops",
+      "depends_on": [
+        "ops-0001",
+        "ops-0002"
+      ],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "OPS: Graceful shutdown - SIGTERM handling pro subprocessy, cleanup PID locks",
+      "id": "ops-0010",
+      "priority": 3,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "MEDIUM",
+      "scope": [
+        "aurion/tools/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass",
+        "artifact_written:.aurion/locks/studio.pid"
+      ],
+      "tags": [
+        "ops",
+        "shutdown",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "ops",
+      "depends_on": [
+        "ops-0001",
+        "ops-0002"
+      ],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "OPS: Resource limits - max memory/CPU per subprocess, kill if exceeded",
+      "id": "ops-0011",
+      "priority": 3,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "MEDIUM",
+      "scope": [
+        "aurion/tools/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass",
+        "artifact_written:.aurion/locks/game_ticker.pid"
+      ],
+      "tags": [
+        "ops",
+        "limits",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "ops",
+      "depends_on": [],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "OPS: Deterministic subprocess output capture - sorted stdout/stderr pro SSOT",
+      "id": "ops-0012",
+      "priority": 2,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 2,
+      "risk_level": "LOW",
+      "scope": [
+        "aurion/tools/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass",
+        "artifact_written:.aurion/logs/studio.log"
+      ],
+      "tags": [
+        "ops",
+        "logging",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "ops",
+      "depends_on": [
+        "ops-0001",
+        "ops-0002"
+      ],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "OPS: Multi-instance guard - pouze jeden supervisor instance per work_root (file lock)",
+      "id": "ops-0013",
+      "priority": 3,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "MEDIUM",
+      "scope": [
+        "aurion/tools/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass",
+        "artifact_written:.aurion/logs/game_ticker.log"
+      ],
+      "tags": [
+        "ops",
+        "locking",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "ops",
+      "depends_on": [],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "OPS: Roadmap seeder idempotence - deterministicky check done items, no duplicates",
+      "id": "ops-0014",
+      "priority": 2,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 2,
+      "risk_level": "LOW",
+      "scope": [
+        "aurion/tools/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass",
+        "artifact_written:.aurion/status/roadmap_state.json"
+      ],
+      "tags": [
+        "ops",
+        "roadmap",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "ops",
+      "depends_on": [],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "OPS: Dry-run mode - supervisor plan bez spawnovani procesu, testovatelny",
+      "id": "ops-0015",
+      "priority": 2,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 2,
+      "risk_level": "LOW",
+      "scope": [
+        "aurion/tools/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass",
+        "status_field_equals:processes.studio.alive==false"
+      ],
+      "tags": [
+        "ops",
+        "testing",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "studio",
+      "depends_on": [],
+      "evidence_hint": "Oracle bridge schema file exists",
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "STUDIO: Oracle bridge schema - validace vstup/vystup payload (meta/payload separation) + deterministic hashing",
+      "id": "studio-0001",
+      "priority": 4,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "LOW",
+      "scope": [
+        "studio/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass",
+        "artifact_written:studio/oracle_bridge_schema.json"
+      ],
+      "tags": [
+        "studio",
+        "oracle",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "studio",
+      "depends_on": [
+        "studio-0001"
+      ],
+      "evidence_hint": "Template manifest file exists",
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "STUDIO: Template registry - canonical manifest (sorted keys) + idempotent build output",
+      "id": "studio-0002",
+      "priority": 4,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "LOW",
+      "scope": [
+        "studio/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass",
+        "artifact_written:studio/templates/manifest.json"
+      ],
+      "tags": [
+        "studio",
+        "templates",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "studio",
+      "depends_on": [
+        "studio-0002"
+      ],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "STUDIO: Jobs queue - deterministicky zapis job state JSON (append-only event log)",
+      "id": "studio-0003",
+      "priority": 3,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "MEDIUM",
+      "scope": [
+        "studio/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass",
+        "artifact_written:studio/jobs/state.json"
+      ],
+      "tags": [
+        "studio",
+        "jobs",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "studio",
+      "depends_on": [
+        "studio-0003"
+      ],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "STUDIO: Payments scaffold - adapter interface (no real provider), deterministic receipt schema",
+      "id": "studio-0004",
+      "priority": 3,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "MEDIUM",
+      "scope": [
+        "studio/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass",
+        "artifact_written:studio/payments/receipt_schema.json"
+      ],
+      "tags": [
+        "studio",
+        "payments",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "studio",
+      "depends_on": [
+        "studio-0004"
+      ],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "STUDIO: Deliverable bundling - demo zip vs full zip rulebook (deterministic file ordering in zip)",
+      "id": "studio-0005",
+      "priority": 3,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "MEDIUM",
+      "scope": [
+        "studio/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass",
+        "artifact_written:studio/out/deliverable_manifest.json"
+      ],
+      "tags": [
+        "studio",
+        "deliverables",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "studio",
+      "depends_on": [],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "STUDIO: Order lifecycle - intake/advance/export deterministicky s state machine",
+      "id": "studio-0006",
+      "priority": 3,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "MEDIUM",
+      "scope": [
+        "studio/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass",
+        "artifact_written:studio/orders/state.json"
+      ],
+      "tags": [
+        "studio",
+        "orders",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "studio",
+      "depends_on": [],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "STUDIO: Auth scaffold - token validation, user workdir resolution, deterministic user_id hashing",
+      "id": "studio-0007",
+      "priority": 3,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "MEDIUM",
+      "scope": [
+        "studio/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass",
+        "artifact_written:studio/auth/users.json"
+      ],
+      "tags": [
+        "studio",
+        "auth",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "studio",
+      "depends_on": [],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "STUDIO: Catalog API - list templates, normalize options, deterministic schema export",
+      "id": "studio-0008",
+      "priority": 2,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 2,
+      "risk_level": "LOW",
+      "scope": [
+        "studio/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass",
+        "artifact_written:studio/catalog/schema.json"
+      ],
+      "tags": [
+        "studio",
+        "catalog",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "studio",
+      "depends_on": [],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "STUDIO: E2E runner - deterministic execution order, sorted output artifacts",
+      "id": "studio-0009",
+      "priority": 3,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "MEDIUM",
+      "scope": [
+        "studio/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass",
+        "artifact_written:studio/e2e/output.json"
+      ],
+      "tags": [
+        "studio",
+        "e2e",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "studio",
+      "depends_on": [],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "STUDIO: Backlog worker - process orders deterministicky, sorted by order_id",
+      "id": "studio-0010",
+      "priority": 3,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "MEDIUM",
+      "scope": [
+        "studio/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass",
+        "artifact_written:studio/backlog/state.json"
+      ],
+      "tags": [
+        "studio",
+        "backlog",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "studio",
+      "depends_on": [],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "STUDIO: Generator status - deterministic state tracking, no race conditions",
+      "id": "studio-0011",
+      "priority": 2,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 2,
+      "risk_level": "LOW",
+      "scope": [
+        "studio/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass",
+        "artifact_written:studio/generators/status.json"
+      ],
+      "tags": [
+        "studio",
+        "generators",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "studio",
+      "depends_on": [],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "STUDIO: Machine state - advance/advance_to_full deterministicky s invariants",
+      "id": "studio-0012",
+      "priority": 3,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "MEDIUM",
+      "scope": [
+        "studio/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass",
+        "artifact_written:studio/machine/state.json"
+      ],
+      "tags": [
+        "studio",
+        "machine",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "studio",
+      "depends_on": [],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "STUDIO: Deliverables finder - deterministic search, sorted file listing",
+      "id": "studio-0013",
+      "priority": 2,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 2,
+      "risk_level": "LOW",
+      "scope": [
+        "studio/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass",
+        "artifact_written:studio/deliverables/manifest.json"
+      ],
+      "tags": [
+        "studio",
+        "deliverables",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "studio",
+      "depends_on": [],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "STUDIO: Static UI serving - deterministic file paths, no directory traversal",
+      "id": "studio-0014",
+      "priority": 2,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 2,
+      "risk_level": "LOW",
+      "scope": [
+        "studio/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass",
+        "artifact_written:studio/ui/index.html"
+      ],
+      "tags": [
+        "studio",
+        "ui",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "studio",
+      "depends_on": [],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "STUDIO: HTTP API deterministic responses - sorted JSON keys, canonical formatting",
+      "id": "studio-0015",
+      "priority": 2,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 2,
+      "risk_level": "LOW",
+      "scope": [
+        "studio/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass",
+        "artifact_written:studio/api/health.json"
+      ],
+      "tags": [
+        "studio",
+        "api",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "game",
+      "depends_on": [],
+      "evidence_hint": "World state file exists",
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "GAME: Tick loop SSOT - tick state snapshot + append-only tick events",
+      "id": "game-0001",
+      "priority": 4,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "MEDIUM",
+      "scope": [
+        "game/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass",
+        "artifact_written:game/mvp/world.json"
+      ],
+      "tags": [
+        "game",
+        "ticker",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "game",
+      "depends_on": [
+        "game-0001"
+      ],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "GAME: PvE expedice - stavovy automat (node/choice/risk) + deterministic resolve",
+      "id": "game-0002",
+      "priority": 3,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "MEDIUM",
+      "scope": [
+        "game/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass",
+        "artifact_written:game/mvp/expeditions.json"
+      ],
+      "tags": [
+        "game",
+        "pve",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "game",
+      "depends_on": [
+        "game-0002"
+      ],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "GAME: Dungeon keys faucet - explicitni rarity + audit metrics keys_minted_total/keys_spent_total",
+      "id": "game-0003",
+      "priority": 3,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "MEDIUM",
+      "scope": [
+        "game/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass",
+        "artifact_written:game/mvp/keys_faucet.json"
+      ],
+      "tags": [
+        "game",
+        "economy",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "game",
+      "depends_on": [
+        "game-0003"
+      ],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "GAME: Research tree v2 - realny strom (3-5 vetvi) + deterministic unlock rules",
+      "id": "game-0004",
+      "priority": 3,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "MEDIUM",
+      "scope": [
+        "game/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass",
+        "artifact_written:game/mvp/research_tree.json"
+      ],
+      "tags": [
+        "game",
+        "research",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "game",
+      "constraints": {
+        "no_nondeterminism": true
+      },
+      "depends_on": [
+        "game-0004"
+      ],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "GAME: Market settlement - orderbook invariants (sorted, no negative, fee sink) + anti-wash caps",
+      "id": "game-0005",
+      "priority": 5,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "HIGH",
+      "scope": [
+        "game/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass",
+        "artifact_written:game/mvp/market_orderbook.json"
+      ],
+      "tags": [
+        "game",
+        "market",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "game",
+      "depends_on": [],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "GAME: Village state - deterministic village growth, resource production, sorted village list",
+      "id": "game-0006",
+      "priority": 3,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "MEDIUM",
+      "scope": [
+        "game/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass",
+        "artifact_written:game/mvp/villages.json"
+      ],
+      "tags": [
+        "game",
+        "villages",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "game",
+      "depends_on": [],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "GAME: Player state - deterministic player resources, sorted player list",
+      "id": "game-0007",
+      "priority": 3,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "MEDIUM",
+      "scope": [
+        "game/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass",
+        "artifact_written:game/mvp/players.json"
+      ],
+      "tags": [
+        "game",
+        "players",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "game",
+      "depends_on": [],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "GAME: Command processing - deterministic command order, sorted by timestamp",
+      "id": "game-0008",
+      "priority": 3,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "MEDIUM",
+      "scope": [
+        "game/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass",
+        "artifact_written:game/mvp/commands.jsonl"
+      ],
+      "tags": [
+        "game",
+        "commands",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "game",
+      "depends_on": [],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "GAME: Event log - append-only events.jsonl, deterministic event ordering",
+      "id": "game-0009",
+      "priority": 3,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "MEDIUM",
+      "scope": [
+        "game/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass",
+        "artifact_written:game/mvp/events.jsonl"
+      ],
+      "tags": [
+        "game",
+        "events",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "game",
+      "depends_on": [],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "GAME: Trade jobs - deterministic trade execution, sorted by job_id",
+      "id": "game-0010",
+      "priority": 3,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "MEDIUM",
+      "scope": [
+        "game/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass",
+        "artifact_written:game/mvp/trade_jobs.json"
+      ],
+      "tags": [
+        "game",
+        "trading",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "game",
+      "depends_on": [],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "GAME: Scout jobs - deterministic scout travel, sorted by job_id",
+      "id": "game-0011",
+      "priority": 3,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "MEDIUM",
+      "scope": [
+        "game/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass",
+        "artifact_written:game/mvp/scout_jobs.json"
+      ],
+      "tags": [
+        "game",
+        "scouts",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "game",
+      "depends_on": [],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "GAME: Expedition cleanup - deterministic stale run removal, sorted by tick",
+      "id": "game-0012",
+      "priority": 2,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 2,
+      "risk_level": "LOW",
+      "scope": [
+        "game/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass",
+        "artifact_written:game/mvp/cleanup_log.json"
+      ],
+      "tags": [
+        "game",
+        "cleanup",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "game",
+      "depends_on": [],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "GAME: PvE state machines - deterministic cooldown updates, sorted by state_id",
+      "id": "game-0013",
+      "priority": 3,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "MEDIUM",
+      "scope": [
+        "game/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass",
+        "artifact_written:game/mvp/pve_state.json"
+      ],
+      "tags": [
+        "game",
+        "pve",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "game",
+      "depends_on": [],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "GAME: Siege state machines - deterministic fortification pressure, sorted by siege_id",
+      "id": "game-0014",
+      "priority": 3,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "MEDIUM",
+      "scope": [
+        "game/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass",
+        "artifact_written:game/mvp/siege_state.json"
+      ],
+      "tags": [
+        "game",
+        "siege",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "game",
+      "constraints": {
+        "no_nondeterminism": true
+      },
+      "depends_on": [],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "GAME: World state invariants - no negative resources, sorted world.json keys",
+      "id": "game-0015",
+      "priority": 5,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "HIGH",
+      "scope": [
+        "game/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass",
+        "artifact_written:game/mvp/invariants.json"
+      ],
+      "tags": [
+        "game",
+        "invariants",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "dao",
+      "constraints": {
+        "no_nondeterminism": true
+      },
+      "depends_on": [],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "DAO: Proposal lifecycle - propose/vote/execute with deterministic tally and execution gate",
+      "id": "dao-0001",
+      "priority": 5,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "HIGH",
+      "scope": [
+        "game/",
+        "dao/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass"
+      ],
+      "tags": [
+        "dao",
+        "governance",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "dao",
+      "constraints": {
+        "no_nondeterminism": true
+      },
+      "depends_on": [
+        "dao-0001"
+      ],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "DAO: Patch governance - release gates + freeze manifest verification integrated into execution",
+      "id": "dao-0002",
+      "priority": 5,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "HIGH",
+      "scope": [
+        "aurion/tools/",
+        "game/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass"
+      ],
+      "tags": [
+        "dao",
+        "patch",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "dao",
+      "depends_on": [
+        "dao-0002"
+      ],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "DAO: Season rules - deterministic season boundaries, sorted season list",
+      "id": "dao-0003",
+      "priority": 4,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "MEDIUM",
+      "scope": [
+        "game/",
+        "dao/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass"
+      ],
+      "tags": [
+        "dao",
+        "seasons",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "dao",
+      "constraints": {
+        "no_nondeterminism": true
+      },
+      "depends_on": [
+        "dao-0003"
+      ],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "DAO: Reward distribution - deterministic reward calculation, sorted by player_id",
+      "id": "dao-0004",
+      "priority": 5,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "HIGH",
+      "scope": [
+        "game/",
+        "dao/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass"
+      ],
+      "tags": [
+        "dao",
+        "rewards",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "dao",
+      "constraints": {
+        "no_nondeterminism": true
+      },
+      "depends_on": [],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "DAO: Voting power - deterministic power calculation, sorted by voter_id",
+      "id": "dao-0005",
+      "priority": 5,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "HIGH",
+      "scope": [
+        "game/",
+        "dao/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass"
+      ],
+      "tags": [
+        "dao",
+        "voting",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "dao",
+      "depends_on": [],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "DAO: Proposal validation - deterministic validation rules, sorted by proposal_id",
+      "id": "dao-0006",
+      "priority": 4,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "MEDIUM",
+      "scope": [
+        "game/",
+        "dao/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass"
+      ],
+      "tags": [
+        "dao",
+        "proposals",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "dao",
+      "constraints": {
+        "no_nondeterminism": true
+      },
+      "depends_on": [],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "DAO: Execution gate - deterministic execution checks, sorted by proposal_id",
+      "id": "dao-0007",
+      "priority": 5,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "HIGH",
+      "scope": [
+        "game/",
+        "dao/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass"
+      ],
+      "tags": [
+        "dao",
+        "execution",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "dao",
+      "constraints": {
+        "no_nondeterminism": true
+      },
+      "depends_on": [],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "DAO: Tally calculation - deterministic vote counting, sorted by proposal_id",
+      "id": "dao-0008",
+      "priority": 5,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "HIGH",
+      "scope": [
+        "game/",
+        "dao/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass"
+      ],
+      "tags": [
+        "dao",
+        "tally",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "dao",
+      "depends_on": [],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "DAO: Proposal state machine - deterministic state transitions, sorted by proposal_id",
+      "id": "dao-0009",
+      "priority": 4,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "MEDIUM",
+      "scope": [
+        "game/",
+        "dao/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass"
+      ],
+      "tags": [
+        "dao",
+        "state",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "dao",
+      "constraints": {
+        "no_nondeterminism": true
+      },
+      "depends_on": [],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "DAO: Freeze manifest - deterministic manifest verification, sorted by manifest_id",
+      "id": "dao-0010",
+      "priority": 5,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "HIGH",
+      "scope": [
+        "aurion/tools/",
+        "game/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass"
+      ],
+      "tags": [
+        "dao",
+        "freeze",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "dao",
+      "constraints": {
+        "no_nondeterminism": true
+      },
+      "depends_on": [],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "DAO: Release gates - deterministic gate checks, sorted by gate_id",
+      "id": "dao-0011",
+      "priority": 5,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "HIGH",
+      "scope": [
+        "aurion/tools/",
+        "game/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass"
+      ],
+      "tags": [
+        "dao",
+        "gates",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "dao",
+      "depends_on": [],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "DAO: Governance events - append-only governance events, deterministic ordering",
+      "id": "dao-0012",
+      "priority": 4,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "MEDIUM",
+      "scope": [
+        "game/",
+        "dao/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass"
+      ],
+      "tags": [
+        "dao",
+        "events",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "dao",
+      "depends_on": [],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "DAO: Proposal templates - deterministic template validation, sorted by template_id",
+      "id": "dao-0013",
+      "priority": 4,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "MEDIUM",
+      "scope": [
+        "game/",
+        "dao/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass"
+      ],
+      "tags": [
+        "dao",
+        "templates",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "dao",
+      "constraints": {
+        "no_nondeterminism": true
+      },
+      "depends_on": [],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "DAO: Quorum calculation - deterministic quorum checks, sorted by proposal_id",
+      "id": "dao-0014",
+      "priority": 5,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "HIGH",
+      "scope": [
+        "game/",
+        "dao/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass"
+      ],
+      "tags": [
+        "dao",
+        "quorum",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "dao",
+      "depends_on": [],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "DAO: Execution history - deterministic execution log, sorted by execution_id",
+      "id": "dao-0015",
+      "priority": 4,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "MEDIUM",
+      "scope": [
+        "game/",
+        "dao/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass"
+      ],
+      "tags": [
+        "dao",
+        "history",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "security",
+      "constraints": {
+        "no_nondeterminism": true
+      },
+      "depends_on": [],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "SECURITY: Anti-exploit - deterministic exploit detection, sorted by exploit_id",
+      "id": "security-0001",
+      "priority": 5,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "HIGH",
+      "scope": [
+        "game/",
+        "aurion/tools/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass"
+      ],
+      "tags": [
+        "security",
+        "exploit",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "security",
+      "constraints": {
+        "no_nondeterminism": true
+      },
+      "depends_on": [
+        "security-0001"
+      ],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "SECURITY: Wash trade detection - deterministic wash trade detection, sorted by trade_id",
+      "id": "security-0002",
+      "priority": 5,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "HIGH",
+      "scope": [
+        "game/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass"
+      ],
+      "tags": [
+        "security",
+        "wash",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "security",
+      "constraints": {
+        "no_nondeterminism": true
+      },
+      "depends_on": [
+        "security-0002"
+      ],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "SECURITY: Cap pressure - deterministic cap enforcement, sorted by cap_id",
+      "id": "security-0003",
+      "priority": 5,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "HIGH",
+      "scope": [
+        "game/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass"
+      ],
+      "tags": [
+        "security",
+        "caps",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "security",
+      "depends_on": [],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "SECURITY: Audit exports - deterministic audit log export, sorted by export_id",
+      "id": "security-0004",
+      "priority": 4,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "MEDIUM",
+      "scope": [
+        "aurion/tools/",
+        "game/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass"
+      ],
+      "tags": [
+        "security",
+        "audit",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "security",
+      "depends_on": [],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "SECURITY: Input validation - deterministic input sanitization, sorted by input_id",
+      "id": "security-0005",
+      "priority": 4,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "MEDIUM",
+      "scope": [
+        "game/",
+        "studio/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass"
+      ],
+      "tags": [
+        "security",
+        "validation",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "security",
+      "depends_on": [],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "SECURITY: Rate limiting - deterministic rate limit enforcement, sorted by limit_id",
+      "id": "security-0006",
+      "priority": 4,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "MEDIUM",
+      "scope": [
+        "studio/",
+        "game/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass"
+      ],
+      "tags": [
+        "security",
+        "ratelimit",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "security",
+      "depends_on": [],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "SECURITY: Access control - deterministic permission checks, sorted by permission_id",
+      "id": "security-0007",
+      "priority": 4,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "MEDIUM",
+      "scope": [
+        "studio/",
+        "game/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass"
+      ],
+      "tags": [
+        "security",
+        "access",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "security",
+      "depends_on": [],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "SECURITY: Resource limits - deterministic resource limit enforcement, sorted by limit_id",
+      "id": "security-0008",
+      "priority": 4,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "MEDIUM",
+      "scope": [
+        "game/",
+        "studio/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass"
+      ],
+      "tags": [
+        "security",
+        "limits",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "security",
+      "constraints": {
+        "no_nondeterminism": true
+      },
+      "depends_on": [],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "SECURITY: Transaction validation - deterministic transaction checks, sorted by tx_id",
+      "id": "security-0009",
+      "priority": 5,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "HIGH",
+      "scope": [
+        "game/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass"
+      ],
+      "tags": [
+        "security",
+        "transactions",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "security",
+      "depends_on": [],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "SECURITY: Anomaly detection - deterministic anomaly detection, sorted by anomaly_id",
+      "id": "security-0010",
+      "priority": 4,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "MEDIUM",
+      "scope": [
+        "game/",
+        "aurion/tools/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass"
+      ],
+      "tags": [
+        "security",
+        "anomaly",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "security",
+      "depends_on": [],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "SECURITY: Integrity checks - deterministic integrity verification, sorted by check_id",
+      "id": "security-0011",
+      "priority": 4,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "MEDIUM",
+      "scope": [
+        "game/",
+        "studio/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass"
+      ],
+      "tags": [
+        "security",
+        "integrity",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "security",
+      "depends_on": [],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "SECURITY: Audit trail - deterministic audit trail generation, sorted by trail_id",
+      "id": "security-0012",
+      "priority": 4,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "MEDIUM",
+      "scope": [
+        "aurion/tools/",
+        "game/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass"
+      ],
+      "tags": [
+        "security",
+        "audit",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "security",
+      "constraints": {
+        "no_nondeterminism": true
+      },
+      "depends_on": [],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "SECURITY: Threat detection - deterministic threat detection, sorted by threat_id",
+      "id": "security-0013",
+      "priority": 5,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "HIGH",
+      "scope": [
+        "game/",
+        "aurion/tools/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass"
+      ],
+      "tags": [
+        "security",
+        "threat",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "security",
+      "depends_on": [],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "SECURITY: Security events - append-only security events, deterministic ordering",
+      "id": "security-0014",
+      "priority": 4,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "MEDIUM",
+      "scope": [
+        "game/",
+        "studio/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass"
+      ],
+      "tags": [
+        "security",
+        "events",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "security",
+      "constraints": {
+        "no_nondeterminism": true
+      },
+      "depends_on": [],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "SECURITY: Security policy - deterministic policy enforcement, sorted by policy_id",
+      "id": "security-0015",
+      "priority": 5,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "HIGH",
+      "scope": [
+        "aurion/tools/",
+        "game/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass"
+      ],
+      "tags": [
+        "security",
+        "policy",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "qa",
+      "depends_on": [],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "QA: Golden snapshot for game economy - deterministic export + hash compare per cycle",
+      "id": "qa-0001",
+      "priority": 3,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "MEDIUM",
+      "scope": [
+        "game/",
+        "aurion/tools/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass"
+      ],
+      "tags": [
+        "qa",
+        "golden",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "qa",
+      "depends_on": [
+        "qa-0001"
+      ],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "QA: Property tests - no negative resources, sorted orderbooks, capped faucet/sinks",
+      "id": "qa-0002",
+      "priority": 3,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "MEDIUM",
+      "scope": [
+        "game/",
+        "tests/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass"
+      ],
+      "tags": [
+        "qa",
+        "invariants",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "qa",
+      "depends_on": [
+        "qa-0002"
+      ],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "QA: Replay proofs - deterministic replay verification, sorted by proof_id",
+      "id": "qa-0003",
+      "priority": 3,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "MEDIUM",
+      "scope": [
+        "game/",
+        "tests/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass"
+      ],
+      "tags": [
+        "qa",
+        "replay",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "qa",
+      "depends_on": [],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "QA: Performance budget - ticks/sec measurement, deterministic performance tracking",
+      "id": "qa-0004",
+      "priority": 3,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "MEDIUM",
+      "scope": [
+        "game/",
+        "aurion/tools/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass"
+      ],
+      "tags": [
+        "qa",
+        "performance",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "qa",
+      "depends_on": [],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "QA: Deterministic test execution - sorted test order, canonical test output",
+      "id": "qa-0005",
+      "priority": 2,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 2,
+      "risk_level": "LOW",
+      "scope": [
+        "tests/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass"
+      ],
+      "tags": [
+        "qa",
+        "testing",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "qa",
+      "depends_on": [],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "QA: Test coverage - deterministic coverage tracking, sorted by test_id",
+      "id": "qa-0006",
+      "priority": 2,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 2,
+      "risk_level": "LOW",
+      "scope": [
+        "tests/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass"
+      ],
+      "tags": [
+        "qa",
+        "coverage",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "qa",
+      "depends_on": [],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "QA: Regression tests - deterministic regression detection, sorted by regression_id",
+      "id": "qa-0007",
+      "priority": 3,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "MEDIUM",
+      "scope": [
+        "tests/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass"
+      ],
+      "tags": [
+        "qa",
+        "regression",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "qa",
+      "depends_on": [],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "QA: Integration tests - deterministic integration test execution, sorted by test_id",
+      "id": "qa-0008",
+      "priority": 3,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "MEDIUM",
+      "scope": [
+        "tests/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass"
+      ],
+      "tags": [
+        "qa",
+        "integration",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "qa",
+      "depends_on": [],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "QA: Stress tests - deterministic stress test execution, sorted by test_id",
+      "id": "qa-0009",
+      "priority": 3,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "MEDIUM",
+      "scope": [
+        "tests/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass"
+      ],
+      "tags": [
+        "qa",
+        "stress",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "qa",
+      "depends_on": [],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "QA: Load tests - deterministic load test execution, sorted by test_id",
+      "id": "qa-0010",
+      "priority": 3,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "MEDIUM",
+      "scope": [
+        "tests/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass"
+      ],
+      "tags": [
+        "qa",
+        "load",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "qa",
+      "depends_on": [],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "QA: Fuzz tests - deterministic fuzz test execution, sorted by test_id",
+      "id": "qa-0011",
+      "priority": 3,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "MEDIUM",
+      "scope": [
+        "tests/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass"
+      ],
+      "tags": [
+        "qa",
+        "fuzz",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "qa",
+      "depends_on": [],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "QA: Test artifacts - deterministic test artifact generation, sorted by artifact_id",
+      "id": "qa-0012",
+      "priority": 2,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 2,
+      "risk_level": "LOW",
+      "scope": [
+        "tests/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass"
+      ],
+      "tags": [
+        "qa",
+        "artifacts",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "qa",
+      "depends_on": [],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "QA: Test reporting - deterministic test report generation, sorted by report_id",
+      "id": "qa-0013",
+      "priority": 2,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 2,
+      "risk_level": "LOW",
+      "scope": [
+        "tests/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass"
+      ],
+      "tags": [
+        "qa",
+        "reporting",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "qa",
+      "depends_on": [],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "QA: Test metrics - deterministic test metrics collection, sorted by metric_id",
+      "id": "qa-0014",
+      "priority": 2,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 2,
+      "risk_level": "LOW",
+      "scope": [
+        "tests/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass"
+      ],
+      "tags": [
+        "qa",
+        "metrics",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "qa",
+      "depends_on": [],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "QA: Test validation - deterministic test validation, sorted by validation_id",
+      "id": "qa-0015",
+      "priority": 2,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 2,
+      "risk_level": "LOW",
+      "scope": [
+        "tests/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass"
+      ],
+      "tags": [
+        "qa",
+        "validation",
+        "roadmap"
+      ]
+    },
+    {
+      "bucket": "studio",
+      "depends_on": [
+        "studio-0001"
+      ],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "Studio: Generate studio/templates/manifest.json (deterministic, sorted keys)",
+      "id": "studio-0016",
+      "priority": 5,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "LOW",
+      "scope": [
+        "studio/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass",
+        "artifact_written:studio/templates/manifest.json"
+      ],
+      "tags": [
+        "roadmap",
+        "studio",
+        "product"
+      ]
+    },
+    {
+      "bucket": "studio",
+      "depends_on": [
+        "studio-0016"
+      ],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "Studio: Generate studio/out/demo.zip (deterministic order, raw hash in evidence)",
+      "id": "studio-0017",
+      "priority": 4,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "LOW",
+      "scope": [
+        "studio/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass",
+        "artifact_written:studio/out/demo.zip"
+      ],
+      "tags": [
+        "roadmap",
+        "studio",
+        "product"
+      ]
+    },
+    {
+      "bucket": "studio",
+      "depends_on": [
+        "studio-0017"
+      ],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "Studio: Generate studio/out/full.zip (deterministic order)",
+      "id": "studio-0018",
+      "priority": 4,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "LOW",
+      "scope": [
+        "studio/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass",
+        "artifact_written:studio/out/full.zip"
+      ],
+      "tags": [
+        "roadmap",
+        "studio",
+        "product"
+      ]
+    },
+    {
+      "bucket": "studio",
+      "depends_on": [
+        "studio-0018"
+      ],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "Studio: Generate studio/out/deliverable_manifest.json (list of artifacts + raw hash)",
+      "id": "studio-0019",
+      "priority": 4,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "LOW",
+      "scope": [
+        "studio/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass",
+        "artifact_written:studio/out/deliverable_manifest.json"
+      ],
+      "tags": [
+        "roadmap",
+        "studio",
+        "product"
+      ]
+    },
+    {
+      "bucket": "studio",
+      "depends_on": [
+        "studio-0019"
+      ],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "Studio: HTTP API endpoints /health and /deliverables (status_field_equals:processes.studio.alive==true)",
+      "id": "studio-0020",
+      "priority": 5,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "MEDIUM",
+      "scope": [
+        "studio/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass",
+        "artifact_written:studio/out/health.json",
+        "status_field_equals:processes.studio.alive==true"
+      ],
+      "tags": [
+        "roadmap",
+        "studio",
+        "product"
+      ]
+    },
+    {
+      "bucket": "game",
+      "depends_on": [
+        "game-0001"
+      ],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "Game: Generate game/out/tick_snapshot.json (canonical JSON, sorted keys)",
+      "id": "game-0016",
+      "priority": 5,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "LOW",
+      "scope": [
+        "game/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass",
+        "artifact_written:game/out/tick_snapshot.json"
+      ],
+      "tags": [
+        "roadmap",
+        "game",
+        "product"
+      ]
+    },
+    {
+      "bucket": "game",
+      "depends_on": [
+        "game-0016"
+      ],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "Game: Generate game/out/tick_events.jsonl (append-only, deterministic)",
+      "id": "game-0017",
+      "priority": 4,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "LOW",
+      "scope": [
+        "game/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass",
+        "artifact_written:game/out/tick_events.jsonl"
+      ],
+      "tags": [
+        "roadmap",
+        "game",
+        "product"
+      ]
+    },
+    {
+      "bucket": "game",
+      "depends_on": [
+        "game-0017"
+      ],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "Game: Generate game/out/economy_snapshot.json (canonical JSON)",
+      "id": "game-0018",
+      "priority": 4,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "LOW",
+      "scope": [
+        "game/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass",
+        "artifact_written:game/out/economy_snapshot.json"
+      ],
+      "tags": [
+        "roadmap",
+        "game",
+        "product"
+      ]
+    },
+    {
+      "bucket": "game",
+      "depends_on": [
+        "game-0018"
+      ],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "Game: Generate game/out/season_export.json (canonical JSON)",
+      "id": "game-0019",
+      "priority": 4,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "LOW",
+      "scope": [
+        "game/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass",
+        "artifact_written:game/out/season_export.json",
+        "artifact_written:game/out/diagnostics.json"
+      ],
+      "tags": [
+        "roadmap",
+        "game",
+        "product"
+      ]
+    },
+    {
+      "bucket": "game",
+      "depends_on": [
+        "game-0019"
+      ],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "Game: Generate game/pve/state_machine_v1.json (canonical JSON)",
+      "id": "game-0020",
+      "priority": 4,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "LOW",
+      "scope": [
+        "game/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass",
+        "artifact_written:game/pve/state_machine_v1.json"
+      ],
+      "tags": [
+        "roadmap",
+        "game",
+        "product"
+      ]
+    },
+    {
+      "bucket": "game",
+      "depends_on": [
+        "game-0016",
+        "game-0017",
+        "game-0018",
+        "game-0019",
+        "game-0020"
+      ],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "Export PvE expedition E2E snapshot",
+      "id": "game-0021",
+      "priority": 5,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "LOW",
+      "scope": [
+        "game/",
+        "clients/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass",
+        "artifact_written:game/out/pve_last_run.json"
+      ],
+      "tags": [
+        "roadmap",
+        "game",
+        "product"
+      ]
+    },
+    {
+      "bucket": "game",
+      "depends_on": [
+        "game-0016",
+        "game-0017",
+        "game-0018",
+        "game-0019",
+        "game-0020"
+      ],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "Export PvP raid E2E snapshot",
+      "id": "game-0022",
+      "priority": 5,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "LOW",
+      "scope": [
+        "game/",
+        "clients/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass",
+        "artifact_written:game/out/pvp_last_raid.json"
+      ],
+      "tags": [
+        "roadmap",
+        "game",
+        "product"
+      ]
+    },
+    {
+      "bucket": "game",
+      "depends_on": [
+        "game-0016",
+        "game-0017",
+        "game-0018",
+        "game-0019",
+        "game-0020"
+      ],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "Export market settlement snapshot",
+      "id": "game-0023",
+      "priority": 5,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "LOW",
+      "scope": [
+        "game/",
+        "clients/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass",
+        "artifact_written:game/out/market_snapshot.json"
+      ],
+      "tags": [
+        "roadmap",
+        "game",
+        "product"
+      ]
+    },
+    {
+      "bucket": "game",
+      "depends_on": [
+        "game-0020"
+      ],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "Export World Events snapshot",
+      "id": "game-0024",
+      "priority": 5,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "LOW",
+      "scope": [
+        "game/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass",
+        "artifact_written:game/out/world_events_snapshot.json"
+      ],
+      "tags": [
+        "roadmap",
+        "game",
+        "product"
+      ]
+    },
+    {
+      "bucket": "game",
+      "depends_on": [
+        "game-0020"
+      ],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "Export Region Effects snapshot",
+      "id": "game-0025",
+      "priority": 5,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "LOW",
+      "scope": [
+        "game/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass",
+        "artifact_written:game/out/region_effects_snapshot.json"
+      ],
+      "tags": [
+        "roadmap",
+        "game",
+        "product"
+      ]
+    },
+    {
+      "bucket": "game",
+      "depends_on": [
+        "game-0020"
+      ],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "Export Alliance Governance",
+      "id": "game-0026",
+      "priority": 5,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "LOW",
+      "scope": [
+        "game/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass",
+        "artifact_written:game/out/alliance_governance.json"
+      ],
+      "tags": [
+        "roadmap",
+        "game",
+        "product"
+      ]
+    },
+    {
+      "bucket": "game",
+      "depends_on": [
+        "game-0020"
+      ],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "Export Season Legacy",
+      "id": "game-0027",
+      "priority": 5,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "LOW",
+      "scope": [
+        "game/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass",
+        "artifact_written:game/out/season_legacy.json"
+      ],
+      "tags": [
+        "roadmap",
+        "game",
+        "product"
+      ]
+    },
+    {
+      "bucket": "game",
+      "depends_on": [
+        "game-0020"
+      ],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "Export PvP Consequences",
+      "id": "game-0028",
+      "priority": 5,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "LOW",
+      "scope": [
+        "game/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass",
+        "artifact_written:game/out/pvp_consequences.json"
+      ],
+      "tags": [
+        "roadmap",
+        "game",
+        "product"
+      ]
+    },
+    {
+      "bucket": "game",
+      "depends_on": [
+        "game-0024",
+        "game-0025",
+        "game-0026",
+        "game-0027",
+        "game-0028"
+      ],
+      "forbidden": [
+        "aurion_core/"
+      ],
+      "goal": "Export Game Export Index (SSOT)",
+      "id": "game-0029",
+      "priority": 5,
+      "required_tests": [
+        "core_smoke"
+      ],
+      "retries_max": 3,
+      "risk_level": "LOW",
+      "scope": [
+        "game/"
+      ],
+      "smoke": false,
+      "success_criteria": [
+        "test_suite_pass",
+        "artifact_written:game/out/INDEX.json"
+      ],
+      "tags": [
+        "roadmap",
+        "game",
+        "product"
+      ]
+    }
+  ],
+  "version": 3
+}

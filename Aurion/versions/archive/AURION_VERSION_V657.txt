@@ -1,0 +1,29 @@
+AURION V657 (version marker) — Player-Flow First-Hour Planner (plan block v658)
+
+No tick_runner.py / truth change (game_golden_baseline byte-identical). Read-path only
+(game/mvp/status_cli.py + game/mvp/player_flow_v1.py). service.py untouched.
+
+Correctness fix (the v645 invariant "available_actions must not contain an action the backend
+immediately rejects"):
+  - Before: player_flow recommended raiding the map_guidance.recommended_target tile, which for a fresh
+    player is an EXPEDITION/unexplored tile (no village) -> the backend would reject the raid.
+  - Now: target_deck is computed BEFORE player_flow and fed into build_player_flow; the raid/scout action
+    is derived from the fog-safe deck (raid only on a SCOUTED target with the exact server payload; scout
+    otherwise). The map_guidance tile is only used as a SCOUT (explore) fallback, never a blind raid.
+
+Anti-idle + planner:
+  - available_actions is never empty when the player exists, and always has >= 1 enabled action.
+  - wait_reason is set explicitly if the player is ever genuinely blocked (build in progress / train in
+    progress / accumulate resources) instead of a dead-end empty list.
+  - disabled_actions carry an explicit reason.
+  - The goal-aligned action is sorted FIRST (ready_to_raid -> target action; training_army -> train;
+    building_economy/spawn -> build) so the client primary button matches current_goal.
+  - player_flow.goal_stack lists the first-hour direction (stabilize_food -> build_wood_income ->
+    build_storage -> train_first_army -> scout_weak_camp -> raid_weak_camp -> ...).
+
+Tests: tests/test_player_flow_first_hour_v1.py (goal_stack, never-empty actions, raid-from-deck,
+unscouted->scout, disabled-reason). Golden loop v1/v2 PASS; golden baseline + freeze + ruff +
+forbidden-patterns green.
+
+Open next: v659 60min autoplayer (content + non-freeze proof); v660 first-hour balance probe; v661
+release-candidate gate; v660/662/663 public deploy + Stripe sandbox + Telegram (blocked on owner secrets).

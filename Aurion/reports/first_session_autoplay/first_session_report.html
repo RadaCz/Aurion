@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Aurion First Session Evidence</title>
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, sans-serif; margin: 32px; background:#0f172a; color:#e5e7eb; }
+    .card { border:1px solid #334155; border-radius:16px; padding:18px; background:#111827; margin-bottom:18px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border-bottom:1px solid #334155; padding:10px; text-align:left; vertical-align:top; }
+    th { color:#93c5fd; }
+    .pass { color:#86efac; font-weight:800; }
+    .fail { color:#fca5a5; font-weight:800; }
+    code { color:#fef3c7; }
+  </style>
+</head>
+<body>
+  <h1>Aurion First Session Evidence</h1>
+  <div class="card">
+    <p><b>Verdict:</b> <code>FIRST_SESSION_PLAYABLE</code></p>
+    <p><b>Score:</b> <code>100 / 100</code></p>
+    <p><b>Player:</b> <code>guest_00001</code></p>
+  </div>
+  <div class="card">
+    <h2>First-session path</h2>
+    <table>
+      <thead><tr><th>Step</th><th>Result</th><th>Evidence</th><th>Player meaning</th><th>Points</th></tr></thead>
+      <tbody><tr><td>start_works</td><td class='pass'>PASS</td><td>beta/start status=200 player_id=guest_00001</td><td>A new player can start without operator help.</td><td>10</td></tr><tr><td>village_visible</td><td class='pass'>PASS</td><td>profile status=200 registered=True</td><td>The player has a visible village/account surface.</td><td>10</td></tr><tr><td>resources_visible</td><td class='pass'>PASS</td><td>resources wood/clay/iron/food visible</td><td>The player sees the basic economy immediately.</td><td>10</td></tr><tr><td>next_action_visible</td><td class='pass'>PASS</td><td>village panel exposes suggested_action</td><td>The game recommends a concrete next action.</td><td>10</td></tr><tr><td>build_command_works</td><td class='pass'>PASS</td><td>VILLAGE_BUILD_START status=200 ok=None status_text=ok</td><td>The first village action can be executed through the public API.</td><td>10</td></tr><tr><td>visible_feedback_after_build</td><td class='pass'>PASS</td><td>last_action_report after build: summary+next_hint+reason_code+state_delta present</td><td>The player receives readable feedback after building.</td><td>10</td></tr><tr><td>map_loads</td><td class='pass'>PASS</td><td>map status=200 tile_count=441</td><td>The world map is available after the village step.</td><td>10</td></tr><tr><td>map_action_works</td><td class='pass'>PASS</td><td>adjacent tile status=200; TRAVEL_START status=200</td><td>The player can do a map/travel action after opening the map.</td><td>10</td></tr><tr><td>feedback_report_exists</td><td class='pass'>PASS</td><td>last_action_report after map action: summary+next_hint+reason_code+state_delta present</td><td>The player receives readable feedback after the map action.</td><td>10</td></tr><tr><td>next_action_after_report_exists</td><td class='pass'>PASS</td><td>next_hint=present; export status=200 schema=game_export_response_v1</td><td>The game tells the player what to do after the report/proof step.</td><td>10</td></tr></tbody>
+    </table>
+  </div>
+  <div class="card">
+    <h2>Player-copy audit</h2>
+    <p>No player-copy warnings detected.</p>
+  </div>
+</body>
+</html>

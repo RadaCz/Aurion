@@ -1,0 +1,99 @@
+#!/usr/bin/env python
+"""Default developer test lane (~3–8 min): product + core gates, no legacy/longrun/ops.
+
+Full monolith (2475+) is for weekly / pre-release only:
+  python -m pytest -n auto -q --run-legacy --run-longrun --run-ops --run-ui
+
+Release candidate:
+  python -m tools.release_candidate_gate_v1
+"""
+from __future__ import annotations
+
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+_DEV_GLOBS = (
+    "tests/test_play*.py",
+    "tests/test_player*.py",
+    "tests/test_golden_loop*.py",
+    "tests/test_freeze_manifest_verify.py",
+    "tests/test_player_flow*.py",
+    "tests/test_ui_home_route_v1.py",
+    "tests/test_ui_world_route_v1.py",
+    "tests/test_release_candidate_gate_v1.py",
+    "tests/test_cmd_root_budget_v1.py",
+    "tests/test_suite_tiers_v1.py",
+    "tests/test_docs_truth_milestones_v1.py",
+    "tests/test_version_truth.py",
+    "tests/test_docs_current_version.py",
+    "tests/test_portal*.py",
+    "tests/test_studio*.py",
+    "tests/test_session*.py",
+    "tests/test_mafia_surface_v1.py",
+    "tests/test_implementation_todo_v1.py",
+    "tests/test_implementation_todo_v2.py",
+    "tests/test_implementation_todo_v3.py",
+    "tests/test_implementation_todo_v4.py",
+    "tests/test_implementation_todo_v5.py",
+    "tests/test_implementation_todo_v6.py",
+    "tests/test_implementation_todo_v7.py",
+    "tests/test_implementation_todo_v8.py",
+    "tests/test_implementation_todo_v8b_layout_onboard.py",
+    "tests/test_backend_frontend_gap_v1.py",
+    "tests/test_implementation_todo_v9.py",
+    "tests/test_vertical_slice_combat_v1.py",
+    "tests/test_vertical_slice_e2e_v1.py",
+    "tests/test_play_premium_wiring_v1.py",
+    "tests/test_travian_shell_v1.py",
+    "tests/test_implementation_todo_v10.py",
+    "tests/test_implementation_todo_v11.py",
+    "tests/test_expedition_dungeon_ui_v1.py",
+    "tests/test_playable_beta_gate_v1.py",
+    "tests/test_human_playtest_wiring_v1.py",
+    "tests/test_test_manifest_v1.py",
+    "tests/test_mafia_read_route_v1.py",
+    "tests/test_open_beta_final_v690_v1.py",
+    "tests/test_open_beta_browser*.py",
+    "tests/test_kingdom_hub_v691_v1.py",
+)
+
+
+def _collect_paths() -> list[str]:
+    seen: set[str] = set()
+    out: list[str] = []
+    for pattern in _DEV_GLOBS:
+        for p in sorted(ROOT.glob(pattern)):
+            if p.is_file() and p.suffix == ".py":
+                rel = p.relative_to(ROOT).as_posix()
+                if rel not in seen:
+                    seen.add(rel)
+                    out.append(rel)
+    return out
+
+
+def main() -> int:
+    paths = _collect_paths()
+    if not paths:
+        print("[dev-tests] ERROR: no test files matched dev globs", file=sys.stderr)
+        return 2
+    args = [
+        sys.executable,
+        "-m",
+        "pytest",
+        *paths,
+        "-q",
+        "--run-ui",
+        *sys.argv[1:],
+    ]
+    print(f"[dev-tests] {len(paths)} files (legacy/longrun/ops excluded by conftest)")
+    rc = subprocess.call(args, cwd=str(ROOT))
+    if rc == 0:
+        print("[dev-tests] OK — after adding tests run: python -m tools.tests_manifest")
+    return rc
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

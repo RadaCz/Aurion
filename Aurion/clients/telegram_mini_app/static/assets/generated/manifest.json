@@ -1,0 +1,11 @@
+{
+  "schema": "aurion_asset_manifest_v1",
+  "generated": false,
+  "fallback": true,
+  "buildings": {},
+  "terrain": {},
+  "units": {},
+  "meta": {
+    "categories": {}
+  }
+}

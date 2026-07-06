@@ -1,0 +1,86 @@
+{
+  "schema": "aurion_assets_v1",
+  "buildings": {
+    "hq": {
+      "empty": "assets/buildings/hq_empty.svg",
+      "l1": "assets/buildings/hq_l1.svg",
+      "l3": "assets/buildings/hq_l3.svg",
+      "l5": "assets/buildings/hq_l5.svg"
+    },
+    "lumberyard": {
+      "empty": "assets/buildings/lumberyard_empty.svg",
+      "l1": "assets/buildings/lumberyard_l1.svg",
+      "l3": "assets/buildings/lumberyard_l3.svg",
+      "l5": "assets/buildings/lumberyard_l5.svg"
+    },
+    "clay_pit": {
+      "empty": "assets/buildings/clay_pit_empty.svg",
+      "l1": "assets/buildings/clay_pit_l1.svg",
+      "l3": "assets/buildings/clay_pit_l3.svg",
+      "l5": "assets/buildings/clay_pit_l5.svg"
+    },
+    "iron_mine": {
+      "empty": "assets/buildings/iron_mine_empty.svg",
+      "l1": "assets/buildings/iron_mine_l1.svg",
+      "l3": "assets/buildings/iron_mine_l3.svg",
+      "l5": "assets/buildings/iron_mine_l5.svg"
+    },
+    "crop_field": {
+      "empty": "assets/buildings/crop_field_empty.svg",
+      "l1": "assets/buildings/crop_field_l1.svg",
+      "l3": "assets/buildings/crop_field_l3.svg",
+      "l5": "assets/buildings/crop_field_l5.svg"
+    },
+    "farm": {
+      "empty": "assets/buildings/farm_empty.svg",
+      "l1": "assets/buildings/farm_l1.svg",
+      "l3": "assets/buildings/farm_l3.svg",
+      "l5": "assets/buildings/farm_l5.svg"
+    },
+    "warehouse": {
+      "empty": "assets/buildings/warehouse_empty.svg",
+      "l1": "assets/buildings/warehouse_l1.svg",
+      "l3": "assets/buildings/warehouse_l3.svg",
+      "l5": "assets/buildings/warehouse_l5.svg"
+    },
+    "barracks": {
+      "empty": "assets/buildings/barracks_empty.svg",
+      "l1": "assets/buildings/barracks_l1.svg",
+      "l3": "assets/buildings/barracks_l3.svg",
+      "l5": "assets/buildings/barracks_l5.svg"
+    },
+    "wall": {
+      "empty": "assets/buildings/wall_empty.svg",
+      "l1": "assets/buildings/wall_l1.svg",
+      "l3": "assets/buildings/wall_l3.svg",
+      "l5": "assets/buildings/wall_l5.svg"
+    },
+    "workshop": {
+      "empty": "assets/buildings/workshop_empty.svg",
+      "l1": "assets/buildings/workshop_l1.svg",
+      "l3": "assets/buildings/workshop_l3.svg",
+      "l5": "assets/buildings/workshop_l5.svg"
+    }
+  },
+  "terrain": [
+    "plains",
+    "forest",
+    "mountains",
+    "hills",
+    "lake",
+    "desert"
+  ],
+  "units": [
+    "scout",
+    "militia",
+    "archer",
+    "commander"
+  ],
+  "landmarks": [
+    "dungeon",
+    "camp",
+    "ruins",
+    "market",
+    "alliance"
+  ]
+}

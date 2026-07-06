@@ -1,0 +1,117 @@
+{
+  "invariants": [
+    {
+      "auto_fix_hint": "Reject command / rollback epoch; add clamp only if design allows.",
+      "description": "No negative resources anywhere in truth scope.",
+      "id": "INV_GAME_NO_NEG_RESOURCES",
+      "scope": "game",
+      "severity": "HARD"
+    },
+    {
+      "auto_fix_hint": "Ensure command log writes are deduped before apply.",
+      "description": "Command ingestion is idempotent using client_request_id dedupe.",
+      "id": "INV_GAME_IDEMPOTENCE_CLIENT_REQUEST_ID",
+      "scope": "game",
+      "severity": "HARD"
+    },
+    {
+      "auto_fix_hint": "Never derive tick from wall clock; only from truth.",
+      "description": "Tick must be monotonic and replayable.",
+      "id": "INV_GAME_MONOTONIC_TICK",
+      "scope": "game",
+      "severity": "HARD"
+    },
+    {
+      "auto_fix_hint": "Replace time/random with deterministic seeds.",
+      "description": "No wall-clock time or randomness in truth scope.",
+      "id": "INV_GAME_NO_WALLCLOCK_IN_TRUTH",
+      "scope": "game",
+      "severity": "HARD"
+    },
+    {
+      "auto_fix_hint": "Use aurion_core.canonical_json + atomic write helper.",
+      "description": "All truth JSON writes are canonical (sorted keys, utf-8).",
+      "id": "INV_GAME_CANONICAL_JSON_TRUTH",
+      "scope": "game",
+      "severity": "HARD"
+    },
+    {
+      "auto_fix_hint": "Attach sensitive POI fields only for scanned tiles.",
+      "description": "No fog-of-war leak for unscanned tiles (POI details excluded).",
+      "id": "INV_GAME_FOG_OF_WAR_NO_LEAK",
+      "scope": "game",
+      "severity": "HARD"
+    },
+    {
+      "auto_fix_hint": "Refuse duplicate or return existing result.",
+      "description": "Studio intake is idempotent by intake_id.",
+      "id": "INV_STUDIO_INTAKE_IDEMPOTENCE",
+      "scope": "studio",
+      "severity": "HARD"
+    },
+    {
+      "auto_fix_hint": "Remove time-based fields or place them in ops only.",
+      "description": "Stage outputs are deterministic (no timestamps/random in artifacts).",
+      "id": "INV_STUDIO_DETERMINISTIC_STAGE_OUTPUT",
+      "scope": "studio",
+      "severity": "HARD"
+    },
+    {
+      "auto_fix_hint": "Recompute manifest hash from canonical bundle.",
+      "description": "Deliverable manifest hash matches content bundle.",
+      "id": "INV_STUDIO_DELIVERABLE_MANIFEST_HASH",
+      "scope": "studio",
+      "severity": "HARD"
+    },
+    {
+      "auto_fix_hint": "Add explicit caps to schemas and validate.",
+      "description": "Caps are respected (anti overflow).",
+      "id": "INV_SOFT_BALANCE_CAPS",
+      "scope": "game",
+      "severity": "SOFT"
+    },
+    {
+      "auto_fix_hint": "Wrap transfer in single apply step + invariants.",
+      "description": "Marketplace swap is atomic and conserves resources/shards.",
+      "id": "INV_SOFT_MARKET_ATOMIC_SWAP",
+      "scope": "game",
+      "severity": "SOFT"
+    },
+    {
+      "auto_fix_hint": "Run truth_migrate + rewrite via canonical_dumps in tick; reject non-canonical writes.",
+      "description": "Truth JSON files must be canonical (sorted keys, 2-space indent, newline).",
+      "id": "INV_TRUTH_CANONICAL_JSON",
+      "scope": "global",
+      "severity": "HARD"
+    },
+    {
+      "auto_fix_hint": "Generate a truth patch that rewrites jsonl files canonically (requires approval).",
+      "description": "Truth JSONL logs (commands/events/epochs/activity) must have canonical JSON per line (sorted keys, no extra whitespace).",
+      "id": "INV_TRUTH_JSONL_CANONICAL",
+      "scope": "global",
+      "severity": "HARD"
+    },
+    {
+      "auto_fix_hint": "Add missing schema spec(s) to aurion_core/schema_registry.py and migrate existing docs if needed.",
+      "description": "Every truth JSON file defined by the Truth Contract must have a registered schema spec (schema_version + required keys).",
+      "id": "INV_TRUTH_SCHEMA_REGISTRY",
+      "scope": "global",
+      "severity": "HARD"
+    },
+    {
+      "id": "INV_STUDIO_MANIFEST",
+      "severity": "hard",
+      "scope": "studio",
+      "description": "Studio deliverable manifest must be canonical and deduplicated by sha256; no timestamps.",
+      "auto_fix_hint": "Regenerate exports/manifest.json deterministically; remove timestamps and ensure sha256 dedupe."
+    },
+    {
+      "id": "INV_OPS_POLICY_FIELDS",
+      "severity": "SOFT",
+      "scope": "ops",
+      "description": "ops/policy.json must contain required fields used by organism policy logic.",
+      "auto_fix_hint": "Regenerate or merge ops/policy.json with defaults from aurion_core/organism_policy.py."
+    }
+  ],
+  "schema": "invariants_registry_v1"
+}

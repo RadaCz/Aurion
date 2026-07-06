@@ -1,0 +1,1 @@
+{"failed_steps":[],"ok":true,"passed":4,"schema":"telegram_alpha_gate_v1","steps":[{"detail":"ok","name":"telegram_game_flow_762","ok":true},{"detail":"6/6 gaps=[]","name":"telegram_parity_769","ok":true},{"detail":"clean","name":"telegram_ui_text_765","ok":true},{"detail":"present","name":"manual_scenario_768","ok":true}],"total":4,"verdict":"TELEGRAM_ALPHA_PASS"}

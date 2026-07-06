@@ -1,0 +1,18 @@
+AURION V675 — Immersion v5 game flow
+
+Build: v675 · Status: next-action chip, tactic cards, march ETA, auto replay
+
+## Since v674
+
+- Floating next-action chip (player_flow + map guide)
+- Tactic picker visual cards + SVG icons
+- March ETA badges on map tiles + animated march dots
+- Auto replay prompt when march returns with combat result
+- Resource gain juice (green flash + loot SFX)
+- Recommended tile pulse on map
+
+## Gates
+
+```powershell
+pytest tests/test_immersion_v5_v1.py tests/test_immersion_v4_v1.py tests/test_travian_shell_v1.py -q
+```

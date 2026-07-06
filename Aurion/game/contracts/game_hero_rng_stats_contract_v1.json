@@ -1,0 +1,27 @@
+{
+  "schema": "game_hero_rng_stats_contract_v1",
+  "allowed_stats": ["atk", "def", "hp", "crit", "speed"],
+  "rarity_stat_budget": {
+    "common": 1,
+    "uncommon": 2,
+    "rare": 3,
+    "epic": 4,
+    "legendary": 5,
+    "mythic": 6
+  },
+  "slot_stat_whitelist": {
+    "weapon": ["atk", "crit", "speed"],
+    "helmet": ["def", "hp", "crit"],
+    "armor": ["def", "hp"],
+    "boots": ["speed", "hp", "def"],
+    "ring": ["crit", "atk", "hp"]
+  },
+  "stat_ranges_by_rarity": {
+    "common": {"atk": [1, 2], "def": [1, 2], "hp": [5, 10], "crit": [1, 1], "speed": [1, 1]},
+    "uncommon": {"atk": [2, 4], "def": [2, 4], "hp": [10, 20], "crit": [1, 2], "speed": [1, 2]},
+    "rare": {"atk": [4, 7], "def": [4, 7], "hp": [20, 35], "crit": [2, 4], "speed": [2, 4]},
+    "epic": {"atk": [7, 12], "def": [7, 12], "hp": [35, 55], "crit": [4, 7], "speed": [4, 7]},
+    "legendary": {"atk": [12, 20], "def": [12, 20], "hp": [55, 85], "crit": [7, 11], "speed": [7, 11]},
+    "mythic": {"atk": [20, 35], "def": [20, 35], "hp": [85, 140], "crit": [11, 18], "speed": [11, 18]}
+  }
+}

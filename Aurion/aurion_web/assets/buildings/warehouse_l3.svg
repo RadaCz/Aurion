@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <ellipse cx="32" cy="56" rx="25" ry="6" fill="rgba(0,0,0,.32)"/>
+  <polygon points="16,56 32,64 48,56 32,48" fill="#5c3e24" stroke="#2a1810" stroke-width="1.2"/>
+  <polygon points="22,44 42,44 42,-7 22,-7" fill="#7a5230" stroke="#2a1810" stroke-width="1.2"/>
+  <polygon points="22,-7 42,-7 48,-30 26,-30" fill="#9c6b3f" stroke="#2a1810" stroke-width="1"/>
+  <polygon points="24,-30 32,-42 40,-30" fill="#9c6b3f" stroke="#2a1810" stroke-width="1.2"/>
+  <rect x="29" y="19" width="6" height="25" fill="#5c3e24" opacity="0.85"/>
+  <text x="32" y="14" text-anchor="middle" font-size="8" fill="#f8f0dc" font-family="sans-serif">WAR</text>
+</svg>

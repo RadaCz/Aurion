@@ -1,0 +1,28 @@
+{
+  "schema": "game_gear_pacing_contract_v1",
+  "window_ticks": 120,
+  "targets": {
+    "hero_dungeon_items_min": 1,
+    "hero_dungeon_items_max": 12,
+    "hero_salvages_min": 1,
+    "hero_salvages_max": 40,
+    "shard_recipe_crafts_min": 0,
+    "shard_recipe_crafts_max": 12,
+    "rarity_distribution_min": {
+      "common": 0,
+      "uncommon": 0,
+      "rare": 0,
+      "epic": 0,
+      "legendary": 0,
+      "mythic": 0
+    },
+    "rarity_distribution_max": {
+      "common": 999,
+      "uncommon": 999,
+      "rare": 999,
+      "epic": 999,
+      "legendary": 999,
+      "mythic": 999
+    }
+  }
+}

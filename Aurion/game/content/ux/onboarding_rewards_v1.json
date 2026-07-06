@@ -1,0 +1,10 @@
+{
+  "schema": "onboarding_rewards_v1",
+  "rewards": {
+    "step_build_farm": {"voucher/research_boost_t1": 1},
+    "step_train_militia": {"voucher/basic": 1},
+    "step_first_expedition": {"bp/unit_spear_t1": 1, "key/dungeon_t1": 1},
+    "step_first_trade": {"voucher/craft_boost_t1": 1},
+    "step_upkeep_tutorial": {"voucher/expedition_boost_t1": 1}
+  }
+}
