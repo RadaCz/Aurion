@@ -588,6 +588,157 @@ body.game-play .next-action-chip:hover{
   .entry-title{font-size:19px}
 }
 
+/* GFA P6 — tick liveness chip */
+.tick-pulse{
+  display:inline-flex;align-items:center;gap:6px;font-size:11px;white-space:nowrap;
+  padding:3px 9px;border-radius:10px;margin-left:6px;
+  background:rgba(20,16,10,.5);border:1px solid rgba(106,80,48,.5);color:#c8cede;
+}
+.tick-dot{width:8px;height:8px;border-radius:50%;background:#56d98a;flex:0 0 auto}
+.tick-pulse-alive .tick-dot{animation:tickBeat 2s ease-in-out infinite}
+@keyframes tickBeat{50%{opacity:.35;transform:scale(.8)}}
+.tick-pulse-stalled{border-color:rgba(208,90,90,.6);color:#ffd9d0}
+.tick-pulse-stalled .tick-dot{background:#d05a5a;animation:none}
+@media (max-width:520px){ .tick-pulse span:last-child{max-width:120px;overflow:hidden;text-overflow:ellipsis} }
+
+/* GFA P2 — squad unit cards in the battle preview */
+.squad-unit-cards{display:flex;flex-direction:column;gap:7px;margin:8px 0}
+.squad-unit-card{
+  display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:11px;
+  background:rgba(20,16,10,.5);border:1px solid rgba(106,80,48,.5);
+}
+.squad-unit-ic{font-size:22px;flex:0 0 auto}
+.squad-unit-meta{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1}
+.squad-unit-meta b{font-size:13px}
+.squad-unit-role{font-size:10px;text-transform:uppercase;letter-spacing:.08em;opacity:.6}
+.squad-unit-stats{font-size:11px;color:var(--aurion-gold-bright,#ffd97a)}
+.squad-unit-count{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.squad-unit-count b{min-width:20px;text-align:center;font-size:15px}
+/* GFA P5 — commander truth card */
+.commander-card{
+  display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:11px;margin:6px 0;
+  background:linear-gradient(90deg,rgba(232,192,96,.14),rgba(20,16,10,.4));
+  border:1px solid rgba(232,192,96,.5);
+}
+.commander-card.commander-dormant{opacity:.75;border-style:dashed}
+.commander-ic{font-size:20px}
+.commander-meta{display:flex;flex-direction:column;gap:1px}
+/* GFA P2 — enemy estimate + outmatched why */
+.enemy-estimate{display:flex;align-items:center;gap:8px;padding:7px 10px;margin-bottom:8px}
+.enemy-estimate-ic{font-size:16px}
+.enemy-estimate-units{font-size:12px;color:#e8ecff;opacity:.9}
+.outmatched-why{
+  padding:7px 10px;border-radius:10px;margin-bottom:8px;font-size:12.5px;font-weight:600;
+  background:rgba(208,90,90,.14);border:1px solid rgba(208,90,90,.55);color:#ffd9d0;
+}
+/* GFA P3 — tactic stance */
+.tactic-stance{
+  display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:10px;margin:8px 0 4px;
+  border:1px solid;font-size:12.5px;
+}
+.tactic-stance-ic{font-size:16px}
+.tactic-stance-effect{opacity:.85;font-size:11.5px}
+.stance-aggressive{background:rgba(208,90,90,.14);border-color:rgba(208,90,90,.6);color:#ffd9d0}
+.stance-defensive{background:rgba(111,183,255,.12);border-color:rgba(111,183,255,.55);color:#d8ebff}
+.stance-mobile{background:rgba(94,214,190,.12);border-color:rgba(94,214,190,.55);color:#d2fff5}
+.stance-balanced{background:rgba(232,192,96,.12);border-color:rgba(232,192,96,.5);color:#ffe9b8}
+.tactic-card-stance{position:absolute;top:4px;right:6px;font-size:13px;opacity:.9}
+.tactic-card{position:relative}
+
+/* GFA P1 — village visual authority: slots read as places, states differ at a glance */
+.village-slot .slot-ring{
+  background:
+    radial-gradient(ellipse at 50% 62%, rgba(150,120,70,.5), rgba(90,70,40,.28) 62%, rgba(60,45,25,0) 78%);
+  border-radius:50%;
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.28);
+}
+.village-slot.ghost .slot-ring{
+  background:
+    repeating-conic-gradient(rgba(120,100,60,.16) 0 12deg, rgba(80,64,36,.1) 12deg 24deg),
+    radial-gradient(ellipse at 50% 62%, rgba(110,92,58,.3), rgba(60,45,25,0) 75%);
+  outline:2px dashed rgba(150,124,80,.5);
+  outline-offset:-4px;
+}
+.village-slot.ghost .field-art-empty{opacity:.55;filter:grayscale(.4)}
+.village-slot.under-construction .slot-ring{
+  outline:2px solid rgba(232,192,96,.7);outline-offset:-3px;
+  animation:constructPulse 1.6s ease-in-out infinite;
+}
+@keyframes constructPulse{50%{outline-color:rgba(232,192,96,.25)}}
+.village-slot.slot-quest-target .slot-ring{
+  box-shadow:0 0 18px rgba(232,192,96,.55), inset 0 2px 6px rgba(0,0,0,.28);
+}
+.village-slot .field-lv-badge{
+  background:rgba(30,24,12,.85);color:#ffd97a;border:1px solid rgba(232,192,96,.6);
+  border-radius:7px;padding:0 5px;font-weight:800;font-size:10px;
+}
+.village-slot.sel .slot-ring{outline:2px solid var(--aurion-gold);outline-offset:-2px}
+
+/* GFA P4 — battlefield replay: unit groups, count bars, morale, phase chip */
+.replay-battlefield{padding:6px 2px}
+.replay-bf-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.replay-phase-chip{
+  font-weight:800;font-size:13px;padding:3px 10px;border-radius:10px;
+  background:rgba(232,192,96,.2);border:1px solid var(--aurion-gold);color:var(--aurion-gold-bright,#ffd97a);
+}
+.replay-speed{min-width:44px}
+.replay-arena{
+  position:relative;display:flex;justify-content:space-between;align-items:stretch;gap:8px;
+  min-height:150px;border-radius:12px;padding:10px;overflow:hidden;
+  background:
+    linear-gradient(180deg, rgba(120,150,90,.25), rgba(70,90,50,.35) 70%, rgba(50,60,35,.5)),
+    linear-gradient(90deg, rgba(90,140,190,.12), transparent 30%, transparent 70%, rgba(190,90,90,.12));
+  border:1px solid rgba(106,80,48,.55);
+}
+.replay-arena-ground{
+  position:absolute;left:0;right:0;bottom:0;height:34%;
+  background:repeating-linear-gradient(75deg, rgba(0,0,0,.08) 0 6px, transparent 6px 14px);
+  pointer-events:none;
+}
+.replay-army{position:relative;z-index:2;display:flex;flex-direction:column;gap:6px;width:44%;transition:transform .5s ease}
+.replay-army-def{align-items:flex-end;text-align:right}
+.replay-army-groups{display:flex;flex-direction:column;gap:6px;width:100%}
+.replay-group{
+  display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:10px;
+  background:rgba(20,16,10,.55);border:1px solid rgba(106,80,48,.5);
+}
+.replay-group-def{flex-direction:row-reverse}
+.replay-group-sprite .replay-unit-sprite{width:30px;height:30px}
+.replay-group-meta{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.replay-group-def .replay-group-meta{align-items:flex-end}
+.replay-group-name{font-size:11px;font-weight:700;color:#e8ecff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.replay-group-role{font-weight:400;opacity:.65;font-size:10px}
+.replay-group-count{font-size:13px;font-weight:800;color:var(--aurion-gold-bright,#ffd97a)}
+.replay-hpbar{display:block;width:100%;height:5px;border-radius:3px;background:rgba(0,0,0,.5);overflow:hidden}
+.replay-hpbar-fill{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#56d98a,#a8e063);transition:width .45s ease}
+.replay-group-def .replay-hpbar-fill{background:linear-gradient(90deg,#e08a5a,#d05a5a)}
+.replay-morale{display:flex;align-items:center;gap:6px;font-size:10px;color:#c8cede;width:100%}
+.replay-army-def .replay-morale{flex-direction:row-reverse}
+.replay-moralebar{flex:1;height:4px;border-radius:2px;background:rgba(0,0,0,.5);overflow:hidden}
+.replay-moralebar-fill{display:block;height:100%;background:#6fb7ff;transition:width .45s ease}
+.replay-clash-fx{
+  position:absolute;left:50%;top:42%;transform:translate(-50%,-50%) scale(.4);z-index:3;
+  font-size:34px;opacity:0;transition:opacity .2s ease, transform .2s ease;pointer-events:none;
+  filter:drop-shadow(0 0 10px rgba(255,206,92,.8));
+}
+.replay-clash-fx.clash-on{opacity:1;transform:translate(-50%,-50%) scale(1.15)}
+.replay-volley{
+  position:absolute;left:18%;right:18%;top:12%;width:64%;height:34%;z-index:3;
+  color:#ffd97a;opacity:0;transition:opacity .25s ease;pointer-events:none;
+}
+.replay-volley.volley-on{opacity:.9;animation:volleyDash 0.9s linear infinite}
+@keyframes volleyDash{to{stroke-dashoffset:-14}}
+.replay-volley path{stroke-dasharray:4 3}
+.replay-shake .replay-arena{animation:arenaShake .35s ease}
+@keyframes arenaShake{25%{transform:translateX(-2px)}50%{transform:translateX(2px)}75%{transform:translateX(-1px)}}
+.replay-group-empty{padding:8px}
+@media (max-width:480px){
+  .replay-arena{min-height:130px;gap:4px;padding:7px}
+  .replay-army{width:47%}
+  .replay-group{padding:4px 6px;gap:5px}
+  .replay-group-sprite .replay-unit-sprite{width:22px;height:22px}
+}
+
 /* F20 named first threat: the enemy camp reads as a place, not a debug row */
 .tile-named-threat{
   outline:2px solid rgba(208,90,90,.8);

@@ -54,6 +54,7 @@ async function refresh(silent){
     if(typeof detectCombatVictoryReplay==="function") detectCombatVictoryReplay();
     const _tk=(S.status&&S.status.tick)||0;
     if(S._lastTick===_tk){ S._stall=(S._stall||0)+1; } else { S._stall=0; S._lastTick=_tk; }
+    if(typeof observeTickPulse==="function") observeTickPulse(_tk);
     renderTop();
     updateStudioCtaVisibility();
     if(typeof renderTaskmasterDock==="function") renderTaskmasterDock();

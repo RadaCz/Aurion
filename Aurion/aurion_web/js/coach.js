@@ -219,13 +219,59 @@ function renderHeroPortraitHud(){
   pill.innerHTML=`<span class="hero-portrait-ring hero-portrait-ring-outer"></span><span class="hero-portrait-ring hero-portrait-ring-gold"></span><span class="hero-portrait-face">${face}</span>${lv?`<span class="hero-portrait-lv">Lv${lv}</span>`:""}`;
 }
 
+/* GFA P6 — tick liveness: measured cadence, next-tick countdown, alive dot.
+   UI-only (no truth writes); the deterministic tick stays the sole authority. */
+function observeTickPulse(tick){
+  const now=Date.now();
+  const p=S._tickPulse||(S._tickPulse={lastTick:null,lastMs:0,intervalMs:0});
+  if(p.lastTick!==tick){
+    if(p.lastTick!=null&&p.lastMs>0){
+      const d=now-p.lastMs;
+      if(d>300&&d<120000) p.intervalMs=p.intervalMs?Math.round(p.intervalMs*0.6+d*0.4):d;
+    }
+    p.lastTick=tick; p.lastMs=now;
+  }
+  if(!S._tickPulseTimer) S._tickPulseTimer=setInterval(renderTickPulse,1000);
+  renderTickPulse();
+}
+function renderTickPulse(){
+  let chip=$("#tickPulse");
+  if(!chip){
+    const topRow=$("#topRow"); if(!topRow) return;
+    chip=el("div","tick-pulse");
+    chip.id="tickPulse";
+    chip.dataset.testid="tick-pulse";
+    topRow.appendChild(chip);
+  }
+  const p=S._tickPulse||{};
+  const tick=(S.status&&S.status.tick)!=null?S.status.tick:"?";
+  const stalled=(S._stall||0)>=3;
+  if(stalled){
+    chip.className="tick-pulse tick-pulse-stalled";
+    chip.innerHTML=`<span class="tick-dot" aria-hidden="true"></span><span>${escHtml(t("shell.tickPaused",{tick:tick}))}</span>`;
+    chip.title=t("shell.tickPausedHint");
+    return;
+  }
+  let eta="";
+  if(p.intervalMs>0&&p.lastMs){
+    const left=Math.max(0,Math.ceil((p.lastMs+p.intervalMs-Date.now())/1000));
+    eta=" · "+t("shell.tickNext",{s:left});
+  }
+  chip.className="tick-pulse tick-pulse-alive";
+  chip.innerHTML=`<span class="tick-dot" aria-hidden="true"></span><span>${escHtml(t("shell.tickAlive",{tick:tick}))}${escHtml(eta)}</span>`;
+  chip.title=t("shell.tickAliveHint");
+}
+window.observeTickPulse=observeTickPulse;
+
 function renderWorldProgressBanner(){
   const el=$("#worldProgressBanner"); if(!el||!S.sess) return;
   const wp=(S.status&&S.status.world_progress)||((S.status&&S.status.player_flow)||{}).world_progress||{};
   const frozen=(S._stall||0)>=3;
   const err=wp.last_tick_error?String(wp.last_tick_error):"";
   if(err){
-    el.innerHTML=`<span class="wp-icon" aria-hidden="true">⛔</span><span>${escHtml(t("shell.tickerError",{msg:err.slice(0,80)}))}</span>`;
+    // Human copy first; the raw engine code stays in the tooltip for triage.
+    el.innerHTML=`<span class="wp-icon" aria-hidden="true">⛔</span><span>${escHtml(t("shell.tickerErrorHuman"))}</span>`;
+    el.title=err.slice(0,200);
     el.className="world-progress-banner wp-error";
     el.style.display="flex";
     return;
