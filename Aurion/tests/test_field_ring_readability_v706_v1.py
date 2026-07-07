@@ -13,8 +13,12 @@ def test_field_lv_badge_always_visible():
 
 
 def test_field_slot_shows_prod_in_label():
+    # GPR Commit B: the permanent per-parcel label was retired to stop the village
+    # reading as 18 debug labels. Name/production/cost now live in a hover/selected
+    # tip (parcel-tip); the level badge stays always-on. Info is not lost, only moved.
     assert "/tick" in VILLAGE
-    assert "slotLabel" in VILLAGE
+    assert "parcel-tip" in VILLAGE
+    assert "fieldProdTooltip" in VILLAGE
 
 
 def test_worker_hint_hidden_until_hover():

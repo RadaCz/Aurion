@@ -66,7 +66,9 @@ function inspectorEffectHint(id, lv, eff){
 
     const k={lumberyard:"wood",clay_pit:"clay",iron_mine:"iron",crop_field:"food",farm:"food"}[id];
 
-    if(k&&prod[k]) return t("village.effectProd", {val:prod[k], res:k});
+    // The winning village.effectProd template uses {n}+{res} (localized). Passing
+    // {val}+raw key leaked a literal "{n}" and an English resource name.
+    if(k&&prod[k]) return t("village.effectProd", {n:prod[k], res:resName(k)||k});
 
   }
 
@@ -395,15 +397,37 @@ function buildingInspectorInnerHtml(id){
   const layer=FIELD_SET.has(id)?t("village.layerFields"):t("village.layerCenter");
   const name=fieldSlotDisplayName(id, slotIdx);
   const slotArg=(slotIdx!=null)?(",'"+slotIdx+"'"):"";
+  const action=flowActionForBuilding(id);
+  const locked=action&&action.enabled===false;
+  const lockReason=locked?(action.disabled_reason||action.reason||""):"";
+  // Cost with per-resource affordability (icon, no "Need" word).
+  const cost=(action&&action.cost&&typeof action.cost==="object")?action.cost:null;
+  let costHtml="";
+  if(cost){
+    const parts=Object.keys(cost).filter(k=>Number(cost[k])>0).map(k=>{
+      const need=Number(cost[k]);
+      const have=Math.floor(Number(res[k]||0));
+      return `<span class="insp-cost${have>=need?" ok":" short"}">${escHtml(resName(k)||k)} ${need}${have>=need?" ✓":" ✗"}</span>`;
+    });
+    if(parts.length) costHtml=`<div class="inspector-row inspector-cost"><span>${t("village.costLabel")}</span><span class="insp-cost-row">${parts.join("")}</span></div>`;
+  }
+  const dur=action&&action.duration_ticks;
+  const instant=action&&typeof actionUsesQuickBuild==="function"&&actionUsesQuickBuild(action)&&!hasActiveBuildQueue();
+  const durHtml=(dur!=null||instant)?`<div class="inspector-row"><span>${t("taskmaster.timeLabel")}</span><b>${instant?escHtml(t("taskmaster.instantBuild")):escHtml(t("taskmaster.duration",{n:dur||0}))}</b></div>`:"";
+  const ctaLabel=lv>0?t("village.upgrade",{n:nextLv}):t("village.build",{name:name});
+  const ctaHtml=locked
+    ? `<button class="btn sm btn-locked" disabled data-testid="inspector-build-cta">${escHtml(lockReason||t("taskmaster.wait"))}</button>`
+    : `<button class="btn gold sm" style="width:100%" data-testid="inspector-build-cta" onclick="doBuild('${id}'${slotArg})">${escHtml(ctaLabel)}</button>`;
   return `
-    <div class="inspector-head"><span class="inspector-layer">${layer}</span><button type="button" class="inspector-close" onclick="closeBuildingInspector()">×</button></div>
+    <div class="inspector-head"><span class="inspector-layer">${layer}</span><button type="button" class="inspector-close" data-testid="inspector-close" onclick="closeBuildingInspector()">×</button></div>
     <div class="inspector-title">${buildingSpriteHtml(id, lv, meta.e)} <div><b data-testid="inspector-slot-name">${escHtml(name)}</b><div class="hint">Lv ${lv} → Lv ${nextLv}</div></div></div>
-    <div class="inspector-desc">${bldDesc(id)}</div>
-    ${hint?`<div class="inspector-row"><span>${t("village.impact")}</span><b>${hint}</b></div>`:""}
-    ${ep&&ep.summary?`<div class="inspector-row"><span>${t("village.whyNow")}</span><b>${ep.summary}</b></div>`:""}
-    <div class="inspector-row"><span>${t("village.resources")}</span><b>🪵${Math.floor(res.wood||0)} 🧱${Math.floor(res.clay||0)} ⛏${Math.floor(res.iron||0)} 🌾${Math.floor(res.food||0)}</b></div>
-    ${villageGearInspectorLink()}
-    <button class="btn ${(lv>0||!S.useLegacyStrips)?"sm":"gold sm"}" style="width:100%;margin-top:12px" data-testid="inspector-build-cta" onclick="doBuild('${id}'${slotArg})">${lv>0?t("village.upgrade",{n:nextLv}):t("village.build",{name:name})}</button>`;
+    <div class="inspector-desc">${escHtml(bldDesc(id))}</div>
+    ${hint?`<div class="inspector-row"><span>${t("village.impact")}</span><b>${escHtml(hint)}</b></div>`:""}
+    ${costHtml}
+    ${durHtml}
+    ${lockReason?`<div class="inspector-row inspector-lock"><span>${t("village.requires")}</span><b>${escHtml(lockReason)}</b></div>`:""}
+    <div class="inspector-cta-row">${ctaHtml}</div>
+    ${(ep&&ep.summary)?`<details class="inspector-details" data-testid="inspector-details"><summary>${escHtml(t("village.whyNow"))}</summary><div>${escHtml(ep.summary)}</div></details>`:""}`;
 }
 window.buildingInspectorInnerHtml=buildingInspectorInnerHtml;
 
@@ -432,30 +456,38 @@ function buildVillageSlot(id,lv,opts){
   } else {
     sprite=buildingSpriteHtml(id, 0, meta.e);
   }
-  const prodHint=o.prodRate!=null&&o.prodRate>0?`<div class="field-tooltip" data-testid="field-tooltip">${escHtml(t("village.fieldProdTooltip",{rate:o.prodRate,res:resName(fieldResourceKey(id))}))}</div>`:"";
   const share=(isField&&typeof fieldWorkerShareLabel==="function")?fieldWorkerShareLabel(id):"";
-  const workerHint=share?`<div class="field-worker-hint" data-testid="field-worker-hint">${escHtml(share)}</div>`:"";
   const slotName=(isField&&o.slotIndex!=null)?fieldSlotDisplayName(id,o.slotIndex):name;
-  let slotLabel=o.label||slotName;
-  if(isField){
-    const prodPart=o.prodRate>0?(" +"+o.prodRate+"/tick"):"";
-    slotLabel=slotName+(lv>0?(" Lv"+lv):"")+prodPart;
-  }
-  let labelHtml="";
-  if(isField){
-    labelHtml=fieldSlotLabelHtml(id,lv,o.prodRate||0,o.buildAction,slotName);
-  } else {
-    labelHtml=`<div class="nm">${escHtml(slotLabel)}</div>`;
-  }
-  const buildHintCls=(!built&&isField&&o.buildAction)?" slot-build-hint":"";
-  if(buildHintCls) tok.classList.add("slot-build-hint");
+  // Presentation state (Commit B): one attribute drives the whole visual grammar.
+  // locked only when a build action exists AND is explicitly disabled; otherwise
+  // an unbuilt slot is buildable (fields always are).
+  const state=underConstruction?"building":(built?"built":
+    ((o.buildAction&&o.buildAction.enabled===false)?"locked":"buildable"));
+  tok.dataset.state=state;
   tok.title=slotName;
+  // The village scene no longer carries 18 permanent text labels. A parcel shows
+  // a small level badge (in the art) always; its name/production/cost live in a
+  // tip revealed on hover / focus / selection only (CSS-gated).
+  const tipRows=[];
+  if(isField&&o.prodRate>0) tipRows.push(`<span>${escHtml(t("village.fieldProdTooltip",{rate:o.prodRate,res:resName(fieldResourceKey(id))}))}</span>`);
+  if(share) tipRows.push(`<span class="parcel-tip-share">${escHtml(share)}</span>`);
+  if(state==="buildable"&&o.buildAction&&o.buildAction.cost){
+    const costParts=Object.keys(o.buildAction.cost).filter(k=>Number(o.buildAction.cost[k])>0)
+      .map(k=>`${Number(o.buildAction.cost[k])} ${escHtml(resName(k)||k)}`);
+    if(costParts.length) tipRows.push(`<span class="parcel-tip-cost">${escHtml(t("village.costLabel"))}: ${costParts.join(", ")}</span>`);
+  }
+  const tipHtml=`<div class="parcel-tip" data-testid="parcel-tip"><b>${escHtml(slotName)}${lv>0?(" · Lv"+lv):""}</b>${tipRows.join("")}</div>`;
+  // Center buildings keep a small always-on name plate (only 5 of them); field
+  // parcels rely on the badge + tip so the ring reads as land, not a form.
+  const nameHtml=isField?"":`<div class="nm">${escHtml(slotName)}${lv>0?(" Lv"+lv):""}</div>`;
+  if(state==="buildable"&&isField&&o.buildAction) tok.classList.add("slot-build-hint");
   tok.innerHTML=`${built&&!isField?`<div class="lvtag">L${lv}</div>`:""}
     <div class="slot-ring"></div>
+    <div class="parcel-ground" aria-hidden="true"></div>
     <div class="em">${sprite}</div>
     ${o.showPlinth!==false&&!isField?`<div class="plinth"></div>`:""}
-    ${underConstruction?`<div class="scaffold-overlay" data-testid="building-scaffold" aria-hidden="true"></div>`:""}
-    ${labelHtml}${prodHint}${workerHint}`;
+    ${underConstruction?`<div class="scaffold-overlay" data-testid="building-scaffold" aria-hidden="true">${slotConstructionEtaHtml(id)}</div>`:""}
+    ${nameHtml}${tipHtml}`;
   tok.onclick=()=>selectBuildingPlot(id, o.slotIndex);
   return tok;
 }
@@ -607,6 +639,19 @@ function playerActionStackHtml(action){
 window.actionUsesQuickBuild=actionUsesQuickBuild;
 window.hasActiveBuildQueue=hasActiveBuildQueue;
 window.playerActionStackHtml=playerActionStackHtml;
+
+function slotConstructionEtaHtml(id){
+  // Compact ETA on the parcel itself so the build queue is felt in place,
+  // not only in a side dock. ticks -> seconds via the measured tick pulse.
+  const buildQ=((((S.status&&S.status.queues)||{}).build)||[]);
+  const it=buildQ.find(j=>(j.building_id||j.building)===id);
+  if(!it) return "";
+  const tick=Math.floor(Number((S.status&&S.status.tick)||0));
+  const eta=Math.floor(Number(it.eta_tick||it.finish_tick||it.done_tick||0));
+  let remain=eta>tick?eta-tick:Math.floor(Number(it.ticks_left||it.remaining||0));
+  if(!(remain>0)) return "";
+  return `<span class="parcel-eta" data-testid="parcel-eta">${escHtml(t("common.ticks",{n:remain}))}</span>`;
+}
 
 function renderConstructionOverlay(stage){
   const buildQ=((((S.status&&S.status.queues)||{}).build)||[]);
@@ -776,7 +821,7 @@ function renderInteriorView(stage,blds){
   }
   const pathPts=[];
   const hqLv=Number(blds.hq||0);
-  const hq=buildVillageSlot("hq",hqLv,{testid:"interior-slot-hq",useInteriorArt:true});
+  const hq=buildVillageSlot("hq",hqLv,{testid:"interior-slot-hq",useInteriorArt:true,buildAction:flowActionForBuilding("hq")});
   hq.style.left="50%"; hq.style.top="50%";
   hq.style.position="absolute"; hq.style.transform="translate(-50%,-62%)";
   scene.appendChild(hq);
@@ -788,7 +833,7 @@ function renderInteriorView(stage,blds){
       return;
     }
     const lv=Number(blds[id]||0);
-    const slot=buildVillageSlot(id,lv,{testid:"interior-slot-"+id,useInteriorArt:true});
+    const slot=buildVillageSlot(id,lv,{testid:"interior-slot-"+id,useInteriorArt:true,buildAction:flowActionForBuilding(id)});
     slot.style.left="calc(50% + "+Math.round(pos.x)+"px)";
     slot.style.top="calc(50% + "+Math.round(pos.y)+"px)";
     slot.style.position="absolute"; slot.style.transform="translate(-50%,-62%)";

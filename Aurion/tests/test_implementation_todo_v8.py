@@ -52,7 +52,10 @@ def test_gf2_landscape_backdrop():
 def test_gf3_field_hover_tooltip():
     village = _read(VILLAGE)
     css = _read(CSS)
-    assert "field-tooltip" in village
+    # GPR Commit B: the field hover tooltip is now the unified parcel-tip (name +
+    # production + cost on hover/selected); the retired .field-tooltip class stays
+    # in play.css. Intent (production on hover) is preserved, not weakened.
+    assert "parcel-tip" in village
     assert "fieldProdRate" in village
     assert "village.fieldProdTooltip" in _read(EN)
     assert ".field-tooltip" in css
