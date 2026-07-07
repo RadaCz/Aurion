@@ -30,6 +30,13 @@ body.game-play{
   --ink3:#8a7858;
   --gold:#c89830;
   --shadow:var(--aurion-shadow);
+  --side-mine:#3a6ea5;
+  --side-mine-tint:#dce6f0;
+  --side-enemy:#a83a30;
+  --side-enemy-tint:#f0dcd8;
+  --z-panel:1;
+  --z-scrim:90;
+  --z-modal:100;
   overflow:hidden;
   background:
     radial-gradient(ellipse 120% 80% at 50% 0%, var(--aurion-sky) 0%, var(--aurion-horizon) 38%, var(--aurion-grass) 72%, var(--aurion-grass-dark) 100%);
@@ -451,7 +458,7 @@ body.game-play .map-scene-full .maplayout{
 }
 
 /* Combat / replay modals */
-.combat-modal-overlay{background:rgba(20,16,8,.7)}
+.combat-modal-overlay{background:rgba(20,16,8,.7);z-index:var(--z-modal)}
 .combat-modal{
   background:linear-gradient(180deg,#f0e6cc,#d8c8a0);
   border:3px solid var(--aurion-wood);
@@ -1153,4 +1160,48 @@ body.game-play .field-node-quest-target{
   .army-command-screen .army-commander-bar{padding:9px 10px}
   .pv-unit-block{min-width:46px}
   .pv-strength{white-space:normal}
+}
+
+/* ============ Track A — one visual coherence across the 5 screens ============ */
+/* Faction vocabulary shared by map, army, raid, reports: mine=steel blue,
+   enemy=crimson. One parchment strategy-board language, no dark-navy leftovers. */
+body.game-play .side-mine,
+body.game-play [data-side="atk"]{--faction:var(--side-mine);--faction-tint:var(--side-mine-tint)}
+body.game-play .side-enemy,
+body.game-play [data-side="def"]{--faction:var(--side-enemy);--faction-tint:var(--side-enemy-tint)}
+
+/* Map: a stylized board grid whose OWNERSHIP reads in the shared faction
+   vocabulary — owned=steel blue edge, enemy=crimson edge (matching the army
+   versus). We keep the existing painted board fill and only unify the grid
+   framing + faction tint (style, not data). */
+body.game-play .map-tile{border-radius:5px;transition:transform .12s ease, box-shadow .12s ease}
+body.game-play .map-tile:hover{transform:translateY(-1px)}
+body.game-play .map-tile.map-tile-owned{
+  border-color:var(--side-mine) !important;
+  box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--side-mine) 60%,transparent);
+}
+body.game-play .map-tile.map-tile-enemy,
+body.game-play .map-tile[data-enemy="1"]{
+  border-color:var(--side-enemy) !important;
+  box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--side-enemy) 60%,transparent);
+}
+
+/* Empty build slots read as buildable parchment plots (dashed gold), not dead grey. */
+body.game-play .field-art-empty{
+  border:1.5px dashed rgba(200,152,48,.55);border-radius:10px;
+  background:radial-gradient(80% 70% at 50% 40%, rgba(240,230,204,.55), rgba(216,200,160,.35));
+  filter:none !important;opacity:1 !important;
+}
+body.game-play .village-slot.ghost .field-art-empty{opacity:.85 !important;filter:none !important}
+
+/* Reports: parchment record cards with a faction-coloured outcome edge. */
+body.game-play .report-feed-card{
+  background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--good);
+  border-radius:0 10px 10px 0;padding:10px 12px;margin-bottom:8px;color:var(--ink);
+}
+
+@media (max-width:520px){
+  body.game-play{overflow-x:hidden}
+  body.game-play .mapgrid{max-width:100%}
+  body.game-play .report-feed-card{max-width:100%}
 }

@@ -476,6 +476,10 @@ function wireTacticPicker(root, presets, previewList){
 }
 async function openAttackModal(x,y,nMil){
   if(!statusHasVillage()){ toast(t("common.needVillageFirst"),true); return; }
+  // One modal on top: dismiss any open tile/game panel so the raid does not stack
+  // over it (fixes overlapping modals).
+  if(typeof closeGameModal==="function") closeGameModal();
+  if(typeof closeMapBottomSheet==="function") closeMapBottomSheet();
   if(S.tab!=="map"&&typeof switchTab==="function") switchTab("map");
   if(typeof centerMapOnTile==="function") centerMapOnTile(x,y);
   prepareRaidSquad(nMil);
@@ -687,8 +691,10 @@ function replaySideGroupsHtml(view, side, idx){
   return names.map(u=>replayGroupCardHtml(side,u,Number(units[u]||0),Math.max(1,replayGroupMax(view,key,u)))).join("");
 }
 function replayPhaseLabel(ph){
-  const k="combat.phase."+String(ph||"").toLowerCase();
-  return (t(k)!==k)?t(k):String(ph||"");
+  const raw=String(ph||"").trim();
+  if(!raw) return "";
+  const k="combat.phase."+raw.toLowerCase();
+  return (t(k)!==k)?t(k):raw;
 }
 function renderReplayBoard(view){
   const frames=Array.isArray(view&&view.frames)?view.frames:[];

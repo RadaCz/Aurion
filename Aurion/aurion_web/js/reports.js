@@ -183,6 +183,12 @@ function formatLootChipsInline(loot){
   }).join("");
 }
 
+function forensicDevMode(){
+  // tick/status/kind is developer forensics, not player copy (TCF ban). Off unless
+  // a developer explicitly opts in via localStorage; never shown to players.
+  try{ return typeof localStorage!=="undefined" && localStorage.getItem("aurion.devForensics")==="1"; }
+  catch(_e){ return false; }
+}
 function reportFeedCardHtml(it){
   const bad=(it.status==="failed");
   const co=it.combat_outcome;
@@ -205,7 +211,7 @@ function reportFeedCardHtml(it){
       }
     }
   }
-  const proof=it.tick!=null?`<details class="report-meta"><summary>${escHtml(t("reports.proof"))}</summary><div>tick ${it.tick} · ${escHtml(String(it.status||""))} · ${escHtml(String(it.kind||""))}</div></details>`:"";
+  const proof=(forensicDevMode()&&it.tick!=null)?`<details class="report-meta"><summary>${escHtml(t("reports.proof"))}</summary><div>tick ${it.tick} · ${escHtml(String(it.status||""))} · ${escHtml(String(it.kind||""))}</div></details>`:"";
   return `<div class="report-feed-card" style="border-color:${bad?"var(--bad)":"var(--good)"}">
     <div class="report-headline">${escHtml(headline)}</div>
     ${detail?`<div class="report-detail">${escHtml(detail)}</div>`:""}
