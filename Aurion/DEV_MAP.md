@@ -4,6 +4,38 @@
 
 ---
 
+## First-Run Entry Flow (identity → faction → doctrine → founding)
+
+**Surface:** Full-screen overlay před prvním založením vesnice (`?onboard=1` i běžný first-run); skip povolen, po dokončení se neopakuje.
+
+**SSOT:** players.json → `nickname` (identity), `faction_id` (faction), `default_defense_tactic` (doctrine); completion flag `localStorage.aurion.entry_done` + existující session.
+
+**API:**
+- `POST /api/game/beta/start` — přijímá `desired_name` + `faction_id` (validace proti `game/config/factions_v1.json`, neznámé → REGISTER default)
+- `POST /api/game/player/set_default_defense_tactic` — doctrine mapa: shield→FORTIFY_DELAY, spear→PIKE_WALL, wind→SKIRMISH_KITE
+
+**UI Files:**
+- `aurion_web/js/entry_flow.js` — celý flow (testidy `entry-*`)
+- `aurion_web/js/shell.js` `boot()` — hook před `startFreshSession(opts)`
+- `aurion_web/aurion-shell.css` — `.entry-*` styly
+- i18n: `entry.*` klíče v `en.js`/`cs.js`
+
+**Tests:** `test_entry_flow_wiring_v1.py`, `test_beta_start_faction_v1.py`
+
+---
+
+## First Conflict Guidance (named threat + honest action reason)
+
+**Surface:** Map mission banner, map tile badge (🏴 jméno), attack modal titulek + preview (risk / expected losses / Wait).
+
+**SSOT:** `target_deck_v1.py` → per-entry `threat_name` (deterministické z id), `action_reason` (unscouted/no_troops/outmatched/ready), `militia_needed` (práh brány def_strength−1); `army_mission_v1.py` → outmatched ⇒ readiness `reinforce`, primary_action `train`.
+
+**UI Files:** `aurion_web/js/world.js` (banner + tile badge), `aurion_web/js/combat.js` (modal preview + Wait), i18n `map.missionOutmatched*`, `combat.wait`, `combat.losses.*`.
+
+**Tests:** `test_first_conflict_guidance_v1.py` (+ stávající fog gate / fun cards regrese)
+
+---
+
 ## HUD (Weekly/Daily Goals)
 
 **Surface:** HUD v `ui_tabs_impl.js` (weekly badge progress bars, daily/weekly goals)

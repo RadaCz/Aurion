@@ -54,7 +54,7 @@
       "ok": true
     },
     {
-      "detail": "phase=building_economy goal=t2_build_warehouse",
+      "detail": "phase=building_economy goal=t2_build_barracks",
       "name": "player_flow_present",
       "ok": true
     },
@@ -64,7 +64,7 @@
       "ok": true
     },
     {
-      "detail": "militia=4 actions=['build_barracks', 'build_warehouse', 'claim_reward']",
+      "detail": "militia=4 actions=['build_barracks', 'claim_reward']",
       "name": "player_flow_recommends_raid",
       "ok": true
     },

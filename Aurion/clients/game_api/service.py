@@ -11136,6 +11136,19 @@ class _GameAPIHandler(http.server.BaseHTTPRequestHandler):
             nickname = desired or guest_id
             village_name = (desired + " Village").strip() if desired else f"{guest_id}_village"
 
+            # Entry flow: honor a chosen faction when it is a real faction id.
+            # Unknown/absent ids keep the REGISTER default (backward compatible).
+            faction_id = ""
+            raw_faction = str((body or {}).get("faction_id") or "").strip().lower()
+            if raw_faction:
+                try:
+                    _fp = Path(_repo_root()) / "game" / "config" / "factions_v1.json"
+                    _fdoc = json.loads(_fp.read_text(encoding="utf-8")) if _fp.exists() else {}
+                    if raw_faction in ((_fdoc.get("factions") or {}) if isinstance(_fdoc, dict) else {}):
+                        faction_id = raw_faction
+                except (OSError, UnicodeDecodeError, ValueError):
+                    faction_id = ""
+
             # Reserve next village sequence deterministically for nicer immediate UX.
             try:
                 meta = self._load_json("world_meta.json", {"schema": "world_meta_v1", "world_seed": "1", "next_village_seq": 1, "map_radius": 10})
@@ -11165,6 +11178,8 @@ class _GameAPIHandler(http.server.BaseHTTPRequestHandler):
                 "starter_pack": {"wood": 300, "clay": 300, "iron": 200, "crop": 200},
                 "starter_troops": {"militia": 2},
             }
+            if faction_id:
+                payload["faction_id"] = faction_id
             try:
                 res = write_command(
                     workdir=self._get_workdir(),

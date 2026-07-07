@@ -180,13 +180,29 @@ function renderMapMissionBanner(){
   if((pf.quest_rail||{}).first_combat_done) return null;
   const ak=String(rec.action_kind||"").toLowerCase();
   const tx=Number(rec.tile.x), ty=Number(rec.tile.y);
-  const headline=rec.target&&(resolveDeckHeadline(rec.target)||resolveLabel(rec.target)||rec.target.headline);
-  const lead=ak==="raid"?t("map.missionRaid",{coords:formatMapCoords(tx,ty)}):t("map.missionScout",{coords:formatMapCoords(tx,ty)});
+  const threatName=String((rec.target&&rec.target.threat_name)||"").trim();
+  const headline=threatName||(rec.target&&(resolveDeckHeadline(rec.target)||resolveLabel(rec.target)||rec.target.headline));
+  // Honest guidance: an already-scouted camp that outmatches you needs TRAINING,
+  // not another scout ("scout to reveal" on a revealed camp was a lie).
+  const outmatched=String((rec.target&&rec.target.action_reason)||"")==="outmatched"&&!!(rec.target&&rec.target.known);
+  const needN=Number((rec.target&&rec.target.militia_needed)||0);
+  const lead=outmatched
+    ?(needN>0
+      ?t("map.missionOutmatchedNeed",{name:threatName||t("map.target"),coords:formatMapCoords(tx,ty),need:needN})
+      :t("map.missionOutmatched",{name:threatName||t("map.target"),coords:formatMapCoords(tx,ty)}))
+    :(ak==="raid"?t("map.missionRaid",{coords:formatMapCoords(tx,ty)}):t("map.missionScout",{coords:formatMapCoords(tx,ty)}));
   const act=typeof deckFlowAction==="function"?deckFlowAction(rec.target):null;
   const banner=el("div","map-mission-banner"+(isTravianShell()?" compact-mission":""));
   banner.dataset.testid="map-mission-banner";
   banner.innerHTML=`<div class="map-mission-text"><b>${escHtml(headline||lead)}</b><span class="hint">${escHtml(lead)}</span></div>`;
-  if(act){
+  if(outmatched){
+    const btn=el("button","btn gold sm");
+    btn.type="button";
+    btn.dataset.testid="map-mission-train-cta";
+    btn.textContent=t("map.missionTrainCta")+" →";
+    btn.onclick=()=>switchTab("army");
+    banner.appendChild(btn);
+  } else if(act){
     const btn=el("button","btn gold sm");
     btn.type="button";
     btn.dataset.testid="map-mission-cta";
@@ -493,6 +509,7 @@ function paintMapFromData(d, uiWorld, opts){
     }
     const coordLabel=tile&&!isFog?`<span class="tile-coord" data-testid="map-tile-coord">${tile.x}|${tile.y}</span>`:"";
     let tileFooter="";
+    let threatBadge="";
     if(deckHit&&!isFog){
       const risk=String(deckHit.risk_band||deckHit.risk||"");
       const travel=deckHit.travel_ticks;
@@ -500,12 +517,18 @@ function paintMapFromData(d, uiWorld, opts){
       const loot=deckHit.loot_estimate||deckHit.possible_reward||{};
       const lootTxt=Object.entries(loot).filter(([,v])=>Number(v)>0).slice(0,2).map(([k,v])=>k+" "+v).join(" ");
       tileFooter=`<div class="map-tile-footer" data-testid="map-tile-footer">${rec?`<span>${escHtml(rec)}</span>`:""}${travel!=null?`<span> · ${travel} ${t("map.travelTicks")}</span>`:""}${risk?`<span> · ${escHtml(risk)}</span>`:""}${lootTxt?`<span> · ${escHtml(lootTxt)}</span>`:""}</div>`;
+      // Named first threat: visually distinct enemy tile with its name on the map.
+      const tn=String(deckHit.threat_name||"").trim();
+      if(tn){
+        tileEl.classList.add("tile-named-threat");
+        threatBadge=`<span class="map-threat-name" data-testid="map-threat-name">🏴 ${escHtml(tn)}</span>`;
+      }
     }
     const homeGlyph = mine ? `<span class="village-cluster-mini village-cluster-home village-cluster" data-testid="map-village-cluster-home" aria-hidden="true">${villageClusterMiniSvg("home")}</span>` : "";
     const enemyShield = (tile && tile.occupied_by && !mine) ? `<span class="village-cluster-mini village-cluster-enemy village-cluster" data-testid="map-village-cluster-enemy" aria-hidden="true">${villageClusterMiniSvg("enemy")}</span>` : "";
     const oasisGlyph = (tile && isOasisTile(tile) && !(tile.poi)) ? `<span class="map-poi-glyph map-poi-oasis oasis-glyph" aria-hidden="true">${poiSilhouetteSvg({type:"oasis"})}</span>` : "";
     const poiGlyph=(icon&&tile&&tile.poi)?`<span class="map-poi-glyph" aria-hidden="true">${poiSilhouetteSvg(tile.poi)}</span>`:"";
-    tileEl.innerHTML = coordLabel + homeGlyph + enemyShield + oasisGlyph + poiGlyph + extra + tileFooter;
+    tileEl.innerHTML = coordLabel + homeGlyph + enemyShield + oasisGlyph + poiGlyph + extra + threatBadge + tileFooter;
     if(tile){ tileEl.title=formatMapCoords(tile.x,tile.y)+" "+terrLabel(tile.type||tile.terrain_type)+(tile.resources?` · 🪵${tile.resources.wood||0} 🧱${tile.resources.clay||0} ⛏${tile.resources.iron||0} 🌾${tile.resources.crop||tile.resources.food||0}`:"");
       tileEl.onclick=()=>selectTile(tile,tileEl,grid); }
     grid.appendChild(tileEl);

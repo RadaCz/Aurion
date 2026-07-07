@@ -24,13 +24,17 @@ async function waitForGameApi(maxSec){
   throw new Error(t("api.serverNotReady"));
 }
 
-async function startFreshSession(){
+async function startFreshSession(opts){
   localStorage.removeItem(SKEY);
   await waitForGameApi(15);
+  // Entry flow may pass a chosen commander name + faction; both are optional.
+  const body={};
+  if(opts&&opts.desired_name) body.desired_name=String(opts.desired_name);
+  if(opts&&opts.faction_id) body.faction_id=String(opts.faction_id);
   const r = await fetch(API+"/api/game/beta/start",{
     method:"POST",
     headers:{"content-type":"application/json"},
-    body:"{}"
+    body:JSON.stringify(body)
   });
   const txt=await r.text();
   let d=null;

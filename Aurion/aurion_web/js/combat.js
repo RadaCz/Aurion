@@ -124,6 +124,14 @@ async function fetchArmyMission(x,y){
     +"&archer="+encodeURIComponent(String(Math.floor(S.selectedSquad.archer||0)));
   try{return await apiGet("/api/game/army/mission?"+qs);}catch(_e){return null;}
 }
+function expectedLossesLabel(risk, known){
+  if(!known) return t("combat.losses.unknown");
+  const r=String(risk||"").toLowerCase();
+  if(r==="low") return t("combat.losses.low");
+  if(r==="medium") return t("combat.losses.medium");
+  if(r==="high") return t("combat.losses.high");
+  return t("combat.losses.unknown");
+}
 function armyMissionHtml(mission){
   if(!mission||!mission.squad||!mission.decision) return "";
   const sq=mission.squad, target=mission.target||{}, decision=mission.decision||{};
@@ -131,10 +139,13 @@ function armyMissionHtml(mission){
   const lootTxt=Object.entries(loot).filter(([,v])=>Number(v)>0).slice(0,3)
     .map(([k,v])=>`${Math.floor(Number(v)||0)} ${resName(k)||k}`).join(" · ");
   const gear=sq.gear_delta||{};
+  const riskLabel=typeof resolveRiskLabel==="function"?resolveRiskLabel(target.risk):String(target.risk||"?");
   return `<div class="attack-mission card" data-testid="army-mission-preview" style="border-color:var(--gold);margin-bottom:10px">
     <div class="k"><span>${t("combat.missionReadiness")}</span><b data-testid="army-mission-readiness">${escHtml(t("combat.readiness."+String(decision.readiness||"scout")))}</b></div>
     <div class="k"><span>${t("combat.squadPower")}</span><b>${Math.floor(Number(sq.power)||0)} · ${Math.floor(Number(sq.attack)||0)} / ${Math.floor(Number(sq.defense)||0)}</b></div>
     ${(Number(gear.attack)||Number(gear.defense))?`<div class="k" data-testid="army-mission-gear"><span>${t("combat.gearContribution")}</span><b>+${Math.floor(Number(gear.attack)||0)} / +${Math.floor(Number(gear.defense)||0)}</b></div>`:""}
+    <div class="k"><span>${t("combat.targetRisk")}</span><b data-testid="army-mission-risk">${escHtml(riskLabel)}</b></div>
+    <div class="k"><span>${t("combat.expectedLosses")}</span><b data-testid="army-mission-losses">${escHtml(expectedLossesLabel(target.risk, target.known))}</b></div>
     ${target.travel_ticks?`<div class="k"><span>${t("combat.travelTime")}</span><b>${t("common.ticks",{n:target.travel_ticks})}</b></div>`:""}
     <div class="k"><span>${t("combat.expectedOutcome")}</span><b>${escHtml(t("combat.outcome."+String(decision.expected_outcome||"unknown")))}</b></div>
     ${lootTxt?`<div class="k"><span>${t("combat.lootPreview")}</span><b>${escHtml(lootTxt)}</b></div>`:""}
@@ -270,17 +281,19 @@ async function openAttackModal(x,y,nMil){
   const missionAction=String((mission&&mission.decision&&mission.decision.primary_action)||"raid");
   const missionCta=missionAction==="scout"?t("map.scoutBtn")
     :(missionAction==="train"?t("flow.train_army"):t("combat.launchRaid"));
+  const deckT=typeof deckTargetAt==="function"?deckTargetAt(x,y):null;
+  const threatName=String((deckT&&deckT.threat_name)||"").trim();
   const ov=ensureCombatModalShell();
   ov.style.display="flex";
   ov.innerHTML=`<div class="combat-modal panel" data-testid="attack-modal" role="dialog">
-    <div class="panelhead"><h2>${t("combat.attackTitle")}</h2><span class="hint">${formatMapCoords(x,y)}</span></div>
+    <div class="panelhead"><h2>${threatName?("🏴 "+escHtml(threatName)):t("combat.attackTitle")}</h2><span class="hint">${formatMapCoords(x,y)}</span></div>
     ${firstHint}
     ${attackTargetIntelHtml(x,y,mission)}
     <div class="lead">${t("combat.attackLead")}</div>
     ${renderTroopMatrix()}
     ${renderTacticPickerOptions(presets, selTac, preview)}
     <div class="combat-modal-actions">
-      <button type="button" class="btn sm" data-testid="attack-modal-cancel">${t("combat.cancel")}</button>
+      <button type="button" class="btn sm" data-testid="attack-modal-cancel">${t("combat.wait")}</button>
       <button type="button" class="btn gold" data-testid="attack-modal-confirm" data-mission-action="${escHtml(missionAction)}">${escHtml(missionCta)}</button>
     </div>
   </div>`;

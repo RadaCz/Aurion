@@ -282,8 +282,16 @@ async function boot(){
     let s=null; try{ s=JSON.parse(localStorage.getItem(SKEY)||"null"); }catch(_e){}
     if(s && s.player_id){ S.sess=s; try{ await apiGet("/api/game/me"); }catch(_e){ S.sess=null; } }
     if(!S.sess){
+      // F20 entry flow: identity → faction → doctrine → founding, once, skippable.
+      let entryOpts=null;
+      if(typeof entryFlowShouldRun==="function"&&entryFlowShouldRun()&&typeof runEntryFlow==="function"){
+        entryOpts=await runEntryFlow();
+      }
       $("#bootMsg").textContent=t("boot.founding");
-      await startFreshSession();
+      await startFreshSession(entryOpts||undefined);
+      if(entryOpts&&entryOpts.doctrine_tactic){
+        try{ await apiPost("/api/game/player/set_default_defense_tactic",{tactic:entryOpts.doctrine_tactic}); }catch(_e){}
+      }
     }
     S.mapCenter={x:S.sess.x||0,y:S.sess.y||0};
     if(typeof AurionGuestSession!=="undefined"&&S.sess&&S.sess.player_id) AurionGuestSession.write(S.sess.player_id);

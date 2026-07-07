@@ -23,6 +23,23 @@ _KIND_BIAS = {"npc_camp": 0, "rival_village": 1}
 
 _DECISION_BY_RISK = {"low": "safe", "medium": "greedy", "high": "bossy", "unknown": "unknown", "none": "resource_rich"}
 
+# First-conflict naming: a threat with a name is a reason to fight, not a debug row.
+# Deterministic per target id (no RNG); paired lists keep the combinations varied.
+_THREAT_ADJ = ("Ashen", "Ironfang", "Blackmoor", "Vulture", "Grimwater", "Redclaw", "Duskwind", "Saltrock")
+_THREAT_NOUN = ("Raiders", "Bandits", "Marauders", "Warband", "Outlaws", "Reavers")
+
+
+def threat_name_for(target_id: str, kind: str) -> str:
+    """Deterministic human name for an NPC threat (same id -> same name)."""
+    if str(kind) != "npc_camp":
+        return ""
+    h = 0
+    for ch in str(target_id):
+        h = (h * 31 + ord(ch)) % 100003
+    adj = _THREAT_ADJ[h % len(_THREAT_ADJ)]
+    noun = _THREAT_NOUN[(h // len(_THREAT_ADJ)) % len(_THREAT_NOUN)]
+    return f"{adj} {noun}"
+
 
 def _reward_preview(intel: Dict[str, Any], *, scouted: bool, kind: str) -> Dict[str, Any]:
     loot = intel.get("possible_loot") if isinstance(intel.get("possible_loot"), dict) else {}
@@ -103,29 +120,41 @@ def build_target_deck(
             dt = defender.get("troops") if isinstance(defender.get("troops"), dict) else {}
             def_strength = _defender_strength(dt)
 
-        # Decide the action under the safety/fog invariants.
+        # Decide the action under the safety/fog invariants. action_reason tells the
+        # UI the HONEST why (an already-scouted camp must not say "scout to reveal").
+        militia_needed = 0
         if not scouted:
             action = {"api": "/api/game/quick/scout", "payload": {"x": x, "y": y}}
             action_kind = "scout"
+            action_reason = "unscouted"
         elif pm <= 0 or risk == "unknown":
             action = {"api": "/api/game/quick/scout", "payload": {"x": x, "y": y}}
             action_kind = "scout"
+            action_reason = "no_troops" if pm <= 0 else "unscouted"
         elif risk == "high" and def_strength > pm + 1:
             # Genuinely outmatched — re-scout after training, don't send a doomed raid.
             action = {"api": "/api/game/quick/scout", "payload": {"x": x, "y": y}}
             action_kind = "scout"
+            action_reason = "outmatched"
+            # The number that actually reopens the raid gate (pm >= strength - 1),
+            # NOT the has-clamped intel recommendation — so "train more" has a target.
+            militia_needed = max(1, int(def_strength) - 1)
         else:
             action = {"api": "/api/game/quick/raid", "payload": {"x": x, "y": y, "militia": max(1, min(rec_mil or 1, pm))}}
             action_kind = "raid"
+            action_reason = "ready"
 
         dist = _dist((int(x), int(y)), home_xy) if home_xy else 9999
         travel_ticks = max(1, int(dist))
 
+        tid = f"{kind}_{int(x)}_{int(y)}"
+        tname = threat_name_for(tid, kind)
         out.append({
-            "id": f"{kind}_{int(x)}_{int(y)}",
+            "id": tid,
             "kind": kind,
             "label": ("Weak NPC camp" if (kind == "npc_camp" and risk == "low") else
                       ("NPC camp" if kind == "npc_camp" else "Rival village")),
+            "threat_name": tname,
             "tile": {"x": x, "y": y},
             "risk": risk,
             "risk_band": risk,
@@ -136,10 +165,12 @@ def build_target_deck(
             "possible_reward": intel.get("possible_loot") or {},
             "known": scouted,
             "action_kind": action_kind,
+            "action_reason": action_reason,
+            "militia_needed": int(militia_needed),
             "action": action,
             **_fun_metadata(intel, kind=kind, risk=risk, scouted=scouted,
-                            label=("Weak NPC camp" if (kind == "npc_camp" and risk == "low") else
-                                   ("NPC camp" if kind == "npc_camp" else "Rival village"))),
+                            label=(tname or ("Weak NPC camp" if (kind == "npc_camp" and risk == "low") else
+                                   ("NPC camp" if kind == "npc_camp" else "Rival village")))),
         })
 
     out.sort(key=lambda t: (

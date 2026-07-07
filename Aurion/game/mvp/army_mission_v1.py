@@ -57,8 +57,13 @@ def build_army_mission(*, status: Dict[str, Any], x: int, y: int,
     known = bool(target and target.get("known"))
     recommended = _count(((target or {}).get("recommended_troops") or {}).get("militia"))
     action_kind = str((target or {}).get("action_kind") or "scout")
+    action_reason = str((target or {}).get("action_reason") or "")
     selected_total = selected["militia"] + selected["archer"]
-    if not target or not known or action_kind == "scout":
+    if known and action_kind == "scout" and action_reason == "outmatched":
+        # The camp is revealed but outmatches the squad: the honest next step is to
+        # TRAIN, not to re-scout a tile the player already knows.
+        readiness, outcome = "reinforce", "risky"
+    elif not target or not known or action_kind == "scout":
         readiness, outcome = "scout", "unknown"
     elif selected_total <= 0:
         readiness, outcome = "empty", "blocked"
