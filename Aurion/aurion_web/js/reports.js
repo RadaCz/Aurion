@@ -390,9 +390,16 @@ function reportCtaHtml(act){
   return `<button type="button" class="btn gold" data-testid="report-next-action" onclick="switchTab('map')">${escHtml(t("report.action.open_map"))}</button>`;
 }
 function reportChipsHtml(vm){
+  // Losses are UNITS, not resources — localize via unitName so Czech mode
+  // never shows the raw unit id ("militia") in the result chips.
+  const label=(k)=>{
+    const r=resName(k);                    // returns k unchanged for non-resources
+    if(r!==k) return r;
+    return (typeof unitName==="function"?unitName(k):k)||k;
+  };
   let html="";
-  if(vm.loot){ html+=Object.keys(vm.loot).map(k=>`<span class="report-chip report-chip-gain">+${vm.loot[k]} ${escHtml(resName(k)||k)}</span>`).join(""); }
-  if(vm.ownLosses){ html+=Object.keys(vm.ownLosses).map(k=>`<span class="report-chip report-chip-loss">−${vm.ownLosses[k]} ${escHtml(resName(k)||k)}</span>`).join(""); }
+  if(vm.loot){ html+=Object.keys(vm.loot).map(k=>`<span class="report-chip report-chip-gain">+${vm.loot[k]} ${escHtml(label(k))}</span>`).join(""); }
+  if(vm.ownLosses){ html+=Object.keys(vm.ownLosses).map(k=>`<span class="report-chip report-chip-loss">−${vm.ownLosses[k]} ${escHtml(label(k))}</span>`).join(""); }
   return html?`<div class="report-result-chips" data-testid="report-result-chips">${html}</div>`:"";
 }
 function reportProofHtml(vm){
@@ -413,8 +420,16 @@ function reportResultCardEl(vm, combat){
   if(vm.proof&&vm.proof.id) card.dataset.reportId=String(vm.proof.id);
   const coords=vm.coordinates?`<span class="report-result-coords">(${escHtml(vm.coordinates)})</span>`:"";
   const target=vm.target?`<span class="report-result-target">${escHtml(vm.target)}</span>`:"";
-  const replaySlot=combat?`<div class="reports-scene-replay-slot" data-testid="reports-scene-replay-slot"></div>`:"";
   const newest=combat?` data-testid="reports-newest-combat"`:"";
+  // Combat result = game outcome, not a log: verdict -> losses/loot chips ->
+  // PRIMARY "watch replay" (injected async; next action stays gold until the
+  // replay is confirmed to exist, so a missing replay degrades gracefully).
+  const ctaRow=combat
+    ?`<div class="report-result-cta report-cta-combat">
+        <span class="reports-scene-replay-slot" data-testid="reports-scene-replay-slot"></span>
+        <span class="report-secondary-cta" data-testid="report-secondary-cta">${reportCtaHtml(vm.nextAction)}</span>
+      </div>`
+    :`<div class="report-result-cta">${reportCtaHtml(vm.nextAction)}</div>`;
   card.innerHTML=`
     <div class="report-result-head"${newest}>
       <span class="report-result-icon" aria-hidden="true">${meta.icon}</span>
@@ -424,8 +439,7 @@ function reportResultCardEl(vm, combat){
     ${target?`<div class="report-result-target-line">${target}</div>`:""}
     ${vm.summary?`<div class="report-result-summary">${escHtml(vm.summary)}</div>`:""}
     ${reportChipsHtml(vm)}
-    <div class="report-result-cta">${reportCtaHtml(vm.nextAction)}</div>
-    ${replaySlot}
+    ${ctaRow}
     ${reportProofHtml(vm)}`;
   return card;
 }
@@ -441,10 +455,12 @@ function reportTimelineItemEl(vm){
   if(vm.loot) mini.push(Object.keys(vm.loot).map(k=>`+${vm.loot[k]} ${escHtml(resName(k)||k)}`).join(" "));
   if(vm.ownLosses) mini.push(`<span class="report-chip-loss">−${Object.values(vm.ownLosses).reduce((a,b)=>a+b,0)}</span>`);
   const miniHtml=mini.length?`<span class="report-timeline-mini">${mini.join(" · ")}</span>`:"";
+  // History reads like history: title + gains/losses, no per-item forensic
+  // details (the main card keeps ONE collapsed proof block for the newest).
+  const summaryLine=vm.summary?`<span class="report-timeline-summary">${escHtml(String(vm.summary).slice(0,90))}</span>`:"";
   row.innerHTML=`
     <span class="report-timeline-icon" aria-hidden="true">${meta.icon}</span>
-    <span class="report-timeline-text"><b>${escHtml(vm.title)}</b>${coords} ${miniHtml}</span>
-    ${vm.summary?`<details class="report-timeline-detail"><summary>${escHtml(t("reports.proof"))}</summary><div>${escHtml(vm.summary)}${vm.proof&&vm.proof.tick!=null?` · tick ${escHtml(String(vm.proof.tick))}`:""}</div></details>`:""}`;
+    <span class="report-timeline-text"><b>${escHtml(vm.title)}</b>${coords} ${miniHtml}${summaryLine}</span>`;
   return row;
 }
 
@@ -554,5 +570,14 @@ async function wireReportsReplayButtons(items, feed){
   if(!hooks.length||typeof replayIdForFeedItem!=="function") return;
   const rid=await replayIdForFeedItem((feed||[]).find(it=>isCombatFeedItem(it))||(items||[]).find(it=>it&&it.kind==="battle"));
   if(!rid||typeof replayButtonHtml!=="function") return;
-  hooks.forEach(h=>{ h.innerHTML=replayButtonHtml(rid); });
+  hooks.forEach(h=>{
+    h.innerHTML=replayButtonHtml(rid);
+    // Replay confirmed: it becomes the ONE primary (gold) action; the flow
+    // next-action steps down to secondary so the card keeps a single gold CTA.
+    const rb=h.querySelector('[data-testid="report-watch-replay"]');
+    if(rb) rb.classList.remove("sm");
+    const sec=h.closest(".report-cta-combat");
+    const nextBtn=sec&&sec.querySelector('.report-secondary-cta [data-testid="report-next-action"]');
+    if(nextBtn){ nextBtn.classList.remove("gold"); nextBtn.classList.add("sm"); }
+  });
 }

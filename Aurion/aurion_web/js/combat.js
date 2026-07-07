@@ -806,8 +806,14 @@ async function openReplayViewer(replayId){
     const view=await fetchReplayView(replayId);
     const modal=ov.querySelector(".replay-modal");
     if(modal){
+      // The battlefield IS the experience; the turn-by-turn record is proof
+      // and lives collapsed under "Battle record" (second layer, not removed).
       modal.innerHTML=`<div class="panelhead"><h2>${t("combat.replayTitle")}</h2><button type="button" class="btn sm" data-testid="replay-close">${t("combat.close")}</button></div>
-        ${renderReplayBoard(view)}${renderReplayStepList(view)}
+        ${renderReplayBoard(view)}
+        <details class="replay-record" data-testid="replay-record">
+          <summary>${escHtml(t("combat.replayRecord"))}</summary>
+          ${renderReplayStepList(view)}
+        </details>
         <div class="replay-modal-footer" data-testid="replay-report-footer">
           <button type="button" class="btn gold sm" data-testid="replay-view-report" onclick="closeReplayModalAndOpenReports()">📜 ${escHtml(t("reports.viewBattleReport"))}</button>
         </div>`;

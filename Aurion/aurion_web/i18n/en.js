@@ -1164,6 +1164,7 @@ window.AURION_I18N_EN = {
   "combat.replayAttack": "{side} strikes {target} ({phase})",
   "combat.replayPlay": "Play",
   "combat.replayMorale": "Morale",
+  "combat.replayRecord": "📜 Battle record (turn by turn)",
   "combat.commanderTitle": "Commander",
   "combat.commanderDormant": "Not yet awakened — your troops march without a commander.",
   "combat.commanderDungeonOnly": "Leads dungeon raids; village raids march without them.",
