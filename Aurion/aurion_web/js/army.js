@@ -423,7 +423,7 @@ function renderArmy(){
   const mil=Math.floor(tr.militia||0); const arch=Math.floor(tr.archer||0);
   const fullscreen=isTravianShell();
   const root=el("div",fullscreen?"army-scene-full":"");
-  const p=el("div",fullscreen?"army-panel-full panel army-panel typo-premium":"panel army-panel typo-premium");
+  const p=el("div",(fullscreen?"army-panel-full panel army-panel typo-premium":"panel army-panel typo-premium")+" army-command-screen");
   p.dataset.testid="army-panel";
   const selTotal=squadSelectedTotal();
   const headerHint=t("army.hintBarracks",{n:barracksLv})+(selTotal>0?(" · "+t("army.selectedCount",{n:selTotal})):"");
@@ -434,21 +434,47 @@ function renderArmy(){
   summary.innerHTML=`<div class="army-total" data-testid="army-total-count"><span class="army-total-num">${mil+arch}</span><span class="army-total-lbl">${t("army.unitsInVillage")}</span></div>
     <div class="army-total-breakdown"><span class="chip">🗡️ ${mil} ${t("army.militia").toLowerCase()}</span><span class="chip">🏹 ${arch} ${t("army.archer").toLowerCase()}</span></div>`;
   p.appendChild(summary);
-  // D2: real hero gear panel (canonical slots + stash + shards + crafting)
-  // replaces the decorative paper doll on the Army screen.
-  if(typeof renderHeroGearPanel==="function"){
-    const gp=renderHeroGearPanel();
-    if(gp) p.appendChild(gp);
+
+  // Commit C — war-room hierarchy: COMMANDER BAR first (who leads), then ROSTER
+  // (who I have), then RALLY (who I send), then the ARMORY drawer as a collapsed
+  // SECOND layer (gear is detail, not the main chaos).
+  const cbar=el("div","army-commander-bar");
+  cbar.dataset.testid="army-commander-bar";
+  const h=el("div","army-hero-card"); h.dataset.testid="army-hero-section";
+  const squadsLed=heroSquadsLedCount(hero);
+  const leadsLine=`<div class="rs" style="color:var(--ink2);font-size:12px;margin-top:6px" data-testid="army-hero-leads">${t("army.heroLeads",{n:squadsLed})}</div>`;
+  if(!heroIsDormant(hero)){
+    h.innerHTML=`<div class="panelhead"><h2 style="font-size:15px">${t("army.commanderBarTitle")}</h2></div>
+      <div class="legend">
+        <span class="chip">Lv ${hero.level||1}</span>
+        <span class="chip">HP ${hero.hp!=null?hero.hp:"?"}${hero.hp_max?("/"+hero.hp_max):""}</span>
+        <span class="chip">ATK ${hero.atk!=null?hero.atk:(hero.attack||"?")}</span>
+        ${heroSpellChipHtml(hero)}
+      </div>
+      ${heroXpBarHtml(hero)}
+      ${heroSpellProgressHtml(hero)}
+      ${leadsLine}
+      ${heroSpellListHtml(hero)}
+      ${heroProgressHintHtml(hero)}
+      <div class="rs" style="color:var(--ink3);font-size:11px;margin-top:6px">${t("army.heroAwakened")}</div>`;
+  } else {
+    h.innerHTML=`<div class="hero-awaken-banner" data-testid="hero-awaken-banner">
+      <div class="hero-awaken-glow"></div>
+      <div class="panelhead"><h2 style="font-size:15px">${t("army.commanderBarTitle")}</h2><span class="hint">${t("army.heroDormant")}</span></div>
+      <div class="legend">${heroSpellChipHtml(hero)}</div>
+      <div class="rs" style="color:var(--ink2);font-size:12px;line-height:1.4">${t("army.heroAwakenLead")}</div>
+      ${hero&&hero.xp!=null?heroXpBarHtml(hero):""}
+      ${leadsLine}
+      ${heroSpellListHtml(hero)}
+      ${heroProgressHintHtml(hero)}
+      <button class="btn gold army-awaken-cta" style="margin-top:12px;width:100%" data-testid="army-awaken-hero" onclick="doRecruitHero()">${t("army.awakenHero")}</button>
+    </div>`;
   }
-  // D3: squad workshop (villagers + squad gear kits -> units; server preview).
-  if(typeof renderSquadWorkshop==="function"){
-    const sw=renderSquadWorkshop();
-    if(sw) p.appendChild(sw);
-  }
-  const gearRow=renderGearRolesRow();
-  if(gearRow) p.appendChild(gearRow);
+  cbar.appendChild(h);
+  p.appendChild(cbar);
 
   const roster=el("div","army-roster");
+  roster.dataset.testid="army-roster";
   const units=[{k:"militia",key:"army.militia",roleKey:"army.militiaRole",e:"🗡️"}];
   if(archerUnlocked()) units.push({k:"archer",key:"army.archer",roleKey:"army.archerRole",e:"🏹"});
   const canTrain=barracksLv>0;
@@ -471,7 +497,7 @@ function renderArmy(){
     }
     const actions=el("div","army-actions");
     [1,5].forEach(n=>{
-      const b=el("button","btn sm gold",t("army.train",{n}));
+      const b=el("button","btn sm",t("army.train",{n}));
       b.dataset.testid="army-train-"+u.k+"-"+n;
       b.disabled=!canTrain;
       b.title=canTrain?"":t("army.needBarracks");
@@ -516,7 +542,7 @@ function renderArmy(){
       </div>`;
     const ctrl=el("div","army-actions");
     [-5,-1,1,5].forEach(d=>{
-      const b=el("button","btn sm gold",d>0?"+"+d:String(d));
+      const b=el("button","btn sm",d>0?"+"+d:String(d));
       b.onclick=()=>{ adjustSquadSelect(k,d); clampSquadSelection(); renderArmy(); };
       ctrl.appendChild(b);
     });
@@ -530,47 +556,33 @@ function renderArmy(){
     wrap.innerHTML=`<div class="legend" style="margin-top:8px"><span class="hint">${t("army.squadGearTitle")}</span></div>${squadGear}`;
     squadPanel.appendChild(wrap);
   }
-  const goBtn=el("button","btn sm",t("army.goToMap"));
+  const goBtn=el("button","btn gold army-rally-cta",t("army.goToMap"));
   goBtn.dataset.testid="squad-go-to-map";
   goBtn.style.cssText="margin-top:12px;width:100%";
   goBtn.onclick=()=>switchTab("map");
   squadPanel.appendChild(goBtn);
   p.appendChild(squadPanel);
 
-  const h=el("div","army-hero-card"); h.dataset.testid="army-hero-section";
-  const squadsLed=heroSquadsLedCount(hero);
-  const leadsLine=`<div class="rs" style="color:var(--ink2);font-size:12px;margin-top:6px" data-testid="army-hero-leads">${t("army.heroLeads",{n:squadsLed})}</div>`;
-  if(!heroIsDormant(hero)){
-    h.innerHTML=`<div class="panelhead"><h2 style="font-size:15px">${t("army.hero")}</h2></div>
-      <div class="legend">
-        <span class="chip">Lv ${hero.level||1}</span>
-        <span class="chip">HP ${hero.hp!=null?hero.hp:"?"}${hero.hp_max?("/"+hero.hp_max):""}</span>
-        <span class="chip">ATK ${hero.atk!=null?hero.atk:(hero.attack||"?")}</span>
-        ${heroSpellChipHtml(hero)}
-      </div>
-      ${heroXpBarHtml(hero)}
-      ${heroSpellProgressHtml(hero)}
-      ${leadsLine}
-      ${heroSpellListHtml(hero)}
-      ${heroProgressHintHtml(hero)}
-      <div class="rs" style="color:var(--ink3);font-size:11px;margin-top:6px">${t("army.heroAwakened")}</div>`;
-  } else {
-    h.innerHTML=`<div class="hero-awaken-banner" data-testid="hero-awaken-banner">
-      <div class="hero-awaken-glow"></div>
-      <div class="panelhead"><h2 style="font-size:15px">${t("army.hero")}</h2><span class="hint">${t("army.heroDormant")}</span></div>
-      <div class="legend">${heroSpellChipHtml(hero)}</div>
-      <div class="rs" style="color:var(--ink2);font-size:12px;line-height:1.4">${t("army.heroAwakenLead")}</div>
-      ${hero&&hero.xp!=null?heroXpBarHtml(hero):""}
-      ${leadsLine}
-      ${heroSpellListHtml(hero)}
-      ${heroProgressHintHtml(hero)}
-      <button class="btn gold army-awaken-cta" style="margin-top:12px;width:100%" data-testid="army-awaken-hero" onclick="doRecruitHero()">${t("army.awakenHero")}</button>
-    </div>`;
+  // ARMORY — second layer (default collapsed): hero gear, squad workshop, gear
+  // roles, salvage/craft. Real D2/D3 panels, only moved under a drawer so the
+  // command screen leads with commander/roster/rally, not an inventory wall.
+  const drawerWrap=el("div");
+  drawerWrap.innerHTML=`<details class="army-gear-drawer" data-testid="army-gear-drawer"><summary class="army-gear-drawer-summary" data-testid="army-gear-drawer-summary">🛠️ ${escHtml(t("army.gearDrawerTitle"))}</summary><div class="army-gear-drawer-body" data-testid="army-gear-drawer-body"></div></details>`;
+  const gearDrawer=drawerWrap.firstElementChild;
+  const drawerBody=gearDrawer.querySelector('[data-testid="army-gear-drawer-body"]');
+  if(typeof renderHeroGearPanel==="function"){
+    const gp=renderHeroGearPanel();
+    if(gp) drawerBody.appendChild(gp);
   }
-  p.appendChild(h);
-  // D2: salvage/craft live in the hero gear panel above (canonical commands);
-  // keep the legacy suggestion-chip panel only when the gear panel is absent.
-  if(typeof renderHeroGearPanel!=="function") p.appendChild(renderCraftSalvagePanel());
+  if(typeof renderSquadWorkshop==="function"){
+    const sw=renderSquadWorkshop();
+    if(sw) drawerBody.appendChild(sw);
+  }
+  const gearRow=renderGearRolesRow();
+  if(gearRow) drawerBody.appendChild(gearRow);
+  // Legacy suggestion-chip salvage/craft only when the canonical gear panel is absent.
+  if(typeof renderHeroGearPanel!=="function") drawerBody.appendChild(renderCraftSalvagePanel());
+  p.appendChild(gearDrawer);
   root.appendChild(p);
   if(fullscreen&&typeof renderRallyHubPanel==="function") root.insertBefore(renderRallyHubPanel(),p);
   if(typeof renderExpeditionArcBanner==="function") renderExpeditionArcBanner(root);

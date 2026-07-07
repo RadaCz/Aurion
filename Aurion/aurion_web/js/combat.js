@@ -177,6 +177,7 @@ function defaultFirstRaidTactic(presets){
 function closeCombatModal(){
   const ov=$("#combatModalOverlay");
   if(ov){ ov.style.display="none"; ov.innerHTML=""; }
+  S.attackPreview=null;
 }
 function ensureCombatModalShell(){
   let ov=$("#combatModalOverlay");
@@ -217,9 +218,9 @@ function renderTroopMatrix(){
         <span class="squad-unit-stats">⚔${st.atk} 🛡${st.def} ❤${st.hp}</span>
       </span>
       <span class="squad-unit-count">
-        <button type="button" class="btn sm" onclick="adjustSquadSelect('${u.k}',-1)">−</button>
+        <button type="button" class="btn sm" onclick="adjustSquadSelect('${u.k}',-1);if(window.refreshAttackPreview)window.refreshAttackPreview()">−</button>
         <b data-testid="troop-send-${u.k}">${sel}</b><span class="hint">/${home}</span>
-        <button type="button" class="btn sm" onclick="adjustSquadSelect('${u.k}',1)">+</button>
+        <button type="button" class="btn sm" onclick="adjustSquadSelect('${u.k}',1);if(window.refreshAttackPreview)window.refreshAttackPreview()">+</button>
       </span>
     </div>`;
   });
@@ -273,6 +274,111 @@ function outmatchedWhyHtml(x,y,mission){
   const have=Math.floor(((S.status&&S.status.troops)||{}).militia||0);
   return `<div class="outmatched-why" data-testid="outmatched-why">⚠️ ${escHtml(t("combat.outmatchedWhy",{need:need||"?",have:have}))}</div>`;
 }
+/* Commit C — two-sided battle preview: my forces vs enemy, side by side.
+   All numbers derive from the mirrored UNIT_STATS truth + real gear_combat /
+   defense_estimate; the enemy side stays fog when un-scouted (never faked). */
+function previewSideAggregate(sel){
+  let atk=0,def=0,hp=0,cnt=0;
+  Object.keys(sel||{}).forEach(k=>{
+    const n=Math.floor(Number(sel[k])||0);
+    if(n<=0) return;
+    const st=UNIT_STATS[k]||{hp:0,atk:0,def:0};
+    atk+=n*st.atk; def+=n*st.def; hp+=n*st.hp; cnt+=n;
+  });
+  const gearPct=Number(((S.status&&S.status.gear_combat)||{}).damage_bonus_pct||0);
+  const atkGeared=gearPct>0?Math.round(atk*(1+gearPct/100)):atk;
+  return {atk,atkGeared,def,hp,cnt,gearPct};
+}
+function previewUnitBlocksHtml(sideKey, counts){
+  const order=["militia","archer","scout"];
+  const blocks=order.filter(k=>Math.floor(Number((counts||{})[k])||0)>0).map(k=>{
+    const n=Math.floor(Number(counts[k])||0);
+    return `<div class="pv-unit-block" data-unit="${k}" data-testid="preview-unit-${sideKey}-${k}">
+      <span class="unit-sil unit-sil-${k}" aria-hidden="true"></span>
+      <span class="pv-unit-n">×${n}</span>
+      <span class="pv-unit-role">${escHtml(unitRoleLabel(k))}</span>
+    </div>`;
+  }).join("");
+  return blocks||`<div class="pv-unit-block pv-empty"><span class="hint">${escHtml(t("combat.replayNoUnits"))}</span></div>`;
+}
+function previewCommanderPresent(){
+  const h=(S.status&&S.status.hero)||{};
+  return !!(h&&h.awakened===true);
+}
+function previewCommanderSlotHtml(){
+  const h=(S.status&&S.status.hero)||{};
+  const gearPct=Number(((S.status&&S.status.gear_combat)||{}).damage_bonus_pct||0);
+  if(!previewCommanderPresent()){
+    return `<div class="pv-commander empty" data-testid="preview-commander-slot" data-present="false">
+      <span class="pv-commander-ic" aria-hidden="true">🛌</span><span class="hint">${t("combat.commanderDormant")}</span></div>`;
+  }
+  const boost=gearPct>0?`<span class="pv-commander-boost" data-testid="preview-commander-boost">${t("combat.commanderGearBoost",{pct:Math.round(gearPct)})}</span>`:"";
+  return `<div class="pv-commander" data-testid="preview-commander-slot" data-present="true">
+    <span class="pv-commander-ic" aria-hidden="true">🎖️</span><span>Lv ${Number(h.level||0)}</span>${boost}</div>`;
+}
+function battlePreviewVersusHtml(x,y,presets,tacticId){
+  ensureSelectedSquad();
+  const sel=S.selectedSquad||{};
+  const me=previewSideAggregate(sel);
+  const st=tacticStanceInfo(presets,tacticId)||{cls:"stance-balanced",icon:"⚖️",label:""};
+  const dt=typeof deckTargetAt==="function"?deckTargetAt(x,y):null;
+  const est=(dt&&dt.defense_estimate)||{};
+  const known=!!(dt&&dt.known)&&String(est.tier||"unknown")!=="unknown";
+  const atkStr=`<span class="pv-strength" data-testid="preview-strength-atk" aria-label="${escHtml(t("combat.previewStrength"))}">⚔${me.atkGeared}${me.gearPct>0?'<i class="pv-geared" aria-hidden="true">▲</i>':""} 🛡${me.def} ❤${me.hp}</span>`;
+  // Enemy (def) side — fog-honest: no fabricated numbers before scout.
+  let defInner;
+  if(known){
+    const units=est.known_units&&typeof est.known_units==="object"?est.known_units:{};
+    const tier=String(est.tier||"unknown");
+    const tierLbl=t("combat.enemyTier."+tier)!==("combat.enemyTier."+tier)?t("combat.enemyTier."+tier):tier;
+    defInner=`<div class="pv-strength" data-testid="preview-strength-def">${escHtml(t("combat.enemyEstimate",{tier:tierLbl}))}</div>`+previewUnitBlocksHtml("def",units);
+  } else {
+    defInner=`<div class="pv-enemy-fog" data-testid="preview-enemy-fog">
+      <span class="pv-fog-ic" aria-hidden="true">❔</span>
+      <span class="pv-fog-text">${escHtml(t("combat.previewUnknownSide"))}</span></div>`;
+  }
+  const defOpen=known
+    ? '<div class="army pv-side def" data-testid="preview-army-def" data-side="def" data-known="true">'
+    : '<div class="army pv-side def" data-testid="preview-army-def" data-side="def" data-known="false">';
+  return `<div class="battle-preview-versus" data-testid="battle-preview-versus" data-tactic="${escHtml(String(tacticId||""))}" data-stance="${st.cls}">
+    <div class="army pv-side atk" data-testid="preview-army-atk" data-side="atk">
+      <div class="pv-side-head"><b>${escHtml(t("combat.previewYourForces"))}</b>${atkStr}</div>
+      ${previewCommanderSlotHtml()}
+      <div class="pv-formation" data-stance="${st.cls}">${previewUnitBlocksHtml("atk",sel)}</div>
+    </div>
+    <div class="pv-mid" aria-hidden="true"><span class="pv-vs">${st.icon}</span><span class="pv-vs-label">${escHtml(t("combat.previewVs"))}</span></div>
+    ${defOpen}
+      <div class="pv-side-head"><b>${escHtml(t("combat.previewEnemyForces"))}</b></div>
+      ${defInner}
+    </div>
+  </div>`;
+}
+function previewSendSummaryHtml(x,y,presets,tacticId){
+  ensureSelectedSquad();
+  const sel=S.selectedSquad||{};
+  const parts=[];
+  [["militia","army.militia"],["archer","army.archer"],["scout","combat.roleScout"]].forEach(([k,lk])=>{
+    const n=Math.floor(Number(sel[k])||0);
+    if(n>0) parts.push(n+" "+String(t(lk)).toLowerCase());
+  });
+  const unitsTxt=parts.length?parts.join(", "):String(t("combat.replayNoUnits")).toLowerCase();
+  const st=tacticStanceInfo(presets,tacticId)||{label:""};
+  const cmdTxt=previewCommanderPresent()?t("combat.commanderTitle"):t("combat.commanderDormant");
+  const dt=typeof deckTargetAt==="function"?deckTargetAt(x,y):null;
+  let riskTxt="";
+  if(dt&&dt.known&&typeof resolveRiskLabel==="function") riskTxt=" · "+t("army.riskLabel")+" "+String(resolveRiskLabel(dt.risk)||"").toLowerCase();
+  const detail=[unitsTxt,cmdTxt,st.label].filter(Boolean).join(" · ")+riskTxt;
+  return `<div class="pv-send-summary" data-testid="preview-send-summary">${escHtml(t("combat.previewSendSummary",{detail}))}</div>`;
+}
+function refreshAttackPreview(){
+  const ctx=S.attackPreview; if(!ctx) return;
+  const cat=S.combatCatalog||{}; const presets=cat.tactics_presets||[];
+  const tid=selectedAttackerTactic();
+  const swap=(sel,html)=>{ const cur=document.querySelector(sel); if(!cur) return; const tmp=document.createElement("div"); tmp.innerHTML=html; const nn=tmp.firstElementChild; if(nn) cur.replaceWith(nn); };
+  swap('[data-testid="battle-preview-versus"]', battlePreviewVersusHtml(ctx.x,ctx.y,presets,tid));
+  swap('[data-testid="preview-send-summary"]', previewSendSummaryHtml(ctx.x,ctx.y,presets,tid));
+}
+window.refreshAttackPreview=refreshAttackPreview;
 function tacticCounterHint(tacticId){
   const tid=String(tacticId||"").trim();
   if(!tid) return "";
@@ -350,6 +456,21 @@ function wireTacticPicker(root, presets, previewList){
       root.querySelectorAll(".tactic-opt").forEach(b=>b.classList.toggle("on",b===btn));
       const slot=root.querySelector("#tacticPreviewSlot");
       if(slot) slot.innerHTML=tacticStanceBadgeHtml(presets,tid)+tacticPreviewHtml(tid, previewList)+tacticCounterHint(tid);
+      // Re-stance the two-sided formation so the choice visibly changes the
+      // battle-preview-versus layout, not just a text chip.
+      const ctx=S.attackPreview||{};
+      const vBlk=root.querySelector('[data-testid="battle-preview-versus"]');
+      if(vBlk&&ctx.x!=null){
+        const tmp=document.createElement("div");
+        tmp.innerHTML=battlePreviewVersusHtml(ctx.x,ctx.y,presets,tid);
+        const nn=tmp.firstElementChild; if(nn) vBlk.replaceWith(nn);
+      }
+      const sBlk=root.querySelector('[data-testid="preview-send-summary"]');
+      if(sBlk&&ctx.x!=null){
+        const tmp2=document.createElement("div");
+        tmp2.innerHTML=previewSendSummaryHtml(ctx.x,ctx.y,presets,tid);
+        const nn2=tmp2.firstElementChild; if(nn2) sBlk.replaceWith(nn2);
+      }
     };
   });
 }
@@ -365,6 +486,7 @@ async function openAttackModal(x,y,nMil){
   const preview=cat.tactic_preview_effects||[];
   let selTac=defaultFirstRaidTactic(presets);
   setSelectedAttackerTactic(selTac);
+  S.attackPreview={x:Number(x),y:Number(y)};
   const firstHint=(typeof hasCompletedRaid==="function"&&!hasCompletedRaid())
     ?`<div class="combat-first-raid-hint" data-testid="first-raid-hint">${escHtml(t("combat.firstRaidHint"))}</div>`:"";
   const missionAction=String((mission&&mission.decision&&mission.decision.primary_action)||"raid");
@@ -378,12 +500,14 @@ async function openAttackModal(x,y,nMil){
     <div class="panelhead"><h2>${threatName?("🏴 "+escHtml(threatName)):t("combat.attackTitle")}</h2><span class="hint">${formatMapCoords(x,y)}</span></div>
     ${firstHint}
     ${attackTargetIntelHtml(x,y,mission)}
-    ${enemyEstimateHtml(x,y)}
+    ${battlePreviewVersusHtml(x,y,presets,selTac)}
     ${outmatchedWhyHtml(x,y,mission)}
     <div class="lead">${t("combat.attackLead")}</div>
     ${renderTroopMatrix()}
+    ${enemyEstimateHtml(x,y)}
     ${commanderCardHtml()}
     ${renderTacticPickerOptions(presets, selTac, preview)}
+    ${previewSendSummaryHtml(x,y,presets,selTac)}
     <div class="combat-modal-actions">
       <button type="button" class="btn sm" data-testid="attack-modal-cancel">${t("combat.wait")}</button>
       <button type="button" class="btn gold" data-testid="attack-modal-confirm" data-mission-action="${escHtml(missionAction)}">${escHtml(missionCta)}</button>
