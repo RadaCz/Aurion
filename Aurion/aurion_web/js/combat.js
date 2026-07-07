@@ -73,7 +73,8 @@ function combatCatalogFromStatus(){
 function replayUnitSpriteHtml(side, unit){
   const u=String(unit||"").toLowerCase();
   const src=u.includes("arch")?"assets/ui/unit_archer.svg":(String(side||"")==="def"?"assets/ui/unit_defender.svg":"assets/ui/unit_militia.svg");
-  return `<img class="replay-unit-sprite" src="${src}" alt="" aria-hidden="true"/>`;
+  const typed=u.includes("arch")?"replay-unit-archer":(String(side||"")==="def"?"replay-unit-defender":"replay-unit-militia");
+  return `<img class="replay-unit-sprite ${typed}" src="${src}" alt="" aria-hidden="true"/>`;
 }
 async function ensureCombatCatalog(){
   if(S.combatCatalog&&Array.isArray(S.combatCatalog.tactics_presets)&&S.combatCatalog.tactics_presets.length){
@@ -544,7 +545,7 @@ function replayUnitRole(unit){
 }
 function replayGroupCardHtml(side, unit, count, maxCount){
   const pct=maxCount>0?Math.max(0,Math.min(100,Math.round(100*count/maxCount))):0;
-  return `<div class="replay-group ${side==="atk"?"replay-group-atk":"replay-group-def"}" data-testid="replay-group-${side}-${escHtml(unit)}" data-unit="${escHtml(unit)}">
+  return `<div class="replay-group replay-unit-${escHtml(unit)} ${side==="atk"?"replay-group-atk":"replay-group-def"}" data-testid="replay-group-${side}-${escHtml(unit)}" data-unit="${escHtml(unit)}">
     <span class="replay-group-sprite">${replayUnitSpriteHtml(side, unit)}</span>
     <span class="replay-group-meta">
       <span class="replay-group-name">${escHtml(unitName(unit)||unit)} <span class="replay-group-role">${escHtml(replayUnitRole(unit))}</span></span>
