@@ -14,6 +14,11 @@ single-domain organism, no VPS required. --hold keeps serving after the smoke so
 you can open the public URL in a browser.
 
 Verdict comes from smoke_v2: AURION_ONLINE_TRUTH_PASS / _FAIL.
+
+Shared-origin note: the --base origin (tunnel/LAN URL) is auto-added to the write
+guard allowlist (AURION_WEB_CORS_ORIGINS) so remote testers do not hit 403
+bad_origin on commands / quest claims. To pin origins yourself, set
+AURION_WEB_CORS_ORIGINS before launch and it wins (no wildcard is ever opened).
 """
 
 from __future__ import annotations
@@ -34,6 +39,24 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from aurion_core.path_policy import guard_repo_write
+from clients.game_api.web_cors_v1 import compute_web_cors_origins
+
+
+def configure_public_cors(base: str, serve_port: int,
+                          env: Optional[dict] = None) -> list:
+    """Wire the shared/public session origin into the write-guard allowlist.
+
+    Testers on LAN/tunnel send the PUBLIC origin (the --base URL), which the
+    default localhost-only allowlist rejects with 403 bad_origin. Derive the
+    allowlist from base + serve_port so shared links can actually play. An
+    explicit operator override of AURION_WEB_CORS_ORIGINS always wins.
+    """
+    env = os.environ if env is None else env
+    if str(env.get("AURION_WEB_CORS_ORIGINS", "")).strip():
+        return [o for o in env["AURION_WEB_CORS_ORIGINS"].split(",") if o.strip()]
+    origins = compute_web_cors_origins(base=base, serve_port=int(serve_port))
+    env["AURION_WEB_CORS_ORIGINS"] = ",".join(origins)
+    return origins
 
 
 class _Reuse(HTTPServer):
@@ -77,6 +100,9 @@ def run(*, serve_port: int, base: str, ops_key: Optional[str], workdir: Path,
     os.environ["AURION_PUBLIC_MODE"] = "1"
     os.environ["AURION_OPS_API_KEY"] = key
     os.environ.setdefault("AURION_ADMIN_TOKEN", secrets.token_hex(32))
+    # Let the shared/public origin (LAN IP or tunnel URL) reach the write guard,
+    # otherwise every remote tester hits 403 bad_origin on commands/quest claims.
+    configure_public_cors(str(base), int(serve_port))
 
     studio_httpd = _Reuse(("127.0.0.1", 0), smod.Handler)
     studio_httpd.workdir = str(swd)  # type: ignore[attr-defined]

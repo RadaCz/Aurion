@@ -63,6 +63,7 @@ window.AURION_I18N_CS = {
   "common.action": "Akce",
   "common.retry": "Zkusit znovu",
   "common.bootFailed": "Nepodařilo se spustit: {msg}",
+  "common.badOrigin": "Tento odkaz na hru server nepovolil. Požádej hostitele, ať ho přidá (AURION_WEB_CORS_ORIGINS).",
   "common.warehouse": "sklad {cap}",
   "common.ticks": "{n} ticků",
   "common.lv": "Lv {n}",

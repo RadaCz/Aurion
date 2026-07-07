@@ -11937,6 +11937,7 @@ def apply_event(world, players, villages, ev: Dict[str, Any], reports_dir: Path)
             "HERO_MARKET_BOUGHT",
         "SHOP_PURCHASED",
         "EQUIP_VILLAGERS_DONE",
+        "VILLAGER_ALLOC_UPDATED",
             "WAR_DECLARED",
             "WAR_ACCEPTED",
             "WAR_ENDED",

@@ -25,8 +25,10 @@ def build_cost(building: str, level_to: int) -> Dict[str, int]:
         "lumberyard": {"wood": 4, "clay": 2, "iron": 2, "food": 1},
         "clay_pit": {"wood": 2, "clay": 4, "iron": 2, "food": 1},
         "iron_mine": {"wood": 2, "clay": 2, "iron": 4, "food": 1},
-        "crop_field": {"wood": 2, "clay": 2, "iron": 2, "food": 2},
-        "farm": {"wood": 2, "clay": 2, "iron": 1, "food": 1},
+        # Food producers must never require food to build, or a first-session
+        # player at food=0 has no reachable recovery (see P0-3 dead-end).
+        "crop_field": {"wood": 2, "clay": 2, "iron": 2, "food": 0},
+        "farm": {"wood": 2, "clay": 2, "iron": 1, "food": 0},
         "barracks": {"wood": 4, "clay": 4, "iron": 3, "food": 2},
         "scout_hut": {"wood": 3, "clay": 3, "iron": 2, "food": 1},
         "hq": {"wood": 0, "clay": 0, "iron": 0, "food": 0},
