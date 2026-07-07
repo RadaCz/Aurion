@@ -167,6 +167,9 @@ def build_target_deck(
             "action_kind": action_kind,
             "action_reason": action_reason,
             "militia_needed": int(militia_needed),
+            # Squad preview: honest defender estimate (tier + units only when scouted;
+            # scout_intel enforces the fog invariant, we just pass it through).
+            "defense_estimate": dict(intel.get("defense_estimate") or {}),
             "action": action,
             **_fun_metadata(intel, kind=kind, risk=risk, scouted=scouted,
                             label=(tname or ("Weak NPC camp" if (kind == "npc_camp" and risk == "low") else

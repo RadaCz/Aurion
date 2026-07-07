@@ -190,20 +190,87 @@ function ensureCombatModalShell(){
   }
   return ov;
 }
+/* GFA P2 — squad composition: real unit cards, not a bare number row.
+   Stats mirror game/mvp/squad_combat_v1.BASE_UNIT_STATS (guard-tested). */
+const UNIT_STATS={militia:{hp:10,atk:2,def:1},archer:{hp:8,atk:3,def:1},scout:{hp:6,atk:1,def:1}};
+function unitRoleLabel(k){
+  if(k==="archer") return t("combat.roleRanged");
+  if(k==="scout") return t("combat.roleScout");
+  return t("combat.roleFrontline");
+}
 function renderTroopMatrix(){
   ensureSelectedSquad();
   const tr=(S.status&&S.status.troops)||{};
-  const units=[{k:"militia",e:"🗡️",label:t("army.militia")},{k:"archer",e:"🏹",label:t("army.archer")}];
-  let h=`<div class="troop-matrix" data-testid="troop-matrix">`;
+  const units=[{k:"militia",e:"🗡️",label:t("army.militia")},{k:"archer",e:"🏹",label:t("army.archer")},{k:"scout",e:"🔭",label:unitName("scout")}];
+  let h=`<div class="troop-matrix squad-unit-cards" data-testid="troop-matrix">`;
   units.forEach(u=>{
     const home=Math.floor(tr[u.k]||0);
+    if(u.k==="scout"&&home<=0) return; // only show scouts when the player has any
     const sel=Math.floor(S.selectedSquad[u.k]||0);
-    h+=`<span>${u.e} ${escHtml(u.label)}</span><span class="hint">${home}</span>
-      <span><button type="button" class="btn sm" onclick="adjustSquadSelect('${u.k}',-1)">−</button>
-      <b data-testid="troop-send-${u.k}">${sel}</b>
-      <button type="button" class="btn sm" onclick="adjustSquadSelect('${u.k}',1)">+</button></span>`;
+    const st=UNIT_STATS[u.k]||{hp:0,atk:0,def:0};
+    h+=`<div class="squad-unit-card" data-testid="squad-unit-${u.k}">
+      <span class="squad-unit-ic" aria-hidden="true">${u.e}</span>
+      <span class="squad-unit-meta">
+        <b>${escHtml(u.label)}</b>
+        <span class="squad-unit-role">${escHtml(unitRoleLabel(u.k))}</span>
+        <span class="squad-unit-stats">⚔${st.atk} 🛡${st.def} ❤${st.hp}</span>
+      </span>
+      <span class="squad-unit-count">
+        <button type="button" class="btn sm" onclick="adjustSquadSelect('${u.k}',-1)">−</button>
+        <b data-testid="troop-send-${u.k}">${sel}</b><span class="hint">/${home}</span>
+        <button type="button" class="btn sm" onclick="adjustSquadSelect('${u.k}',1)">+</button>
+      </span>
+    </div>`;
   });
   return h+`</div>`;
+}
+/* GFA P5 — commander truth card: whether the hero matters NOW, never a fake promise. */
+function commanderCardHtml(){
+  const h=(S.status&&S.status.hero)||{};
+  const gearPct=Number(((S.status&&S.status.gear_combat)||{}).damage_bonus_pct||0);
+  if(!h||h.awakened!==true){
+    return `<div class="commander-card commander-dormant" data-testid="commander-card" data-state="dormant">
+      <span class="commander-ic" aria-hidden="true">🛌</span>
+      <span class="commander-meta"><b>${t("combat.commanderTitle")}</b>
+      <span class="hint">${t("combat.commanderDormant")}</span></span>
+    </div>`;
+  }
+  const boost=gearPct>0?`<span class="squad-unit-stats">${t("combat.commanderGearBoost",{pct:Math.round(gearPct)})}</span>`:"";
+  return `<div class="commander-card" data-testid="commander-card" data-state="awakened">
+    <span class="commander-ic" aria-hidden="true">🎖️</span>
+    <span class="commander-meta"><b>${t("combat.commanderTitle")} · Lv ${Number(h.level||0)}</b>
+    <span class="hint">${t("combat.commanderDungeonOnly")}</span>${boost}</span>
+  </div>`;
+}
+/* GFA P2 — enemy estimate: unknown before scout, tiered after (fog-honest). */
+function enemyEstimateHtml(x,y){
+  const dt=typeof deckTargetAt==="function"?deckTargetAt(x,y):null;
+  const est=(dt&&dt.defense_estimate)||{};
+  const known=!!(dt&&dt.known);
+  const tier=String(est.tier||"unknown");
+  if(!known||tier==="unknown"){
+    return `<div class="enemy-estimate card" data-testid="enemy-estimate" data-known="false">
+      <span class="enemy-estimate-ic" aria-hidden="true">❔</span>
+      <b>${t("combat.enemyUnknown")}</b><span class="hint">${t("combat.enemyUnknownHint")}</span>
+    </div>`;
+  }
+  const units=est.known_units&&typeof est.known_units==="object"?est.known_units:{};
+  const unitTxt=Object.keys(units).sort().filter(k=>Number(units[k])>0)
+    .map(k=>`${Math.floor(units[k])} ${unitName(k)}`).join(" · ");
+  const tierLbl=t("combat.enemyTier."+tier)!==("combat.enemyTier."+tier)?t("combat.enemyTier."+tier):tier;
+  return `<div class="enemy-estimate card" data-testid="enemy-estimate" data-known="true">
+    <span class="enemy-estimate-ic" aria-hidden="true">👁️</span>
+    <b>${t("combat.enemyEstimate",{tier:tierLbl})}</b>
+    ${unitTxt?`<span class="enemy-estimate-units" data-testid="enemy-units">${escHtml(unitTxt)}</span>`:""}
+  </div>`;
+}
+/* GFA P2 — "you are outmatched because ..." in plain words. */
+function outmatchedWhyHtml(x,y,mission){
+  const dt=typeof deckTargetAt==="function"?deckTargetAt(x,y):null;
+  if(!dt||dt.action_reason!=="outmatched") return "";
+  const need=Number(dt.militia_needed||0);
+  const have=Math.floor(((S.status&&S.status.troops)||{}).militia||0);
+  return `<div class="outmatched-why" data-testid="outmatched-why">⚠️ ${escHtml(t("combat.outmatchedWhy",{need:need||"?",have:have}))}</div>`;
 }
 function tacticCounterHint(tacticId){
   const tid=String(tacticId||"").trim();
@@ -230,6 +297,25 @@ function tacticIconHtml(tacticId){
   const emoji={AGGRESSIVE_PUSH:"⚔️",SKIRMISH_HARASS:"🏹",FORTIFY_DELAY:"🛡️",HOLD_LINE:"🏰"};
   return `<span class="tactic-card-art tactic-card-emoji" aria-hidden="true">${emoji[tid]||"⚔️"}</span>`;
 }
+/* GFA P3 — tactic stance: the chosen tactic must visibly change the panel.
+   Stance is derived from the tactic's REAL effect summary/tags (resolver-true). */
+function tacticStanceInfo(presets, tacticId){
+  const p=(Array.isArray(presets)?presets:[]).find(x=>x&&String(x.tactic_id)===String(tacticId))||{};
+  const sum=String(p.tactic_effect_summary||"");
+  const tags=Array.isArray(p.tags)?p.tags.map(x=>String(x).toLowerCase()):[];
+  if(tags.includes("scout")||tags.includes("mobility")) return {cls:"stance-mobile",icon:"🌪️",label:t("combat.stanceMobile"),summary:sum};
+  if(/\+\s*\d+%?\s*def/i.test(sum)||tags.includes("defense")) return {cls:"stance-defensive",icon:"🛡️",label:t("combat.stanceDefensive"),summary:sum};
+  if(/\+\s*\d+%?\s*dmg/i.test(sum)||tags.includes("burst")||tags.includes("attack")) return {cls:"stance-aggressive",icon:"⚔️",label:t("combat.stanceAggressive"),summary:sum};
+  return {cls:"stance-balanced",icon:"⚖️",label:t("combat.stanceBalanced"),summary:sum};
+}
+function tacticStanceBadgeHtml(presets, tacticId){
+  const st=tacticStanceInfo(presets, tacticId);
+  return `<div class="tactic-stance ${st.cls}" data-testid="tactic-stance" data-stance="${st.cls}">
+    <span class="tactic-stance-ic" aria-hidden="true">${st.icon}</span>
+    <b>${escHtml(st.label)}</b>
+    ${st.summary?`<span class="tactic-stance-effect" data-testid="tactic-stance-effect">${escHtml(st.summary)}</span>`:""}
+  </div>`;
+}
 function renderTacticPickerOptions(presets, selectedId, previewList){
   const atk=attackerTacticsFromPresets(presets);
   const sel=String(selectedId||"");
@@ -242,13 +328,15 @@ function renderTacticPickerOptions(presets, selectedId, previewList){
   atk.forEach(p=>{
     const tid=String(p.tactic_id||"");
     const on=tid===sel;
-    h+=`<button type="button" class="tactic-opt tactic-card${on?" on":""}" data-testid="tactic-opt-${escHtml(tid)}" data-tactic-id="${escHtml(tid)}">
+    const st=tacticStanceInfo(presets, tid);
+    h+=`<button type="button" class="tactic-opt tactic-card ${st.cls}${on?" on":""}" data-testid="tactic-opt-${escHtml(tid)}" data-tactic-id="${escHtml(tid)}">
       ${tacticIconHtml(tid)}
       <span class="tactic-card-label">${escHtml(tacticLabel(tid))}</span>
+      <span class="tactic-card-stance">${st.icon}</span>
     </button>`;
   });
   h+=`</div>`;
-  h+=`<div id="tacticPreviewSlot">${tacticPreviewHtml(sel,previewList)}${tacticCounterHint(sel)}</div>`;
+  h+=`<div id="tacticPreviewSlot">${tacticStanceBadgeHtml(presets,sel)}${tacticPreviewHtml(sel,previewList)}${tacticCounterHint(sel)}</div>`;
   h+=`</div>`;
   return h;
 }
@@ -260,7 +348,7 @@ function wireTacticPicker(root, presets, previewList){
       setSelectedAttackerTactic(tid);
       root.querySelectorAll(".tactic-opt").forEach(b=>b.classList.toggle("on",b===btn));
       const slot=root.querySelector("#tacticPreviewSlot");
-      if(slot) slot.innerHTML=tacticPreviewHtml(tid, previewList)+tacticCounterHint(tid);
+      if(slot) slot.innerHTML=tacticStanceBadgeHtml(presets,tid)+tacticPreviewHtml(tid, previewList)+tacticCounterHint(tid);
     };
   });
 }
@@ -289,8 +377,11 @@ async function openAttackModal(x,y,nMil){
     <div class="panelhead"><h2>${threatName?("🏴 "+escHtml(threatName)):t("combat.attackTitle")}</h2><span class="hint">${formatMapCoords(x,y)}</span></div>
     ${firstHint}
     ${attackTargetIntelHtml(x,y,mission)}
+    ${enemyEstimateHtml(x,y)}
+    ${outmatchedWhyHtml(x,y,mission)}
     <div class="lead">${t("combat.attackLead")}</div>
     ${renderTroopMatrix()}
+    ${commanderCardHtml()}
     ${renderTacticPickerOptions(presets, selTac, preview)}
     <div class="combat-modal-actions">
       <button type="button" class="btn sm" data-testid="attack-modal-cancel">${t("combat.wait")}</button>
@@ -416,25 +507,91 @@ function replayEventLine(ev, phase){
   if(ev.effects||ev.effect) return replayEffectLine(ev);
   return "";
 }
+/* ---- Battlefield replay MVP: unit groups, count bars, morale, phases ---- */
+function replayFrameSnapshot(view, idx){
+  const frames=Array.isArray(view&&view.frames)?view.frames:[];
+  // Use the latest snapshot at or before idx (early frames may lack one).
+  for(let j=Math.min(idx,frames.length-1);j>=0;j--){
+    const s=frames[j]&&frames[j].snapshot_after;
+    if(s&&typeof s==="object") return s;
+  }
+  return null;
+}
+function replayGroupMax(view, sideKey, unit){
+  const frames=Array.isArray(view&&view.frames)?view.frames:[];
+  let m=0;
+  frames.forEach(fr=>{
+    const s=fr&&fr.snapshot_after;
+    const n=s&&s[sideKey]?Number(s[sideKey][unit]||0):0;
+    if(n>m) m=n;
+  });
+  return m;
+}
+function unitName(unit){
+  const u=String(unit||"").toLowerCase();
+  const k="unit."+u;
+  if(t(k)!==k) return t(k);
+  const armyK="army."+u;
+  if(t(armyK)!==armyK) return t(armyK);
+  return u.charAt(0).toUpperCase()+u.slice(1).replace(/_/g," ");
+}
+function replayUnitRole(unit){
+  const u=String(unit||"").toLowerCase();
+  if(u.includes("arch")) return t("combat.roleRanged");
+  if(u.includes("scout")) return t("combat.roleScout");
+  if(u.includes("hero")) return t("combat.roleHero");
+  return t("combat.roleFrontline");
+}
+function replayGroupCardHtml(side, unit, count, maxCount){
+  const pct=maxCount>0?Math.max(0,Math.min(100,Math.round(100*count/maxCount))):0;
+  return `<div class="replay-group ${side==="atk"?"replay-group-atk":"replay-group-def"}" data-testid="replay-group-${side}-${escHtml(unit)}" data-unit="${escHtml(unit)}">
+    <span class="replay-group-sprite">${replayUnitSpriteHtml(side, unit)}</span>
+    <span class="replay-group-meta">
+      <span class="replay-group-name">${escHtml(unitName(unit)||unit)} <span class="replay-group-role">${escHtml(replayUnitRole(unit))}</span></span>
+      <span class="replay-group-count" data-testid="replay-count-${side}-${escHtml(unit)}">×${count}</span>
+      <span class="replay-hpbar"><span class="replay-hpbar-fill" style="width:${pct}%"></span></span>
+    </span>
+  </div>`;
+}
+function replaySideGroupsHtml(view, side, idx){
+  const key=side==="atk"?"attacker_units":"defender_units";
+  const snap=replayFrameSnapshot(view, idx)||{};
+  const units=snap[key]&&typeof snap[key]==="object"?snap[key]:{};
+  const names=Object.keys(units).sort();
+  if(!names.length) return `<div class="replay-group-empty hint">${t("combat.replayNoUnits")}</div>`;
+  return names.map(u=>replayGroupCardHtml(side,u,Number(units[u]||0),Math.max(1,replayGroupMax(view,key,u)))).join("");
+}
+function replayPhaseLabel(ph){
+  const k="combat.phase."+String(ph||"").toLowerCase();
+  return (t(k)!==k)?t(k):String(ph||"");
+}
 function renderReplayBoard(view){
   const frames=Array.isArray(view&&view.frames)?view.frames:[];
   const frameCount=Math.max(1,frames.length);
-  let cells="";
-  for(let y=0;y<5;y++){
-    for(let x=0;x<5;x++){
-      cells+=`<div class="replay-grid-cell" data-x="${x}" data-y="${y}"></div>`;
-    }
-  }
-  return `<div class="replay-board-wrap" data-testid="replay-board">
-    <div class="replay-board-head"><span class="replay-side-label atk">${t("combat.replaySideAtk")}</span><span class="replay-side-label def">${t("combat.replaySideDef")}</span></div>
-    <div class="replay-token-grid" data-frame-count="${frameCount}">${cells}
-      <div class="replay-token replay-token-atk replay-unit-militia" data-testid="replay-token-atk" style="--rx:0;--ry:2">${replayUnitSpriteHtml("atk","militia")}</div>
-      <div class="replay-token replay-token-def replay-unit-defender" data-testid="replay-token-def" style="--rx:4;--ry:2">${replayUnitSpriteHtml("def","defender")}</div>
+  return `<div class="replay-board-wrap replay-battlefield" data-testid="replay-board">
+    <div class="replay-bf-head">
+      <span class="replay-phase-chip" data-testid="replay-phase-label">${escHtml(replayPhaseLabel((frames[0]||{}).phase))}</span>
+      <span class="hint replay-scrub-label">1/${frameCount}</span>
+      <button type="button" class="btn sm replay-speed" data-testid="replay-speed-toggle" data-speed="1">1×</button>
+    </div>
+    <div class="replay-arena" data-testid="replay-battlefield-arena">
+      <div class="replay-arena-ground"></div>
+      <div class="replay-army replay-army-atk" data-testid="replay-army-atk">
+        <div class="replay-side-label atk">${t("combat.replaySideAtk")}</div>
+        <div class="replay-army-groups">${replaySideGroupsHtml(view,"atk",0)}</div>
+        <div class="replay-morale"><span>${t("combat.replayMorale")}</span><span class="replay-moralebar"><span class="replay-moralebar-fill replay-morale-atk" style="width:100%"></span></span></div>
+      </div>
+      <div class="replay-clash-fx" data-testid="replay-clash-fx" aria-hidden="true">⚔️</div>
+      <svg class="replay-volley" data-testid="replay-volley" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><path d="M8,26 Q50,-8 92,22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="4 3" marker-end="none"/></svg>
+      <div class="replay-army replay-army-def" data-testid="replay-army-def">
+        <div class="replay-side-label def">${t("combat.replaySideDef")}</div>
+        <div class="replay-army-groups">${replaySideGroupsHtml(view,"def",0)}</div>
+        <div class="replay-morale"><span>${t("combat.replayMorale")}</span><span class="replay-moralebar"><span class="replay-moralebar-fill replay-morale-def" style="width:100%"></span></span></div>
+      </div>
     </div>
     <div class="replay-board-controls">
       <button type="button" class="btn sm" data-testid="replay-play-toggle">${t("combat.replayPlay")}</button>
       <input type="range" min="0" max="${Math.max(0,frameCount-1)}" value="0" class="replay-scrub" data-testid="replay-scrub"/>
-      <span class="hint replay-scrub-label">1/${frameCount}</span>
     </div>
   </div>`;
 }
@@ -443,28 +600,35 @@ function applyReplayFrame(board, view, idx){
   const frames=Array.isArray(view.frames)?view.frames:[];
   const i=Math.max(0,Math.min(frames.length-1,Number(idx)||0));
   const fr=frames[i]||{};
-  const atk=board.querySelector(".replay-token-atk");
-  const def=board.querySelector(".replay-token-def");
   const progress=frames.length>1?i/(frames.length-1):0;
-  const atkX=Math.min(3,Math.round(progress*3));
-  const defX=Math.max(1,4-Math.round(progress*2));
-  if(atk) atk.style.setProperty("--rx",String(atkX));
-  if(def) def.style.setProperty("--rx",String(defX));
+  // Approach: both armies close toward the middle as the battle advances.
+  const atkArmy=board.querySelector(".replay-army-atk");
+  const defArmy=board.querySelector(".replay-army-def");
+  const shift=Math.round(progress*26);
+  if(atkArmy) atkArmy.style.transform="translateX("+shift+"px)";
+  if(defArmy) defArmy.style.transform="translateX(-"+shift+"px)";
+  // Unit groups + morale from the frame snapshot (server truth, no invention).
+  const snap=replayFrameSnapshot(view,i)||{};
+  const atkGroups=board.querySelector(".replay-army-atk .replay-army-groups");
+  const defGroups=board.querySelector(".replay-army-def .replay-army-groups");
+  if(atkGroups) atkGroups.innerHTML=replaySideGroupsHtml(view,"atk",i);
+  if(defGroups) defGroups.innerHTML=replaySideGroupsHtml(view,"def",i);
+  const am=board.querySelector(".replay-morale-atk");
+  const dm=board.querySelector(".replay-morale-def");
+  if(am&&snap.attacker_morale!=null) am.style.width=Math.max(0,Math.min(100,Number(snap.attacker_morale)))+"%";
+  if(dm&&snap.defender_morale!=null) dm.style.width=Math.max(0,Math.min(100,Number(snap.defender_morale)))+"%";
+  // Phase label + clash/volley effects from real events only.
+  const phaseChip=board.querySelector('[data-testid="replay-phase-label"]');
+  if(phaseChip) phaseChip.textContent=replayPhaseLabel(fr.phase);
   const evs=Array.isArray(fr.events)?fr.events:[];
-  board.querySelectorAll(".replay-grid-cell").forEach(c=>c.classList.remove("flash-damage","flash-heal"));
-  let hadDamage=false;
-  evs.forEach(ev=>{
-    if(!ev||typeof ev!=="object") return;
-    const et=String(ev.type||"").toLowerCase();
-    const side=String(ev.side||"").toLowerCase();
-    const tx=side.includes("def")?defX:atkX;
-    const cell=board.querySelector(`.replay-grid-cell[data-x="${tx}"][data-y="2"]`);
-    if(!cell) return;
-    if(et==="damage"||et==="loss"||et==="casualty"){ cell.classList.add("flash-damage"); hadDamage=true; }
-    if(et==="heal") cell.classList.add("flash-heal");
-  });
-  if(atk){ atk.classList.toggle("replay-token-shake",hadDamage); setTimeout(()=>atk&&atk.classList.remove("replay-token-shake"),420); }
-  if(def){ def.classList.toggle("replay-token-shake",hadDamage); setTimeout(()=>def&&def.classList.remove("replay-token-shake"),420); }
+  const hadDamage=evs.some(ev=>ev&&/^(damage|loss|casualty)$/i.test(String(ev.type||"")));
+  const clash=board.querySelector('[data-testid="replay-clash-fx"]');
+  if(clash){ clash.classList.toggle("clash-on",hadDamage&&progress>0.15); }
+  const hasArchers=Object.keys((snap.attacker_units||{})).some(u=>/arch/i.test(u))||Object.keys((snap.defender_units||{})).some(u=>/arch/i.test(u));
+  const volley=board.querySelector('[data-testid="replay-volley"]');
+  if(volley){ volley.classList.toggle("volley-on",hadDamage&&hasArchers); }
+  board.classList.toggle("replay-shake",hadDamage);
+  setTimeout(()=>board.classList.remove("replay-shake"),380);
   const lbl=board.querySelector(".replay-scrub-label");
   if(lbl) lbl.textContent=(i+1)+"/"+Math.max(1,frames.length);
   const scrub=board.querySelector(".replay-scrub");
@@ -477,14 +641,16 @@ function wireReplayBoard(modal, view){
   let playing=false;
   let timer=null;
   let cur=0;
+  let speed=1;
   const scrub=board.querySelector(".replay-scrub");
   const playBtn=board.querySelector('[data-testid="replay-play-toggle"]');
+  const speedBtn=board.querySelector('[data-testid="replay-speed-toggle"]');
   const step=()=>{
     applyReplayFrame(board,view,cur);
     if(!playing) return;
     cur+=1;
     if(cur>=frames.length){ playing=false; if(playBtn) playBtn.textContent=t("combat.replayPlay"); return; }
-    timer=setTimeout(step,650);
+    timer=setTimeout(step,Math.round(900/speed));
   };
   applyReplayFrame(board,view,0);
   if(scrub){
@@ -502,6 +668,13 @@ function wireReplayBoard(modal, view){
       playBtn.textContent=playing?t("combat.replayPause"):t("combat.replayPlay");
       if(playing){ if(cur>=frames.length-1) cur=0; step(); }
       else if(timer) clearTimeout(timer);
+    };
+  }
+  if(speedBtn){
+    speedBtn.onclick=()=>{
+      speed=(speed===1)?2:1;
+      speedBtn.textContent=speed+"×";
+      speedBtn.dataset.speed=String(speed);
     };
   }
   if(frames.length>1){

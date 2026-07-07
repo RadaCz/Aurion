@@ -2001,14 +2001,25 @@ def build_replay_view_v1(*, replay: Dict[str, Any]) -> Dict[str, Any]:
             continue
         pid = str(ph.get('id') or '')
         evs = ph.get('events') if isinstance(ph.get('events'), list) else []
-        frames.append({
+        fr = {
             'idx': int(i),
             # UI timestamp: monotonic tick timeline for the replay story.
             'tick': int(tick0) + int(i),
             'phase': pid,
             'events': evs,
             'highlights': _highlights(evs),
-        })
+        }
+        # Battlefield viewer truth: per-side unit counts + morale after this phase
+        # (battle_v1 already records snapshot_after; expose it, do not re-derive).
+        snap = ph.get('snapshot_after')
+        if isinstance(snap, dict):
+            fr['snapshot_after'] = {
+                'attacker_units': dict(snap.get('attacker_units') or {}),
+                'defender_units': dict(snap.get('defender_units') or {}),
+                'attacker_morale': int(snap.get('attacker_morale') or 0),
+                'defender_morale': int(snap.get('defender_morale') or 0),
+            }
+        frames.append(fr)
     outcome = replay.get('outcome') if isinstance(replay.get('outcome'), dict) else {}
     losses = outcome.get('losses') if isinstance(outcome.get('losses'), dict) else {}
     loot = outcome.get('loot') if isinstance(outcome.get('loot'), dict) else {}

@@ -7,7 +7,9 @@ from pathlib import Path
 
 import pytest
 
-pytestmark = [pytest.mark.product, pytest.mark.ui]
+# NOTE: no `ui` marker — that lane is deselected by default (browser tests only);
+# these are static source contracts and must run in the default dev lane.
+pytestmark = [pytest.mark.product]
 
 WEB = Path(__file__).resolve().parents[1] / "aurion_web"
 
