@@ -91,6 +91,7 @@ window.AURION_I18N_EN = {
   "village.buildShort": "Build",
   "village.costLabel": "Cost",
   "village.buildQueued": "🛠️ {name} queued",
+  "village.fieldSlotName": "{name} #{n}",
   "village.founded": "🏰 Village founded — start by building a Farm.",
   "village.researchActive": "🔬 Research in progress",
   "village.researchDeferred": "🔬 Research — build lab",

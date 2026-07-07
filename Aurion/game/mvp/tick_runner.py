@@ -1337,6 +1337,10 @@ def _process_build_queues(world: Dict[str, Any], villages: Dict[str, Any], emit_
         if not isinstance(b, dict):
             b = {}
             v["buildings"] = b
+        # Per-slot field identity: credit exactly ONE ring slot BEFORE the aggregate
+        # bump (derivation for pre-slot villages reads the old aggregate).
+        from game.mvp.field_slots_v1 import apply_completed_build as _fs_apply
+        _fs_apply(v, bkey, a.get("slot_index"))
         b[bkey] = int(to_level)
 
         # Clear active
@@ -1403,6 +1407,8 @@ def _process_build_queues(world: Dict[str, Any], villages: Dict[str, Any], emit_
                 "finish_tick": int(nfinish),
                 "duration_ticks": int(ndur),
             }
+            if nxt.get("slot_index") is not None:
+                v["build_active"]["slot_index"] = int(nxt.get("slot_index"))
 
             # Mirror upgrade for UI surface (non-authoritative)
             cur_lvl = int((v.get("buildings") or {}).get(nbkey) or 0)
@@ -7103,6 +7109,11 @@ def apply_command(world, players, villages, cmd: Dict[str, Any], cmd_index: int,
             raise GameError("insufficient_resources", "not enough resources for build")
         _pay(v, costs)
 
+        # Per-slot field identity (field_slots_v1): remember WHICH ring slot this
+        # build targets so completion credits exactly one field, not the type.
+        from game.mvp.field_slots_v1 import valid_slot_for as _fs_valid_slot
+        slot_index = _fs_valid_slot(bkey, payload.get("slot"))
+
         base_dur = int(build_duration_ticks(int(level_to), build_speed_mult=float(build_speed_mult)) or 0)
         build_duration_delta = int((rs_params or {}).get("build_duration_delta", 0) or 0)
         research_build_duration_delta = 0
@@ -7148,10 +7159,12 @@ def apply_command(world, players, villages, cmd: Dict[str, Any], cmd_index: int,
                 "finish_tick": int(finish_tick),
                 "duration_ticks": int(dur),
             }
+            if slot_index is not None:
+                v["build_active"]["slot_index"] = int(slot_index)
             started_now = True
         else:
             # Enqueue behind active (INV-005).
-            bq.append({
+            _job = {
                 "job_id": str(job_id),
                 "tx_id": str(tx_id),
                 "owner_id": str(pid),
@@ -7160,7 +7173,10 @@ def apply_command(world, players, villages, cmd: Dict[str, Any], cmd_index: int,
                 "to_level": int(level_to),
                 "duration_ticks": int(dur),
                 "finish_tick": int(finish_tick),
-            })
+            }
+            if slot_index is not None:
+                _job["slot_index"] = int(slot_index)
+            bq.append(_job)
 
         # Reports
         if workdir and tx_id:

@@ -18,17 +18,42 @@ const CENTER_SET = new Set(CENTER_ORDER);
 
 
 
-function selectBuildingPlot(id){
+function selectBuildingPlot(id, slotIndex){
   S.selectedBuilding=id;
+  // field_slots_v1: remember WHICH ring slot is selected so the inspector and
+  // the upgrade command target this one field, not the whole type.
+  S.selectedFieldSlot=(slotIndex!=null&&FIELD_RING_PATTERN[slotIndex]===id)?Number(slotIndex):null;
   S._showResearchInspector=false;
   renderBuildingInspector(id);
 
   document.querySelectorAll(".isoBld.sel,.village-slot.sel").forEach(e=>e.classList.remove("sel"));
 
-  const tok=document.querySelector(`.isoBld[data-bid="${id}"], .village-slot[data-bid="${id}"]`);
+  const tok=(S.selectedFieldSlot!=null)
+    ?document.querySelector(`.village-slot[data-slot-index="${S.selectedFieldSlot}"]`)
+    :document.querySelector(`.isoBld[data-bid="${id}"], .village-slot[data-bid="${id}"]`);
 
   if(tok) tok.classList.add("sel");
 
+}
+
+/* field_slots_v1 — per-slot level truth from status (falls back to type level). */
+function fieldSlotLevel(slotIndex){
+  const v=(S.status&&S.status.village)||{};
+  const fs=v.field_slots;
+  if(fs&&typeof fs==="object"&&fs[String(slotIndex)]!=null) return Number(fs[String(slotIndex)])||0;
+  const id=FIELD_RING_PATTERN[slotIndex];
+  return Number((v.buildings||{})[id]||0);
+}
+function fieldSlotOrdinal(slotIndex){
+  const id=FIELD_RING_PATTERN[slotIndex];
+  let n=0;
+  for(let i=0;i<=slotIndex&&i<FIELD_RING_PATTERN.length;i++){ if(FIELD_RING_PATTERN[i]===id) n++; }
+  return n;
+}
+function fieldSlotDisplayName(id, slotIndex){
+  const name=bldName(id);
+  if(slotIndex==null||FIELD_RING_PATTERN[slotIndex]!==id) return name;
+  return t("village.fieldSlotName",{name:name,n:fieldSlotOrdinal(slotIndex)});
 }
 
 
@@ -267,8 +292,8 @@ function fieldBuildCostHtml(action){
   return `<span class="field-build-cost">${escHtml(t("village.costLabel"))}: ${parts.join(", ")}</span>`;
 }
 
-function fieldSlotLabelHtml(id, lv, prodRate, action){
-  const name=bldName(id);
+function fieldSlotLabelHtml(id, lv, prodRate, action, displayName){
+  const name=displayName||bldName(id);
   if(lv>0){
     const prodPart=prodRate>0?`<span class="prod">+${prodRate}/tick</span>`:"";
     return `<div class="field-card-label" data-testid="field-slot-label"><b>${escHtml(name)} Lv${lv}</b>${prodPart}</div>`;
@@ -360,22 +385,25 @@ function buildingInspectorInnerHtml(id){
   const v=(S.status&&S.status.village)||{};
   const blds=v.buildings||{};
   const eff=v.building_effects||{};
-  const lv=Number(blds[id]||0);
+  // field_slots_v1: a selected ring slot inspects THAT field's level, not the type's.
+  const slotIdx=(S.selectedFieldSlot!=null&&FIELD_RING_PATTERN[S.selectedFieldSlot]===id)?S.selectedFieldSlot:null;
+  const lv=(slotIdx!=null)?fieldSlotLevel(slotIdx):Number(blds[id]||0);
   const nextLv=lv+1;
   const ep=((S.status&&S.status.economy_pressure)||[]).find(it=>it.recommend===id);
   const res=v.resources||{};
-  const hint=inspectorEffectHint(id, lv, eff);
+  const hint=inspectorEffectHint(id, Number(blds[id]||0), eff);
   const layer=FIELD_SET.has(id)?t("village.layerFields"):t("village.layerCenter");
-  const name=bldName(id);
+  const name=fieldSlotDisplayName(id, slotIdx);
+  const slotArg=(slotIdx!=null)?(",'"+slotIdx+"'"):"";
   return `
     <div class="inspector-head"><span class="inspector-layer">${layer}</span><button type="button" class="inspector-close" onclick="closeBuildingInspector()">×</button></div>
-    <div class="inspector-title">${buildingSpriteHtml(id, lv, meta.e)} <div><b>${name}</b><div class="hint">Lv ${lv} → Lv ${nextLv}</div></div></div>
+    <div class="inspector-title">${buildingSpriteHtml(id, lv, meta.e)} <div><b data-testid="inspector-slot-name">${escHtml(name)}</b><div class="hint">Lv ${lv} → Lv ${nextLv}</div></div></div>
     <div class="inspector-desc">${bldDesc(id)}</div>
     ${hint?`<div class="inspector-row"><span>${t("village.impact")}</span><b>${hint}</b></div>`:""}
     ${ep&&ep.summary?`<div class="inspector-row"><span>${t("village.whyNow")}</span><b>${ep.summary}</b></div>`:""}
     <div class="inspector-row"><span>${t("village.resources")}</span><b>🪵${Math.floor(res.wood||0)} 🧱${Math.floor(res.clay||0)} ⛏${Math.floor(res.iron||0)} 🌾${Math.floor(res.food||0)}</b></div>
     ${villageGearInspectorLink()}
-    <button class="btn ${(lv>0||!S.useLegacyStrips)?"sm":"gold sm"}" style="width:100%;margin-top:12px" data-testid="inspector-build-cta" onclick="doBuild('${id}')">${lv>0?t("village.upgrade",{n:nextLv}):t("village.build",{name:name})}</button>`;
+    <button class="btn ${(lv>0||!S.useLegacyStrips)?"sm":"gold sm"}" style="width:100%;margin-top:12px" data-testid="inspector-build-cta" onclick="doBuild('${id}'${slotArg})">${lv>0?t("village.upgrade",{n:nextLv}):t("village.build",{name:name})}</button>`;
 }
 window.buildingInspectorInnerHtml=buildingInspectorInnerHtml;
 
@@ -407,26 +435,28 @@ function buildVillageSlot(id,lv,opts){
   const prodHint=o.prodRate!=null&&o.prodRate>0?`<div class="field-tooltip" data-testid="field-tooltip">${escHtml(t("village.fieldProdTooltip",{rate:o.prodRate,res:resName(fieldResourceKey(id))}))}</div>`:"";
   const share=(isField&&typeof fieldWorkerShareLabel==="function")?fieldWorkerShareLabel(id):"";
   const workerHint=share?`<div class="field-worker-hint" data-testid="field-worker-hint">${escHtml(share)}</div>`:"";
-  let slotLabel=o.label||name;
+  const slotName=(isField&&o.slotIndex!=null)?fieldSlotDisplayName(id,o.slotIndex):name;
+  let slotLabel=o.label||slotName;
   if(isField){
     const prodPart=o.prodRate>0?(" +"+o.prodRate+"/tick"):"";
-    slotLabel=name+(lv>0?(" Lv"+lv):"")+prodPart;
+    slotLabel=slotName+(lv>0?(" Lv"+lv):"")+prodPart;
   }
   let labelHtml="";
   if(isField){
-    labelHtml=fieldSlotLabelHtml(id,lv,o.prodRate||0,o.buildAction);
+    labelHtml=fieldSlotLabelHtml(id,lv,o.prodRate||0,o.buildAction,slotName);
   } else {
     labelHtml=`<div class="nm">${escHtml(slotLabel)}</div>`;
   }
   const buildHintCls=(!built&&isField&&o.buildAction)?" slot-build-hint":"";
   if(buildHintCls) tok.classList.add("slot-build-hint");
+  tok.title=slotName;
   tok.innerHTML=`${built&&!isField?`<div class="lvtag">L${lv}</div>`:""}
     <div class="slot-ring"></div>
     <div class="em">${sprite}</div>
     ${o.showPlinth!==false&&!isField?`<div class="plinth"></div>`:""}
     ${underConstruction?`<div class="scaffold-overlay" data-testid="building-scaffold" aria-hidden="true"></div>`:""}
     ${labelHtml}${prodHint}${workerHint}`;
-  tok.onclick=()=>selectBuildingPlot(id);
+  tok.onclick=()=>selectBuildingPlot(id, o.slotIndex);
   return tok;
 }
 
@@ -685,13 +715,14 @@ function renderFieldsRingView(stage,blds,eff){
   if(questTarget){
     for(let j=0;j<FIELD_RING_SLOTS;j++){
       if(FIELD_RING_PATTERN[j]!==questTarget) continue;
-      if(Number(blds[FIELD_RING_PATTERN[j]]||0)===0){ recIdx=j; break; }
+      // per-slot truth: highlight the first UNBUILT slot of the target type
+      if(fieldSlotLevel(j)===0){ recIdx=j; break; }
       if(recIdx===-1) recIdx=j;
     }
   }
   for(let i=0;i<FIELD_RING_SLOTS;i++){
     const fieldId=FIELD_RING_PATTERN[i];
-    const lv=Number(blds[fieldId]||0);
+    const lv=fieldSlotLevel(i);
     const pos=polarPos(i,FIELD_RING_SLOTS,radius);
     const prodRate=fieldProdRate(fieldId, eff);
     const buildAction=flowActionForBuilding(fieldId);
@@ -890,9 +921,12 @@ function renderVillage(){
 
 
 
-async function doBuild(id){
+async function doBuild(id, slotIndex){
 
-  const name=bldName(id);
+  // field_slots_v1: an explicit ring slot upgrades THAT field only.
+  const slot=(slotIndex!=null&&slotIndex!=="")?Number(slotIndex):
+    ((S.selectedFieldSlot!=null&&FIELD_RING_PATTERN[S.selectedFieldSlot]===id)?S.selectedFieldSlot:null);
+  const name=(slot!=null)?fieldSlotDisplayName(id, slot):bldName(id);
 
   if(!statusHasVillage()){
 
@@ -908,7 +942,8 @@ async function doBuild(id){
 
   try{
 
-    const r=await apiPostConfirm("/api/game/quick/build?building="+encodeURIComponent(id), {});
+    const url="/api/game/quick/build?building="+encodeURIComponent(id)+(slot!=null?("&slot="+encodeURIComponent(slot)):"");
+    const r=await apiPostConfirm(url, {});
 
     if(r.ok) toast(t("village.buildQueued", {name}));
     if(typeof playSfx==="function") playSfx("build");

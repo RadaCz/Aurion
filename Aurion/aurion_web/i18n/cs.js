@@ -92,6 +92,7 @@ window.AURION_I18N_CS = {
   "village.buildShort": "Postavit",
   "village.costLabel": "Cena",
   "village.buildQueued": "🛠️ {name} ve stavbě",
+  "village.fieldSlotName": "{name} č. {n}",
   "village.founded": "🏰 Vesnice založena — začni stavbou Farmy.",
   "village.researchActive": "🔬 Výzkum probíhá",
   "village.researchDeferred": "🔬 Výzkum — postav lab",

@@ -144,6 +144,13 @@ def handle_quick_post(handler: Any, path: str, u: Any, body: dict) -> None:
             return
         cmd_type = "VILLAGE_BUILD_START"
         payload = {"village_id": vid, "building": building}
+        # field_slots_v1: an explicit ring slot makes THIS field the upgrade target.
+        raw_slot = (q.get("slot") or [""])[0]
+        if str(raw_slot).strip() != "":
+            try:
+                payload["slot"] = int(raw_slot)
+            except (TypeError, ValueError):
+                pass
     elif path == "/api/game/quick/train":
         unit = (q.get("unit") or [""])[0] or "militia"
         n = (q.get("n") or [""])[0] or "1"

@@ -15,6 +15,15 @@ def _read_json_safe(p: Path, default: Any) -> Any:
         return default
 
 
+def _project_field_slots(village: Dict[str, Any]) -> Dict[str, int]:
+    """field_slots_v1 projection (read-only; never mutates truth)."""
+    try:
+        from game.mvp.field_slots_v1 import project_field_slots
+        return project_field_slots(village)
+    except (ImportError, TypeError, ValueError, KeyError):
+        return {}
+
+
 def _load_active_expeditions(wd: Path, *, player_id: str, tick: int) -> Dict[str, Any]:
     """Return the player's live expedition projection for the main status read."""
     doc = _read_json_safe(wd / "expeditions.json", {"items": []})
@@ -1828,6 +1837,8 @@ def read_status_summary(workdir: str, player_id: str) -> dict:
             "production": production,
             # KROK 45: Building effects summary
             "buildings": _as_int_map(v.get("buildings") if isinstance(v, dict) else {}),
+            # field_slots_v1: per-ring-slot field levels (derived read-only for legacy villages).
+            "field_slots": _project_field_slots(v) if isinstance(v, dict) else {},
             "building_effects": _calculate_building_effects(v, params, world_seed=int(seed)) if isinstance(v, dict) else {},
             # D3: equipped squad state (unitgear unit counts) — army UI truth.
             "militia_gear": _as_int_map(v.get("militia_gear") if isinstance(v, dict) and isinstance(v.get("militia_gear"), dict) else {}),
