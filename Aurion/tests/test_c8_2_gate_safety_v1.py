@@ -11,10 +11,15 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_gate_env_restored_after_pass(tmp_path: Path):
-    os.environ["AURION_DEV_ALLOW_NO_AUTH"] = "gate_test_before"
-    os.environ["AURION_AUTOTICK_ON_COMMAND"] = "gate_test_tick"
-    os.environ["AURION_WEB_CORS_ORIGINS"] = "http://gate-test.local"
+def test_gate_env_restored_after_pass(tmp_path: Path, monkeypatch):
+    # monkeypatch (not raw os.environ writes) so these values are restored at
+    # teardown EVEN WHEN this test skips below — otherwise AURION_WEB_CORS_ORIGINS
+    # and AURION_AUTOTICK_ON_COMMAND leaked into the rest of the suite and broke
+    # unrelated CORS-origin + battle-determinism tests. The assertions still prove
+    # the gate itself preserves pre-existing env values.
+    monkeypatch.setenv("AURION_DEV_ALLOW_NO_AUTH", "gate_test_before")
+    monkeypatch.setenv("AURION_AUTOTICK_ON_COMMAND", "gate_test_tick")
+    monkeypatch.setenv("AURION_WEB_CORS_ORIGINS", "http://gate-test.local")
     try:
         from playwright.sync_api import sync_playwright
         with sync_playwright() as p:
@@ -30,7 +35,7 @@ def test_gate_env_restored_after_pass(tmp_path: Path):
 
 
 def test_gate_env_restored_after_error(tmp_path: Path, monkeypatch):
-    os.environ["AURION_DEV_ALLOW_NO_AUTH"] = "gate_err_before"
+    monkeypatch.setenv("AURION_DEV_ALLOW_NO_AUTH", "gate_err_before")
     monkeypatch.setattr(
         "tools.c8_2_defense_browser_gate_v1._boot_game",
         lambda *a, **k: (_ for _ in ()).throw(RuntimeError("forced_gate_fail")),

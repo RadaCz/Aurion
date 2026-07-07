@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import copy
 import json
 from pathlib import Path
 from typing import Any, Dict
@@ -310,8 +311,10 @@ def load_world_config(workdir: str) -> Dict[str, Any]:
     wd = Path(workdir)
     p = wd / "world_config.json"
     if not p.exists():
-        merged0: Any = dict(DEFAULTS)
-        return merged0 if isinstance(merged0, dict) else dict(DEFAULTS)
+        # Deep copy so callers that mutate nested config sections in place cannot
+        # corrupt the DEFAULTS module global (a shallow dict(DEFAULTS) shares every
+        # nested dict, which leaked mutations across workdirs and broke determinism).
+        return copy.deepcopy(DEFAULTS)
     try:
         obj = json.loads(p.read_text(encoding="utf-8"))
     except (OSError, ValueError, TypeError, KeyError, json.JSONDecodeError, UnicodeDecodeError, AssertionError):
@@ -321,10 +324,14 @@ def load_world_config(workdir: str) -> Dict[str, Any]:
     # Resolve profile (repo-scoped) before applying workdir overrides.
     prof_name = str(obj.get("profile") or DEFAULTS.get("profile") or "custom")
     prof = _load_profile(prof_name)
-    merged = _deep_merge(DEFAULTS, prof)
+    # Merge onto a deep copy of DEFAULTS so the returned config never aliases the
+    # module global's nested dicts. _deep_merge only creates fresh nested dicts for
+    # keys present in BOTH operands; keys unique to DEFAULTS would otherwise stay
+    # shared and let a caller's in-place mutation leak into every later load.
+    merged = _deep_merge(copy.deepcopy(DEFAULTS), prof)
     merged = _deep_merge(merged, obj)
     if not isinstance(merged, dict):
-        merged = dict(DEFAULTS)
+        merged = copy.deepcopy(DEFAULTS)
     merged.setdefault("schema", "world_config_v1")
     return merged
 
