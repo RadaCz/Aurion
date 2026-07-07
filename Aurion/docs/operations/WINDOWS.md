@@ -30,6 +30,8 @@ Pokud hra běží v **stub** režimu, UI používá dočasnou náhradu plné ver
 | **502 Bad Gateway** na play | `AURION.cmd stop`, pak znovu `AURION.cmd play` |
 | Port obsazený | Zavři staré okno **AURION_PLAY** nebo `AURION.cmd stop` |
 | Vesnice se nenačte | Počkej na `[PLAY] Stack ready`, pak Ctrl+F5 |
+| **`[PLAY] ERROR: No usable Python 3 was found`** | Launcher zkouší `python`, `py -3`, `.venv` i bundled runtime. Když ani jeden nezabere: nainstaluj Python 3 z python.org (zaškrtni „Add python to PATH"), **nebo** nastav cestu ručně: `set AURION_PYTHON=C:\cesta\k\python.exe` a spusť `AURION.cmd play` znovu. |
+| „python" otevře Microsoft Store | Settings ▸ Apps ▸ Advanced app settings ▸ App execution aliases ▸ **python: Off** (launcher stub odmítne, ale alias mate `where python`) |
 
 ## Pokročilé (nemusíš denně)
 
