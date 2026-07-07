@@ -30,6 +30,8 @@ import zipfile
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+from aurion_core.path_policy import guard_repo_write
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SAMPLE = json.loads(
     (REPO_ROOT / "studio" / "templates" / "client_intake_agent_v1" / "sample_input.json").read_text(encoding="utf-8")
@@ -55,7 +57,7 @@ def _free_port() -> int:
 
 
 def _req(base, path, method="GET", body=None, token="", origin=None):
-    data = json.dumps(body).encode("utf-8") if body is not None else None
+    data = json.dumps(body, sort_keys=True, ensure_ascii=False).encode("utf-8") if body is not None else None
     r = urllib.request.Request(base + path, data=data, method=method)
     r.add_header("Content-Type", "application/json")
     if token:
@@ -111,9 +113,10 @@ def _serve(wd, port):
 
 def _browser_evidence(base, cust, cust_pw, admin, admin_pw, delivered_oid):
     import re
-    from playwright.sync_api import sync_playwright
+    from playwright.sync_api import Error as PlaywrightError, sync_playwright
 
-    shots = REPO_ROOT / "reports" / "first_working_automation_ui"
+    # Guard the screenshot output dir stays inside the repo's allowed write tree.
+    shots = guard_repo_write(REPO_ROOT / "reports" / "first_working_automation_ui")
     shots.mkdir(parents=True, exist_ok=True)
 
     def _strip(route):
@@ -138,7 +141,9 @@ def _browser_evidence(base, cust, cust_pw, admin, admin_pw, delivered_oid):
             page.wait_for_function(
                 "() => document.getElementById('agent_action_pill').textContent.includes('Delivered')",
                 timeout=15000)
-        except Exception:
+        except PlaywrightError:
+            # Delivered pill did not settle in time — evidence screenshot still
+            # captures the current state; not fatal to the gate.
             pass
         page.screenshot(path=str(shots / "customer_delivered_desktop_1280.png"), full_page=True)
         page.set_viewport_size({"width": 390, "height": 844})
@@ -208,7 +213,7 @@ def main() -> int:
         st, j = _jreq(base, f"/agent/orders/{oid}/dispatch", "POST", {}, tok_c)
         _check("dispatch_before_approval_rejected", st == 409 and j.get("code") == "approval_required", str(j))
         actions_dir = os.path.join(wd, "users", "novum", ".aurion", "status", "agent_actions")
-        _check("no_action_created_before_approval", not os.path.isdir(actions_dir) or not os.listdir(actions_dir))
+        _check("no_action_created_before_approval", not os.path.isdir(actions_dir) or not sorted(os.listdir(actions_dir)))
 
         # operator reviewed approval
         st, j = _reviewed_approve(base, "novum", oid, tok_o)
@@ -227,7 +232,7 @@ def main() -> int:
         _check("customer_status_delivered", (j.get("action") or {}).get("status") == "delivered")
         # exactly one signed effect on the receiver
         action_id = None
-        for fn in os.listdir(actions_dir):
+        for fn in sorted(os.listdir(actions_dir)):
             rec = json.loads(Path(actions_dir, fn).read_text(encoding="utf-8"))
             action_id = rec["action_id"]
         _check("receiver_exactly_one_effect", rx.effect_count.get(action_id) == 1, str(rx.effect_count))

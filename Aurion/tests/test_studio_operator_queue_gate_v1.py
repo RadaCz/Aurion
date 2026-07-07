@@ -27,6 +27,13 @@ def test_studio_operator_queue_gate_passes():
         "playwright.sync_api",
         reason="Playwright is not installed in this environment (browser gate needs it)",
     )
+    # Skip policy (unchanged): ONLY a missing Playwright install/browser skips. The
+    # package can import while the Chromium binary is absent — that is still a
+    # missing install, not a gate failure. Any post-launch failure re-raises.
+    from tests._helpers.browser_probe import chromium_ready
+    _ready, _reason = chromium_ready()
+    if not _ready:
+        pytest.skip(_reason)
     from tools.studio_operator_queue_gate_v1 import main
 
     buf = io.StringIO()

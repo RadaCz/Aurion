@@ -476,7 +476,9 @@
 
         const a1 = document.createElement("a");
         a1.className = "btn primary";
-        a1.href = "./product.html?template_id=" + encodeURIComponent(tid);
+        // Canonical One-Product deep link (matches the header nav links); a real
+        // href, not a relative path that drifted from the featured-card contract.
+        a1.href = "/ui/product.html?template_id=" + encodeURIComponent(tid);
         a1.textContent = "One‑Product";
         actions.appendChild(a1);
 

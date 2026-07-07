@@ -103,6 +103,11 @@ def _wait(base: str) -> bool:
 
 def test_customer_ui_browser_three_viewports():
     playwright = pytest.importorskip("playwright.sync_api")
+    # importorskip only checks the package; the browser binary may still be absent.
+    from tests._helpers.browser_probe import chromium_ready
+    _ready, _reason = chromium_ready()
+    if not _ready:
+        pytest.skip(_reason)
 
     shots = REPO_ROOT / "reports" / "agent_service_ui"
     shots.mkdir(parents=True, exist_ok=True)

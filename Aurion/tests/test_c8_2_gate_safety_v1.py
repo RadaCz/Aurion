@@ -91,6 +91,11 @@ def test_c8_i18n_delta_defense_only():
     """Committed C8 defense i18n delta only — ignores dirty worktree owner keys."""
     import subprocess
 
+    from tests._helpers.git_rev import git_rev_exists
+
+    if not git_rev_exists("f4ab777", ROOT):
+        pytest.skip("historical C8 commit unavailable in imported repo history")
+
     base = "f4ab777^"
     for lang in ("en", "cs"):
         parent = subprocess.check_output(

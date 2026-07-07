@@ -628,8 +628,11 @@ function applyReplayFrame(board, view, idx){
   const hasArchers=Object.keys((snap.attacker_units||{})).some(u=>/arch/i.test(u))||Object.keys((snap.defender_units||{})).some(u=>/arch/i.test(u));
   const volley=board.querySelector('[data-testid="replay-volley"]');
   if(volley){ volley.classList.toggle("volley-on",hadDamage&&hasArchers); }
+  // On a hit, the unit tokens shake (replay-token-shake), not just the arena.
   board.classList.toggle("replay-shake",hadDamage);
-  setTimeout(()=>board.classList.remove("replay-shake"),380);
+  const tokens=[...board.querySelectorAll(".replay-group")];
+  tokens.forEach(g=>g.classList.toggle("replay-token-shake",hadDamage));
+  setTimeout(()=>{ board.classList.remove("replay-shake"); tokens.forEach(g=>g.classList.remove("replay-token-shake")); },380);
   const lbl=board.querySelector(".replay-scrub-label");
   if(lbl) lbl.textContent=(i+1)+"/"+Math.max(1,frames.length);
   const scrub=board.querySelector(".replay-scrub");

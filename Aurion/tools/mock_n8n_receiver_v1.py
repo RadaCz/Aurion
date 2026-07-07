@@ -104,7 +104,7 @@ class MockReceiver:
                 return self._json(200, {"ok": True, "action_id": action_id})
 
             def _json(self, code, obj):
-                b = json.dumps(obj).encode("utf-8")
+                b = json.dumps(obj, sort_keys=True, ensure_ascii=False).encode("utf-8")
                 self.send_response(code)
                 self.send_header("Content-Type", "application/json")
                 self.send_header("Content-Length", str(len(b)))

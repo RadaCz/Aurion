@@ -328,6 +328,10 @@ def test_defense_get_readonly_and_stable(wd, monkeypatch):
 
 def test_c8_i18n_committed_delta_defense_only():
     """Evaluate committed C8 i18n delta (f4ab777), not dirty worktree."""
+    from tests._helpers.git_rev import git_rev_exists
+
+    if not git_rev_exists("f4ab777", ROOT):
+        pytest.skip("historical C8 commit unavailable in imported repo history")
 
     def _defense_keys(rev: str, lang: str) -> set:
         text = subprocess.check_output(

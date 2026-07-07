@@ -9,13 +9,11 @@ import os
 import socket
 import tempfile
 import threading
-import time
-import urllib.error
-import urllib.request
 from pathlib import Path
 
 import pytest
 
+from tests._helpers.http_client import http_request
 from studio.integrations.action_outbox_v1 import (
     ST_DELIVERED,
     ST_FAILED_FINAL,
@@ -197,25 +195,15 @@ def test_customer_responses_never_leak_paths(monkeypatch):
         create_user(wd, "novum", "pw_customer_x", roles=["user"])
         port = _free_port()
         threading.Thread(target=serve, args=(wd, "127.0.0.1", port), daemon=True).start()
-        base = f"http://127.0.0.1:{port}"
-        for _ in range(50):
-            try:
-                if urllib.request.urlopen(base + "/health", timeout=2).status == 200:
-                    break
-            except (OSError, urllib.error.URLError):
-                time.sleep(0.1)
-
+        # http_request retries deterministically until the server thread is ready
+        # (no wall-clock sleep) and standardizes on http.client (no urllib).
         def jreq(path, method="GET", body=None, token=""):
-            data = json.dumps(body).encode() if body is not None else None
-            r = urllib.request.Request(base + path, data=data, method=method)
-            r.add_header("Content-Type", "application/json")
-            if token:
-                r.add_header("Authorization", "Bearer " + token)
-            try:
-                with urllib.request.urlopen(r, timeout=10) as resp:
-                    return resp.status, resp.read().decode("utf-8")
-            except urllib.error.HTTPError as e:
-                return e.code, e.read().decode("utf-8", errors="replace")
+            headers = {"Authorization": "Bearer " + token} if token else None
+            st, raw, _ = http_request("127.0.0.1", port, method, path,
+                                      body=body, headers=headers, timeout_seconds=10)
+            return st, raw.decode("utf-8", errors="replace")
+
+        jreq("/health")  # block until the server is up before the real calls
 
         _, jt = jreq("/auth/login", "POST", {"user_id": "novum", "password": "pw_customer_x"})
         tok = json.loads(jt)["token"]
