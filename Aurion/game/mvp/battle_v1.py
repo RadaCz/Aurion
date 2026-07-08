@@ -17,6 +17,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from aurion_core.canonical_json import canonical_dumps
 from game.mvp.combat_rout_v1 import is_routed as _rout_is_routed, phase_morale_loss as _rout_phase_morale_loss
+from game.mvp.battle_per_unit_v1 import per_unit_detail as _per_unit_detail
 
 
 def _sha256_bytes(b: bytes) -> str:
@@ -517,6 +518,20 @@ def resolve_battle_v1(
     # and stays stable even if battles resolve later due to travel/queue.
     cooldown_check_tick = int(sent_tick)
 
+    # Snapshot after a phase: aggregate counts + morale (unchanged) PLUS a
+    # per-unit view (B2) derived from the pool fraction — additive, core untouched.
+    def _snapshot_after():
+        atk_hp_u = {u: int(STATS.get(u, {}).get("hp", 1)) for u in atk_start}
+        def_hp_u = {u: int(STATS.get(u, {}).get("hp", 1)) for u in def_start}
+        return {
+            "attacker_units": {u: max(0, int(atk_start.get(u, 0) * (atk_hp / max(1, atk_hp_max)))) for u in sorted(atk_start.keys())},
+            "defender_units": {u: max(0, int(def_start.get(u, 0) * (def_hp / max(1, def_hp_max)))) for u in sorted(def_start.keys())},
+            "attacker_morale": atk_morale,
+            "defender_morale": def_morale,
+            "attacker_units_detail": _per_unit_detail(atk_start, atk_hp_u, atk_hp, atk_hp_max),
+            "defender_units_detail": _per_unit_detail(def_start, def_hp_u, def_hp, def_hp_max),
+        }
+
     # Process each phase
     for phase_cfg in phases_list:
         phase_id = str(phase_cfg.get("id") or "")
@@ -785,12 +800,7 @@ def resolve_battle_v1(
             replay_phases.append({
                 "id": phase_id,
                 "events": phase_events,
-                "snapshot_after": {
-                    "attacker_units": {u: max(0, int(atk_start.get(u, 0) * (atk_hp / max(1, atk_hp_max)))) for u in sorted(atk_start.keys())},
-                    "defender_units": {u: max(0, int(def_start.get(u, 0) * (def_hp / max(1, def_hp_max)))) for u in sorted(def_start.keys())},
-                    "attacker_morale": atk_morale,
-                    "defender_morale": def_morale,
-                },
+                "snapshot_after": _snapshot_after(),
             })
             break
         
@@ -817,12 +827,7 @@ def resolve_battle_v1(
             replay_phases.append({
                 "id": phase_id,
                 "events": phase_events,
-                "snapshot_after": {
-                    "attacker_units": {u: max(0, int(atk_start.get(u, 0) * (atk_hp / max(1, atk_hp_max)))) for u in sorted(atk_start.keys())},
-                    "defender_units": {u: max(0, int(def_start.get(u, 0) * (def_hp / max(1, def_hp_max)))) for u in sorted(def_start.keys())},
-                    "attacker_morale": atk_morale,
-                    "defender_morale": def_morale,
-                },
+                "snapshot_after": _snapshot_after(),
             })
             break
         
@@ -830,12 +835,7 @@ def resolve_battle_v1(
         replay_phases.append({
             "id": phase_id,
             "events": phase_events,
-            "snapshot_after": {
-                "attacker_units": {u: max(0, int(atk_start.get(u, 0) * (atk_hp / max(1, atk_hp_max)))) for u in sorted(atk_start.keys())},
-                "defender_units": {u: max(0, int(def_start.get(u, 0) * (def_hp / max(1, def_hp_max)))) for u in sorted(def_start.keys())},
-                "attacker_morale": atk_morale,
-                "defender_morale": def_morale,
-            },
+            "snapshot_after": _snapshot_after(),
         })
     else:
         # All phases completed, determine winner by HP

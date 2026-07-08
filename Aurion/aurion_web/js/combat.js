@@ -708,15 +708,34 @@ function replayHpBaseline(view, side){
   }
   return 100;
 }
-function replayFigurineRowHtml(side, unit, alive, initial){
+function replayUnitDetail(view, side, idx, unit){
+  // Per-unit battle state (B2) for this frame/side/unit, if the resolver emitted it.
+  const snap=replayFrameSnapshot(view, idx)||{};
+  const key=side==="atk"?"attacker_units_detail":"defender_units_detail";
+  const list=Array.isArray(snap[key])?snap[key]:null;
+  if(!list) return null;
+  const filtered=list.filter(u=>u&&String(u.unit)===String(unit));
+  return filtered.length?filtered:null;
+}
+function replayFigurineRowHtml(side, unit, alive, initial, detail){
+  const figSide=side==="def"?"def":"atk";
+  const fig=()=>(typeof unitFigurineHtml==="function")?unitFigurineHtml(unit,{side:figSide,size:24}):replayUnitSpriteHtml(side,unit);
+  // Per-unit HP: draw each individual unit with its own HP bar when the resolver
+  // provides per-unit state; fall back to count-based alive/fallen otherwise.
+  if(Array.isArray(detail)&&detail.length){
+    return detail.map(d=>{
+      const dead=!d.alive;
+      const hpMax=Math.max(1,Number(d.hp_max)||1);
+      const hpPct=Math.max(0,Math.min(100,Math.round(100*(Number(d.hp)||0)/hpMax)));
+      return `<span class="replay-fig${dead?" replay-fig-fallen":""}" data-testid="replay-fig-${side}-${escHtml(unit)}">${fig()}<span class="replay-fig-hp" data-testid="replay-unit-hp"><span class="replay-fig-hp-fill" style="width:${hpPct}%"></span></span></span>`;
+    }).join("");
+  }
   const total=Math.max(0,Math.min(24,Number(initial)||0));
   const live=Math.max(0,Number(alive)||0);
-  const figSide=side==="def"?"def":"atk";
   let pieces="";
   for(let i=0;i<total;i++){
     const dead=i>=live;
-    const fig=(typeof unitFigurineHtml==="function")?unitFigurineHtml(unit,{side:figSide,size:24}):replayUnitSpriteHtml(side,unit);
-    pieces+=`<span class="replay-fig${dead?" replay-fig-fallen":""}" data-testid="replay-fig-${side}-${escHtml(unit)}">${fig}</span>`;
+    pieces+=`<span class="replay-fig${dead?" replay-fig-fallen":""}" data-testid="replay-fig-${side}-${escHtml(unit)}">${fig()}</span>`;
   }
   return pieces;
 }
@@ -735,14 +754,15 @@ function replayUnitRole(unit){
   if(u.includes("hero")) return t("combat.roleHero");
   return t("combat.roleFrontline");
 }
-function replayGroupCardHtml(side, unit, count, initial){
-  // A row of real figurines: bright = still fighting, greyed = fallen. The dead
-  // count grows frame by frame (survivors from snapshot, roster from the identity).
+function replayGroupCardHtml(side, unit, count, initial, detail){
+  // A row of real figurines: bright = still fighting, greyed = fallen. With
+  // per-unit detail each figurine also shows its own HP; the dead count grows
+  // frame by frame (survivors from snapshot, roster from the identity).
   const alive=Math.max(0,Number(count)||0);
   const init=Math.max(alive,Number(initial)||0);
   const fallen=init-alive;
   return `<div class="replay-group replay-unit-${escHtml(unit)} ${side==="atk"?"replay-group-atk":"replay-group-def"}" data-testid="replay-group-${side}-${escHtml(unit)}" data-unit="${escHtml(unit)}">
-    <span class="replay-fig-row" data-testid="replay-figrow-${side}-${escHtml(unit)}">${replayFigurineRowHtml(side,unit,alive,init)}</span>
+    <span class="replay-fig-row" data-testid="replay-figrow-${side}-${escHtml(unit)}">${replayFigurineRowHtml(side,unit,alive,init,detail)}</span>
     <span class="replay-group-meta">
       <span class="replay-group-name">${escHtml(unitName(unit)||unit)} <span class="replay-group-role">${escHtml(replayUnitRole(unit))}</span></span>
       <span class="replay-group-count" data-testid="replay-count-${side}-${escHtml(unit)}">×${alive}${fallen>0?` <span class="replay-fallen-count">${escHtml(t("combat.replayFallen",{n:fallen}))}</span>`:""}</span>
@@ -756,7 +776,7 @@ function replaySideGroupsHtml(view, side, idx){
   const initial=replayInitialUnits(view,side);
   const names=Object.keys(Object.assign({},initial,units)).sort();
   if(!names.length) return `<div class="replay-group-empty hint">${t("combat.replayNoUnits")}</div>`;
-  return names.map(u=>replayGroupCardHtml(side,u,Number(units[u]||0),Number(initial[u]||0))).join("");
+  return names.map(u=>replayGroupCardHtml(side,u,Number(units[u]||0),Number(initial[u]||0),replayUnitDetail(view,side,idx,u))).join("");
 }
 function replayPhaseLabel(ph){
   const raw=String(ph||"").trim();
