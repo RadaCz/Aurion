@@ -164,13 +164,21 @@ function researchLoopBannerHtml(){
     <button type="button" class="btn sm research-loop-cta" data-testid="research-open-expeditions" onclick="closeGameModal();if(window.openExpeditionHallModal)openExpeditionHallModal()">🧭 ${escHtml(t("research.openExpeditions"))}</button>
   </div>`;
 }
-function openResearchHallModal(){
-  if(typeof openGameModal!=="function") return;
-  if(typeof statusHasVillage==="function"&&!statusHasVillage()){ toast(t("common.needVillageFirst"),true); return; }
+// Research is a PANEL in the persistent frame, not a fullscreen modal.
+function renderResearchPanelPage(){
+  const view=$("#view"); if(!view) return;
   const panel=(typeof renderResearchPanel==="function")?renderResearchPanel():null;
   const treeHtml=panel?panel.outerHTML:`<div class="hint">${escHtml(t("research.deferredHint"))}</div>`;
-  const body=`<div class="research-hall" data-testid="research-hall">${researchLoopBannerHtml()}${treeHtml}</div>`;
-  openGameModal({ title:t("research.hallTitle"), bodyHtml:body, testId:"research-hall-modal", wide:true });
+  const root=el("div","research-page panel typo-premium");
+  root.dataset.testid="research-panel-page";
+  root.innerHTML=`<div class="panelhead"><h2>${escHtml(t("research.hallTitle"))}</h2></div>
+    <div class="research-hall" data-testid="research-hall">${researchLoopBannerHtml()}${treeHtml}</div>`;
+  view.innerHTML=""; view.appendChild(root);
 }
+function openResearchHallModal(){
+  // Back-compat entry point: route to the panel instead of a modal.
+  if(typeof switchTab==="function") switchTab("research");
+}
+window.renderResearchPanelPage=renderResearchPanelPage;
 window.openResearchHallModal=openResearchHallModal;
 window.openResearchPanel=openResearchPanel;

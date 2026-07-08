@@ -24,14 +24,16 @@ def _read(rel: str) -> str:
 
 def test_nav_has_research_entry():
     html = _read("play.html")
-    assert 'data-modal="research"' in html
+    # Research is a panel in the persistent frame (data-tab), not a fullscreen modal.
+    assert 'data-tab="research"' in html
     assert 'id="navResearchBtn"' in html
 
 
-def test_nav_click_opens_research_hall():
+def test_nav_click_opens_research_panel():
     app = _read("js/app.js")
-    assert 'm==="research"' in app.replace(" ", "").replace("'", '"')
-    assert "openResearchHallModal" in app
+    assert "renderResearchPanelPage" in app, "app.js must render the research panel"
+    res = _read("js/research.js")
+    assert "function renderResearchPanelPage" in res
 
 
 def test_hall_exists_and_reuses_tree_renderer():

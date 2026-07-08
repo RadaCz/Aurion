@@ -23,15 +23,18 @@ def _read(rel: str) -> str:
 
 def test_nav_has_expedition_entry():
     html = _read("play.html")
-    assert 'data-modal="expedition"' in html, "nav missing an Expedition entry point"
+    # Expedition is a panel in the persistent frame (data-tab), not a fullscreen modal.
+    assert 'data-tab="expedition"' in html, "nav missing an Expedition entry point"
     assert 'id="navExpeditionBtn"' in html
 
 
-def test_nav_click_opens_expedition_hall():
+def test_nav_click_opens_expedition_panel():
     app = _read("js/app.js")
-    assert 'm==="expedition"' in app.replace(" ", "").replace("'", '"'), \
-        "app.js must route the expedition nav button"
-    assert "openExpeditionHallModal" in app
+    # switchTab routes the expedition tab to a panel render (not a modal).
+    assert "renderExpeditionPanel" in app, "app.js must render the expedition panel"
+    exp = _read("js/expedition.js")
+    assert "function renderExpeditionPanel" in exp
+    assert "openGameModal" not in exp.split("function renderExpeditionPanel")[1].split("window.renderExpeditionPanel")[0]
 
 
 def test_hall_exists_and_drives_existing_flow():

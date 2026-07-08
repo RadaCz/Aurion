@@ -471,12 +471,22 @@ function expeditionHallBodyHtml(){
   body+=`</div>`;
   return body;
 }
-function openExpeditionHallModal(){
-  if(typeof openGameModal!=="function") return;
-  if(!statusHasVillage()){ toast(t("common.needVillageFirst"),true); return; }
+// Expedition is a PANEL in the persistent frame (resource bar + Active Orders
+// stay visible), not a fullscreen modal. The in-progress D&D scene remains its
+// own focused overlay, launched from here.
+function renderExpeditionPanel(){
+  const view=$("#view"); if(!view) return;
   if(typeof syncExpeditionsFromStatus==="function") syncExpeditionsFromStatus();
-  openGameModal({ title:t("expedition.hallTitle"), bodyHtml:expeditionHallBodyHtml(), testId:"expedition-hall-modal" });
+  const root=el("div","expedition-page panel typo-premium");
+  root.dataset.testid="expedition-panel";
+  root.innerHTML=`<div class="panelhead"><h2>${escHtml(t("expedition.hallTitle"))}</h2></div>${expeditionHallBodyHtml()}`;
+  view.innerHTML=""; view.appendChild(root);
 }
+function openExpeditionHallModal(){
+  // Back-compat entry point: route to the panel instead of a modal.
+  if(typeof switchTab==="function") switchTab("expedition");
+}
+window.renderExpeditionPanel=renderExpeditionPanel;
 window.openExpeditionHallModal=openExpeditionHallModal;
 window.doExpeditionSend=doExpeditionSend;
 window.promptAwakenHeroForExpedition=promptAwakenHeroForExpedition;

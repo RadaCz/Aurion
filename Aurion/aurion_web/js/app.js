@@ -99,6 +99,8 @@ async function refresh(silent){
   else if(S.tab==="army") renderArmy();
   else if(S.tab==="reports" && !(typeof isTravianShell==="function" && isTravianShell())) renderReports();
   else if(S.tab==="map") renderMap();
+  else if(S.tab==="research"&&typeof renderResearchPanelPage==="function") renderResearchPanelPage();
+  else if(S.tab==="expedition"&&typeof renderExpeditionPanel==="function") renderExpeditionPanel();
     if(typeof renderSpawnOverlay==="function") renderSpawnOverlay();
     if(typeof renderNextActionChip==="function") renderNextActionChip();
     refreshQuestBadge();
@@ -204,6 +206,8 @@ function switchTab(name){
   }
   else if(name==="army") renderArmy();
   else if(name==="reports") renderReports();
+  else if(name==="research"&&typeof renderResearchPanelPage==="function") renderResearchPanelPage();
+  else if(name==="expedition"&&typeof renderExpeditionPanel==="function") renderExpeditionPanel();
   if(typeof renderGameShell==="function") renderGameShell();
   if(typeof onboardFunnelTabSwitch==="function") onboardFunnelTabSwitch(name);
   if(typeof renderOnboardPlay==="function") setTimeout(renderOnboardPlay, 60);
