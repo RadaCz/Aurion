@@ -1307,3 +1307,14 @@ body.game-play .vcb-storage.warn{color:var(--bad,#a32d2d);font-weight:600}
   body.game-play .vcb-bottleneck{min-width:140px}
   body.game-play .vcb-text{font-size:11px}
 }
+
+/* Map legend target-type swatches (faction vocabulary) + selected-tile distance. */
+body.game-play .map-type-legend .sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:middle;margin-right:4px}
+body.game-play .legend-sw-mine{background:var(--side-mine,#3a6ea5);border:1px solid #244a6e}
+body.game-play .legend-sw-enemy{background:var(--side-enemy,#a83a30);border:1px solid #6e241c}
+body.game-play .legend-sw-npc{background:var(--amber,#ba7517);border:1px solid #7a4d0e}
+body.game-play .legend-sw-dungeon{background:var(--violet,#8a6bd6);border:1px solid #5a4494}
+body.game-play .map-distance-row b{color:var(--gold,#c89830)}
+@media (max-width:520px){
+  body.game-play .map-type-legend{font-size:10px;gap:4px 8px}
+}

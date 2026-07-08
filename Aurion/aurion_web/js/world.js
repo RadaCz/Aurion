@@ -108,6 +108,23 @@ function isOasisTile(tile){
   const typ=String(tile.poi.type||tile.poi.kind||"").toLowerCase();
   return typ.includes("oasis")||typ.includes("bonus")||!!tile.poi.bonus_resource;
 }
+// Shared map legend — terrain types + target types (my/enemy/NPC/dungeon/oasis/fog)
+// in the faction vocabulary (Track A: mine=blue, enemy=crimson). Shown in both the
+// fullscreen and the panelled map so types read at a glance.
+function renderMapLegend(){
+  const legend=el("div","legend map-type-legend");
+  legend.dataset.testid="map-legend";
+  Object.entries(TERR).filter(([k])=>["plains","forest","mountains","lake","hills","desert"].includes(k))
+    .forEach(([k])=>legend.appendChild(el("span",null,`<span class="sw" style="background:${TERR[k].c}"></span>${terrLabel(k)}`)));
+  legend.appendChild(el("span",null,`<span class="sw oasis-sw"></span>${t("map.oasis")}`));
+  legend.appendChild(el("span",null,`<span class="sw legend-sw-mine"></span>${t("map.legendYou")}`));
+  legend.appendChild(el("span",null,`<span class="sw enemy-shield-sw"></span>${t("map.legendEnemy")}`));
+  legend.appendChild(el("span",null,`<span class="sw legend-sw-npc"></span>${t("map.legendNpc")}`));
+  legend.appendChild(el("span",null,`<span class="sw legend-sw-dungeon"></span>${t("map.legendDungeon")}`));
+  legend.appendChild(el("span",null,`<span class="sw" style="background:repeating-linear-gradient(135deg,#1a2040,#0a0c18 4px 8px);border:1px solid var(--line)"></span>${t("map.legendFog")}`));
+  return legend;
+}
+window.renderMapLegend=renderMapLegend;
 function renderMapCoordRulers(minx,maxx,miny,maxy){
   const wrap=el("div","map-coord-rulers");
   wrap.dataset.testid="map-coord-ruler";
@@ -540,15 +557,8 @@ function paintMapFromData(d, uiWorld, opts){
   gridWrap.appendChild(renderMapMarchLinesSvg(tiles,minx,miny,cols,rows));
   if(!fullscreen){
     gridWrap.appendChild(renderMapMinimap(tiles,byxy,minx,maxx,miny,maxy));
-    const legend=el("div","legend");
-    Object.entries(TERR).filter(([k])=>["plains","forest","mountains","lake","hills","desert"].includes(k))
-      .forEach(([k])=>legend.appendChild(el("span",null,`<span class="sw" style="background:${TERR[k].c}"></span>${terrLabel(k)}`)));
-    legend.appendChild(el("span",null,`<span class="sw oasis-sw"></span>${t("map.oasis")}`));
-    legend.appendChild(el("span",null,t("map.legendYou")));
-    legend.appendChild(el("span",null,`<span class="sw enemy-shield-sw"></span>${t("map.legendEnemy")}`));
-    legend.appendChild(el("span",null,`<span class="sw" style="background:repeating-linear-gradient(135deg,#1a2040,#0a0c18 4px 8px);border:1px solid var(--line)"></span>${t("map.legendFog")}`));
-    gridWrap.appendChild(legend);
   }
+  gridWrap.appendChild(renderMapLegend());
   layout.appendChild(gridWrap);
 
   if(!fullscreen){
@@ -625,6 +635,12 @@ function mapTileModalHtml(tile, guide){
     <span class="game-modal-terrain-ic" aria-hidden="true">${terrMeta.e||"🗺️"}</span>
     <div class="game-modal-hero-text"><b>${escHtml(terrName)}</b><span class="hint">${formatMapCoords(tile.x,tile.y)}</span></div>
   </div>`;
+  const distTiles=mapTileDistanceTiles(tile.x,tile.y);
+  if(distTiles!=null){
+    const dtT=(typeof deckTargetAt==="function")?deckTargetAt(tile.x,tile.y):null;
+    const marchTicks=mapTargetMarchTicks(dtT);
+    h+=`<div class="game-modal-section map-distance-row" data-testid="tile-distance"><span class="hint">${escHtml(t("map.distance"))}</span> <b>${escHtml(t("map.distanceTiles",{n:distTiles}))}${marchTicks!=null?(" · "+escHtml(t("map.marchTicks",{n:marchTicks}))):""}</b></div>`;
+  }
   if(tile.poi) h+=`<div class="game-modal-section">${poiSideHint(tile.poi)}</div>`;
   if(tile.resources){
     h+=`<div class="game-modal-section game-modal-resources"><div class="game-modal-res-row">
@@ -708,6 +724,22 @@ function mapTileModalHtml(tile, guide){
   h+=`</div>`;
   return h;
 }
+// Chebyshev distance in tiles from the home village — deterministic from coords.
+function mapTileDistanceTiles(x,y){
+  const v=(S.status&&S.status.village)||{};
+  if(v.x==null||v.y==null) return null;
+  const dx=Math.abs(Number(x)-Number(v.x)), dy=Math.abs(Number(y)-Number(v.y));
+  if(!Number.isFinite(dx)||!Number.isFinite(dy)) return null;
+  return Math.max(dx,dy);
+}
+// Pre-send march time in ticks — ONLY from the backend's own travel_ticks (deck
+// target). We do not recompute it (the backend formula is not distance*const).
+function mapTargetMarchTicks(dt){
+  const n=Number(dt&&dt.travel_ticks);
+  return (Number.isFinite(n)&&n>0)?Math.round(n):null;
+}
+window.mapTileDistanceTiles=mapTileDistanceTiles;
+window.mapTargetMarchTicks=mapTargetMarchTicks;
 function sidePanel(tile, guide){
   let h="";
   const st=S.status||{};
@@ -723,6 +755,13 @@ function sidePanel(tile, guide){
   else{
     h+=`<div class="k"><span>${t("map.coords")}</span><b>${formatMapCoords(tile.x,tile.y)}</b></div>
         <div class="k"><span>${t("map.terrain")}</span><b>${terrLabel(tile.type||tile.terrain_type)}</b></div>`;
+    // Distance (computed, deterministic) + march time (backend travel_ticks only).
+    const distTiles=mapTileDistanceTiles(tile.x,tile.y);
+    if(distTiles!=null){
+      const dtT=(typeof deckTargetAt==="function")?deckTargetAt(tile.x,tile.y):null;
+      const marchTicks=mapTargetMarchTicks(dtT);
+      h+=`<div class="k" data-testid="tile-distance"><span>${t("map.distance")}</span><b>${escHtml(t("map.distanceTiles",{n:distTiles}))}${marchTicks!=null?(" · "+escHtml(t("map.marchTicks",{n:marchTicks}))):""}</b></div>`;
+    }
     if(tile.poi) h+=poiSideHint(tile.poi);
     if(tile.resources)h+=`<div class="k"><span>🪵 ${resName("wood")}</span><b>${tile.resources.wood||0}</b></div>
         <div class="k"><span>🧱 ${resName("clay")}</span><b>${tile.resources.clay||0}</b></div>
