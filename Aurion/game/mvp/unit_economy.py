@@ -8,7 +8,8 @@ from typing import Dict
 _UNIT_COST_PER: Dict[str, Dict[str, int]] = {
     "militia": {"wood": 0, "clay": 0, "iron": 0, "food": 0},
     "archer": {"wood": 2, "clay": 1, "iron": 1, "food": 1},
-    "scout": {"wood": 1, "clay": 1, "iron": 0, "food": 1},
+    # A scout is a real unit you pay for and risk on the map (owner-approved).
+    "scout": {"wood": 30, "clay": 0, "iron": 0, "food": 20},
 }
 
 _UNIT_BASE_DURATION: Dict[str, int] = {
