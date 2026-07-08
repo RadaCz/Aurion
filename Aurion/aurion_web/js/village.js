@@ -188,6 +188,38 @@ function villageDefenseState(){
   });
   return {home:home, wall:wall, away:away};
 }
+function renderVillageIdentityStrip(){
+  // My fortress at a glance (#34): handle+faction, coords, population, production/tick,
+  // current focus, named threat. Everything read from status — a village NAME does not
+  // exist as a concept, so none is invented.
+  const s=S.status||{};
+  const v=s.village||{};
+  if(!v||!(typeof statusHasVillage==="function"?statusHasVillage():v.id)) return null;
+  const strip=el("div","village-identity");
+  strip.dataset.testid="village-identity";
+  const nick=(S.sess&&(S.sess.nickname||S.sess.player_id))||"";
+  const fid=s.faction_id||"";
+  const fac=fid&&typeof factionLabel==="function"?factionLabel(fid):"";
+  const hx=Number(v.x), hy=Number(v.y);
+  const coords=(isFinite(hx)&&isFinite(hy))?`(${hx}|${hy})`:"";
+  const pop=Number((v.villagers&&v.villagers.total)||0);
+  const prod=((v.building_effects||{}).estimated_base_production_per_tick)||{};
+  const prodHtml=["wood","clay","iron","food"].map(k=>{
+    const n=Number(prod[k]||0);
+    return n?`<span class="vi-prod-item"><span class="ic res-ic res-ic-${k}" aria-hidden="true"></span>+${n}</span>`:"";
+  }).filter(Boolean).join("");
+  const goal=((s.player_flow||{}).current_goal||{}).label||"";
+  const threatName=(((s.target_deck||[]).find(e=>e&&String(e.threat_name||"").trim()))||{}).threat_name||"";
+  strip.innerHTML=
+    `<span class="vi-title" data-testid="village-identity-title">${escHtml(nick)}${fac?` · ${escHtml(fac)}`:""}</span>`+
+    (coords?`<span class="vi-chip vi-coords">${coords}</span>`:"")+
+    (pop?`<span class="vi-chip vi-pop" title="${escHtml(t("village.identity.population",{n:pop}))}"><span class="ui-ic ui-ic-user" aria-hidden="true"></span> ${pop}</span>`:"")+
+    (prodHtml?`<span class="vi-chip vi-prod">${prodHtml}</span>`:"")+
+    (goal?`<span class="vi-chip vi-focus">${escHtml(t("village.identity.focus",{label:goal}))}</span>`:"")+
+    (threatName?`<span class="vi-chip vi-threat" data-testid="village-identity-threat">${escHtml(t("village.identity.threat",{name:threatName}))}</span>`:"");
+  return strip;
+}
+
 function renderVillageCommandBar(){
   const ep=((S.status&&S.status.economy_pressure)||[])[0];
   const st=villageStoragePct();
@@ -981,6 +1013,8 @@ function renderVillage(){
   const root=el("div",fullscreen?"village-scene-full":"village-scene");
 
   if(fullscreen){
+    const idStrip=renderVillageIdentityStrip();
+    if(idStrip) root.appendChild(idStrip);
     const cmdBar=renderVillageCommandBar();
     if(cmdBar) root.appendChild(cmdBar);
     const stage=el("div","isoStage travian-stage"+(viewMode==="interior"?" view-interior":" view-fields"));
