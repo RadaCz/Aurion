@@ -453,9 +453,8 @@ function buildingInspectorInnerHtml(id){
     });
     if(parts.length) costHtml=`<div class="inspector-row inspector-cost"><span>${t("village.costLabel")}</span><span class="insp-cost-row">${parts.join("")}</span></div>`;
   }
-  const dur=action&&action.duration_ticks;
-  const instant=action&&typeof actionUsesQuickBuild==="function"&&actionUsesQuickBuild(action)&&!hasActiveBuildQueue();
-  const durHtml=(dur!=null||instant)?`<div class="inspector-row"><span>${t("taskmaster.timeLabel")}</span><b>${instant?escHtml(t("taskmaster.instantBuild")):escHtml(t("taskmaster.duration",{n:dur||0}))}</b></div>`:"";
+  const durText=buildTimeText(action);
+  const durHtml=durText!=null?`<div class="inspector-row"><span>${t("taskmaster.timeLabel")}</span><b>${escHtml(durText)}</b></div>`:"";
   const ctaLabel=lv>0?t("village.upgrade",{n:nextLv}):t("village.build",{name:name});
   const ctaHtml=locked
     ? `<button class="btn sm btn-locked" disabled data-testid="inspector-build-cta">${escHtml(lockReason||t("taskmaster.wait"))}</button>`
@@ -639,6 +638,18 @@ function hasActiveBuildQueue(){
   return buildQ.length>0;
 }
 
+// The time label is driven by the backend's real duration_ticks. "Instant" is
+// shown ONLY when the backend says the build genuinely costs <=0 ticks — never
+// inferred from the route/queue. Returns null when there is no duration to show.
+function buildTimeText(action){
+  if(!action) return null;
+  const raw=action.duration_ticks;
+  if(raw==null) return null;
+  const n=Number(raw);
+  if(!Number.isFinite(n)) return null;
+  return n<=0?t("taskmaster.instantBuild"):t("taskmaster.duration",{n:n});
+}
+
 function playerActionStackHtml(action){
   if(!action||typeof action!=="object") return "";
   let h="";
@@ -650,13 +661,10 @@ function playerActionStackHtml(action){
     });
     if(parts.length) h+=`<div class="task-line task-line-cost"><span class="task-line-k">${escHtml(t("taskmaster.costLabel"))}</span><span class="task-line-v">${parts.join("")}</span></div>`;
   }
-  if(action.duration_ticks!=null&&!hasActiveBuildQueue()){
-    const instant=actionUsesQuickBuild(action);
-    const timeKey=instant?"taskmaster.buildTimeEstimate":"taskmaster.timeLabel";
-    const timeVal=instant?t("taskmaster.instantBuild"):t("taskmaster.duration",{n:action.duration_ticks});
+  const timeVal=buildTimeText(action);
+  if(timeVal!=null){
+    const timeKey=actionUsesQuickBuild(action)?"taskmaster.buildTimeEstimate":"taskmaster.timeLabel";
     h+=`<div class="task-line task-line-time"><span class="task-line-k">${escHtml(t(timeKey))}</span><span class="task-line-v">${escHtml(timeVal)}</span></div>`;
-  } else if(actionUsesQuickBuild(action)&&!hasActiveBuildQueue()){
-    h+=`<div class="task-line task-line-time"><span class="task-line-k">${escHtml(t("taskmaster.buildTimeEstimate"))}</span><span class="task-line-v">${escHtml(t("taskmaster.instantBuild"))}</span></div>`;
   }
   const eff=action.effect;
   if(eff&&eff.production_delta){
@@ -680,6 +688,7 @@ function playerActionStackHtml(action){
 
 window.actionUsesQuickBuild=actionUsesQuickBuild;
 window.hasActiveBuildQueue=hasActiveBuildQueue;
+window.buildTimeText=buildTimeText;
 window.playerActionStackHtml=playerActionStackHtml;
 
 function slotConstructionEtaHtml(id){
