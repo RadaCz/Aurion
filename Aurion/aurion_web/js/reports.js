@@ -147,9 +147,31 @@ function reportActionTypeLabel(type){
   if(cmd==="ATTACK") return t("reject.cmd.ATTACK");
   return cmd;
 }
+/* Localize player-feed items whose backend summary/hint carry an i18n key +
+   structured params (player_feed_v1). Coded params (building/unit/terrain)
+   resolve through their own namespaces; falls back to the legacy English. */
+function feedLocalizeParams(params){
+  const p=Object.assign({},params||{});
+  const resolve=(ns,v)=>{ const k=ns+"."+String(v); return (t(k)!==k)?t(k):String(v); };
+  if(p.building!=null) p.building=resolve("building",p.building);
+  if(p.unit!=null) p.unit=resolve("army",p.unit);
+  if(p.terrain!=null) p.terrain=resolve("terrain",p.terrain);
+  return p;
+}
+function feedSummaryText(it){
+  if(it&&it.summary_key&&t(it.summary_key)!==it.summary_key) return t(it.summary_key,feedLocalizeParams(it.summary_params));
+  return (it&&it.summary)||"";
+}
+function feedHintText(it){
+  if(it&&it.next_hint_key&&t(it.next_hint_key)!==it.next_hint_key) return t(it.next_hint_key,feedLocalizeParams(it.next_hint_params));
+  return (it&&it.next_hint)||"";
+}
+window.feedSummaryText=feedSummaryText;
+window.feedHintText=feedHintText;
 function reportItemTitle(it){
   if(!it||typeof it!=="object") return "?";
   if(it.title_key&&t(it.title_key)!==it.title_key) return t(it.title_key);
+  if(it.summary_key&&t(it.summary_key)!==it.summary_key) return feedSummaryText(it);
   const via=resolveLabel(it);
   if(via&&via!==String(it.label||"")) return via;
   const raw=String(it.title||it.summary||it.kind||it.action_type||"?").trim();
@@ -193,7 +215,7 @@ function reportFeedCardHtml(it){
   const bad=(it.status==="failed");
   const co=it.combat_outcome;
   const headline=co&&co.headline?humanizeEntityText(String(co.headline).replace(/^Victory: |^Defeat: /,"")):reportItemTitle(it);
-  const detail=co&&co.body?humanizeEntityText(co.body):(it.next_hint||"");
+  const detail=co&&co.body?humanizeEntityText(co.body):feedHintText(it);
   let chips="";
   if(co&&co.loot_gained) chips=formatLootChipsInline(co.loot_gained);
   let actions="";
@@ -368,7 +390,7 @@ function reportViewModel(report){
   else if(kind==="COMMAND_REJECTED"||status==="failed"){ vm.kind="rejected"; vm.outcome="rejected"; vm.title=t("reports.rejectedTitle"); }
   else { vm.kind="other"; vm.outcome="completion"; vm.title=sanitizeReportText(reportItemTitle(it))||t("reports.resultOther"); }
   vm.coordinates=reportCoordsFrom(it.summary);
-  vm.summary=sanitizeReportText(reportStripGlyph(it.summary||it.next_hint||""));
+  vm.summary=sanitizeReportText(reportStripGlyph(feedSummaryText(it)||feedHintText(it)));
   return vm;
 }
 window.reportViewModel=reportViewModel;

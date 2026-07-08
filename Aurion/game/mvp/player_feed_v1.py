@@ -168,7 +168,10 @@ def build_player_feed(
             item: Dict[str, Any] = {
                 "kind": "BUILD_FINISHED", "status": "completed", "tick": tick, "id": eid,
                 "summary": f"✅ Built {bld}" + (f" Lv{int(lvl)}" if isinstance(lvl, int) else "") + " completed.",
+                "summary_key": "feed.buildFinished" if isinstance(lvl, int) else "feed.buildFinishedNoLvl",
+                "summary_params": ({"building": bld, "level": int(lvl)} if isinstance(lvl, int) else {"building": bld}),
                 "next_hint": "Build another building or train units.",
+                "next_hint_key": "feed.hint.buildNext",
             }
             if bld in ("farm", "crop_field", "lumberyard", "clay_pit", "iron_mine"):
                 item["next_action"] = {
@@ -194,7 +197,10 @@ def build_player_feed(
             item = {
                 "kind": "TRAIN_FINISHED", "status": "completed", "tick": tick, "id": eid,
                 "summary": f"✅ Training complete: +{amt} {unit}.",
+                "summary_key": "feed.trainComplete",
+                "summary_params": {"amount": amt, "unit": unit},
                 "next_hint": "Send units to scout or raid.",
+                "next_hint_key": "feed.hint.trainNext",
                 "next_action": {
                     "label_key": "report.action.open_map",
                     "tab": "map",
@@ -213,12 +219,16 @@ def build_player_feed(
             items.append({
                 "kind": "QUEST_REWARD_CLAIMED", "status": "completed", "tick": tick, "id": eid,
                 "summary": f"🎁 Quest reward claimed: {qid}.",
+                "summary_key": "feed.questRewardClaimed",
+                "summary_params": {"quest": qid},
                 "next_hint": "Continue with the next quest.",
+                "next_hint_key": "feed.hint.questNext",
                 "next_action": {"label_key": "report.action.next_quest", "tab": "village"},
             })
         elif t == "SCOUT_REPORT":
             tx, ty = p.get("to_x"), p.get("to_y")
             terr = str(p.get("terrain_type") or "unknown terrain")
+            terr_code = str(p.get("terrain_type") or "unknown")
             occ = p.get("occupied_by")
             where = f"({tx},{ty})" if tx is not None and ty is not None else "target"
             occ_txt = f", occupied by {occ}" if occ else ", empty"
@@ -226,7 +236,14 @@ def build_player_feed(
                 "kind": "SCOUT_RESULT", "status": "completed", "tick": tick, "id": eid,
                 "summary": f"🔭 Scout reached {where}: {terr}{occ_txt}.",
                 "next_hint": ("Target is occupied — consider a raid." if occ else "Empty — try another target or expand."),
+                "next_hint_key": "feed.hint.scoutOccupied" if occ else "feed.hint.scoutEmpty",
             }
+            if tx is not None and ty is not None:
+                scout_item["summary_key"] = "feed.scoutResult" if occ else "feed.scoutResultEmpty"
+                sp_scout: Dict[str, Any] = {"x": int(tx), "y": int(ty), "terrain": terr_code}
+                if occ:
+                    sp_scout["occupant"] = str(occ)
+                scout_item["summary_params"] = sp_scout
             scout_item["dungeon_rumor"] = (
                 "🏚️ Scouts hear ruins nearby — after your first victory you unlock dungeon runs."
             )
