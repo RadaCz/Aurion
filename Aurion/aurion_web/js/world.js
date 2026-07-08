@@ -476,7 +476,8 @@ function paintMapFromData(d, uiWorld, opts){
       if(terrKey==="lake"||terrKey==="water") tileEl.classList.add("water-shimmer");
     }
     const terr=isFog ? {c:"",e:""} : (TERR[tile&&(tile.type||tile.terrain_type)]||{c:"#222",e:""});
-    if(!isFog) tileEl.style.background=terr.c;
+    // color only — the shorthand would wipe the CSS terrain texture (material system)
+    if(!isFog) tileEl.style.backgroundColor=terr.c;
     const mine = tile && tile.occupied_by && S.sess && tile.occupied_by===S.sess.village_id;
     let icon = "";
     if(isFog){ tileEl.classList.add("fog","fog-v7","fog-kingdoms"); icon=""; }

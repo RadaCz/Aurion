@@ -1,5 +1,29 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
-  <rect width="32" height="32" fill="#6a7050"/>
-  <ellipse cx="10" cy="22" rx="12" ry="8" fill="#5a6040"/>
-  <ellipse cx="24" cy="18" rx="10" ry="7" fill="#7a8060"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="hi-base" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8a8a5e"/>
+      <stop offset=".6" stop-color="#75754c"/>
+      <stop offset="1" stop-color="#5e5e3c"/>
+    </linearGradient>
+    <linearGradient id="hi-hill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9a9a6c"/>
+      <stop offset="1" stop-color="#6a6a44"/>
+    </linearGradient>
+    <linearGradient id="hi-hill2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8f8f60"/>
+      <stop offset="1" stop-color="#606040"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" fill="url(#hi-base)"/>
+  <path d="M-4 40 Q14 18 32 40 L32 64 L-4 64 Z" fill="url(#hi-hill)"/>
+  <path d="M-4 40 Q14 18 32 40" fill="none" stroke="#a8a878" stroke-width="1.6" opacity=".7"/>
+  <path d="M24 46 Q44 24 64 46 L64 64 L24 64 Z" fill="url(#hi-hill2)"/>
+  <path d="M24 46 Q44 24 64 46" fill="none" stroke="#a0a070" stroke-width="1.4" opacity=".6"/>
+  <path d="M8 56 Q22 42 40 56 L40 64 L8 64 Z" fill="#565638" opacity=".8"/>
+  <ellipse cx="14" cy="34" rx="4" ry="2" fill="#a8a878" opacity=".5"/>
+  <ellipse cx="46" cy="40" rx="4.5" ry="2" fill="#a0a070" opacity=".45"/>
+  <path d="M12 30l1.2-3 1.2 3M50 34l1-2.6 1 2.6" stroke="#4c4c30" stroke-width="1" fill="none" opacity=".7"/>
+  <circle cx="30" cy="20" r="1.1" fill="#c0c090" opacity=".6"/>
+  <circle cx="54" cy="14" r="1" fill="#c0c090" opacity=".5"/>
+  <path d="M0 60 Q32 56 64 60 L64 64 L0 64 Z" fill="#50503a" opacity=".7"/>
 </svg>

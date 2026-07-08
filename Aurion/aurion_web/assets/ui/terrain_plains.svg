@@ -1,6 +1,27 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
-  <rect width="32" height="32" fill="#5a8040"/>
-  <circle cx="8" cy="10" r="3" fill="#6a9050" opacity=".7"/>
-  <circle cx="22" cy="22" r="4" fill="#4a7030" opacity=".6"/>
-  <path d="M0 28 Q16 24 32 28 L32 32 L0 32 Z" fill="#4a6838" opacity=".5"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="pl-base" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6f9a4b"/>
+      <stop offset=".55" stop-color="#5c8a3e"/>
+      <stop offset="1" stop-color="#4a7331"/>
+    </linearGradient>
+    <linearGradient id="pl-patch" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7fa858" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#638f42" stop-opacity=".7"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" fill="url(#pl-base)"/>
+  <ellipse cx="18" cy="14" rx="13" ry="7" fill="url(#pl-patch)" opacity=".55"/>
+  <ellipse cx="48" cy="40" rx="15" ry="8" fill="url(#pl-patch)" opacity=".4"/>
+  <path d="M2 50 Q16 46 30 50 T62 49" stroke="#4a7331" stroke-width="1.4" fill="none" opacity=".5"/>
+  <path d="M2 57 Q20 53 36 57 T62 56" stroke="#456b2e" stroke-width="1.2" fill="none" opacity=".45"/>
+  <path d="M10 30l1.5-4 1.5 4M14 31l1.2-3.4 1.2 3.4" stroke="#3f6329" stroke-width="1" fill="none" opacity=".7"/>
+  <path d="M40 18l1.5-4 1.5 4M44 19l1.2-3.4 1.2 3.4" stroke="#3f6329" stroke-width="1" fill="none" opacity=".6"/>
+  <path d="M26 44l1.5-4 1.5 4M30 45l1.2-3.4 1.2 3.4" stroke="#3f6329" stroke-width="1" fill="none" opacity=".65"/>
+  <path d="M52 26l1.4-3.6 1.4 3.6" stroke="#3f6329" stroke-width="1" fill="none" opacity=".55"/>
+  <circle cx="22" cy="24" r="1.1" fill="#e8e05a" opacity=".8"/>
+  <circle cx="56" cy="14" r="1" fill="#e8e05a" opacity=".7"/>
+  <circle cx="36" cy="34" r="1" fill="#d8d052" opacity=".7"/>
+  <circle cx="12" cy="42" r="1" fill="#e8e05a" opacity=".6"/>
+  <path d="M0 62 Q32 58 64 62 L64 64 L0 64 Z" fill="#3f6329" opacity=".5"/>
 </svg>

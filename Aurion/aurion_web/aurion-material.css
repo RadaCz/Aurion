@@ -1,0 +1,189 @@
+/* AURION material system — owner-approved art direction (2026-07-08).
+   One material language: parchment / wood / stone via SVG patterns + CSS layers.
+   Rules of the system:
+   - GOLD is reserved for the single primary CTA (and the one recommended tile).
+   - Ownership: mine = --owner-mine (blue), enemy = --owner-enemy (crimson).
+   - No bitmaps; textures are SVG data-URIs or gradient stacks.
+   Reference screen: the strategic map. Later screens reuse these tokens. */
+
+:root{
+  /* material tokens */
+  --mat-parchment:#e8dab8;
+  --mat-parchment-hi:#f2e8cd;
+  --mat-parchment-dk:#d5c49c;
+  --mat-ink:#2e2517;
+  --mat-ink-soft:#5a4c33;
+  --mat-wood:#6d4a28;
+  --mat-wood-hi:#8a6238;
+  --mat-wood-dk:#4a3118;
+  --mat-stone:#787d87;
+  --mat-stone-dk:#565b64;
+  --mat-gold:#d9a92f;
+  /* ownership */
+  --owner-mine:#3f7fc9;
+  --owner-mine-glow:rgba(63,127,201,.55);
+  --owner-enemy:#b13a31;
+  --owner-enemy-glow:rgba(177,58,49,.5);
+  /* svg grain patterns (data URIs, no bitmaps) */
+  --tex-parchment:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cg fill='%232e2517'%3E%3Ccircle cx='11' cy='17' r='.7' opacity='.05'/%3E%3Ccircle cx='47' cy='9' r='.6' opacity='.04'/%3E%3Ccircle cx='73' cy='31' r='.7' opacity='.05'/%3E%3Ccircle cx='29' cy='47' r='.6' opacity='.04'/%3E%3Ccircle cx='61' cy='63' r='.7' opacity='.05'/%3E%3Ccircle cx='17' cy='77' r='.6' opacity='.04'/%3E%3Ccircle cx='83' cy='71' r='.7' opacity='.05'/%3E%3Cpath d='M0 30q45 6 90 0' stroke='%232e2517' stroke-width='.5' fill='none' opacity='.03'/%3E%3Cpath d='M0 62q45 -6 90 0' stroke='%232e2517' stroke-width='.5' fill='none' opacity='.03'/%3E%3C/g%3E%3C/svg%3E");
+  --tex-wood:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='24'%3E%3Cg stroke='%23412a12' fill='none'%3E%3Cpath d='M0 4q18 2 36 0t36 0' stroke-width='1' opacity='.25'/%3E%3Cpath d='M0 12q22 -3 44 0t28 1' stroke-width='.8' opacity='.2'/%3E%3Cpath d='M0 19q16 2 34 0t38 -1' stroke-width='1' opacity='.22'/%3E%3Cellipse cx='52' cy='12' rx='3' ry='1.6' stroke-width='.8' opacity='.25'/%3E%3C/g%3E%3C/svg%3E");
+  --tex-stone:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cg stroke='%23272a30' fill='none' stroke-width='1'%3E%3Cpath d='M0 21h26M26 21v22M26 43h38M26 21h38M45 0v21M45 43v21M13 43v21M0 43h26' opacity='.28'/%3E%3C/g%3E%3Cg stroke='%23aeb4be' fill='none' stroke-width='.7'%3E%3Cpath d='M0 22.5h26M27.5 22.5v20M27.5 44.5h36M46.5 44.5v19' opacity='.18'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* ===== shared material building blocks (map first; later screens reuse) ===== */
+body.game-play .mat-parchment,
+body.game-play .map-filter-bar,
+body.game-play .map-type-legend,
+body.game-play .map-mission-banner,
+body.game-play .map-season-pressure,
+body.game-play .map-threat-banner{
+  background:
+    var(--tex-parchment),
+    linear-gradient(160deg,var(--mat-parchment-hi) 0%,var(--mat-parchment) 55%,var(--mat-parchment-dk) 100%) !important;
+  color:var(--mat-ink) !important;
+  border:1px solid var(--mat-wood-dk) !important;
+  border-radius:10px !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.5),
+    inset 0 0 0 2px rgba(109,74,40,.18),
+    0 3px 10px rgba(0,0,0,.4) !important;
+}
+body.game-play .map-mission-banner{ border-left:6px solid var(--mat-wood) !important; }
+body.game-play .map-mission-banner .hint,
+body.game-play .map-season-pressure .hint{ color:var(--mat-ink-soft) !important; }
+body.game-play .map-threat-banner{ border-left:6px solid var(--owner-enemy) !important; }
+
+/* filter chips: parchment tabs, wood press when active — gold stays reserved */
+body.game-play .map-filter-btn{
+  background:linear-gradient(180deg,var(--mat-parchment-hi),var(--mat-parchment-dk)) !important;
+  color:var(--mat-ink) !important;
+  border:1px solid var(--mat-wood-dk) !important;
+  border-radius:8px !important;
+  font-weight:600;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 1px 2px rgba(0,0,0,.35) !important;
+}
+body.game-play .map-filter-btn.on{
+  background:var(--tex-wood),linear-gradient(180deg,var(--mat-wood-hi),var(--mat-wood)) !important;
+  color:var(--mat-parchment-hi) !important;
+  border-color:var(--mat-wood-dk) !important;
+  box-shadow:inset 0 2px 4px rgba(0,0,0,.45) !important;
+}
+
+/* ===== the map board: stone frame around terrain ===== */
+body.game-play .map-scene-full .map-grid-wrap{
+  background:
+    var(--tex-stone),
+    linear-gradient(150deg,var(--mat-stone) 0%,var(--mat-stone-dk) 100%);
+  border:2px solid var(--mat-wood-dk);
+  border-radius:14px;
+  padding:10px;
+  box-shadow:
+    inset 0 0 0 3px rgba(255,255,255,.06),
+    inset 0 0 26px rgba(0,0,0,.45),
+    0 8px 24px rgba(0,0,0,.5);
+}
+body.game-play .map-scene-full .mapgrid,
+body.game-play .map-scene-full .mapgrid-iso{
+  gap:2px !important;
+  background:rgba(0,0,0,.35);
+  border-radius:6px;
+  padding:2px;
+}
+
+/* terrain tiles: carved depth — light from top-left, no flat squares */
+body.game-play .map-scene-full .tile.map-tile{
+  border:none !important;
+  border-radius:5px !important;
+  box-shadow:
+    inset 1px 1px 0 rgba(255,255,255,.22),
+    inset -1px -1px 0 rgba(0,0,0,.38),
+    0 1px 2px rgba(0,0,0,.45) !important;
+  image-rendering:auto;
+}
+/* terrain art: color under, SVG tile art over (backgroundColor stays inline from TERR).
+   Specificity note: legacy play.css has .tile.terrain-X.biome-var-N shorthand rules
+   (0,3,0) with !important — these selectors must outrank them (0,4,1). */
+body.game-play .tile.map-tile.terrain-texture-plains,body.game-play .tile.map-tile.terrain-texture-plain{background:url("assets/ui/terrain_plains.svg") center/cover !important}
+body.game-play .tile.map-tile.terrain-texture-forest{background:url("assets/ui/terrain_forest.svg") center/cover !important}
+body.game-play .tile.map-tile.terrain-texture-hills{background:url("assets/ui/terrain_hills.svg") center/cover !important}
+body.game-play .tile.map-tile.terrain-texture-lake,body.game-play .tile.map-tile.terrain-texture-water{background:url("assets/ui/terrain_lake.svg") center/cover !important}
+body.game-play .tile.map-tile.terrain-texture-mountains{background:url("assets/ui/terrain_mountains.svg") center/cover !important}
+body.game-play .tile.map-tile.terrain-texture-desert{background:url("assets/ui/terrain_desert.svg") center/cover !important}
+body.game-play .tile.map-tile.terrain-texture-swamp{background:url("assets/ui/terrain_forest.svg") center/cover !important;filter:saturate(.6) brightness(.85)}
+/* subtle per-tile variation so repeated art doesn't read as wallpaper */
+body.game-play .map-scene-full .tile.biome-var-1{filter:brightness(1.05)}
+body.game-play .map-scene-full .tile.biome-var-2{filter:brightness(.94)}
+body.game-play .map-scene-full .tile.biome-var-3{filter:brightness(1.02) saturate(1.08)}
+
+/* fog: unknown vellum — hatch on dark linen, clearly "unmapped", not "broken" */
+body.game-play .map-scene-full .tile.fog,
+body.game-play .map-scene-full .tile.fog-v7,
+body.game-play .map-scene-full .tile.fog-kingdoms{
+  background:
+    repeating-linear-gradient(45deg,rgba(232,218,184,.05) 0 3px,transparent 3px 7px),
+    linear-gradient(160deg,#4c452f 0%,#3a3524 100%) !important;
+  box-shadow:inset 0 0 0 1px rgba(232,218,184,.08),inset 1px 1px 0 rgba(255,255,255,.05),inset -1px -1px 0 rgba(0,0,0,.3) !important;
+}
+
+/* ===== ownership: mine = blue, enemy = crimson (GOLD ONLY on recommended) ===== */
+body.game-play .map-scene-full .tile.me,
+body.game-play .map-scene-full .tile.me.village-center,
+body.game-play .tile.me{
+  outline:3px solid var(--owner-mine) !important;
+  box-shadow:
+    0 0 14px var(--owner-mine-glow),
+    inset 0 0 8px rgba(63,127,201,.25),
+    inset 1px 1px 0 rgba(255,255,255,.22),
+    inset -1px -1px 0 rgba(0,0,0,.38) !important;
+}
+body.game-play .map-scene-full .tile.me.village-center::after{
+  border-color:var(--owner-mine) !important;
+}
+body.game-play .map-scene-full .tile.enemy,
+body.game-play .map-scene-full .tile.enemy-village{
+  outline:2px solid var(--owner-enemy) !important;
+  box-shadow:
+    0 0 10px var(--owner-enemy-glow),
+    inset 1px 1px 0 rgba(255,255,255,.18),
+    inset -1px -1px 0 rgba(0,0,0,.38) !important;
+}
+body.game-play .map-scene-full .tile.map-tile-owned{
+  outline:2px solid var(--owner-mine) !important;
+  outline-offset:-2px;
+}
+body.game-play .map-scene-full .tile.map-tile-owned-other{
+  outline:2px dashed var(--owner-enemy) !important;
+  outline-offset:-2px;
+}
+body.game-play .map-scene-full .tile.map-tile-claimable{
+  outline:2px dashed rgba(232,218,184,.65) !important;
+  outline-offset:-2px;
+}
+/* the ONE gold tile: current recommended action — the map's primary CTA */
+body.game-play .map-scene-full .tile.tile-recommended{
+  outline:3px solid var(--mat-gold) !important;
+  box-shadow:0 0 16px rgba(217,169,47,.6),inset 0 0 10px rgba(217,169,47,.25) !important;
+}
+
+/* coords + tile footer: legible ink ribbons instead of raw floating text */
+body.game-play .map-scene-full .tile-coord{
+  background:rgba(46,37,23,.72);
+  color:var(--mat-parchment-hi);
+  border-radius:3px;
+  padding:0 3px;
+  font-size:9px;
+  letter-spacing:.02em;
+}
+body.game-play .map-scene-full .map-tile-footer{
+  background:linear-gradient(180deg,rgba(46,37,23,0),rgba(46,37,23,.82) 40%);
+  color:var(--mat-parchment-hi);
+  text-shadow:0 1px 1px rgba(0,0,0,.6);
+}
+
+/* legend + minimap in the same frame language */
+body.game-play .map-type-legend{ padding:6px 10px !important; font-weight:600; }
+body.game-play .map-minimap{
+  border:2px solid var(--mat-wood-dk) !important;
+  border-radius:8px !important;
+  box-shadow:0 3px 8px rgba(0,0,0,.5),inset 0 0 0 2px rgba(109,74,40,.25) !important;
+}
