@@ -13,9 +13,10 @@ function escHtml(s){
 function formatDisplayName(id){
   const s=String(id||"").trim();
   if(!s) return "";
-  if(/^v_[A-Za-z0-9]+$/i.test(s)) return "Village "+s.replace(/^v_/i,"");
-  if(/^npc_/i.test(s)) return s.replace(/^npc_/i,"").replace(/_/g," ").replace(/\b\w/g,c=>c.toUpperCase())+" camp";
-  if(/^guest_/i.test(s)) return "Commander "+s.slice(-5);
+  const loc=(key,params,fb)=>{ if(typeof t==="function"){ const v=t(key,params); if(v&&v!==key) return v; } return fb; };
+  if(/^v_[A-Za-z0-9]+$/i.test(s)){ const n=s.replace(/^v_/i,""); return loc("entity.village",{n:n},"Village "+n); }
+  if(/^npc_/i.test(s)){ const name=s.replace(/^npc_/i,"").replace(/_/g," ").replace(/\b\w/g,c=>c.toUpperCase()); return loc("entity.npcCamp",{name:name},name+" camp"); }
+  if(/^guest_/i.test(s)){ const id5=s.slice(-5); return loc("entity.commander",{id:id5},"Commander "+id5); }
   return s;
 }
 

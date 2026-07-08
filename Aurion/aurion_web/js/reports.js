@@ -205,12 +205,28 @@ function formatLootChipsInline(loot){
   }).join("");
 }
 
+function debugMode(){
+  // Developer build-inspection surfaces (technical proof, forensics) are OFF for
+  // players. Opt in explicitly with ?debug=1 or localStorage aurion.debug=1.
+  try{
+    if(new URLSearchParams(location.search).get("debug")==="1") return true;
+    return typeof localStorage!=="undefined" && localStorage.getItem("aurion.debug")==="1";
+  }catch(_e){ return false; }
+}
+if(typeof window!=="undefined") window.debugMode=debugMode;
 function forensicDevMode(){
   // tick/status/kind is developer forensics, not player copy (TCF ban). Off unless
-  // a developer explicitly opts in via localStorage; never shown to players.
+  // a developer explicitly opts in (?debug=1 / localStorage); never shown to players.
+  if(debugMode()) return true;
   try{ return typeof localStorage!=="undefined" && localStorage.getItem("aurion.devForensics")==="1"; }
   catch(_e){ return false; }
 }
+function isRejectedFeedItem(it){
+  if(!it||typeof it!=="object") return false;
+  const k=String(it.kind||"").toUpperCase();
+  return k==="COMMAND_REJECTED"||String(it.status||"")==="failed";
+}
+if(typeof window!=="undefined") window.isRejectedFeedItem=isRejectedFeedItem;
 function reportFeedCardHtml(it){
   const bad=(it.status==="failed");
   const co=it.combat_outcome;
@@ -433,6 +449,8 @@ function reportChipsHtml(vm){
   return html?`<div class="report-result-chips" data-testid="report-result-chips">${html}</div>`:"";
 }
 function reportProofHtml(vm){
+  // Technical proof is developer/build inspection, not a default player surface.
+  if(!debugMode()) return "";
   const p=vm.proof||{};
   const rows=[];
   if(p.tick!=null) rows.push(`tick ${escHtml(String(p.tick))}`);
@@ -498,7 +516,9 @@ async function buildReportsPanelEl(){
   let d=null;
   try{ d=await apiGet("/api/game/reports/recent?limit=20"); }catch(_e){}
   const items=(d&&d.items)||[];
-  const feed=(S.status&&Array.isArray(S.status.player_feed))?S.status.player_feed:[];
+  // Rejected commands are handled with a toast at action time and belong in a
+  // system/error channel, not the war-report feed — keep them out of major events.
+  const feed=((S.status&&Array.isArray(S.status.player_feed))?S.status.player_feed:[]).filter(it=>!isRejectedFeedItem(it));
   const p=el("div","reports-feed");
   p.appendChild(el("div","panelhead",`<h2>${t("reports.title")}</h2><span class="hint">${t("reports.subtitle")}</span>`));
 

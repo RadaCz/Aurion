@@ -165,7 +165,10 @@ function renderActivityRail(){
     });
   }
   h+=`</div>`;
-  const feed=(S.status&&Array.isArray(S.status.player_feed))?S.status.player_feed:[];
+  const feedAll=(S.status&&Array.isArray(S.status.player_feed))?S.status.player_feed:[];
+  // Rejected commands (toasted at action time) don't belong in the activity feed.
+  const feed=(typeof isRejectedFeedItem==="function")?feedAll.filter(it=>!isRejectedFeedItem(it)):feedAll;
+  const showTick=(typeof debugMode==="function")&&debugMode();
   if(feed.length){
     h+=`<div class="rail-section"><div class="rail-label">${t("rails.activity")}</div>`;
     feed.slice(0,4).forEach(it=>{
@@ -174,7 +177,7 @@ function renderActivityRail(){
       const feedOnClick=(typeof isCombatFeedItem==="function"&&isCombatFeedItem(it))
         ? `onclick='openFeedCombatItem(${JSON.stringify(it).replace(/'/g,"&#39;")})'`
         : `onclick="switchTab('reports')"`;
-      h+=`<div class="rail-item compact clickable feed-rail-item" data-testid="feed-rail-item" ${feedOnClick}><span>${icon}</span><div class="rail-item-body"><b>${escHtml(String(title).slice(0,72))}</b>${it.tick!=null?`<span class="hint"> · tick ${it.tick}</span>`:""}</div></div>`;
+      h+=`<div class="rail-item compact clickable feed-rail-item" data-testid="feed-rail-item" ${feedOnClick}><span>${icon}</span><div class="rail-item-body"><b>${escHtml(String(title).slice(0,72))}</b>${(showTick&&it.tick!=null)?`<span class="hint"> · tick ${it.tick}</span>`:""}</div></div>`;
     });
     h+=`</div>`;
   }

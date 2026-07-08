@@ -51,6 +51,15 @@ function defaultExpeditionKey(){
   if(expeditionKeyCount()<=0) return "tutorial_keyrun";
   return "ruins_01";
 }
+// Human route name for an internal expedition key (never show the raw id).
+function expeditionRouteLabel(key){
+  const k=String(key||"").trim();
+  if(!k) return "";
+  const i18nKey="expedition.route."+k;
+  if(typeof t==="function"&&t(i18nKey)!==i18nKey) return t(i18nKey);
+  return k.replace(/_/g," ").replace(/\b\w/g,c=>c.toUpperCase());
+}
+window.expeditionRouteLabel=expeditionRouteLabel;
 
 function expeditionSidePanelVisible(tile, guide){
   const g=guide||((S.status&&S.status.map_guidance)||{}).recommended_target||null;
@@ -132,7 +141,7 @@ function renderExpeditionSidePanelHtml(tile, guide, opts){
   if(trav){
     const eta=Math.max(0,Number(trav.eta_ticks||trav.arrive_tick||0)-Number((S.status&&S.status.tick)||0));
     h+=`<div class="k"><span>${t("expedition.heroTraveling")}</span><b>${t("common.ticks",{n:eta||"?"})}</b></div>`;
-    h+=`<div class="k" style="font-size:11px;color:var(--ink3)">${escHtml(String(trav.expedition_key||""))}</div>`;
+    h+=`<div class="k" style="font-size:11px;color:var(--ink3)">${escHtml(expeditionRouteLabel(trav.expedition_key))}</div>`;
   } else if(arr){
     h+=`<div class="k" style="color:var(--gold)">${t("expedition.readyToStart")}</div>`;
     h+=`<button type="button" class="${btnCls}" style="width:100%;margin-top:8px" data-testid="expedition-start-btn" onclick="doExpeditionStart('${escHtml(String(arr.expedition_id||""))}')">${t("expedition.startBtn")}</button>`;
@@ -141,7 +150,7 @@ function renderExpeditionSidePanelHtml(tile, guide, opts){
     h+=`<button type="button" class="${btnCls}" style="width:100%;margin-top:8px" data-testid="expedition-continue-btn" onclick="openActiveExpeditionModal()">${t("expedition.continueBtn")}</button>`;
   } else {
     h+=`<div class="k" style="font-size:11px;color:var(--ink3);line-height:1.4">${t("expedition.sendHint")}</div>`;
-    h+=`<div class="k"><span>${t("expedition.route")}</span><b>${escHtml(expKey)}</b></div>`;
+    h+=`<div class="k"><span>${t("expedition.route")}</span><b>${escHtml(expeditionRouteLabel(expKey))}</b></div>`;
     h+=`<div class="k"><span>${t("expedition.travelEta")}</span><b>${t("common.ticks",{n:travelTicks})}</b></div>`;
     if(!heroRegisteredForExpedition()){
       h+=`<div class="k" style="color:var(--amber);font-size:11px;line-height:1.4">${t("expedition.awakenFirst")}</div>`;
