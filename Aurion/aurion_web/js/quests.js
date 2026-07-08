@@ -40,11 +40,12 @@ async function renderQuestsBodyHtml(){
     const tag = done?`<span class="tag ok">${t("quests.done")}</span>`:(active?`<span class="tag now">${t("quests.now")}</span>`:"");
     let ctaBtn="";
     if(done && !q.claimed){ ctaBtn=`<button class="btn gold sm" style="margin-top:9px" onclick="claimQuest('${q.id}')">${t("quests.claimReward")}</button>`; }
-    else if(!done && q.cta){ const act=q.cta.action||""; ctaBtn=`<button class="btn gold sm" style="margin-top:9px" onclick="closeGameModal();questCta('${act}')">${escHtml(q.cta.label||t("quests.go"))}</button>`; }
+    else if(!done && q.cta){ const act=q.cta.action||""; const ctaLbl=(q.cta.label_key&&t(q.cta.label_key)!==q.cta.label_key)?t(q.cta.label_key):(q.cta.label||t("quests.go")); ctaBtn=`<button class="btn gold sm" style="margin-top:9px" onclick="closeGameModal();questCta('${act}')">${escHtml(ctaLbl)}</button>`; }
+    const qDesc=(q.desc_key&&t(q.desc_key)!==q.desc_key)?t(q.desc_key):(q.description||"");
     h+=`<div class="quest${done?" done":(active?" active":"")}" style="margin-top:10px">
       <div class="qic">${done?"✅":(active?"⭐":"⬜")}</div>
       <div class="qbody"><div class="qt">${escHtml(resolveLabel(q)||q.title||"")} ${tag}</div>
-      <div class="qd">${escHtml(q.description||"")}</div>
+      <div class="qd">${escHtml(qDesc)}</div>
       <div class="qpb"><i style="width:${pct}%"></i></div>
       <div style="margin-top:8px">${rew}</div>${ctaBtn}</div></div>`;
   });

@@ -472,13 +472,30 @@ def enrich_status_labels(status: Dict[str, Any]) -> Dict[str, Any]:
     return status
 
 
+# Tutorial questline (tutorial_questline_vs1.json) steps whose description + CTA
+# copy is mirrored into i18n (quest.<id>.desc / quest.<id>.cta). Titles already
+# localize via QUEST_TITLE_KEYS.
+TUTORIAL_QUEST_COPY_IDS = frozenset({
+    "t2_found_village", "t2_build_farm", "t2_build_barracks", "t2_train_militia",
+    "t2_npc_win", "t2_salvage_hero_gear", "t2_craft_from_shards",
+    "t2_create_market_offer", "t2_accept_market_offer", "t2_spend_dungeon_key",
+    "t2_complete_dungeon_run",
+})
+
+
 def enrich_quest_item(item: Dict[str, Any]) -> Dict[str, Any]:
-    """Add title_key for known tutorial quests; keep title as fallback."""
+    """Add title_key/desc_key + CTA label_key for known tutorial quests; keep the
+    English title/description/label as fallback so nothing regresses."""
     if not isinstance(item, dict):
         return item
     qid = str(item.get("id") or "")
     if qid in QUEST_TITLE_KEYS:
         item["title_key"] = QUEST_TITLE_KEYS[qid]
+    if qid in TUTORIAL_QUEST_COPY_IDS:
+        item.setdefault("desc_key", f"quest.{qid}.desc")
+        cta = item.get("cta")
+        if isinstance(cta, dict) and cta.get("label"):
+            cta.setdefault("label_key", f"quest.{qid}.cta")
     return item
 
 
