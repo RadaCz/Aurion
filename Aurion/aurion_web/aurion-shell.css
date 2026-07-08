@@ -819,6 +819,19 @@ body.game-play .next-action-chip:hover{
   .scout-avail{margin-left:0;width:100%}
 }
 
+/* Incoming attack warning (threat slice 1) */
+.ao-row.ao-threat{border-left:3px solid #d05a5a;background:rgba(160,40,40,.18)}
+.ao-row.ao-threat .ao-type{color:#ffb9a0;font-weight:800}
+.map-threat-banner{
+  display:flex;align-items:center;gap:8px;margin:6px 0;padding:8px 12px;border-radius:10px;
+  background:linear-gradient(90deg,rgba(160,40,40,.35),rgba(96,22,22,.5));
+  border:1px solid rgba(208,90,90,.9);color:#ffd9d0;
+  box-shadow:inset 0 0 14px rgba(160,40,40,.3);
+}
+.map-threat-text{display:flex;flex-direction:column;min-width:0}
+.map-threat-text b{font-size:13px;font-weight:800}
+@media (max-width:480px){ .map-threat-banner{padding:7px 10px} .map-threat-text b{font-size:12px} }
+
 /* F20 named first threat: the enemy camp reads as a place, not a debug row */
 .tile-named-threat{
   outline:2px solid rgba(208,90,90,.8);

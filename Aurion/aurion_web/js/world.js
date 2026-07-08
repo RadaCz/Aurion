@@ -190,6 +190,20 @@ function ensureMapCenteredOnMission(){
     S.mapCenter={x:Number(rec.tile.x),y:Number(rec.tile.y)};
   }
 }
+function renderMapThreatBanner(){
+  // A clear ⚠ warning on the map when a hostile strike is inbound on our village.
+  const travels=(typeof activeTravels==="function")?activeTravels():((S.status&&S.status.travels)||[]);
+  const hostile=(travels||[]).filter(tr=>typeof isHostileTravel==="function"&&isHostileTravel(tr));
+  if(!hostile.length) return null;
+  const tick=Math.floor(Number((S.status&&S.status.tick)||0));
+  let soon=hostile[0], best=Infinity;
+  hostile.forEach(tr=>{ const at=Number(tr.execute_tick||tr.arrive_tick||0); const eta=Math.max(0,at-tick); if(eta<best){best=eta;soon=tr;} });
+  const fx=Number(soon.from_x), fy=Number(soon.from_y);
+  const banner=el("div","map-threat-banner");
+  banner.dataset.testid="map-threat-banner";
+  banner.innerHTML=`<div class="map-threat-text"><b>${escHtml(t("threat.mapBanner",{n:best}))}</b><span class="hint">${escHtml(t("threat.fromCoords",{x:fx,y:fy}))}</span></div>`;
+  return banner;
+}
 function renderMapMissionBanner(){
   const rec=recommendedMapTarget();
   if(!rec||!rec.tile) return null;
@@ -433,6 +447,8 @@ function paintMapFromData(d, uiWorld, opts){
   detailZone.appendChild(renderMapFilterBar());
   const seasonStrip=renderMapSeasonPressureStrip();
   if(seasonStrip) detailZone.appendChild(seasonStrip);
+  const threatBanner=renderMapThreatBanner();
+  if(threatBanner) detailZone.appendChild(threatBanner);
   const missionBanner=renderMapMissionBanner();
   if(missionBanner) detailZone.appendChild(missionBanner);
   const layout=el("div","maplayout");

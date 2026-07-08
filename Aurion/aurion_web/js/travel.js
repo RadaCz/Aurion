@@ -6,6 +6,14 @@ function activeTravels(){
   return raw.filter(tr=>tr&&typeof tr==="object");
 }
 
+function isHostileTravel(tr){
+  // An incoming enemy strike (NPC retaliation), not one of our own marches.
+  if(!tr||typeof tr!=="object") return false;
+  if(tr.hostile===true) return true;
+  const typ=String(tr.type||"").toUpperCase();
+  return String(tr.mission||"")==="retaliation"||typ.indexOf("RETALIATION")>=0;
+}
+window.isHostileTravel=isHostileTravel;
 function travelMissionLabel(tr){
   if(!tr||typeof tr!=="object") return t("travel.march");
   const typ=String(tr.type||"").toUpperCase();

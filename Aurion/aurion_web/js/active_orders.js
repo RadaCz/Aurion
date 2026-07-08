@@ -47,7 +47,7 @@ function activeOrdersMarchRows(){
     const eta=Math.max(0,Number(mio.exp.arrive_tick||0)-_aoTick());
     rows.push({icon:"🧭", type:t("orders.expedition"), text:t("travel.expedition"), eta:eta>0?_aoTick()+eta:null, x:null, y:null});
   }
-  (mio.travels||[]).slice(0,5).forEach(tr=>{
+  (mio.travels||[]).filter(tr=>!(typeof isHostileTravel==="function"&&isHostileTravel(tr))).slice(0,5).forEach(tr=>{
     const inbound=Number(tr.to_x)===vx&&Number(tr.to_y)===vy;
     let eta=(typeof travelEtaTicks==="function")?travelEtaTicks(tr):null;
     if(!(eta>0)) eta=Number(tr.eta_ticks||0);
@@ -62,6 +62,22 @@ function activeOrdersMarchRows(){
     });
   });
   return rows;
+}
+
+function activeOrdersThreatRows(){
+  // Hostile incoming (NPC retaliation) surfaced as a clear warning, not a friendly march.
+  const travels=(typeof activeTravels==="function")?activeTravels():((S.status&&S.status.travels)||[]);
+  return (travels||[]).filter(tr=>typeof isHostileTravel==="function"&&isHostileTravel(tr)).slice(0,3).map(tr=>{
+    const fx=Number(tr.from_x), fy=Number(tr.from_y);
+    const at=Number(tr.execute_tick||tr.arrive_tick||0);
+    const from=(Number.isFinite(fx)&&Number.isFinite(fy))?`(${fx},${fy})`:"?";
+    return {
+      icon:"⚠️", type:t("threat.incomingAttack"), threat:true, testid:"active-orders-threat",
+      text:t("threat.arrivesFrom",{n:Math.max(0,at-_aoTick()),x:fx,y:fy}),
+      eta:at>_aoTick()?at:null, x:Number(tr.to_x), y:Number(tr.to_y),
+      _from:from,
+    };
+  });
 }
 
 function activeOrdersScoutRows(){
@@ -81,7 +97,9 @@ function activeOrdersScoutRows(){
 function activeOrdersRowHtml(r, i){
   const eta=(r.eta!=null)?`<span class="ao-eta">${escHtml(t("orders.doneAt",{n:r.eta}))}</span>`:"";
   const coord=(r.x!=null&&r.y!=null)?` data-map-x="${r.x}" data-map-y="${r.y}"`:"";
-  return `<div class="ao-row" data-testid="active-orders-row"${coord}>
+  const cls="ao-row"+(r.threat?" ao-threat":"");
+  const tid=r.testid||"active-orders-row";
+  return `<div class="${cls}" data-testid="${tid}"${coord}>
     <span class="ao-ic" aria-hidden="true">${r.icon}</span>
     <span class="ao-type">${escHtml(r.type)}</span>
     <b class="ao-text">${escHtml(String(r.text).slice(0,48))}</b>
@@ -96,6 +114,7 @@ function renderActiveOrders(){
   if(!statusHasVillage()){ dock.style.display="none"; dock.innerHTML=""; return; }
   dock.style.display="block";
   const rows=[];
+  activeOrdersThreatRows().forEach(r=>rows.push(r)); // hostile incoming first — most urgent
   const b=activeOrdersBuildRow(); if(b) rows.push(b);
   activeOrdersTrainRows().forEach(r=>rows.push(r));
   const rr=activeOrdersResearchRow(); if(rr) rows.push(rr);
