@@ -38,12 +38,44 @@
           "cta": {"label": "Train Militia", "action": "tab:village"}
         },
         {
+          "id": "t2_train_scout",
+          "title": "Train a Scout",
+          "description": "Scouts reveal the map. Train one in the Barracks.",
+          "complete_when": {"type": "TROOP_COUNT", "unit": "scout", "gte": 1},
+          "reward": {"wood": 30, "food": 20},
+          "cta": {"label": "Train Scout", "action": "tab:army"}
+        },
+        {
           "id": "t2_npc_win",
           "title": "Win Your First Battle",
           "description": "Attack a nearby NPC camp and win. Watch the battle replay in Reports.",
           "complete_when": {"type": "NPC_WINS", "tier": 1, "gte": 1},
           "reward": {"food": 60, "iron": 60},
           "cta": {"label": "Attack NPC Camp", "action": "map:attack:npc:safe"}
+        },
+        {
+          "id": "t2_threat_noticed",
+          "title": "You Are Being Noticed",
+          "description": "Raiding draws attention — an enemy is preparing to strike back.",
+          "complete_when": {"type": "THREAT_AT_LEAST", "gte": 60},
+          "reward": {"wood": 60, "clay": 60},
+          "cta": {"label": "Check the Map", "action": "tab:map"}
+        },
+        {
+          "id": "t2_hold_the_line",
+          "title": "Hold the Line",
+          "description": "Survive the retaliation and bring the threat back down.",
+          "complete_when": {"type": "THREAT_BELOW", "lte": 40},
+          "reward": {"iron": 80, "food": 80},
+          "cta": {"label": "Defend", "action": "tab:army"}
+        },
+        {
+          "id": "t2_build_workshop",
+          "title": "Build the Forge",
+          "description": "The Forge arms villagers with crafted gear into stronger units.",
+          "complete_when": {"type": "BUILDING_LEVEL", "building": "workshop", "gte": 1},
+          "reward": {"iron": 60},
+          "cta": {"label": "Build the Forge", "action": "tab:village"}
         },
         {
           "id": "t2_salvage_hero_gear",
@@ -76,6 +108,14 @@
           "complete_when": {"type": "MARKET_ACCEPTED", "gte": 1},
           "reward": {"food": 40, "iron": 40},
           "cta": {"label": "Trade with NPC", "action": "tab:season_meta"}
+        },
+        {
+          "id": "t2_dd_expedition",
+          "title": "Send an Expedition",
+          "description": "Expeditions are a D&D-style faucet for loot and keys.",
+          "complete_when": {"type": "DD_EXPEDITION_COMPLETED", "gte": 1},
+          "reward": {"iron": 50, "food": 50},
+          "cta": {"label": "Send Expedition", "action": "tab:season_meta"}
         },
         {
           "id": "t2_spend_dungeon_key",
