@@ -115,6 +115,42 @@ def squad_gear_projection(*, workdir: str, player_id: str,
             "defense_per_unit": int(s.get("def", 0) or 0),
         })
 
+    # Craftable unit-gear recipes: a READ-ONLY surface of the SSOT so the player
+    # can craft (not just equip). Craft itself stays instant in the handler —
+    # this is display only (no queue, no mechanic).
+    craftable: List[Dict[str, Any]] = []
+    try:
+        recipes_doc = _read_json(Path(repo_root) / "game" / "content" / "crafting" / "unitgear_recipes_v1.json", {}) if repo_root else {}
+        recipes = recipes_doc.get("recipes") if isinstance(recipes_doc.get("recipes"), dict) else {}
+        unlocked = set((items_players.get(pid) or {}).get("unlocked_blueprints") or []) if isinstance(items_players, dict) else set()
+        vres = (village.get("resources") if village else {}) or {}
+        wlv = int(((village.get("buildings") if village else {}) or {}).get("workshop", 0) or 0)
+        for bp_id in sorted(recipes.keys()):
+            r = recipes[bp_id]
+            if not isinstance(r, dict):
+                continue
+            inputs = r.get("inputs") if isinstance(r.get("inputs"), dict) else {}
+            out = r.get("output") if isinstance(r.get("output"), dict) else {}
+            oid = str(out.get("item_id") or "")
+            if not oid.startswith("unitgear/"):
+                continue
+            unit = _unit_for_gear(units_data, oid) or {}
+            has_bp = (str(bp_id) in unlocked) or int(fungible.get(bp_id, 0) or 0) >= 1
+            affordable = all(int(vres.get(k, 0) or 0) >= int(iv or 0) for k, iv in inputs.items())
+            craftable.append({
+                "blueprint_id": str(bp_id),
+                "output_item_id": oid,
+                "unit_type": str(unit.get("unit_id") or ""),
+                "role": str(unit.get("role") or ""),
+                "tier": int(unit.get("tier") or 1),
+                "inputs": {str(k): int(v or 0) for k, v in inputs.items()},
+                "unlocked": bool(has_bp),
+                "affordable": bool(affordable),
+                "workshop_ok": wlv >= 1,
+            })
+    except (OSError, ValueError, TypeError, KeyError):
+        craftable = []
+
     # Current equipped squad snapshot (shared truth — what battle will use).
     snapshot = compute_squad_combat_snapshot(
         troops=troops, militia_gear=militia_gear,
@@ -176,6 +212,7 @@ def squad_gear_projection(*, workdir: str, player_id: str,
         "village_id": vid,
         "villagers": [villagers],
         "available_gear": available_gear,
+        "craftable": craftable,
         "loadout": loadout,
         "preview": {
             "attack": int(preview_snapshot["final"]["attack"]),

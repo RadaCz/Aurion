@@ -81,6 +81,28 @@ async function doSquadEquip() {
   }
 }
 
+async function doSquadCraft(bp) {
+  const proj = squadWsProjection();
+  if (!proj || !bp || S.busy) return;
+  S.busy = true;
+  try {
+    // CRAFT_UNIT_GEAR is instant (no queue — the D3 crown-jewel gate stays green).
+    const r = await apiPostConfirm("/api/game/command", {
+      type: "CRAFT_UNIT_GEAR",
+      payload: { village_id: String(proj.village_id || ""), blueprint_id: String(bp), quantity: 1 },
+    });
+    if (r && r.ok !== false) {
+      toast(t("squad.craftedToast"));
+      await refresh(true);
+      if (S.tab === "army" && typeof renderArmy === "function") renderArmy();
+    }
+  } catch (e) {
+    toast(rejectReasonLabel({ reason: e.message }), true);
+  } finally {
+    S.busy = false;
+  }
+}
+
 function _squadWsRerender() {
   if (S.tab === "army" && typeof renderArmy === "function") renderArmy();
 }
@@ -107,6 +129,8 @@ function _squadWsClick(ev) {
     _squadWsRerender();
   } else if (action === "equip") {
     doSquadEquip();
+  } else if (action === "craft") {
+    doSquadCraft(btn.dataset.bp);
   } else if (action === "goto-map") {
     if (typeof switchTab === "function") switchTab("map");
   }
@@ -264,6 +288,69 @@ function squadWsSquadRow(proj) {
   return wrap;
 }
 
+function squadWsCraftBox(proj) {
+  // Forge craft panel: pick a recipe -> see cost (✓/✗) -> Craft (instant) -> unitgear.
+  const box = document.createElement("div");
+  box.dataset.testid = "squad-ws-craft";
+  box.className = "legend";
+  box.style.cssText = "margin-top:8px;display:flex;flex-direction:column;gap:6px";
+  const title = document.createElement("div");
+  const tb = document.createElement("b");
+  tb.textContent = t("squad.craftTitle");
+  title.appendChild(tb);
+  box.appendChild(title);
+  const list = ((proj && proj.craftable) || []).filter((r) => r && r.unlocked);
+  if (!list.length) {
+    const hint = document.createElement("div");
+    hint.className = "hint";
+    hint.dataset.testid = "squad-ws-craft-none";
+    hint.textContent = t("squad.craftNoRecipes");
+    box.appendChild(hint);
+    return box;
+  }
+  const res = ((S.status && S.status.village) || {}).resources || {};
+  list.slice(0, 8).forEach((r) => {
+    const row = document.createElement("div");
+    row.className = "army-card army-card-parchment";
+    row.dataset.testid = "squad-ws-craft-" + String(r.output_item_id || "").replace("unitgear/", "");
+    row.style.cssText = "display:flex;flex-direction:column;gap:4px;padding:6px 8px;margin-top:4px";
+    const head = document.createElement("div");
+    head.style.cssText = "display:flex;align-items:center;gap:6px;flex-wrap:wrap";
+    const fig = document.createElement("span");
+    fig.style.cssText = "display:inline-flex;width:24px;height:24px";
+    if (typeof unitFigurineHtml === "function") fig.innerHTML = unitFigurineHtml(r.unit_type, { size: 24 });
+    head.appendChild(fig);
+    const name = document.createElement("b");
+    name.textContent = squadUnitLabel(r.unit_type);
+    head.appendChild(name);
+    head.appendChild(squadWsChip(t("squad.tierLabel", { t: Math.floor(Number(r.tier) || 1) })));
+    row.appendChild(head);
+    const cost = document.createElement("div");
+    cost.className = "squad-ws-craft-cost";
+    cost.style.cssText = "display:flex;flex-wrap:wrap;gap:4px";
+    Object.keys(r.inputs || {}).forEach((k) => {
+      const need = Math.floor(Number(r.inputs[k]) || 0);
+      if (need <= 0) return;
+      const have = Math.floor(Number(res[k] || 0));
+      const c = squadWsChip((typeof resName === "function" ? resName(k) : k) + " " + need + (have >= need ? " ✓" : " ✗"));
+      c.classList.add(have >= need ? "ok" : "short");
+      cost.appendChild(c);
+    });
+    row.appendChild(cost);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "btn sm gold";
+    btn.dataset.squadAction = "craft";
+    btn.dataset.bp = String(r.blueprint_id || "");
+    btn.dataset.testid = "squad-ws-craft-cta";
+    btn.disabled = !(r.affordable && r.workshop_ok);
+    btn.textContent = r.workshop_ok ? t("squad.craftCta") : t("squad.craftNeedWorkshop");
+    row.appendChild(btn);
+    box.appendChild(row);
+  });
+  return box;
+}
+
 function renderSquadWorkshop() {
   const proj = squadWsProjection();
   if (!proj || !proj.village_id) return null;
@@ -295,6 +382,9 @@ function renderSquadWorkshop() {
   panel.appendChild(framing);
 
   panel.appendChild(squadWsVillagersRow(proj));
+
+  // Forge: craft unitgear from resources (instant) -> then equip it below.
+  panel.appendChild(squadWsCraftBox(proj));
 
   const gearBox = document.createElement("div");
   gearBox.dataset.testid = "squad-ws-gear-list";
