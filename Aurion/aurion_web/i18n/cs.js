@@ -9,6 +9,7 @@ window.AURION_I18N_CS = {
   "tab.reports": "Reporty",
   "tab.kingdom": "Království",
   "tab.expedition": "Výprava",
+  "tab.research": "Výzkum",
   "rail.queue": "Fronta",
   "rail.queue.empty": "Stavba a pochody se zobrazí zde (V1).",
   "rail.now": "Teď",
@@ -135,6 +136,9 @@ window.AURION_I18N_CS = {
   "army.gearOnUnit": "Gear",
 
   "research.panelTitle": "🔬 Výzkum",
+  "research.hallTitle": "🔬 Strom výzkumu",
+  "research.loopLine": "Výpravy získávají klíče od kobek; výzkum posiluje tvé výpravy a nájezdy do kobek.",
+  "research.openExpeditions": "Výpravy",
   "research.deferredHint": "Výzkum se odemkne po postavení Výzkumné laboratoře.",
   "research.progressPct": "{n} % hotovo",
   "research.eta": "zbývá {n} ticků",

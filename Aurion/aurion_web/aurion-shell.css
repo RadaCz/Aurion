@@ -1242,3 +1242,14 @@ body.game-play .expedition-hall-card{
 }
 body.game-play .expedition-hall-card-head{font-size:14px;color:var(--ink,#2a2010);margin-bottom:4px}
 @media (max-width:520px){ body.game-play .expedition-hall-art{height:60px} }
+
+/* Research hall — reachable tech tree + the visible expedition<->research loop. */
+body.game-play .research-hall{display:flex;flex-direction:column;gap:8px}
+body.game-play .research-loop{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  padding:8px 12px;border-radius:10px;
+  background:rgba(200,152,48,.14);border:1px solid rgba(200,152,48,.35);
+}
+body.game-play .research-loop-text{flex:1;min-width:180px;font-size:12px;color:var(--ink2,#5a4830);line-height:1.4}
+body.game-play .research-loop-cta{white-space:nowrap}
+@media (max-width:520px){ body.game-play .research-loop{padding:8px 10px} body.game-play .research-loop-text{min-width:140px} }

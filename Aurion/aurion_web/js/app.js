@@ -218,6 +218,7 @@ document.getElementById("tabs").addEventListener("click",e=>{
     if(m==="quests"&&typeof openQuestsModal==="function") openQuestsModal();
     else if(m==="market"&&typeof openMarketModal==="function") openMarketModal();
     else if(m==="expedition"&&typeof openExpeditionHallModal==="function") openExpeditionHallModal();
+    else if(m==="research"&&typeof openResearchHallModal==="function") openResearchHallModal();
     else if(m==="kingdom"&&typeof openKingdomHubModal==="function") openKingdomHubModal();
     return;
   }

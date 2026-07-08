@@ -8,6 +8,7 @@ window.AURION_I18N_EN = {
   "tab.reports": "Reports",
   "tab.kingdom": "Kingdom",
   "tab.expedition": "Expedition",
+  "tab.research": "Research",
   "rail.queue": "Queue",
   "rail.queue.empty": "Builds and marches appear here (V1).",
   "rail.now": "Now",
@@ -136,6 +137,9 @@ window.AURION_I18N_EN = {
   "army.gearOnUnit": "Gear",
 
   "research.panelTitle": "🔬 Research",
+  "research.hallTitle": "🔬 Research tree",
+  "research.loopLine": "Expeditions earn dungeon keys; research sharpens your expeditions and dungeon runs.",
+  "research.openExpeditions": "Expeditions",
   "research.deferredHint": "Research unlocks after building a Research Lab — industry and logistics bonuses await.",
   "research.progressPct": "{n}% complete",
   "research.eta": "{n} ticks left",

@@ -155,4 +155,22 @@ function openResearchPanel(){
     },60);
   }
 }
+/* Research Hall — reachable nav entry to the tech tree, and the visible
+   expedition<->research loop (master_loop_v1): expeditions earn keys, research
+   sharpens expeditions/dungeons. Reuses renderResearchPanel; no new mechanic. */
+function researchLoopBannerHtml(){
+  return `<div class="research-loop" data-testid="research-loop">
+    <span class="research-loop-text">${escHtml(t("research.loopLine"))}</span>
+    <button type="button" class="btn sm research-loop-cta" data-testid="research-open-expeditions" onclick="closeGameModal();if(window.openExpeditionHallModal)openExpeditionHallModal()">🧭 ${escHtml(t("research.openExpeditions"))}</button>
+  </div>`;
+}
+function openResearchHallModal(){
+  if(typeof openGameModal!=="function") return;
+  if(typeof statusHasVillage==="function"&&!statusHasVillage()){ toast(t("common.needVillageFirst"),true); return; }
+  const panel=(typeof renderResearchPanel==="function")?renderResearchPanel():null;
+  const treeHtml=panel?panel.outerHTML:`<div class="hint">${escHtml(t("research.deferredHint"))}</div>`;
+  const body=`<div class="research-hall" data-testid="research-hall">${researchLoopBannerHtml()}${treeHtml}</div>`;
+  openGameModal({ title:t("research.hallTitle"), bodyHtml:body, testId:"research-hall-modal", wide:true });
+}
+window.openResearchHallModal=openResearchHallModal;
 window.openResearchPanel=openResearchPanel;
