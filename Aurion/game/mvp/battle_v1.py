@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from aurion_core.canonical_json import canonical_dumps
+from game.mvp.combat_rout_v1 import is_routed as _rout_is_routed, phase_morale_loss as _rout_phase_morale_loss
 
 
 def _sha256_bytes(b: bytes) -> str:
@@ -763,8 +764,9 @@ def resolve_battle_v1(
         # This ensures AGGRESSIVE_PUSH (1.10) deals more damage than FORTIFY_DELAY (0.95) when used as attacker
         dmg_a = max(1, atk_power - def_def)
         def_hp = max(0, def_hp - dmg_a)
-        # Fixed-point: morale loss calculation (pure integer arithmetic)
-        morale_loss_def = max(0, ((dmg_a * 50) // max(1, def_hp_max)) * def_morale_mult_milli_base // 1000)
+        # Morale loss now outpaces HP loss so a broken side can rout before it is
+        # wiped (B1). Pure integer arithmetic.
+        morale_loss_def = _rout_phase_morale_loss(dmg_a, def_hp_max, def_morale_mult_milli_base)
         def_morale = max(0, def_morale - morale_loss_def)
         
         phase_events.append({
@@ -776,8 +778,8 @@ def resolve_battle_v1(
             "defender_morale_after": def_morale,
         })
         
-        # Check for victory
-        if def_hp <= 0 or def_morale <= 0:
+        # Check for victory (annihilation, or the defender breaks and routs)
+        if def_hp <= 0 or _rout_is_routed(def_morale):
             winner = "attacker"
             reason = "ANNIHILATION" if def_hp <= 0 else "MORALE_ROUT"
             replay_phases.append({
@@ -795,8 +797,8 @@ def resolve_battle_v1(
         # Defender deals damage: same logic
         dmg_d = max(1, def_power - atk_def)
         atk_hp = max(0, atk_hp - dmg_d)
-        # Fixed-point: morale loss calculation (pure integer arithmetic)
-        morale_loss_atk = max(0, ((dmg_d * 50) // max(1, atk_hp_max)) * atk_morale_mult_milli_base // 1000)
+        # Morale loss outpaces HP loss (B1). Pure integer arithmetic.
+        morale_loss_atk = _rout_phase_morale_loss(dmg_d, atk_hp_max, atk_morale_mult_milli_base)
         atk_morale = max(0, atk_morale - morale_loss_atk)
         
         phase_events.append({
@@ -808,8 +810,8 @@ def resolve_battle_v1(
             "attacker_morale_after": atk_morale,
         })
         
-        # Check for defeat
-        if atk_hp <= 0 or atk_morale <= 0:
+        # Check for defeat (annihilation, or the attacker breaks and routs)
+        if atk_hp <= 0 or _rout_is_routed(atk_morale):
             winner = "defender"
             reason = "ANNIHILATION" if atk_hp <= 0 else "MORALE_ROUT"
             replay_phases.append({
