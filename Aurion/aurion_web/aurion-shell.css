@@ -751,11 +751,35 @@ body.game-play .next-action-chip:hover{
 .replay-shake .replay-arena{animation:arenaShake .35s ease}
 @keyframes arenaShake{25%{transform:translateX(-2px)}50%{transform:translateX(2px)}75%{transform:translateX(-1px)}}
 .replay-group-empty{padding:8px}
+/* Watchable fight: figurine attrition, HP pool, floating damage, step controls */
+.replay-fig-row{display:flex;flex-wrap:wrap;gap:2px;align-items:flex-end;min-width:0;flex:1}
+.replay-group-def .replay-fig-row{justify-content:flex-end}
+.replay-fig{display:inline-flex;width:24px;height:24px;transition:opacity .3s ease, filter .3s ease, transform .3s ease}
+.replay-fig .unit-fig,.replay-fig .unit-fig-img{width:100%;height:100%}
+.replay-fig-fallen{opacity:.28;filter:grayscale(1) brightness(.6);transform:translateY(2px) rotate(-8deg)}
+.replay-fallen-count{font-size:10px;font-weight:700;color:#e08a5a;opacity:.85}
+.replay-hp{display:flex;align-items:center;gap:6px;font-size:10px;color:#c8cede;width:100%}
+.replay-army-def .replay-hp{flex-direction:row-reverse}
+.replay-hp .replay-hpbar{flex:1}
+.replay-hp-def{background:linear-gradient(90deg,#e08a5a,#d05a5a)}
+.replay-dmg-float{
+  position:absolute;left:50%;top:30%;transform:translateX(-50%);z-index:5;
+  font-size:15px;font-weight:800;color:#ff9d7a;text-shadow:0 1px 3px rgba(0,0,0,.8);
+  pointer-events:none;animation:dmgFloat .9s ease-out forwards;
+}
+.replay-army-def .replay-dmg-float{color:#ffcf7a}
+@keyframes dmgFloat{0%{opacity:0;transform:translate(-50%,4px) scale(.8)}20%{opacity:1}100%{opacity:0;transform:translate(-50%,-22px) scale(1.1)}}
+.replay-board-controls{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+.replay-board-controls .replay-scrub{flex:1;min-width:120px}
+.replay-step-btn{min-width:34px;padding:4px 8px}
 @media (max-width:480px){
   .replay-arena{min-height:130px;gap:4px;padding:7px}
   .replay-army{width:47%}
   .replay-group{padding:4px 6px;gap:5px}
   .replay-group-sprite .replay-unit-sprite{width:22px;height:22px}
+  .replay-fig{width:18px;height:18px}
+  .replay-fig-row{gap:1px}
+  .replay-board-controls .replay-scrub{min-width:80px}
 }
 
 /* F20 named first threat: the enemy camp reads as a place, not a debug row */

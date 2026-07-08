@@ -659,6 +659,67 @@ function replayGroupMax(view, sideKey, unit){
   });
   return m;
 }
+function replaySideLossKey(side){ return side==="atk"?"attacker":"defender"; }
+function replayInitialUnits(view, side){
+  // Initial roster = final survivors (last snapshot) + total losses. Pure
+  // arithmetic identity from server truth — never a fabricated starting count.
+  const key=side==="atk"?"attacker_units":"defender_units";
+  const frames=Array.isArray(view&&view.frames)?view.frames:[];
+  let survivors={};
+  for(let j=frames.length-1;j>=0;j--){
+    const s=frames[j]&&frames[j].snapshot_after;
+    if(s&&s[key]&&typeof s[key]==="object"){ survivors=s[key]; break; }
+  }
+  const losses=((view&&(view.losses||(view.summary&&view.summary.losses)))||{})[replaySideLossKey(side)]||{};
+  const out={};
+  Object.keys(survivors).forEach(u=>{ out[u]=Number(survivors[u]||0); });
+  Object.keys(losses||{}).forEach(u=>{ out[u]=(out[u]||0)+Number(losses[u]||0); });
+  return out;
+}
+function replayFrameHp(view, idx){
+  // Aggregate HP pool per side after frame idx — from the resolver's own damage
+  // events (defender_hp_after / attacker_hp_after). Latest value at or before idx.
+  const frames=Array.isArray(view&&view.frames)?view.frames:[];
+  let atk=null, def=null;
+  const end=Math.max(0,Math.min(Number(idx)||0,frames.length-1));
+  for(let j=0;j<=end;j++){
+    const evs=Array.isArray(frames[j]&&frames[j].events)?frames[j].events:[];
+    evs.forEach(ev=>{
+      if(!ev||String(ev.type||"")!=="damage") return;
+      if(ev.defender_hp_after!=null) def=Number(ev.defender_hp_after);
+      if(ev.attacker_hp_after!=null) atk=Number(ev.attacker_hp_after);
+    });
+  }
+  return {atk:atk,def:def};
+}
+function replayHpBaseline(view, side){
+  // Starting pool ~ first observed hp_after + the damage dealt in that same
+  // frame (the hit that produced it). Lets the bar show a draining percentage.
+  const frames=Array.isArray(view&&view.frames)?view.frames:[];
+  const hpField=side==="atk"?"attacker_hp_after":"defender_hp_after";
+  for(let j=0;j<frames.length;j++){
+    const evs=Array.isArray(frames[j]&&frames[j].events)?frames[j].events:[];
+    let after=null, amt=0;
+    evs.forEach(ev=>{
+      if(!ev||String(ev.type||"")!=="damage") return;
+      if(ev[hpField]!=null){ after=Number(ev[hpField]); amt=Number(ev.amount||0); }
+    });
+    if(after!=null) return Math.max(1, after+amt);
+  }
+  return 100;
+}
+function replayFigurineRowHtml(side, unit, alive, initial){
+  const total=Math.max(0,Math.min(24,Number(initial)||0));
+  const live=Math.max(0,Number(alive)||0);
+  const figSide=side==="def"?"def":"atk";
+  let pieces="";
+  for(let i=0;i<total;i++){
+    const dead=i>=live;
+    const fig=(typeof unitFigurineHtml==="function")?unitFigurineHtml(unit,{side:figSide,size:24}):replayUnitSpriteHtml(side,unit);
+    pieces+=`<span class="replay-fig${dead?" replay-fig-fallen":""}" data-testid="replay-fig-${side}-${escHtml(unit)}">${fig}</span>`;
+  }
+  return pieces;
+}
 function unitName(unit){
   const u=String(unit||"").toLowerCase();
   const k="unit."+u;
@@ -674,14 +735,17 @@ function replayUnitRole(unit){
   if(u.includes("hero")) return t("combat.roleHero");
   return t("combat.roleFrontline");
 }
-function replayGroupCardHtml(side, unit, count, maxCount){
-  const pct=maxCount>0?Math.max(0,Math.min(100,Math.round(100*count/maxCount))):0;
+function replayGroupCardHtml(side, unit, count, initial){
+  // A row of real figurines: bright = still fighting, greyed = fallen. The dead
+  // count grows frame by frame (survivors from snapshot, roster from the identity).
+  const alive=Math.max(0,Number(count)||0);
+  const init=Math.max(alive,Number(initial)||0);
+  const fallen=init-alive;
   return `<div class="replay-group replay-unit-${escHtml(unit)} ${side==="atk"?"replay-group-atk":"replay-group-def"}" data-testid="replay-group-${side}-${escHtml(unit)}" data-unit="${escHtml(unit)}">
-    <span class="replay-group-sprite">${replayUnitSpriteHtml(side, unit)}</span>
+    <span class="replay-fig-row" data-testid="replay-figrow-${side}-${escHtml(unit)}">${replayFigurineRowHtml(side,unit,alive,init)}</span>
     <span class="replay-group-meta">
       <span class="replay-group-name">${escHtml(unitName(unit)||unit)} <span class="replay-group-role">${escHtml(replayUnitRole(unit))}</span></span>
-      <span class="replay-group-count" data-testid="replay-count-${side}-${escHtml(unit)}">×${count}</span>
-      <span class="replay-hpbar"><span class="replay-hpbar-fill" style="width:${pct}%"></span></span>
+      <span class="replay-group-count" data-testid="replay-count-${side}-${escHtml(unit)}">×${alive}${fallen>0?` <span class="replay-fallen-count">${escHtml(t("combat.replayFallen",{n:fallen}))}</span>`:""}</span>
     </span>
   </div>`;
 }
@@ -689,9 +753,10 @@ function replaySideGroupsHtml(view, side, idx){
   const key=side==="atk"?"attacker_units":"defender_units";
   const snap=replayFrameSnapshot(view, idx)||{};
   const units=snap[key]&&typeof snap[key]==="object"?snap[key]:{};
-  const names=Object.keys(units).sort();
+  const initial=replayInitialUnits(view,side);
+  const names=Object.keys(Object.assign({},initial,units)).sort();
   if(!names.length) return `<div class="replay-group-empty hint">${t("combat.replayNoUnits")}</div>`;
-  return names.map(u=>replayGroupCardHtml(side,u,Number(units[u]||0),Math.max(1,replayGroupMax(view,key,u)))).join("");
+  return names.map(u=>replayGroupCardHtml(side,u,Number(units[u]||0),Number(initial[u]||0))).join("");
 }
 function replayPhaseLabel(ph){
   const raw=String(ph||"").trim();
@@ -713,6 +778,7 @@ function renderReplayBoard(view){
       <div class="replay-army replay-army-atk" data-testid="replay-army-atk">
         <div class="replay-side-label atk">${t("combat.replaySideAtk")}</div>
         <div class="replay-army-groups">${replaySideGroupsHtml(view,"atk",0)}</div>
+        <div class="replay-hp"><span>${t("combat.replayHp")}</span><span class="replay-hpbar"><span class="replay-hpbar-fill replay-hp-atk" style="width:100%"></span></span></div>
         <div class="replay-morale"><span>${t("combat.replayMorale")}</span><span class="replay-moralebar"><span class="replay-moralebar-fill replay-morale-atk" style="width:100%"></span></span></div>
       </div>
       <div class="replay-clash-fx" data-testid="replay-clash-fx" aria-hidden="true">⚔️</div>
@@ -720,14 +786,27 @@ function renderReplayBoard(view){
       <div class="replay-army replay-army-def" data-testid="replay-army-def">
         <div class="replay-side-label def">${t("combat.replaySideDef")}</div>
         <div class="replay-army-groups">${replaySideGroupsHtml(view,"def",0)}</div>
+        <div class="replay-hp"><span>${t("combat.replayHp")}</span><span class="replay-hpbar"><span class="replay-hpbar-fill replay-hp-def" style="width:100%"></span></span></div>
         <div class="replay-morale"><span>${t("combat.replayMorale")}</span><span class="replay-moralebar"><span class="replay-moralebar-fill replay-morale-def" style="width:100%"></span></span></div>
       </div>
     </div>
     <div class="replay-board-controls">
+      <button type="button" class="btn sm replay-step-btn" data-testid="replay-step-back" aria-label="${escHtml(t("combat.replayStepBack"))}" title="${escHtml(t("combat.replayStepBack"))}">◀</button>
       <button type="button" class="btn sm" data-testid="replay-play-toggle">${t("combat.replayPlay")}</button>
+      <button type="button" class="btn sm replay-step-btn" data-testid="replay-step-fwd" aria-label="${escHtml(t("combat.replayStepFwd"))}" title="${escHtml(t("combat.replayStepFwd"))}">▶</button>
       <input type="range" min="0" max="${Math.max(0,frameCount-1)}" value="0" class="replay-scrub" data-testid="replay-scrub"/>
     </div>
   </div>`;
+}
+function spawnReplayDamageFloat(board, sideSel, amount){
+  const host=board&&board.querySelector(sideSel);
+  if(!host) return;
+  const el=document.createElement("span");
+  el.className="replay-dmg-float";
+  el.dataset.testid="replay-dmg-float";
+  el.textContent="−"+Math.round(Number(amount)||0);
+  host.appendChild(el);
+  setTimeout(()=>{ if(el&&el.parentNode) el.parentNode.removeChild(el); },900);
 }
 function applyReplayFrame(board, view, idx){
   if(!board||!view) return;
@@ -751,10 +830,27 @@ function applyReplayFrame(board, view, idx){
   const dm=board.querySelector(".replay-morale-def");
   if(am&&snap.attacker_morale!=null) am.style.width=Math.max(0,Math.min(100,Number(snap.attacker_morale)))+"%";
   if(dm&&snap.defender_morale!=null) dm.style.width=Math.max(0,Math.min(100,Number(snap.defender_morale)))+"%";
+  // Aggregate HP pool per side drains from the resolver's real hp_after values.
+  const hp=replayFrameHp(view,i);
+  const atkBase=replayHpBaseline(view,"atk");
+  const defBase=replayHpBaseline(view,"def");
+  const ah=board.querySelector(".replay-hp-atk");
+  const dh=board.querySelector(".replay-hp-def");
+  if(ah&&hp.atk!=null) ah.style.width=Math.max(0,Math.min(100,Math.round(100*hp.atk/atkBase)))+"%";
+  if(dh&&hp.def!=null) dh.style.width=Math.max(0,Math.min(100,Math.round(100*hp.def/defBase)))+"%";
   // Phase label + clash/volley effects from real events only.
   const phaseChip=board.querySelector('[data-testid="replay-phase-label"]');
   if(phaseChip) phaseChip.textContent=replayPhaseLabel(fr.phase);
   const evs=Array.isArray(fr.events)?fr.events:[];
+  // Floating damage numbers on the struck side, minted from the frame's damage
+  // events (attacker dealt -> lands on defenders, and vice-versa).
+  evs.forEach(ev=>{
+    if(!ev||String(ev.type||"")!=="damage") return;
+    const amt=Number(ev.amount||0);
+    if(amt<=0) return;
+    const struckSel=String(ev.side||"")==="attacker"?".replay-army-def":".replay-army-atk";
+    spawnReplayDamageFloat(board, struckSel, amt);
+  });
   const hadDamage=evs.some(ev=>ev&&/^(damage|loss|casualty)$/i.test(String(ev.type||"")));
   const clash=board.querySelector('[data-testid="replay-clash-fx"]');
   if(clash){ clash.classList.toggle("clash-on",hadDamage&&progress>0.15); }
@@ -814,6 +910,17 @@ function wireReplayBoard(modal, view){
       speedBtn.dataset.speed=String(speed);
     };
   }
+  const backBtn=board.querySelector('[data-testid="replay-step-back"]');
+  const fwdBtn=board.querySelector('[data-testid="replay-step-fwd"]');
+  const pauseThen=(fn)=>{
+    playing=false;
+    if(timer) clearTimeout(timer);
+    if(playBtn) playBtn.textContent=t("combat.replayPlay");
+    fn();
+    if(scrub) scrub.value=String(cur);
+  };
+  if(backBtn) backBtn.onclick=()=>pauseThen(()=>{ cur=Math.max(0,cur-1); applyReplayFrame(board,view,cur); });
+  if(fwdBtn) fwdBtn.onclick=()=>pauseThen(()=>{ cur=Math.min(Math.max(0,frames.length-1),cur+1); applyReplayFrame(board,view,cur); });
   if(frames.length>1){
     setTimeout(()=>{
       if(!playing&&playBtn){
