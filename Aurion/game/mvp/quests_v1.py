@@ -312,7 +312,22 @@ def _compute_progress(
         gte = int(cond.get("gte") or 0)
         have = int(t.get(unit, 0) or 0)
         return {"have": int(have), "need": int(gte)}
-    
+
+    if ctype == "RESEARCH_COMPLETED":
+        # A finished research node (village.research_done). Read-only.
+        gte = int(cond.get("gte") or 0)
+        rd = v.get("research_done") if isinstance(v.get("research_done"), list) else []
+        return {"have": len(rd), "need": int(gte)}
+
+    if ctype == "GEAR_EQUIPPED":
+        # Villagers armed with crafted gear (village.militia_gear). Equip does not
+        # change troop counts, so TROOP_COUNT of a role unit stays 0 — this gates
+        # the craft->equip step. Read-only.
+        gte = int(cond.get("gte") or 0)
+        mg = v.get("militia_gear") if isinstance(v.get("militia_gear"), dict) else {}
+        have = sum(int(x or 0) for x in mg.values())
+        return {"have": int(have), "need": int(gte)}
+
     if ctype == "NPC_WINS":
         tier = int(cond.get("tier") or 0)
         gte = int(cond.get("gte") or 0)
@@ -362,6 +377,28 @@ def _compute_progress(
             have = _count_reports_by_schema(wd, schema="hero_shard_recipe_report_v1", player_id=pid)
             return {"have": int(have), "need": int(gte)}
 
+        if ctype == "SCOUT_COMPLETED":
+            # A scout that arrived and brought intel: a SCOUT_REPORT for this
+            # player that is not all-dead (no_intel). Read-only.
+            gte = int(cond.get("gte") or 0)
+            have = 0
+            events_path = wd / "events.jsonl"
+            if events_path.exists():
+                for line in events_path.read_text(encoding="utf-8").splitlines():
+                    if not line.strip():
+                        continue
+                    try:
+                        ev = json.loads(line)
+                    except (ValueError, json.JSONDecodeError):
+                        continue
+                    if not isinstance(ev, dict) or str(ev.get("type") or "") != "SCOUT_REPORT":
+                        continue
+                    p = ev.get("payload") if isinstance(ev.get("payload"), dict) else {}
+                    if str(p.get("player_id") or "") != pid:
+                        continue
+                    if not bool(p.get("no_intel")):
+                        have += 1
+            return {"have": int(have), "need": int(gte)}
 
         if ctype == "TILES_CLAIMED":
             gte = int(cond.get("gte") or 0)
@@ -666,6 +703,16 @@ def _eval_complete(
         gte = int(cond.get("gte") or 0)
         return int(t.get(unit, 0) or 0) >= gte
 
+    if ctype == "RESEARCH_COMPLETED":
+        gte = int(cond.get("gte") or 0)
+        rd = v.get("research_done") if isinstance(v.get("research_done"), list) else []
+        return len(rd) >= gte
+
+    if ctype == "GEAR_EQUIPPED":
+        gte = int(cond.get("gte") or 0)
+        mg = v.get("militia_gear") if isinstance(v.get("militia_gear"), dict) else {}
+        return sum(int(x or 0) for x in mg.values()) >= gte
+
     if ctype == "NPC_WINS":
         tier = int(cond.get("tier") or 0)
         gte = int(cond.get("gte") or 0)
@@ -707,6 +754,27 @@ def _eval_complete(
         if ctype == "HERO_SHARD_RECIPE_CRAFTED":
             gte = int(cond.get("gte") or 0)
             have = _count_reports_by_schema(wd, schema="hero_shard_recipe_report_v1", player_id=pid)
+            return bool(int(have) >= int(gte))
+
+        if ctype == "SCOUT_COMPLETED":
+            gte = int(cond.get("gte") or 0)
+            have = 0
+            events_path = wd / "events.jsonl"
+            if events_path.exists():
+                for line in events_path.read_text(encoding="utf-8").splitlines():
+                    if not line.strip():
+                        continue
+                    try:
+                        ev = json.loads(line)
+                    except (ValueError, json.JSONDecodeError):
+                        continue
+                    if not isinstance(ev, dict) or str(ev.get("type") or "") != "SCOUT_REPORT":
+                        continue
+                    p = ev.get("payload") if isinstance(ev.get("payload"), dict) else {}
+                    if str(p.get("player_id") or "") != pid:
+                        continue
+                    if not bool(p.get("no_intel")):
+                        have += 1
             return bool(int(have) >= int(gte))
 
         if ctype == "TILES_CLAIMED":

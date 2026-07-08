@@ -46,6 +46,14 @@
           "cta": {"label": "Train Scout", "action": "tab:army"}
         },
         {
+          "id": "t2_scout_target",
+          "title": "Scout a Target",
+          "description": "Send your scout to a map tile and bring back intel.",
+          "complete_when": {"type": "SCOUT_COMPLETED", "gte": 1},
+          "reward": {"food": 40, "wood": 40},
+          "cta": {"label": "Scout the Map", "action": "tab:map"}
+        },
+        {
           "id": "t2_npc_win",
           "title": "Win Your First Battle",
           "description": "Attack a nearby NPC camp and win. Watch the battle replay in Reports.",
@@ -76,6 +84,22 @@
           "complete_when": {"type": "BUILDING_LEVEL", "building": "workshop", "gte": 1},
           "reward": {"iron": 60},
           "cta": {"label": "Build the Forge", "action": "tab:village"}
+        },
+        {
+          "id": "t2_arm_villager",
+          "title": "Arm a Villager",
+          "description": "Craft gear in the Forge and equip a villager into a stronger role unit.",
+          "complete_when": {"type": "GEAR_EQUIPPED", "gte": 1},
+          "reward": {"iron": 60, "wood": 40},
+          "cta": {"label": "Open the Forge", "action": "tab:army"}
+        },
+        {
+          "id": "t2_research",
+          "title": "Research an Upgrade",
+          "description": "Build a Research Lab and complete your first research.",
+          "complete_when": {"type": "RESEARCH_COMPLETED", "gte": 1},
+          "reward": {"clay": 60, "food": 40},
+          "cta": {"label": "Open Research", "action": "tab:village"}
         },
         {
           "id": "t2_salvage_hero_gear",
