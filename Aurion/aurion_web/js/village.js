@@ -173,10 +173,26 @@ window.villageFocusBuilding=villageFocusBuilding;
 // Compact command bar for the DOMINANT fullscreen village: what to build next
 // (economy bottleneck + recommended building) and storage pressure — the guidance
 // that previously only showed in the non-fullscreen panel.
+// Defense posture from existing status: how many units are home to defend, the
+// wall level, and whether the army is out on a raid (exposed).
+function villageDefenseState(){
+  const troops=(S.status&&S.status.troops)||{};
+  const home=Math.floor(Number(troops.militia||0))+Math.floor(Number(troops.archer||0))+Math.floor(Number(troops.scout||0));
+  const v=(S.status&&S.status.village)||{};
+  const wall=Math.floor(Number((v.buildings||{}).wall||0));
+  const travels=(typeof activeTravels==="function")?activeTravels():((S.status&&S.status.travels)||[]);
+  const away=(travels||[]).some(tr=>{
+    if(typeof isHostileTravel==="function"&&isHostileTravel(tr)) return false; // enemy incoming, not our army
+    if(tr.phase==="return"||tr.mission==="return") return false;               // troops coming back
+    return Number(tr.from_x)===Number(v.x)&&Number(tr.from_y)===Number(v.y);   // outbound from home
+  });
+  return {home:home, wall:wall, away:away};
+}
 function renderVillageCommandBar(){
   const ep=((S.status&&S.status.economy_pressure)||[])[0];
   const st=villageStoragePct();
-  if((!ep||!ep.summary)&&!st) return null;
+  const hasV=(typeof statusHasVillage==="function")?statusHasVillage():!!(S.status&&S.status.village);
+  if((!ep||!ep.summary)&&!st&&!hasV) return null;
   const bar=el("div","village-command-bar");
   bar.dataset.testid="village-command-bar";
   let h="";
@@ -189,9 +205,16 @@ function renderVillageCommandBar(){
     const warn=st.pct>=85;
     h+=`<div class="vcb-item vcb-storage${warn?" warn":""}" data-testid="vcb-storage"><span class="vcb-ic" aria-hidden="true">📦</span><span class="vcb-text">${escHtml(t("village.storagePct",{pct:st.pct}))}</span></div>`;
   }
+  if(hasV){
+    const ds=villageDefenseState();
+    const vuln=ds.away||ds.home<=0;
+    h+=`<div class="vcb-item vcb-defense${vuln?" warn":""}" data-testid="vcb-defense"><span class="vcb-ic" aria-hidden="true">🛡️</span><span class="vcb-text">${escHtml(t("village.defenders",{n:ds.home}))} · ${escHtml(t("village.wallLevel",{n:ds.wall}))}</span>${vuln?`<span class="vcb-vuln" data-testid="vcb-vulnerable">${escHtml(t("village.vulnerable"))}</span>`:""}</div>`;
+  }
+  if(!h) return null;
   bar.innerHTML=h;
   return bar;
 }
+window.villageDefenseState=villageDefenseState;
 window.renderVillageCommandBar=renderVillageCommandBar;
 
 function renderBuildingInspector(id){
