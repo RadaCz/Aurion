@@ -58,6 +58,7 @@ async function refresh(silent){
     renderTop();
     updateStudioCtaVisibility();
     if(typeof renderTaskmasterDock==="function") renderTaskmasterDock();
+    if(typeof renderActiveOrders==="function") renderActiveOrders();
     if(typeof renderBuildQueueDock==="function") renderBuildQueueDock();
     if(typeof refreshDefense==="function") await refreshDefense();
     if(typeof renderDefenseWarningBanner==="function") renderDefenseWarningBanner();

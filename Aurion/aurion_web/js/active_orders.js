@@ -1,0 +1,107 @@
+"use strict";
+/* Active Orders — one persistent panel (not a modal) that surfaces everything
+   in flight from the EXISTING status: build + train queues (status.queues),
+   research (status.research_surface) and marches (status.travels). Read-only. */
+
+function _aoTick(){ return Math.floor(Number((S.status&&S.status.tick)||0)); }
+
+function activeOrdersBuildRow(){
+  const buildQ=(((S.status&&S.status.queues)||{}).build)||[];
+  const a=buildQ[0];
+  if(!a) return null;
+  const bid=a.building_id||a.building||"?";
+  const lv=Math.floor(Number(a.level||a.target_level||0));
+  const eta=Math.floor(Number(a.eta_tick||a.finish_tick||a.done_tick||0));
+  const name=(typeof bldName==="function"&&bldName(bid))||bid;
+  const label=name+(lv?(" Lv"+lv):"")+(buildQ.length>1?(" +"+(buildQ.length-1)):"");
+  return {icon:"🏗️", type:t("orders.building"), text:label, eta:eta>_aoTick()?eta:null};
+}
+
+function activeOrdersTrainRows(){
+  const trainQ=(((S.status&&S.status.queues)||{}).train)||[];
+  return trainQ.slice(0,3).map(it=>{
+    const unit=String(it.unit||it.unit_id||"militia");
+    const n=Math.floor(Number(it.count||it.n||1));
+    const uname=t(unit==="archer"?"army.archer":"army.militia");
+    const eta=Math.floor(Number(it.eta_tick||it.finish_tick||0));
+    return {icon:"⚔️", type:t("orders.training"), text:t("orders.trainLine",{n:n,unit:uname}), eta:eta>_aoTick()?eta:null};
+  });
+}
+
+function activeOrdersResearchRow(){
+  const rs=(typeof researchSurface==="function")?researchSurface():null;
+  if(!rs||!rs.research_active||!rs.active_key) return null;
+  const label=(typeof researchTechLabel==="function")
+    ? researchTechLabel({label_key:"research."+rs.active_key,research_key:rs.active_key,name:rs.active_key})
+    : String(rs.active_key);
+  const left=Math.max(0,Number(rs.ticks_left)||0);
+  return {icon:"🔬", type:t("orders.research"), text:label, eta:left>0?_aoTick()+left:null};
+}
+
+function activeOrdersMarchRows(){
+  const mio=(typeof marchesIncomingOutgoing==="function")?marchesIncomingOutgoing():{travels:[],exp:null};
+  const rows=[];
+  const v=(S.status&&S.status.village)||{};
+  const vx=Number(v.x), vy=Number(v.y);
+  if(mio.exp){
+    const eta=Math.max(0,Number(mio.exp.arrive_tick||0)-_aoTick());
+    rows.push({icon:"🧭", type:t("orders.expedition"), text:t("travel.expedition"), eta:eta>0?_aoTick()+eta:null, x:null, y:null});
+  }
+  (mio.travels||[]).slice(0,5).forEach(tr=>{
+    const inbound=Number(tr.to_x)===vx&&Number(tr.to_y)===vy;
+    let eta=(typeof travelEtaTicks==="function")?travelEtaTicks(tr):null;
+    if(!(eta>0)) eta=Number(tr.eta_ticks||0);
+    const etaTick=Number(tr.arrive_tick)||(eta>0?_aoTick()+eta:null);
+    const tx=Number(tr.to_x), ty=Number(tr.to_y);
+    const target=(Number.isFinite(tx)&&Number.isFinite(ty))
+      ? (inbound?t("orders.home"):`(${tx},${ty})`) : "";
+    rows.push({
+      icon:(typeof travelTroopIcon==="function")?travelTroopIcon(tr):"🚶",
+      type:inbound?t("orders.returning"):t("orders.march"),
+      text:target, eta:etaTick||null, x:tx, y:ty,
+    });
+  });
+  return rows;
+}
+
+function activeOrdersRowHtml(r, i){
+  const eta=(r.eta!=null)?`<span class="ao-eta">${escHtml(t("orders.doneAt",{n:r.eta}))}</span>`:"";
+  const coord=(r.x!=null&&r.y!=null)?` data-map-x="${r.x}" data-map-y="${r.y}"`:"";
+  return `<div class="ao-row" data-testid="active-orders-row"${coord}>
+    <span class="ao-ic" aria-hidden="true">${r.icon}</span>
+    <span class="ao-type">${escHtml(r.type)}</span>
+    <b class="ao-text">${escHtml(String(r.text).slice(0,48))}</b>
+    ${eta}
+  </div>`;
+}
+
+function renderActiveOrders(){
+  const dock=$("#activeOrdersDock");
+  if(!dock) return;
+  if(typeof isTravianShell==="function"&&!isTravianShell()){ dock.style.display="none"; dock.innerHTML=""; return; }
+  if(!statusHasVillage()){ dock.style.display="none"; dock.innerHTML=""; return; }
+  dock.style.display="block";
+  const rows=[];
+  const b=activeOrdersBuildRow(); if(b) rows.push(b);
+  activeOrdersTrainRows().forEach(r=>rows.push(r));
+  const rr=activeOrdersResearchRow(); if(rr) rows.push(rr);
+  activeOrdersMarchRows().forEach(r=>rows.push(r));
+  const body=rows.length
+    ? `<div class="ao-list">${rows.map(activeOrdersRowHtml).join("")}</div>`
+    : `<div class="ao-empty hint">${escHtml(t("orders.empty"))}</div>`;
+  dock.innerHTML=`<div class="active-orders-card${rows.length?"":" active-orders-idle"}" data-testid="active-orders">
+    <div class="ao-head"><span class="ao-title">${escHtml(t("orders.title"))}</span>
+      ${rows.length?`<span class="ao-count" data-testid="active-orders-count">${rows.length}</span>`:""}</div>
+    ${body}
+  </div>`;
+  dock.querySelectorAll(".ao-row[data-map-x]").forEach(row=>{
+    row.style.cursor="pointer";
+    row.onclick=()=>{
+      const x=Number(row.dataset.mapX), y=Number(row.dataset.mapY);
+      if(typeof switchTab==="function") switchTab("map");
+      if(Number.isFinite(x)&&Number.isFinite(y)&&typeof centerMapOnTile==="function") centerMapOnTile(x,y);
+    };
+  });
+}
+
+window.renderActiveOrders=renderActiveOrders;

@@ -1253,3 +1253,33 @@ body.game-play .research-loop{
 body.game-play .research-loop-text{flex:1;min-width:180px;font-size:12px;color:var(--ink2,#5a4830);line-height:1.4}
 body.game-play .research-loop-cta{white-space:nowrap}
 @media (max-width:520px){ body.game-play .research-loop{padding:8px 10px} body.game-play .research-loop-text{min-width:140px} }
+
+/* Active Orders — one persistent parchment panel (build/train/research/marches). */
+body.game-play #activeOrdersDock{margin:8px 0}
+body.game-play .active-orders-card{
+  background:var(--panel,rgba(240,230,204,.94));border:1px solid var(--line,rgba(106,80,48,.45));
+  border-radius:12px;padding:8px 10px;
+}
+body.game-play .active-orders-idle{opacity:.85}
+body.game-play .ao-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+body.game-play .ao-title{font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--ink,#2a2010);text-transform:uppercase}
+body.game-play .ao-count{
+  font-size:11px;min-width:18px;text-align:center;padding:0 6px;border-radius:20px;
+  background:rgba(200,152,48,.2);border:1px solid rgba(200,152,48,.4);color:var(--ink2,#5a4830);
+}
+body.game-play .ao-list{display:flex;flex-direction:column;gap:4px}
+body.game-play .ao-row{
+  display:grid;grid-template-columns:20px auto 1fr auto;align-items:center;gap:8px;
+  padding:4px 6px;border-radius:8px;background:rgba(255,248,224,.4);
+}
+body.game-play .ao-row[data-map-x]{cursor:pointer}
+body.game-play .ao-row[data-map-x]:hover{background:rgba(255,248,224,.7)}
+body.game-play .ao-ic{font-size:14px;text-align:center}
+body.game-play .ao-type{font-size:10px;text-transform:uppercase;letter-spacing:.02em;color:var(--ink3,#8a7858);white-space:nowrap}
+body.game-play .ao-text{font-size:12px;color:var(--ink,#2a2010);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+body.game-play .ao-eta{font-size:11px;color:var(--gold,#c89830);white-space:nowrap;font-weight:600}
+body.game-play .ao-empty{font-size:11px;color:var(--ink3,#8a7858);padding:2px 4px}
+@media (max-width:520px){
+  body.game-play .ao-row{grid-template-columns:18px 1fr auto;gap:6px}
+  body.game-play .ao-type{display:none}
+}

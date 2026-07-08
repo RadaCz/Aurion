@@ -16,6 +16,8 @@ function marchesIncomingOutgoing(){
 function renderMarchesDock(){
   const dock=$("#marchesDock");
   if(!dock) return;
+  // Subsumed by the consolidated Active Orders panel — hide to avoid duplication.
+  if(typeof renderActiveOrders==="function"){ dock.style.display="none"; dock.innerHTML=""; return; }
   if(typeof isTravianShell==="function"&&!isTravianShell()){
     dock.style.display="none";
     dock.innerHTML="";
