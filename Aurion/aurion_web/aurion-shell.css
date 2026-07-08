@@ -1220,3 +1220,25 @@ body.game-play .unit-weapon-chip{
   color:var(--ink2,#5a4830);margin-left:4px;vertical-align:middle;white-space:nowrap;
 }
 @media (max-width:520px){ body.game-play .unit-weapon-chip{font-size:9px;padding:0 5px} }
+
+/* Expedition hall — reachable entry to the D&D adventure (parchment). */
+body.game-play .expedition-hall{display:flex;flex-direction:column;gap:6px}
+body.game-play .expedition-hall-art{
+  height:72px;border-radius:10px;border:1px solid rgba(106,80,48,.4);
+  background:linear-gradient(180deg,#3a2810,#22180c);position:relative;overflow:hidden;
+}
+body.game-play .expedition-hall-art::after{
+  content:"\1F9ED";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:34px;opacity:.85;
+}
+body.game-play .expedition-hall-reward{
+  font-size:12px;color:var(--ink2,#5a4830);background:rgba(200,152,48,.14);
+  border:1px solid rgba(200,152,48,.35);border-radius:8px;padding:6px 10px;
+}
+body.game-play .expedition-hall-state{font-size:13px;color:var(--ink,#2a2010);margin-top:4px}
+body.game-play .expedition-hall-card{
+  border:1px solid rgba(106,80,48,.4);border-radius:10px;padding:10px 12px;
+  background:rgba(240,230,204,.5);
+}
+body.game-play .expedition-hall-card-head{font-size:14px;color:var(--ink,#2a2010);margin-bottom:4px}
+@media (max-width:520px){ body.game-play .expedition-hall-art{height:60px} }

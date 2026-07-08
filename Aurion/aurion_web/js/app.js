@@ -217,6 +217,7 @@ document.getElementById("tabs").addEventListener("click",e=>{
     const m=modalBtn.dataset.modal;
     if(m==="quests"&&typeof openQuestsModal==="function") openQuestsModal();
     else if(m==="market"&&typeof openMarketModal==="function") openMarketModal();
+    else if(m==="expedition"&&typeof openExpeditionHallModal==="function") openExpeditionHallModal();
     else if(m==="kingdom"&&typeof openKingdomHubModal==="function") openKingdomHubModal();
     return;
   }

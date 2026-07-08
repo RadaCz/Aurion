@@ -422,6 +422,53 @@ async function doDungeonEnter(x,y,tier){
   if(typeof doRaid==="function") await doRaid(x,y);
 }
 
+/* Expedition Hall — the reachable entry point (nav) into the D&D adventure.
+   Purely a discoverability wrapper: it reads the existing state machine and
+   dispatches to the existing send/start/continue/claim actions. */
+function expeditionHallBodyHtml(){
+  const st=heroExpeditionState();
+  const keys=expeditionKeyCount();
+  let body=`<div class="expedition-hall" data-testid="expedition-hall" data-state="${escHtml(st)}">
+    <div class="expedition-hall-art" aria-hidden="true"></div>
+    <p class="lead">${escHtml(t("expedition.hallLead"))}</p>
+    <div class="expedition-hall-reward" data-testid="expedition-hall-reward">🗝️ ${escHtml(t("expedition.hallReward",{n:keys}))}</div>`;
+  const cta=(tid,label,onclick)=>`<button type="button" class="btn gold" style="width:100%;margin-top:12px" data-testid="${tid}" onclick="${onclick}">${escHtml(label)}</button>`;
+  if(st==="dormant"){
+    body+=`<div class="expedition-hall-state">${escHtml(t("expedition.hallDormant"))}</div>`;
+    body+=cta("expedition-hall-awaken",t("army.awakenHero"),"closeGameModal();promptAwakenHeroForExpedition()");
+  } else if(st==="traveling"){
+    const trav=travelingExpedition()||{};
+    const eta=Math.max(0,Number(trav.eta_ticks||trav.arrive_tick||0)-Number((S.status&&S.status.tick)||0));
+    body+=`<div class="expedition-hall-state">${escHtml(t("expedition.heroTraveling"))} · ${escHtml(t("common.ticks",{n:eta||"?"}))}</div>`;
+  } else if(st==="arrived"){
+    const arr=arrivedExpedition()||{};
+    body+=`<div class="expedition-hall-state">${escHtml(t("expedition.readyToStart"))}</div>`;
+    body+=cta("expedition-hall-start",t("expedition.startBtn"),"closeGameModal();doExpeditionStart('"+String(arr.expedition_id||"").replace(/'/g,"\\'")+"')");
+  } else if(st==="in_progress"){
+    body+=`<div class="expedition-hall-state">${escHtml(t("expedition.inProgress"))}</div>`;
+    body+=cta("expedition-hall-continue",t("expedition.continueBtn"),"closeGameModal();openActiveExpeditionModal()");
+  } else if(st==="claim"){
+    const r=resolvedUnclaimedExpedition()||{};
+    body+=`<div class="expedition-hall-state">${escHtml(t("expedition.completeToast"))}</div>`;
+    body+=cta("expedition-hall-claim",t("expedition.hallClaim"),"closeGameModal();doExpeditionClaim('"+String(r.expedition_id||"").replace(/'/g,"\\'")+"')");
+  } else {
+    const key=defaultExpeditionKey();
+    body+=`<div class="expedition-hall-card" data-testid="expedition-hall-available">
+        <div class="expedition-hall-card-head"><b>${escHtml(t("expedition.hallAvailable"))}</b></div>
+        <div class="hint">${escHtml(t("expedition.sendHint"))}</div>
+      </div>`;
+    body+=cta("expedition-hall-send",t("expedition.sendBtn"),"closeGameModal();doExpeditionSend('"+String(key).replace(/'/g,"\\'")+"')");
+  }
+  body+=`</div>`;
+  return body;
+}
+function openExpeditionHallModal(){
+  if(typeof openGameModal!=="function") return;
+  if(!statusHasVillage()){ toast(t("common.needVillageFirst"),true); return; }
+  if(typeof syncExpeditionsFromStatus==="function") syncExpeditionsFromStatus();
+  openGameModal({ title:t("expedition.hallTitle"), bodyHtml:expeditionHallBodyHtml(), testId:"expedition-hall-modal" });
+}
+window.openExpeditionHallModal=openExpeditionHallModal;
 window.doExpeditionSend=doExpeditionSend;
 window.promptAwakenHeroForExpedition=promptAwakenHeroForExpedition;
 window.heroRegisteredForExpedition=heroRegisteredForExpedition;
