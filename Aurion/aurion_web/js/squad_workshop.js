@@ -157,6 +157,10 @@ function squadWsGearRow(gear, selected) {
   return row;
 }
 
+function squadGearTier(id) {
+  const m = String(id || "").match(/_t(\d+)/);
+  return m ? parseInt(m[1], 10) : 1;
+}
 function squadWsPreviewBox(proj) {
   const box = document.createElement("div");
   box.className = "legend";
@@ -171,13 +175,31 @@ function squadWsPreviewBox(proj) {
   if (SQUAD_WS_STATE.selectedGear && loadout.unit_type) {
     const line1 = document.createElement("div");
     line1.dataset.testid = "squad-ws-loadout-line";
-    const strongUnit = document.createElement("b");
-    strongUnit.textContent = squadUnitLabel(loadout.unit_type);
+    line1.style.cssText = "display:flex;align-items:center;gap:6px;flex-wrap:wrap";
     line1.appendChild(document.createTextNode(
       t("squad.loadoutBecomes", { n: Math.floor(Number(loadout.quantity) || 0) }) + " "));
+    // the resulting unit as a real figurine (napojení na figurky)
+    const fig = document.createElement("span");
+    fig.dataset.testid = "squad-ws-result-fig";
+    fig.style.cssText = "display:inline-flex;width:28px;height:28px";
+    if (typeof unitFigurineHtml === "function") fig.innerHTML = unitFigurineHtml(loadout.unit_type, { size: 28 });
+    line1.appendChild(fig);
+    const strongUnit = document.createElement("b");
+    strongUnit.textContent = squadUnitLabel(loadout.unit_type);
     line1.appendChild(strongUnit);
-    line1.appendChild(document.createTextNode(" · " + squadRoleLabel(loadout.role)));
+    const tier = squadGearTier(loadout.unit_type || SQUAD_WS_STATE.selectedGear);
+    line1.appendChild(squadWsChip(t("squad.tierLabel", { t: tier }), "squad-ws-tier"));
+    line1.appendChild(document.createTextNode("· " + squadRoleLabel(loadout.role)));
     box.appendChild(line1);
+
+    // Strength before -> after (síla před/po): the squad's attack lift from this equip.
+    const dA = Math.floor(Number((preview.gear_delta || {}).attack) || 0);
+    const after = Math.floor(Number(preview.attack) || 0);
+    const strengthLine = document.createElement("div");
+    strengthLine.dataset.testid = "squad-ws-strength";
+    strengthLine.className = "hint";
+    strengthLine.textContent = t("squad.strengthBeforeAfter", { before: Math.max(0, after - dA), after: after });
+    box.appendChild(strengthLine);
 
     const qtyRow = document.createElement("div");
     qtyRow.style.cssText = "display:flex;align-items:center;gap:8px";
@@ -263,6 +285,14 @@ function renderSquadWorkshop() {
   head.appendChild(h2);
   head.appendChild(hint);
   panel.appendChild(head);
+
+  // Soft-unify framing: one story — Barracks = base units, Forge = gear units.
+  const framing = document.createElement("div");
+  framing.className = "hint";
+  framing.dataset.testid = "squad-ws-framing";
+  framing.style.cssText = "margin:-2px 0 6px;font-size:11px;opacity:.85";
+  framing.textContent = t("squad.framing");
+  panel.appendChild(framing);
 
   panel.appendChild(squadWsVillagersRow(proj));
 
