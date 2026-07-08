@@ -241,6 +241,7 @@
     "expedition_start_missing_workdir": "Chybí povinná informace pro tuto akci.",
     "expedition_started_ok": "Expedice zahájena.",
     "food_deficit": "Akce byla zamítnuta pravidly nebo stavem světa.",
+    "no_scouts": "No scouts at home — train scouts in the Barracks first.",
     "forbidden": "Akce je zablokovaná pravidly.",
     "gear_law_craft_hero_forbidden": "Akce je zablokovaná pravidly.",
     "gear_law_craft_unknown_equipment": "Akce byla zamítnuta pravidly nebo stavem světa.",

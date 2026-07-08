@@ -911,6 +911,7 @@ window.AURION_I18N_CS = {
   "reject.insufficient_troops": "Nemáš dost jednotek.",
   "reject.insufficient_food": "málo jídla — postav Farmu/Pole 🌾",
   "reject.no_troops": "nemáš dost jednotek",
+  "reject.no_scouts": "doma nejsou žádní scouti — nejdřív je vycvič v Kasárnách",
   "reject.not_enough_troops": "nemáš dost jednotek",
   "reject.no_valid_target": "Vyber platný cíl.",
   "reject.tile_not_claimable": "Tohle pole zatím nejde zabrat.",

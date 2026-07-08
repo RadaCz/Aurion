@@ -977,6 +977,7 @@ window.AURION_I18N_EN = {
   "reject.insufficient_troops": "Not enough troops.",
   "reject.insufficient_food": "not enough food — build Farm/Field 🌾",
   "reject.no_troops": "not enough troops",
+  "reject.no_scouts": "No scouts at home — train scouts in the Barracks first.",
   "reject.not_enough_troops": "not enough troops",
   "reject.no_valid_target": "Choose a valid target.",
   "reject.tile_not_claimable": "This tile cannot be claimed yet.",
