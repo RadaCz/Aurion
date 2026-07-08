@@ -152,6 +152,48 @@ function renderEconomyPressureBanner(){
   return `<div class="${cls}" data-testid="economy-pressure-banner"${click}><span class="ep-icon" aria-hidden="true">💡</span><span><b>${escHtml(t("economy.recommendedNext"))}</b> ${escHtml(top.summary)}${rec?`<span class="ep-build"> → ${escHtml(bldName(rec)||rec)}</span>`:""}</span></div>`;
 }
 
+// Storage pressure from the aggregate resource_cap (building_effects). Only when
+// the backend actually provides a cap — no fabricated numbers.
+function villageStoragePct(){
+  const v=(S.status&&S.status.village)||{};
+  const cap=Math.floor(Number((v.building_effects||{}).resource_cap||0));
+  if(cap<=0) return null;
+  const res=v.resources||{};
+  const maxRes=Math.max(0,...["wood","clay","iron","food"].map(k=>Math.floor(Number(res[k]||0))));
+  return {pct:Math.min(100,Math.round(maxRes/cap*100)), cap:cap};
+}
+// Jump to a building: switch to the view that holds it, then select its slot.
+function villageFocusBuilding(id){
+  const bid=String(id||""); if(!bid) return;
+  const isField=(typeof FIELD_SET!=="undefined"&&FIELD_SET.has(bid));
+  if(typeof setVillageView==="function") setVillageView(isField?"fields":"interior");
+  setTimeout(()=>{ if(typeof selectBuildingPlot==="function") selectBuildingPlot(bid); },40);
+}
+window.villageFocusBuilding=villageFocusBuilding;
+// Compact command bar for the DOMINANT fullscreen village: what to build next
+// (economy bottleneck + recommended building) and storage pressure — the guidance
+// that previously only showed in the non-fullscreen panel.
+function renderVillageCommandBar(){
+  const ep=((S.status&&S.status.economy_pressure)||[])[0];
+  const st=villageStoragePct();
+  if((!ep||!ep.summary)&&!st) return null;
+  const bar=el("div","village-command-bar");
+  bar.dataset.testid="village-command-bar";
+  let h="";
+  if(ep&&ep.summary){
+    const rec=ep.recommend?String(ep.recommend):"";
+    const recChip=rec?`<button type="button" class="vcb-rec-chip" data-testid="vcb-recommend" data-bid="${escHtml(rec)}" onclick="villageFocusBuilding('${rec.replace(/'/g,"\\'")}')">→ ${escHtml(bldName(rec)||rec)}</button>`:"";
+    h+=`<div class="vcb-item vcb-bottleneck" data-testid="vcb-bottleneck"><span class="vcb-ic" aria-hidden="true">💡</span><span class="vcb-text">${escHtml(ep.summary)}</span>${recChip}</div>`;
+  }
+  if(st){
+    const warn=st.pct>=85;
+    h+=`<div class="vcb-item vcb-storage${warn?" warn":""}" data-testid="vcb-storage"><span class="vcb-ic" aria-hidden="true">📦</span><span class="vcb-text">${escHtml(t("village.storagePct",{pct:st.pct}))}</span></div>`;
+  }
+  bar.innerHTML=h;
+  return bar;
+}
+window.renderVillageCommandBar=renderVillageCommandBar;
+
 function renderBuildingInspector(id){
   const drawer=$("#inspectorDrawer");
   const inner=buildingInspectorInnerHtml(id);
@@ -820,10 +862,13 @@ function renderInteriorView(stage,blds){
     centerRingEl.style.transform="translate(-50%,-50%)";
   }
   const pathPts=[];
+  // Exactly ONE recommended center building (same source as the fields highlight).
+  const recTarget=(typeof questBuildTargetId==="function")?questBuildTargetId():null;
   const hqLv=Number(blds.hq||0);
   const hq=buildVillageSlot("hq",hqLv,{testid:"interior-slot-hq",useInteriorArt:true,buildAction:flowActionForBuilding("hq")});
   hq.style.left="50%"; hq.style.top="50%";
   hq.style.position="absolute"; hq.style.transform="translate(-50%,-62%)";
+  if(recTarget==="hq") hq.classList.add("slot-quest-target");
   scene.appendChild(hq);
   INTERIOR_RING.forEach((id,idx)=>{
     const pos=polarPos(idx,INTERIOR_RING.length,radius);
@@ -837,6 +882,7 @@ function renderInteriorView(stage,blds){
     slot.style.left="calc(50% + "+Math.round(pos.x)+"px)";
     slot.style.top="calc(50% + "+Math.round(pos.y)+"px)";
     slot.style.position="absolute"; slot.style.transform="translate(-50%,-62%)";
+    if(recTarget&&id===recTarget) slot.classList.add("slot-quest-target");
     scene.appendChild(slot);
     pathPts.push(pos);
   });
@@ -898,6 +944,8 @@ function renderVillage(){
   const root=el("div",fullscreen?"village-scene-full":"village-scene");
 
   if(fullscreen){
+    const cmdBar=renderVillageCommandBar();
+    if(cmdBar) root.appendChild(cmdBar);
     const stage=el("div","isoStage travian-stage"+(viewMode==="interior"?" view-interior":" view-fields"));
     stage.dataset.testid="village-stage";
     renderLandscapeBackdrop(stage);

@@ -137,6 +137,7 @@ window.AURION_I18N_CS = {
   "village.notBuilt": "Ne postaveno",
   "village.buildShort": "Postavit",
   "village.costLabel": "Cena",
+  "village.storagePct": "Sklad {pct}%",
   "village.requires": "Vyžaduje",
   "village.buildQueued": "🛠️ {name} ve stavbě",
   "village.fieldSlotName": "{name} č. {n}",

@@ -136,6 +136,7 @@ window.AURION_I18N_EN = {
   "village.notBuilt": "Not built",
   "village.buildShort": "Build",
   "village.costLabel": "Cost",
+  "village.storagePct": "Storage {pct}%",
   "village.requires": "Requires",
   "village.buildQueued": "🛠️ {name} queued",
   "village.fieldSlotName": "{name} #{n}",

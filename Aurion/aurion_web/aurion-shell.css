@@ -1283,3 +1283,27 @@ body.game-play .ao-empty{font-size:11px;color:var(--ink3,#8a7858);padding:2px 4p
   body.game-play .ao-row{grid-template-columns:18px 1fr auto;gap:6px}
   body.game-play .ao-type{display:none}
 }
+
+/* Village command bar — the dominant village's "what to build next + bottleneck". */
+body.game-play .village-command-bar{
+  display:flex;flex-wrap:wrap;gap:8px;align-items:center;
+  padding:8px 10px;margin:8px 8px 4px;border-radius:10px;
+  background:var(--panel,rgba(240,230,204,.94));border:1px solid rgba(200,152,48,.4);
+  position:relative;z-index:6;
+}
+body.game-play .vcb-item{display:flex;align-items:center;gap:8px;min-width:0}
+body.game-play .vcb-bottleneck{flex:1;min-width:180px}
+body.game-play .vcb-ic{font-size:15px;flex-shrink:0}
+body.game-play .vcb-text{font-size:12px;color:var(--ink,#2a2010);line-height:1.35;overflow:hidden;text-overflow:ellipsis}
+body.game-play .vcb-rec-chip{
+  flex-shrink:0;font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer;
+  padding:4px 10px;border-radius:20px;background:#d8ab3e;color:#2a2010;border:1px solid #6a5030;
+}
+body.game-play .vcb-rec-chip:hover{background:#e8c060}
+body.game-play .vcb-storage{font-size:12px;color:var(--ink2,#5a4830);white-space:nowrap}
+body.game-play .vcb-storage.warn{color:var(--bad,#a32d2d);font-weight:600}
+@media (max-width:520px){
+  body.game-play .village-command-bar{margin:6px 6px 4px;padding:7px 9px}
+  body.game-play .vcb-bottleneck{min-width:140px}
+  body.game-play .vcb-text{font-size:11px}
+}
