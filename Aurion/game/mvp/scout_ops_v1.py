@@ -9,7 +9,7 @@ Three responsibilities:
     command + the TRAVELING->DONE status transition).
   - defense_band / band_loss_pct: map a target's defense to one of four risk
     bands (none 0%, weak 10%, medium 25%, strong 40%).
-  - scout_loss_roll: per-scout survival from hash(seed + event_id + idx),
+  - scout_loss_roll: per-scout survival from sha256(seed + event_id + idx),
     reducible by the "Scouts I" research (loss_reduction_milli).
 
 Honesty invariant: when every scout dies the caller emits NO intel — that is the
@@ -76,7 +76,7 @@ def target_strength(*, occupied_by: Any, npc_tier: Optional[int] = None,
 
 
 def _roll_milli(seed: Any, event_id: str, idx: int) -> int:
-    """Deterministic 0..9999 from hash(seed + event_id + scout_idx).
+    """Deterministic 0..9999 from sha256(seed + event_id + scout_idx).
 
     Stable across runs/platforms (sha256 of a canonical string). No RNG."""
     payload = f"{seed}|{event_id}|{int(idx)}".encode("utf-8")
