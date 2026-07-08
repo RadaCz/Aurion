@@ -692,14 +692,14 @@ function mapTileModalHtml(tile, guide){
     if(scoutFog||!scoutBlocked){
       primary=scoutBlocked
         ?`<button class="btn gold" style="width:100%" data-testid="map-modal-primary" disabled>${escHtml(t("map.scoutBtn"))}</button>`
-        :`<button class="btn gold" style="width:100%" data-testid="map-modal-primary" onclick="closeGameModal();doScout(${tile.x},${tile.y})">${t("map.scoutBtn")}</button>`;
+        :scoutActionHtml(tile.x,tile.y,tile,occ||npcPoi);
     }
   }
   if(primary) h+=`<div class="game-modal-section game-modal-primary-cta">${primary}</div>`;
   const secondary=[];
   if(!mine) secondary.push(`<button class="btn sm" onclick="closeGameModal();doTravel(${tile.x},${tile.y})">${t("map.travelBtn")}</button>`);
   const deckKind=dt?String(dt.action_kind||"").toLowerCase():"";
-  const primaryIsScout=primary.includes("doScout");
+  const primaryIsScout=primary.includes("doScout")||primary.includes("scout-action")||primary.includes("scout-no-scouts");
   const scoutDeckBlocked=dt&&String(dt.action_kind||"").toLowerCase()==="scout"&&dt.action&&dt.action.enabled===false;
   if(!mine&&!primaryIsScout&&deckKind!=="scout"){
     if(scoutDeckBlocked){
@@ -916,16 +916,98 @@ function selectTile(tile,tileEl,grid){
   if(sd){ sd.innerHTML=sidePanel(tile, guide); sd.dataset.testid="map-side-filled"; }
   if(typeof renderInspectorPanel==="function") renderInspectorPanel();
 }
-async function doScout(x,y){
+function scoutHomeCount(){ return Math.floor(Number((((S.status&&S.status.troops)||{}).scout)||0)); }
+function scoutEtaTicks(x,y){
+  const v=(S.status&&S.status.village)||{};
+  const d=Math.abs(Number(x)-Number(v.x||0))+Math.abs(Number(y)-Number(v.y||0));
+  return Math.max(1,Math.floor((d+4)/5)); // matches the backend travel formula
+}
+function scoutRiskPct(tile,occupied){
+  // Map the target's defense band to the backend loss curve (0/10/25/40).
+  const band=String((tile&&(tile.risk_band||tile.risk))||"").toLowerCase();
+  if(band==="strong"||band==="high") return 40;
+  if(band==="medium") return 25;
+  if(band==="weak"||band==="low") return 10;
+  if(band==="none") return 0;
+  // Fog: defense unknown until scouted — an occupied target gets the backend's
+  // "weak" default (10%); an empty tile has no defenders (0%).
+  return occupied?10:0;
+}
+function goTrainScouts(){
+  if(typeof closeGameModal==="function") closeGameModal();
+  if(typeof switchTab==="function") switchTab("village");
+  if(typeof toast==="function") toast(t("scout.trainHint"));
+}
+function scoutActionHtml(x,y,tile,occupied){
+  const have=scoutHomeCount();
+  if(have<1){
+    return `<div class="scout-action scout-action-none" data-testid="scout-no-scouts">
+      <div class="hint scout-none-hint">${escHtml(t("scout.noScouts"))}</div>
+      <button type="button" class="btn gold" style="width:100%" data-testid="scout-train-cta" onclick="goTrainScouts()">${escHtml(t("scout.trainCta"))}</button>
+    </div>`;
+  }
+  const max=Math.min(5,have);
+  const def=Math.min(3,max);
+  const risk=scoutRiskPct(tile,occupied);
+  const eta=scoutEtaTicks(x,y);
+  return `<div class="scout-action" data-testid="scout-action" data-scout-x="${x}" data-scout-y="${y}" data-scout-count="${def}" data-scout-max="${max}">
+    <div class="scout-picker">
+      <button type="button" class="btn sm scout-step" data-testid="scout-dec" onclick="scoutStep(this,-1)" aria-label="−">−</button>
+      <b class="scout-n" data-testid="scout-count">${def}</b>
+      <button type="button" class="btn sm scout-step" data-testid="scout-inc" onclick="scoutStep(this,1)" aria-label="+">+</button>
+      <span class="scout-avail hint">${escHtml(t("scout.available",{n:have}))}</span>
+    </div>
+    <div class="scout-meta hint" data-testid="scout-meta">${escHtml(t("scout.meta",{risk:risk,eta:eta}))}</div>
+    <button type="button" class="btn gold" style="width:100%" data-testid="scout-send" onclick="sendScoutFromPanel(this)">${escHtml(t("scout.sendN",{n:def}))}</button>
+  </div>`;
+}
+function _scoutPanel(el){ return (el&&el.closest)?el.closest('[data-testid="scout-action"]'):null; }
+function scoutStep(btn,delta){
+  const p=_scoutPanel(btn); if(!p) return;
+  const max=Math.max(1,Math.floor(Number(p.dataset.scoutMax)||1));
+  let n=Math.floor(Number(p.dataset.scoutCount)||1)+Number(delta);
+  n=Math.max(1,Math.min(max,n));
+  p.dataset.scoutCount=String(n);
+  const nEl=p.querySelector('[data-testid="scout-count"]'); if(nEl) nEl.textContent=String(n);
+  const sEl=p.querySelector('[data-testid="scout-send"]'); if(sEl) sEl.textContent=t("scout.sendN",{n:n});
+}
+function sendScoutFromPanel(btn){
+  const p=_scoutPanel(btn); if(!p) return;
+  const x=Number(p.dataset.scoutX), y=Number(p.dataset.scoutY), n=Math.floor(Number(p.dataset.scoutCount)||3);
+  if(typeof closeGameModal==="function") closeGameModal();
+  doScout(x,y,n);
+}
+// Client-side pending scouts (aurion_web only) — the Active Orders countdown.
+function loadPendingScouts(){
+  try{ const a=JSON.parse(localStorage.getItem("aurion.pending_scouts")||"[]"); return Array.isArray(a)?a:[]; }catch(_e){ return []; }
+}
+function savePendingScouts(list){ try{ localStorage.setItem("aurion.pending_scouts",JSON.stringify(list||[])); }catch(_e){} }
+function recordPendingScout(x,y,count,eta){
+  const tick=Math.floor(Number((S.status&&S.status.tick)||0));
+  const list=loadPendingScouts();
+  list.push({x:Number(x),y:Number(y),count:Math.floor(Number(count)||1),arrive_tick:tick+Math.max(1,Math.floor(Number(eta)||1))});
+  savePendingScouts(list.slice(-12));
+}
+function pendingScoutsActive(){
+  const tick=Math.floor(Number((S.status&&S.status.tick)||0));
+  const list=loadPendingScouts().filter(p=>p&&Number(p.arrive_tick)>tick);
+  savePendingScouts(list);
+  return list;
+}
+window.scoutStep=scoutStep; window.sendScoutFromPanel=sendScoutFromPanel; window.goTrainScouts=goTrainScouts; window.pendingScoutsActive=pendingScoutsActive;
+async function doScout(x,y,count){
   if(!statusHasVillage()){
     toast(t("common.needVillageFirst"), true);
     await repairMissingVillage();
     return;
   }
+  const n=Math.max(1,Math.min(5,Math.floor(Number(count)||3)));
+  if(scoutHomeCount()<1){ goTrainScouts(); return; }
   if(S.busy)return; S.busy=true;
   try{
-    const r=await apiPostConfirm("/api/game/quick/scout",{x:x,y:y});
-    if(handleTravelPostResult(r, ()=>doScout(x,y), "🔭 ("+x+","+y+")")){
+    const r=await apiPostConfirm("/api/game/quick/scout",{x:x,y:y,count:n});
+    if(handleTravelPostResult(r, ()=>doScout(x,y,n), "🔭 ("+x+","+y+")")){
+      recordPendingScout(x,y,n,scoutEtaTicks(x,y));
       await refresh(true);
       const deck=(S.status&&Array.isArray(S.status.target_deck))?S.status.target_deck:[];
       const top=deck.find(t=>t&&t.action_kind==="raid")||deck[0];

@@ -64,6 +64,20 @@ function activeOrdersMarchRows(){
   return rows;
 }
 
+function activeOrdersScoutRows(){
+  // In-flight scouts tracked client-side (world.js), with a countdown to arrival.
+  const list=(typeof pendingScoutsActive==="function")?pendingScoutsActive():[];
+  return list.slice(0,4).map(p=>{
+    const x=Number(p.x), y=Number(p.y), n=Math.floor(Number(p.count)||0);
+    const at=Number(p.arrive_tick);
+    return {
+      icon:"🔭", type:t("orders.scouting"),
+      text:`(${x},${y})`+(n?" ·"+n:""),
+      eta:at>_aoTick()?at:null, x:x, y:y,
+    };
+  });
+}
+
 function activeOrdersRowHtml(r, i){
   const eta=(r.eta!=null)?`<span class="ao-eta">${escHtml(t("orders.doneAt",{n:r.eta}))}</span>`:"";
   const coord=(r.x!=null&&r.y!=null)?` data-map-x="${r.x}" data-map-y="${r.y}"`:"";
@@ -86,6 +100,7 @@ function renderActiveOrders(){
   activeOrdersTrainRows().forEach(r=>rows.push(r));
   const rr=activeOrdersResearchRow(); if(rr) rows.push(rr);
   activeOrdersMarchRows().forEach(r=>rows.push(r));
+  activeOrdersScoutRows().forEach(r=>rows.push(r));
   const body=rows.length
     ? `<div class="ao-list">${rows.map(activeOrdersRowHtml).join("")}</div>`
     : `<div class="ao-empty hint">${escHtml(t("orders.empty"))}</div>`;

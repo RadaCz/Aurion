@@ -178,7 +178,12 @@ def handle_quick_post(handler: Any, path: str, u: Any, body: dict) -> None:
             handler._send_json(400, {"error": "bad_coords"})
             return
         cmd_type = "SCOUT_SEND"
-        payload = {"to_x": x, "to_y": y}
+        # Forward the chosen scout count (1..5); the SCOUT_SEND handler consumes it.
+        try:
+            _cnt = int(body.get("count") or 3)
+        except (TypeError, ValueError):
+            _cnt = 3
+        payload = {"to_x": x, "to_y": y, "count": max(1, min(5, _cnt))}
 
     elif path == "/api/game/quick/raid":
         # Travel + battle resolve against a village at tile coords (must be occupied).

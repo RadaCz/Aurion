@@ -805,6 +805,20 @@ body.game-play .next-action-chip:hover{
   .replay-board-controls .replay-scrub{min-width:80px}
 }
 
+/* Scout send action (slice 3): send-N picker + risk/ETA + no-scouts CTA */
+.scout-action{display:flex;flex-direction:column;gap:8px}
+.scout-picker{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.scout-step{min-width:34px;padding:4px 10px;font-weight:800;line-height:1}
+.scout-n{font-size:16px;font-weight:800;min-width:20px;text-align:center;color:var(--aurion-gold-bright,#ffd97a)}
+.scout-avail{margin-left:auto;font-size:11px;white-space:nowrap}
+.scout-meta{font-size:12px}
+.scout-action-none{gap:8px}
+.scout-none-hint{font-size:12px}
+@media (max-width:480px){
+  .scout-picker{gap:6px}
+  .scout-avail{margin-left:0;width:100%}
+}
+
 /* F20 named first threat: the enemy camp reads as a place, not a debug row */
 .tile-named-threat{
   outline:2px solid rgba(208,90,90,.8);
