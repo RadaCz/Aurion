@@ -772,6 +772,23 @@ body.game-play .next-action-chip:hover{
 .replay-board-controls{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
 .replay-board-controls .replay-scrub{flex:1;min-width:120px}
 .replay-step-btn{min-width:34px;padding:4px 8px}
+/* Formations reflect the chosen tactic (FÁZE A) */
+.replay-formation-tag{font-size:9px;font-weight:700;letter-spacing:.02em;opacity:.85;padding:1px 6px;margin-left:4px;border-radius:8px;background:rgba(0,0,0,.35);border:1px solid rgba(106,80,48,.55)}
+.replay-army{transition:transform .5s ease}
+/* Aggressive: a tight wedge pressed toward the enemy line */
+.replay-army.formation-aggressive .replay-fig-row{justify-content:flex-end;gap:1px}
+.replay-army-def.formation-aggressive .replay-fig-row{justify-content:flex-start}
+.replay-army.formation-aggressive{filter:drop-shadow(0 0 6px rgba(224,90,60,.4))}
+.replay-army.formation-aggressive .replay-formation-tag{border-color:rgba(224,90,60,.7);color:#ffb9a0}
+/* Defensive: a held line, spread wide with a shield tint */
+.replay-army.formation-defensive .replay-fig-row{justify-content:space-between;gap:2px}
+.replay-army.formation-defensive .replay-fig{filter:drop-shadow(0 1px 2px rgba(90,140,200,.55))}
+.replay-army.formation-defensive .replay-formation-tag{border-color:rgba(111,183,255,.7);color:#bfe0ff}
+/* Mobile: split into staggered wings */
+.replay-army.formation-mobile .replay-fig-row{gap:9px}
+.replay-army.formation-mobile .replay-fig:nth-child(odd){transform:translateY(-3px)}
+.replay-army.formation-mobile .replay-fig:nth-child(even){transform:translateY(3px)}
+.replay-army.formation-mobile .replay-formation-tag{border-color:rgba(180,150,220,.7);color:#e0d0f0}
 @media (max-width:480px){
   .replay-arena{min-height:130px;gap:4px;padding:7px}
   .replay-army{width:47%}

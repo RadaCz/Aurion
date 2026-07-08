@@ -764,9 +764,30 @@ function replayPhaseLabel(ph){
   const k="combat.phase."+raw.toLowerCase();
   return (t(k)!==k)?t(k):raw;
 }
+// Formation from the resolved tactic (presentation over existing data). The
+// three tactics arrange + advance differently: aggressive presses, defensive
+// holds a line, mobile splits into wings.
+function replayTacticStance(tacticId){
+  const id=String(tacticId||"").toUpperCase();
+  if(id.indexOf("AGGRESS")>=0||id.indexOf("PUSH")>=0) return {cls:"formation-aggressive",label:t("combat.formationAggressive")};
+  if(id.indexOf("FORTIFY")>=0||id.indexOf("DELAY")>=0||id.indexOf("DEFEN")>=0) return {cls:"formation-defensive",label:t("combat.formationDefensive")};
+  if(id.indexOf("SKIRMISH")>=0||id.indexOf("KITE")>=0||id.indexOf("MOBIL")>=0) return {cls:"formation-mobile",label:t("combat.formationMobile")};
+  return {cls:"formation-balanced",label:t("combat.formationBalanced")};
+}
+// How far a formation advances into the field over the fight (multiplier on the
+// base approach shift): aggressive charges, defensive barely leaves its line.
+function replayFormationAdvance(formationCls){
+  const c=String(formationCls||"");
+  if(c.indexOf("aggressive")>=0) return 1.7;
+  if(c.indexOf("defensive")>=0) return 0.25;
+  return 1.0; // mobile + balanced hold the middle ground
+}
 function renderReplayBoard(view){
   const frames=Array.isArray(view&&view.frames)?view.frames:[];
   const frameCount=Math.max(1,frames.length);
+  const sum=(view&&view.summary)||{};
+  const atkStance=replayTacticStance(sum.attacker_tactic_used);
+  const defStance=replayTacticStance(sum.defender_tactic_used);
   return `<div class="replay-board-wrap replay-battlefield" data-testid="replay-board">
     <div class="replay-bf-head">
       <span class="replay-phase-chip" data-testid="replay-phase-label">${escHtml(replayPhaseLabel((frames[0]||{}).phase))}</span>
@@ -775,16 +796,16 @@ function renderReplayBoard(view){
     </div>
     <div class="replay-arena" data-testid="replay-battlefield-arena">
       <div class="replay-arena-ground"></div>
-      <div class="replay-army replay-army-atk" data-testid="replay-army-atk">
-        <div class="replay-side-label atk">${t("combat.replaySideAtk")}</div>
+      <div class="replay-army replay-army-atk ${atkStance.cls}" data-testid="replay-army-atk" data-formation="${atkStance.cls}">
+        <div class="replay-side-label atk">${t("combat.replaySideAtk")} <span class="replay-formation-tag" data-testid="replay-formation-atk">${escHtml(atkStance.label)}</span></div>
         <div class="replay-army-groups">${replaySideGroupsHtml(view,"atk",0)}</div>
         <div class="replay-hp"><span>${t("combat.replayHp")}</span><span class="replay-hpbar"><span class="replay-hpbar-fill replay-hp-atk" style="width:100%"></span></span></div>
         <div class="replay-morale"><span>${t("combat.replayMorale")}</span><span class="replay-moralebar"><span class="replay-moralebar-fill replay-morale-atk" style="width:100%"></span></span></div>
       </div>
       <div class="replay-clash-fx" data-testid="replay-clash-fx" aria-hidden="true">⚔️</div>
       <svg class="replay-volley" data-testid="replay-volley" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><path d="M8,26 Q50,-8 92,22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="4 3" marker-end="none"/></svg>
-      <div class="replay-army replay-army-def" data-testid="replay-army-def">
-        <div class="replay-side-label def">${t("combat.replaySideDef")}</div>
+      <div class="replay-army replay-army-def ${defStance.cls}" data-testid="replay-army-def" data-formation="${defStance.cls}">
+        <div class="replay-side-label def">${t("combat.replaySideDef")} <span class="replay-formation-tag" data-testid="replay-formation-def">${escHtml(defStance.label)}</span></div>
         <div class="replay-army-groups">${replaySideGroupsHtml(view,"def",0)}</div>
         <div class="replay-hp"><span>${t("combat.replayHp")}</span><span class="replay-hpbar"><span class="replay-hpbar-fill replay-hp-def" style="width:100%"></span></span></div>
         <div class="replay-morale"><span>${t("combat.replayMorale")}</span><span class="replay-moralebar"><span class="replay-moralebar-fill replay-morale-def" style="width:100%"></span></span></div>
@@ -814,12 +835,15 @@ function applyReplayFrame(board, view, idx){
   const i=Math.max(0,Math.min(frames.length-1,Number(idx)||0));
   const fr=frames[i]||{};
   const progress=frames.length>1?i/(frames.length-1):0;
-  // Approach: both armies close toward the middle as the battle advances.
+  // Approach: armies close toward the middle, but how far each advances is set
+  // by its formation — aggressive charges in, defensive holds its line.
   const atkArmy=board.querySelector(".replay-army-atk");
   const defArmy=board.querySelector(".replay-army-def");
-  const shift=Math.round(progress*26);
-  if(atkArmy) atkArmy.style.transform="translateX("+shift+"px)";
-  if(defArmy) defArmy.style.transform="translateX(-"+shift+"px)";
+  const shift=progress*26;
+  const atkShift=Math.round(shift*replayFormationAdvance(atkArmy&&atkArmy.dataset.formation));
+  const defShift=Math.round(shift*replayFormationAdvance(defArmy&&defArmy.dataset.formation));
+  if(atkArmy) atkArmy.style.transform="translateX("+atkShift+"px)";
+  if(defArmy) defArmy.style.transform="translateX(-"+defShift+"px)";
   // Unit groups + morale from the frame snapshot (server truth, no invention).
   const snap=replayFrameSnapshot(view,i)||{};
   const atkGroups=board.querySelector(".replay-army-atk .replay-army-groups");
