@@ -393,7 +393,8 @@ function paintMapFromData(d, uiWorld, opts){
       banner.appendChild(chip);
     }
     travels.slice(0,4).forEach(tr=>{
-      const chip=el("span","march-chip march-chip-pulse",`${travelTroopIcon(tr)} ${formatTravelLine(tr)}`);
+      const tfig=typeof travelTroopFigurineHtml==="function"?travelTroopFigurineHtml(tr,20):travelTroopIcon(tr);
+      const chip=el("span","march-chip march-chip-pulse",`${tfig} ${escHtml(formatTravelLine(tr))}`);
       chip.dataset.testid="march-chip";
       banner.appendChild(chip);
     });

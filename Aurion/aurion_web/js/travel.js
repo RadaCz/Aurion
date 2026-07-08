@@ -23,6 +23,18 @@ function travelTroopIcon(tr){
   if(hint==="archer") return "🏹";
   return "⚔️";
 }
+function travelTroopUnitKey(tr){
+  const hint=(tr&&tr.troop_hint)||"infantry";
+  if(hint==="scout") return "scout";
+  if(hint==="archer") return "archer";
+  return "militia";
+}
+function travelTroopFigurineHtml(tr, size){
+  if(typeof unitFigurineHtml!=="function") return travelTroopIcon(tr);
+  return unitFigurineHtml(travelTroopUnitKey(tr), {size:Number(size)||22});
+}
+window.travelTroopFigurineHtml=travelTroopFigurineHtml;
+window.travelTroopUnitKey=travelTroopUnitKey;
 
 function travelEtaTicks(tr){
   const tick=(S.status&&S.status.tick)||0;

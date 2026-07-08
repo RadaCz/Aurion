@@ -1205,3 +1205,18 @@ body.game-play .report-feed-card{
   body.game-play .mapgrid{max-width:100%}
   body.game-play .report-feed-card{max-width:100%}
 }
+
+/* Unit figurines — real parchment pieces carrying weapon identity, replacing the
+   old abstract silhouettes/emoji. The unit-sil class is kept as a hook, but the
+   SVG piece is the visible art (neutralise the legacy clip-path blob). */
+body.game-play .unit-fig{
+  display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;
+  vertical-align:middle;background:none;clip-path:none;
+}
+body.game-play .unit-fig-img{width:100%;height:100%;object-fit:contain;display:block}
+body.game-play .unit-weapon-chip{
+  display:inline-block;font-size:10px;line-height:1.4;padding:0 6px;border-radius:20px;
+  background:rgba(200,152,48,.16);border:1px solid rgba(200,152,48,.4);
+  color:var(--ink2,#5a4830);margin-left:4px;vertical-align:middle;white-space:nowrap;
+}
+@media (max-width:520px){ body.game-play .unit-weapon-chip{font-size:9px;padding:0 5px} }

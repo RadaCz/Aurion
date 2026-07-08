@@ -1,4 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
-  <circle cx="24" cy="24" r="22" fill="#1a2840" stroke="#6fb7ff" stroke-width="2"/>
-  <path d="M24 10 L28 22 L40 22 L30 28 L34 40 L24 32 L14 40 L18 28 L8 22 L20 22 Z" fill="#6fb7ff"/>
+  <ellipse cx="24" cy="45" rx="12" ry="2.4" fill="#3a2810" opacity="0.28"/>
+  <line x1="35" y1="5" x2="35" y2="43" stroke="#6a5030" stroke-width="2.2" stroke-linecap="round"/>
+  <polygon points="35,3 31.5,11 38.5,11" fill="#8a7858" stroke="#3a2810" stroke-width="0.8"/>
+  <rect x="18" y="37" width="4.5" height="8" rx="1.5" fill="#3a2810"/>
+  <rect x="24" y="37" width="4.5" height="8" rx="1.5" fill="#3a2810"/>
+  <path d="M15 39 L17.5 22 Q23 17 28.5 22 L31 39 Z" fill="#5a4830" stroke="#3a2810" stroke-width="1"/>
+  <circle cx="23" cy="13" r="6.5" fill="#3a2810"/>
+  <circle cx="23" cy="12" r="5" fill="#8a7858"/>
+  <path d="M9 25 Q9 17 15 16 Q21 17 21 25 Q21 32 15 34 Q9 32 9 25 Z" fill="#c89830" stroke="#6a5030" stroke-width="1.4"/>
+  <line x1="15" y1="17" x2="15" y2="33" stroke="#6a5030" stroke-width="1"/>
 </svg>

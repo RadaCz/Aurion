@@ -1,5 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
-  <circle cx="24" cy="24" r="22" fill="#1a3020" stroke="#7ec96b" stroke-width="2"/>
-  <path d="M12 30 L24 8 L36 30" fill="none" stroke="#7ec96b" stroke-width="3" stroke-linecap="round"/>
-  <line x1="24" y1="18" x2="34" y2="28" stroke="#ffce5c" stroke-width="2.5" stroke-linecap="round"/>
+  <ellipse cx="22" cy="45" rx="12" ry="2.4" fill="#3a2810" opacity="0.28"/>
+  <path d="M33 8 Q43 24 33 40" fill="none" stroke="#6a5030" stroke-width="2.4" stroke-linecap="round"/>
+  <line x1="33" y1="9" x2="33" y2="39" stroke="#8a7858" stroke-width="1"/>
+  <line x1="16" y1="24" x2="38" y2="24" stroke="#c89830" stroke-width="1.6" stroke-linecap="round"/>
+  <polygon points="40,24 36,22 36,26" fill="#8a7858"/>
+  <rect x="16" y="37" width="4.5" height="8" rx="1.5" fill="#3a2810"/>
+  <rect x="22" y="37" width="4.5" height="8" rx="1.5" fill="#3a2810"/>
+  <path d="M13 39 L15.5 22 Q21 17 26.5 22 L29 39 Z" fill="#5a4830" stroke="#3a2810" stroke-width="1"/>
+  <circle cx="21" cy="13" r="6.5" fill="#3a2810"/>
+  <circle cx="21" cy="12" r="5" fill="#8a7858"/>
 </svg>

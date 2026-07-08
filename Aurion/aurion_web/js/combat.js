@@ -210,11 +210,13 @@ function renderTroopMatrix(){
     if(u.k==="scout"&&home<=0) return; // only show scouts when the player has any
     const sel=Math.floor(S.selectedSquad[u.k]||0);
     const st=UNIT_STATS[u.k]||{hp:0,atk:0,def:0};
+    const mfig=typeof unitFigurineHtml==="function"?unitFigurineHtml(u.k,{size:36}):`<span class="squad-unit-ic" aria-hidden="true">${u.e}</span>`;
+    const mwchip=typeof unitWeaponChipHtml==="function"?unitWeaponChipHtml(u.k):"";
     h+=`<div class="squad-unit-card" data-testid="squad-unit-${u.k}">
-      <span class="squad-unit-ic" aria-hidden="true">${u.e}</span>
+      ${mfig}
       <span class="squad-unit-meta">
         <b>${escHtml(u.label)}</b>
-        <span class="squad-unit-role">${escHtml(unitRoleLabel(u.k))}</span>
+        <span class="squad-unit-role">${escHtml(unitRoleLabel(u.k))} ${mwchip}</span>
         <span class="squad-unit-stats">⚔${st.atk} 🛡${st.def} ❤${st.hp}</span>
       </span>
       <span class="squad-unit-count">
@@ -293,8 +295,9 @@ function previewUnitBlocksHtml(sideKey, counts){
   const order=["militia","archer","scout"];
   const blocks=order.filter(k=>Math.floor(Number((counts||{})[k])||0)>0).map(k=>{
     const n=Math.floor(Number(counts[k])||0);
+    const fig=typeof unitFigurineHtml==="function"?unitFigurineHtml(k,{size:34,side:sideKey}):`<span class="unit-sil unit-sil-${k}" aria-hidden="true"></span>`;
     return `<div class="pv-unit-block" data-unit="${k}" data-testid="preview-unit-${sideKey}-${k}">
-      <span class="unit-sil unit-sil-${k}" aria-hidden="true"></span>
+      ${fig}
       <span class="pv-unit-n">×${n}</span>
       <span class="pv-unit-role">${escHtml(unitRoleLabel(k))}</span>
     </div>`;

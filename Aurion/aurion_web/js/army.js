@@ -483,10 +483,11 @@ function renderArmy(){
     const uname=t(u.key);
     const card=el("div","army-card army-card-parchment");
     card.dataset.testid="army-unit-"+u.k;
+    const fig=typeof unitFigurineHtml==="function"?unitFigurineHtml(u.k,{size:40}):`<span class="unit-sil unit-sil-${u.k} army-card-sil" aria-hidden="true"></span>`;
+    const wchip=typeof unitWeaponChipHtml==="function"?unitWeaponChipHtml(u.k):"";
     card.innerHTML=`<div class="army-card-head">
-        <span class="unit-sil unit-sil-${u.k} army-card-sil" aria-hidden="true"></span>
-        <span class="army-card-emoji">${u.e}</span>
-        <div><div class="army-card-name">${uname}</div><div class="army-card-role">${t(u.roleKey)}</div></div>
+        ${fig}
+        <div><div class="army-card-name">${uname}</div><div class="army-card-role">${t(u.roleKey)} ${wchip}</div></div>
         <div class="army-count" data-testid="army-count-${u.k}">${count}</div>
       </div>`;
     const gearBadges=unitGearBadgesHtml(u.k);
@@ -532,8 +533,9 @@ function renderArmy(){
     const uname=t(k==="militia"?"army.militia":"army.archer");
     const row=el("div","army-card army-card-parchment");
     row.dataset.testid="squad-select-"+k;
+    const sfig=typeof unitFigurineHtml==="function"?unitFigurineHtml(k,{size:36}):`<span class="unit-sil unit-sil-${k} army-card-sil" aria-hidden="true"></span>`;
     row.innerHTML=`<div class="army-card-head">
-      <span class="unit-sil unit-sil-${k} army-card-sil" aria-hidden="true"></span>
+      ${sfig}
       <span class="army-card-name">${uname}</span>
       <div class="army-count" data-testid="squad-selected-${k}">${sel}</div></div>
       <div class="legend" style="margin-top:6px">
