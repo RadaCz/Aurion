@@ -638,6 +638,8 @@ window.AURION_I18N_EN = {
   "building.rally_point.desc": "Dispatch troops to the map",
   "map.travelTicks": "travel ticks",
   "res.need": "Need: {n}",
+  "res.goFields": "Open your fields — build production",
+  "hud.coords": "Your home village — click to center the map",
   "kingdom.hubHint": "Alliance, season, dungeons, rally, trade, and rank — one place.",
   "kingdom.hubModalTitle": "Kingdom",
   "kingdom.viaTab": "Also in Kingdom tab",

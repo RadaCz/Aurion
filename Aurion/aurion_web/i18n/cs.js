@@ -576,6 +576,8 @@ window.AURION_I18N_CS = {
   "building.rally_point.desc": "Odtud pošleš vojsko na mapu",
   "map.travelTicks": "ticků cesty",
   "res.need": "Potřeba: {n}",
+  "res.goFields": "Otevři svá pole — postav produkci",
+  "hud.coords": "Tvoje domovská vesnice — kliknutím vycentruješ mapu",
   "kingdom.hubHint": "Aliance, sezóna, dungeony, rally, obchod a pořadí — na jednom místě.",
   "kingdom.hubModalTitle": "Království",
   "kingdom.viaTab": "Také v záložce Království",

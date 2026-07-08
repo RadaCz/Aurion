@@ -180,8 +180,113 @@ body.game-play .map-scene-full .map-tile-footer{
   text-shadow:0 1px 1px rgba(0,0,0,.6);
 }
 
+/* ===== systemic surfaces (#37): every card speaks the same material ===== */
+body.game-play .panel,
+body.game-play .game-modal .game-modal-card,
+body.game-play .research-tree-row,
+body.game-play .army-card,
+body.game-play .reportitem,
+body.game-play .report-result-card,
+body.game-play .kingdom-hub-row,
+body.game-play .quest-card{
+  background:
+    var(--tex-parchment),
+    linear-gradient(160deg,var(--mat-parchment-hi) 0%,var(--mat-parchment) 55%,var(--mat-parchment-dk) 100%) !important;
+  color:var(--mat-ink) !important;
+  border:1px solid var(--mat-wood-dk) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.5),
+    inset 0 0 0 2px rgba(109,74,40,.15),
+    0 3px 10px rgba(0,0,0,.35) !important;
+}
+body.game-play .panel .hint,
+body.game-play .research-tree-row .hint,
+body.game-play .army-card .hint{ color:var(--mat-ink-soft) !important; }
+body.game-play .panelhead h2{ color:var(--mat-wood-dk) !important; }
+/* secondary buttons: parchment tab with wood frame — GOLD stays the one primary CTA */
+body.game-play .btn:not(.gold){
+  background:linear-gradient(180deg,var(--mat-parchment-hi),var(--mat-parchment-dk)) !important;
+  color:var(--mat-ink) !important;
+  border:1px solid var(--mat-wood-dk) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 1px 3px rgba(0,0,0,.35) !important;
+  font-weight:700;
+}
+body.game-play .btn:not(.gold):hover{ filter:brightness(1.05); }
+
+/* ===== operational HUD (#44/#12): wood bar, parchment chips, ink numbers ===== */
+body.game-play .aurion-hud{
+  background:
+    var(--tex-wood),
+    linear-gradient(180deg,var(--mat-wood-hi) 0%,var(--mat-wood) 45%,var(--mat-wood-dk) 100%) !important;
+  border-bottom:2px solid var(--mat-wood-dk) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 3px 10px rgba(0,0,0,.45) !important;
+}
+body.game-play .res-ornate{
+  background:
+    var(--tex-parchment),
+    linear-gradient(165deg,var(--mat-parchment-hi),var(--mat-parchment-dk)) !important;
+  border:1px solid var(--mat-wood-dk) !important;
+  border-radius:9px !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 2px 5px rgba(0,0,0,.4) !important;
+  cursor:pointer;
+}
+body.game-play .res-ornate:hover{ filter:brightness(1.05); }
+body.game-play .res-ornate .v{ color:var(--mat-ink) !important; font-size:15px !important; font-weight:800 !important; }
+body.game-play .res-ornate .sub{ color:var(--mat-ink-soft) !important; }
+body.game-play .res-ornate .pp{ color:#2f6a1f !important; font-weight:700 !important; }
+body.game-play .res-ornate .pp.muted{ color:var(--mat-ink-soft) !important; }
+body.game-play .res-ornate .res-need{ color:#7a1f1a !important; font-weight:700; }
+body.game-play .res-ornate .res-need.ok{ color:#2f6a1f !important; }
+body.game-play .aurion-hud .pill{
+  background:linear-gradient(180deg,var(--mat-parchment-hi),var(--mat-parchment-dk)) !important;
+  color:var(--mat-ink) !important;
+  border:1px solid var(--mat-wood-dk) !important;
+  font-weight:700;
+}
+body.game-play .hud-coords-pill{ cursor:pointer; }
+body.game-play .hud-coords-pill:hover{ filter:brightness(1.05); }
+
 /* legend + minimap in the same frame language */
 body.game-play .map-type-legend{ padding:6px 10px !important; font-weight:600; }
+/* fullscreen legend is a host child now; keep it BELOW the grid in the mobile column flow */
+body.game-play .map-scene-full .map-grid-host-full > .map-type-legend{ order:99; }
+
+/* ===== desktop rails (>=1100px): operational panels dock beside the square map =====
+   The square grid sizes to height and used to float in dead backdrop (the #2 tell).
+   Left rail = filters + season pressure + legend; right rail = mission + threat.
+   Below 1100px the host stays the existing mobile column flow (M9-M13 untouched). */
+@media (min-width:1100px){
+  body.game-play .map-scene-full .map-grid-host-full{
+    display:grid !important;
+    grid-template-columns:236px minmax(0,1fr) 280px;
+    grid-template-rows:auto auto auto 1fr;
+    grid-template-areas:
+      "filters map mission"
+      "season  map threat"
+      "legend  map ."
+      ".       map .";
+    gap:10px;
+    align-items:start;
+  }
+  body.game-play .map-scene-full .map-filter-bar{
+    grid-area:filters;
+    flex-wrap:wrap;
+    order:0;
+  }
+  body.game-play .map-scene-full .map-season-pressure{ grid-area:season; margin:0; }
+  body.game-play .map-scene-full .map-mission-banner{ grid-area:mission; margin:0 !important; }
+  body.game-play .map-scene-full .map-threat-banner{ grid-area:threat; margin:0; }
+  /* the legend is display:none in fullscreen (old overlay decision); in the rail it earns its slot */
+  body.game-play .map-scene-full .map-grid-host-full > .map-type-legend{
+    grid-area:legend; order:0;
+    display:flex !important; flex-wrap:wrap; gap:4px 10px;
+  }
+  body.game-play .map-scene-full .maplayout{
+    grid-area:map;
+    height:100%;
+    min-height:0;
+  }
+}
 body.game-play .map-minimap{
   border:2px solid var(--mat-wood-dk) !important;
   border-radius:8px !important;

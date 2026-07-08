@@ -304,6 +304,12 @@ function renderTop(){
     const needHtml=need?`<div class="res-need${val>=need?" ok":""}" data-testid="res-need-${r.k}">${t("res.need",{n:need})}${val>=need?" ✓":" ✗"}</div>`:"";
     const e=el("div","res res-compact res-ornate");
     e.dataset.testid="res-"+r.k;
+    // operational HUD (#13): a resource is a door to its production — click jumps to the fields view
+    e.title=t("res.goFields");
+    e.setAttribute("role","button");
+    e.tabIndex=0;
+    e.onclick=()=>{ if(typeof switchTab==="function") switchTab("village"); if(typeof setVillageView==="function") setVillageView("fields"); };
+    e.onkeydown=(ev)=>{ if(ev.key==="Enter"||ev.key===" "){ ev.preventDefault(); e.onclick(); } };
     const prodArrow=pp>0?`<span class="res-prod-arrow" aria-hidden="true">▲</span>`:"";
     e.innerHTML=`<span class="ic res-ic res-ic-${r.k}" aria-hidden="true"></span><div class="res-body">
         <div class="v">${val.toLocaleString()}${prodArrow} ${pp?`<span class="pp">+${pp}</span>`:"<span class='pp muted'>+0</span>"}</div>
@@ -321,6 +327,25 @@ function renderTop(){
   renderSeasonHudPill();
   wireDungeonHubUi();
   $("#tickV").textContent = (S.status&&S.status.tick!=null)?S.status.tick:"—";
+  // home coords pill (#44): where am I — one glance, click centers the map on home
+  (function(){
+    let pill=$("#hudCoordsPill");
+    const hx=Number(v.x), hy=Number(v.y);
+    if(!statusHasVillage()||!isFinite(hx)||!isFinite(hy)){ if(pill) pill.remove(); return; }
+    if(!pill){
+      pill=el("div","pill hud-coords-pill");
+      pill.id="hudCoordsPill";
+      pill.dataset.testid="hud-coords";
+      const tickPill=$("#tickPill");
+      if(tickPill&&tickPill.parentNode) tickPill.parentNode.insertBefore(pill,tickPill);
+      else $("#topRow").appendChild(pill);
+    }
+    pill.title=t("hud.coords");
+    pill.setAttribute("role","button");
+    pill.tabIndex=0;
+    pill.textContent=`(${hx}|${hy})`;
+    pill.onclick=()=>{ if(typeof switchTab==="function") switchTab("map"); if(typeof centerMapOnTile==="function") centerMapOnTile(hx,hy); };
+  })();
   const studio=$("#studioCta");
   if(studio) studio.style.display = statusHasVillage() ? "" : "none";
 }

@@ -575,7 +575,8 @@ function paintMapFromData(d, uiWorld, opts){
   if(!fullscreen){
     gridWrap.appendChild(renderMapMinimap(tiles,byxy,minx,maxx,miny,maxy));
   }
-  gridWrap.appendChild(renderMapLegend());
+  // fullscreen: legend docks into a desktop rail (grid-area) instead of overlaying the grid
+  (fullscreen?detailZone:gridWrap).appendChild(renderMapLegend());
   layout.appendChild(gridWrap);
 
   if(!fullscreen){
