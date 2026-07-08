@@ -227,6 +227,7 @@ window.AURION_I18N_CS = {
   "army.militiaRole": "Základní útočníci pro nájezdy",
   "army.archer": "Lučištník",
   "army.archerRole": "Vzdálená podpora (brzy)",
+  "army.scoutRole": "Průzkum — nutný ke scoutování mapy",
   "army.train": "Vycvičit +{n}",
   "army.needBarracks": "Nejdřív postav Kasárnu.",
   "army.lockedUntilBarracks": "Armáda se odemkne po postavení Kasáren ve vesnici. Potom začneš trénovat milici.",

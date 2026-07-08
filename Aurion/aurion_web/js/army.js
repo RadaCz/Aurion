@@ -66,7 +66,7 @@ function renderTrainQueueStrip(){
     const n=Math.floor(Number(it.count||it.n||1));
     const chip=el("span","train-queue-chip");
     chip.dataset.testid="train-queue-item";
-    chip.innerHTML=`<span class="unit-sil unit-sil-${unit}"></span><b>${n}</b> ${escHtml(t(unit==="archer"?"army.archer":"army.militia"))}`;
+    chip.innerHTML=`<span class="unit-sil unit-sil-${unit}"></span><b>${n}</b> ${escHtml(t(unit==="scout"?"army.scout":(unit==="archer"?"army.archer":"army.militia")))}`;
     row.appendChild(chip);
   });
   strip.appendChild(row);
@@ -270,6 +270,7 @@ function renderBarracksModalBody(){
   const doll=heroPaperDollHtml(hero);
   if(doll) h+=doll;
   const units=[{k:"militia",key:"army.militia",e:"🗡️"},{k:"archer",key:"army.archer",e:"🏹"}];
+  if(scoutUnlocked()) units.push({k:"scout",key:"army.scout",e:"🔭"});
   units.forEach(u=>{
     const count=Math.floor(tr[u.k]||0);
     h+=`<div class="army-card army-card-parchment" data-testid="army-unit-${u.k}" style="margin-top:8px">
@@ -285,7 +286,7 @@ function renderBarracksModalBody(){
     tq.slice(0,6).forEach(it=>{
       const unit=String(it.unit||it.unit_id||"militia");
       const n=Math.floor(Number(it.count||it.n||1));
-      h+=`<span class="train-queue-chip"><b>${n}</b> ${escHtml(t(unit==="archer"?"army.archer":"army.militia"))}</span>`;
+      h+=`<span class="train-queue-chip"><b>${n}</b> ${escHtml(t(unit==="scout"?"army.scout":(unit==="archer"?"army.archer":"army.militia")))}</span>`;
     });
     h+=`</div>`;
   }
@@ -340,6 +341,13 @@ function archerUnlocked(){
   return barracksLv>=2||rd.includes("archery")||rd.includes("archery_1")||rd.includes("ranged_1");
 }
 window.archerUnlocked=archerUnlocked;
+
+// Scout needs only a barracks (lvl >= 1) — the same gate the backend enforces.
+function scoutUnlocked(){
+  const blds=((S.status&&S.status.village)||{}).buildings||{};
+  return Number(blds.barracks||0)>=1;
+}
+window.scoutUnlocked=scoutUnlocked;
 
 function armyShouldBeSoftLocked(){
   const blds=((S.status&&S.status.village)||{}).buildings||{};
@@ -477,6 +485,7 @@ function renderArmy(){
   roster.dataset.testid="army-roster";
   const units=[{k:"militia",key:"army.militia",roleKey:"army.militiaRole",e:"🗡️"}];
   if(archerUnlocked()) units.push({k:"archer",key:"army.archer",roleKey:"army.archerRole",e:"🏹"});
+  if(scoutUnlocked()) units.push({k:"scout",key:"army.scout",roleKey:"army.scoutRole",e:"🔭"});
   const canTrain=barracksLv>0;
   units.forEach(u=>{
     const count=Math.floor(tr[u.k]||0);

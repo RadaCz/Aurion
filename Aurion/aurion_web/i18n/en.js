@@ -228,6 +228,7 @@ window.AURION_I18N_EN = {
   "army.militiaRole": "Basic attackers for raids",
   "army.archer": "Archer",
   "army.archerRole": "Ranged support (soon)",
+  "army.scoutRole": "Recon — needed to scout the map",
   "army.train": "Train +{n}",
   "army.needBarracks": "Build Barracks first.",
   "army.lockedUntilBarracks": "Army unlocks after you build Barracks in the village. Then you can train Militia.",
