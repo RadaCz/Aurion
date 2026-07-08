@@ -622,7 +622,7 @@ function buildTargetCard(tgt, rank){
   const card=el("div","target-card"+(rank===0?" primary":"")+(tgt.known?" scout-reveal":""));
   card.innerHTML=`<div class="tc-rank">#${rank+1} · ${escHtml(tgt.poi_category||tgt.decision_type||t("army.target"))}</div>
     <div class="tc-name">${escHtml(resolveDeckHeadline(tgt)||resolveLabel(tgt)||t("army.target"))}</div>
-    <div class="tc-hook">${escHtml(flavor.hook||"")}${stakes.risk_text?(" · "+t("army.riskLabel")+": <b style=\"color:"+riskCol+"\">"+escHtml(stakes.risk_text)+"</b>"):""}</div>
+    <div class="tc-hook">${escHtml(typeof scoutFlavorHook==="function"?scoutFlavorHook(flavor):(flavor.hook||""))}${stakes.risk_text?(" · "+t("army.riskLabel")+": <b style=\"color:"+riskCol+"\">"+escHtml(stakes.risk_text)+"</b>"):""}</div>
     <div class="tc-row">
       ${stakes.reward_text?`<span class="chip">🎁 ${escHtml(stakes.reward_text)}</span>`:""}
       ${rec?`<span class="chip">${t("army.militiaCount",{n:rec})}</span>`:""}

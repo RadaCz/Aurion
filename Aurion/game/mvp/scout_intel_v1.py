@@ -41,6 +41,20 @@ def _loot_band_text(loot: Dict[str, Any]) -> str:
     return ", ".join(parts[:3]) if parts else "unknown loot"
 
 
+def _loot_band_list(loot: Dict[str, Any]) -> List[Dict[str, str]]:
+    """Structured, localizable loot bands (deterministic order). The client
+    renders resource names + band words from i18n — no English in the params."""
+    out: List[Dict[str, str]] = []
+    for k in ("wood", "clay", "iron", "food"):
+        v = int(loot.get(k) or 0)
+        if v <= 0:
+            continue
+        out.append({"res": k, "band": _amount_band(v)})
+        if len(out) >= 3:
+            break
+    return out
+
+
 def _build_target_flavor(
     *,
     target_type: str,
@@ -52,8 +66,12 @@ def _build_target_flavor(
     occupied: bool,
 ) -> Dict[str, str]:
     """Deterministic presentation copy for a tile/target. Never leaks unscouted defense data."""
+    # Each branch carries the English copy (fallback) AND a stable i18n key +
+    # structured params, so the client can render fully localized. Keys/params
+    # are deterministic functions of the inputs (no random, no wall-clock).
     tt = str(target_type or "empty_tile")
     rk = str(risk or "unknown")
+    trn = str(terrain or "")
 
     if not occupied:
         if scouted:
@@ -61,11 +79,17 @@ def _build_target_flavor(
                 "title": "Empty expansion tile",
                 "hook": f"{terrain} terrain — good for scouting or claiming.",
                 "payoff": "Extends your reach for the next targets.",
+                "title_key": "scout.title.emptyTile",
+                "hook_key": "scout.hook.emptyTile",
+                "hook_params": {"terrain": trn},
             }
         return {
             "title": "Unexplored tile",
             "hook": "Send scouts first — resources or free land may be here.",
             "temptation": "Every scout reveals a new opportunity.",
+            "title_key": "scout.title.unexploredTile",
+            "hook_key": "scout.hook.unexploredTile",
+            "hook_params": {},
         }
 
     if not scouted:
@@ -74,25 +98,37 @@ def _build_target_flavor(
                 "title": "Unknown camp",
                 "hook": "Something lives here — send scouts first.",
                 "temptation": "First step toward a raid.",
+                "title_key": "scout.title.unknownCamp",
+                "hook_key": "scout.hook.unknownCamp",
+                "hook_params": {},
             }
         if tt == "rival_village":
             return {
                 "title": "Unknown village",
                 "hook": "A foreign settlement — defense shows after scouting.",
                 "temptation": "Risky, but may carry rich loot.",
+                "title_key": "scout.title.unknownVillage",
+                "hook_key": "scout.hook.unknownVillage",
+                "hook_params": {},
             }
         return {
             "title": "Unknown target",
             "hook": "Send scouts first.",
             "temptation": "Scouting reveals what's worth it.",
+            "title_key": "scout.title.unknownTarget",
+            "hook_key": "scout.hook.unknownTarget",
+            "hook_params": {},
         }
 
     loot_hint = _loot_band_text(possible_loot if isinstance(possible_loot, dict) else {})
+    loot_list = _loot_band_list(possible_loot if isinstance(possible_loot, dict) else {})
+    has_loot = bool(loot_list)
     if tt == "npc_camp":
         titles = {"weak": "Weak supply camp", "medium": "Fortified camp",
                   "strong": "Strong NPC garrison", "unknown": "NPC camp"}
         threats = {"weak": "light guard", "medium": "medium defense", "strong": "heavy garrison",
                    "unknown": "unknown strength"}
+        tk = tier if tier in titles else "unknown"
         title = titles.get(tier, "NPC camp")
         threat = threats.get(tier, "unknown defense")
         hook = f"Has {threat}."
@@ -101,7 +137,12 @@ def _build_target_flavor(
         payoff = ("Good first raid." if rk == "low"
                   else "Careful — you may lose units." if rk == "high"
                   else "Balanced target for the next wave.")
-        return {"title": title, "hook": hook, "threat": threat, "payoff": payoff}
+        return {
+            "title": title, "hook": hook, "threat": threat, "payoff": payoff,
+            "title_key": "scout.title.npcCamp_" + tk,
+            "hook_key": "scout.hook.npcCampLoot" if has_loot else "scout.hook.npcCamp",
+            "hook_params": {"threat": tk, "loot": loot_list},
+        }
 
     title = "Rival village"
     hook = f"Defense estimated as {rk} risk."
@@ -112,6 +153,9 @@ def _build_target_flavor(
         "hook": hook,
         "threat": f"{rk} risk",
         "temptation": "PvP raid — high reward, high risk.",
+        "title_key": "scout.title.rivalVillage",
+        "hook_key": "scout.hook.rivalVillageLoot" if has_loot else "scout.hook.rivalVillage",
+        "hook_params": {"risk": rk, "loot": loot_list},
     }
 
 

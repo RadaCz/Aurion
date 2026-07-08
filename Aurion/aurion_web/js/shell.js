@@ -172,8 +172,10 @@ function renderFlowBoard(){
   const stakes=(bt&&bt.stakes)||{};
   const riskTxt=stakes.risk_text||(bt&&bt.risk)||"";
   const rewardTxt=stakes.reward_text||"";
-  const targetHead=escHtml((sm&&resolveLabel(sm))||(sm&&sm.headline)||flavor.title||(bt&&(bt.headline||bt.label))||resolveLabel(g)||t("shell.nextStep"));
-  const targetHook=escHtml((sm&&sm.subhead)||flavor.hook||g.reason||"");
+  const flavorTitle=typeof scoutFlavorTitle==="function"?scoutFlavorTitle(flavor):(flavor.title||"");
+  const flavorHook=typeof scoutFlavorHook==="function"?scoutFlavorHook(flavor):(flavor.hook||"");
+  const targetHead=escHtml((sm&&resolveLabel(sm))||(sm&&sm.headline)||flavorTitle||(bt&&(bt.headline||bt.label))||resolveLabel(g)||t("shell.nextStep"));
+  const targetHook=escHtml((sm&&sm.subhead)||flavorHook||g.reason||"");
   const phaseBadge=escHtml((sm&&sm.phase)||pf.phase||"");
   let h=`<div class="situation-inner">
     <div class="situation-badge">⚡ ${phaseBadge.replace(/_/g," ")}</div>

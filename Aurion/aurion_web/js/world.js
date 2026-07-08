@@ -751,7 +751,8 @@ function sidePanel(tile, guide){
       const selMil=expeditionMilitia();
       const selTotal=squadSelectedTotal();
       h+=`<div class="card" style="border-color:var(--gold);margin-top:8px"><h3 style="color:var(--gold)">🎯 ${escHtml(resolveDeckHeadline(dt)||resolveLabel(dt)||t("map.target"))}</h3>`;
-      if(flavor.hook) h+=`<div class="k" style="color:var(--ink3);font-size:11px;line-height:1.4">${escHtml(flavor.hook)}</div>`;
+      const flavorHook=typeof scoutFlavorHook==="function"?scoutFlavorHook(flavor):(flavor.hook||"");
+      if(flavorHook) h+=`<div class="k" style="color:var(--ink3);font-size:11px;line-height:1.4">${escHtml(flavorHook)}</div>`;
       if(dt.risk||dt.stakes) h+=`<div class="k"><span>${t("map.risk")}</span><b style="color:${riskColor(dt.risk)}">${escHtml(resolveRiskLabel(dt.risk, dt.stakes))}</b></div>`;
       const etaMarches=marches.filter(tr=>travelEtaTicks(tr)>=0);
       if(etaMarches.length){

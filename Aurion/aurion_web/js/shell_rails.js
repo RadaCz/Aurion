@@ -396,7 +396,7 @@ function renderInspectorDepthSections(){
         const jump=(tx!=null&&ty!=null)?`centerMapOnTile(${tx},${ty})`:"switchTab('map')";
         const deckAct=typeof deckFlowAction==="function"?deckFlowAction(tgt):null;
         const deckBtn=deckAct?`<button type="button" class="btn sm gold deck-rail-action" data-testid="deck-rail-action" onclick='doFlowAction(${JSON.stringify(deckAct).replace(/'/g,"&#39;")})'>▶</button>`:"";
-        h+=`<div class="rail-item compact clickable" onclick="${jump}"><span>🎯</span><div class="rail-item-body"><b>${escHtml(resolveDeckHeadline(tgt)||resolveLabel(tgt)||t("army.target"))}</b><span class="hint">${escHtml(flavor.hook||"")}</span>${deckBtn}</div></div>`;
+        h+=`<div class="rail-item compact clickable" onclick="${jump}"><span>🎯</span><div class="rail-item-body"><b>${escHtml(resolveDeckHeadline(tgt)||resolveLabel(tgt)||t("army.target"))}</b><span class="hint">${escHtml(typeof scoutFlavorHook==="function"?scoutFlavorHook(flavor):(flavor.hook||""))}</span>${deckBtn}</div></div>`;
       });
     }
     h+=`</div></div>`;

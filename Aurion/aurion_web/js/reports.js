@@ -353,7 +353,9 @@ function reportViewModel(report){
     vm.loot=reportLootObj(intel&&intel.possible_loot);
     if(intel&&intel.target_flavor){
       const tf=intel.target_flavor;
-      vm.summary=sanitizeReportText([tf.title,tf.hook].filter(Boolean).join(" — ")||reportStripGlyph(it.summary));
+      const tfTitle=typeof scoutFlavorTitle==="function"?scoutFlavorTitle(tf):(tf.title||"");
+      const tfHook=typeof scoutFlavorHook==="function"?scoutFlavorHook(tf):(tf.hook||"");
+      vm.summary=sanitizeReportText([tfTitle,tfHook].filter(Boolean).join(" — ")||reportStripGlyph(it.summary));
     } else {
       vm.summary=sanitizeReportText(reportStripGlyph(it.summary));
     }
