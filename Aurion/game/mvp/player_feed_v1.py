@@ -355,6 +355,10 @@ def build_player_feed(
                 "kind": "RETALIATION_RESULT", "status": "completed", "tick": rtick,
                 "id": str(r.get("id") or r.get("event_id") or ""),
                 "retaliation_id": str(r.get("event_id") or r.get("id") or ""),
+                # Make the defense fight watchable: carry a resolvable replay ref so
+                # the report opens THIS battle (not just "the latest one").
+                "event_id": str(r.get("event_id") or r.get("id") or ""),
+                "replay_id": str(r.get("replay_id") or ""),
                 "title_key": title_key,
                 "summary_key": summary_key,
                 "summary_params": {"losses": losses_str, "loot": loot_str},
