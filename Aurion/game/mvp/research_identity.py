@@ -256,17 +256,21 @@ def apply_research_identity_to_intel(
     # Apply scout travel reduction
     travel_reduction = int(intel_impact.get("scout_travel_reduction_ticks", 0) or 0)
     travel_ticks = max(1, int(base_travel_ticks) - int(travel_reduction))
-    
+
+    # "Scouts I" research: reduce per-scout loss chance (milli, 500 = halve).
+    scout_loss_reduction_milli = int(intel_impact.get("scout_loss_reduction_milli", 0) or 0)
+
     # Apply stat modifiers for expeditions
     expedition_stat_mod = int(intel_impact.get("expedition_stat_mod", 0) or 0)
     dungeon_stat_mod = int(intel_impact.get("dungeon_stat_mod", 0) or 0)
-    
+
     # Map visibility radius
     visibility_radius = int(intel_impact.get("map_visibility_radius", 0) or 0)
-    
+
     return {
         "travel_ticks": int(travel_ticks),
         "travel_reduction_ticks": int(travel_reduction),
+        "scout_loss_reduction_milli": int(scout_loss_reduction_milli),
         "expedition_stat_mod": int(expedition_stat_mod),
         "dungeon_stat_mod": int(dungeon_stat_mod),
         "map_visibility_radius": int(visibility_radius),

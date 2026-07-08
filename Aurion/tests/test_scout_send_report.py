@@ -33,6 +33,10 @@ def test_scout_send_creates_report(tmp_path):
             break
     assert vid is not None
 
+    # Scouting now costs scouts (slice 2): give the village some before sending.
+    villages["villages"][vid].setdefault("troops", {})["scout"] = 3
+    (wd / "villages.json").write_text(json.dumps(villages), encoding="utf-8")
+
     # Send scout to own tile (distance 0 => arrive in 1 tick)
     write_command(
         str(wd),

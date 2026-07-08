@@ -2456,6 +2456,42 @@ def _process_scout_jobs(world: Dict[str, Any], villages: Dict[str, Any], emit_ev
             "occupied_by": occupied_by,
         }
         eid = _new_id("event", _seed_as_int(world), tick, 830000 + _stable_mod(str(job_id), 100000))
+        # Scout risk: survivors return to their village, all-dead -> no intel.
+        # Deterministic per scout (hash of seed + event_id + idx). Exactly-once
+        # via the TRAVELING -> DONE transition below.
+        from game.mvp.scout_ops_v1 import defense_band, band_loss_pct, scout_loss_roll, credit_survivors, target_strength
+        sent = int(job.get("scouts_sent", 0) or 0)
+        # Read world state only; the strength/band mapping lives in scout_ops_v1.
+        npc_tier = None
+        rival_troops = None
+        if occupied_by:
+            ob = str(occupied_by)
+            if ob.lower().startswith("npc"):
+                from game.mvp.npc_loop import npc_tier_from_owner
+                npc_tier = int(npc_tier_from_owner(ob) or 1)
+            else:
+                tv = (villages.get("villages") or {}).get(ob)
+                if isinstance(tv, dict) and isinstance(tv.get("troops"), dict):
+                    rival_troops = tv["troops"]
+        band = defense_band(
+            occupied=bool(occupied_by),
+            strength=target_strength(occupied_by=occupied_by, npc_tier=npc_tier, rival_troops=rival_troops),
+        )
+        survivors, lost = scout_loss_roll(
+            seed=seed, event_id=str(eid), count=sent, band=band,
+            loss_reduction_milli=int(job.get("scout_loss_reduction_milli", 0) or 0),
+        )
+        from_v = (villages.get("villages") or {}).get(str(job.get("from_village_id") or ""))
+        if isinstance(from_v, dict):
+            credit_survivors(from_v, survivors)
+        payload["scouts_sent"] = int(sent)
+        payload["survivors"] = int(survivors)
+        payload["lost"] = int(lost)
+        payload["risk_band"] = str(band)
+        payload["loss_pct"] = int(band_loss_pct(band))
+        if survivors <= 0:
+            payload["no_intel"] = True
+            payload["lost_all"] = True
         emit_event({
             "schema": "event_v0",
             "id": eid,
@@ -10654,11 +10690,13 @@ def apply_command(world, players, villages, cmd: Dict[str, Any], cmd_index: int,
         from_y = int(v.get("y"))
         dist = abs(int(to_x) - int(from_x)) + abs(int(to_y) - int(from_y))
         travel_ticks = max(1, (int(dist) + 4) // 5)  # speed=5 tiles/tick (MVP)
-        # Research effect: intel modifiers reduce travel ticks (deterministic)
+        # Research effect: intel modifiers reduce travel ticks + scout loss (deterministic)
+        scout_loss_reduction_milli = 0
         if workdir is not None:
             from .research_identity import apply_research_identity_to_intel
             intel_mods = apply_research_identity_to_intel(str(workdir), pid, base_travel_ticks=int(travel_ticks))
             travel_ticks = int(intel_mods.get("travel_ticks", travel_ticks))
+            scout_loss_reduction_milli = int(intel_mods.get("scout_loss_reduction_milli", 0) or 0)
         job_id = str(cmd.get("client_request_id") or cmd.get("id") or "")
         _require(job_id, "missing_job_id", "job_id required")
         jobs = world.setdefault("scout_jobs", {})
@@ -10667,6 +10705,28 @@ def apply_command(world, players, villages, cmd: Dict[str, Any], cmd_index: int,
             world["scout_jobs"] = jobs
         if job_id in jobs:
             return _ret({"applied": False, "noop": True, "reason": "job_exists", "job_id": job_id})
+
+        # Scout is a unit you spend: require >=1 home, consume 1..5 (default 3).
+        # Consume sits inside the job_id-idempotent boundary -> exactly-once.
+        from game.mvp.scout_ops_v1 import consume_scouts
+        try:
+            req_count = int(payload.get("count") or 3)
+        except (TypeError, ValueError):
+            req_count = 3
+        req_count = max(1, min(5, req_count))
+        troops_v = v.get("troops") if isinstance(v.get("troops"), dict) else {}
+        avail_scouts = int(troops_v.get("scout", 0) or 0)
+        if avail_scouts < 1:
+            eid = _new_id("event", _seed_as_int(world), tick, 132050 + int(cmd_index))
+            events_out.append({
+                "schema": "event_v0",
+                "id": eid,
+                "execute_tick": int(tick),
+                "type": "COMMAND_REJECTED",
+                "payload": {"player_id": pid, "command_id": cmd.get("id"), "command_type": ctype, "reason": "no_scouts"},
+            })
+            return _ret({"applied": False, "rejected": True, "reason": "no_scouts"})
+        scouts_sent = consume_scouts(v, min(req_count, avail_scouts))
 
         job = {
             "job_id": job_id,
@@ -10677,6 +10737,8 @@ def apply_command(world, players, villages, cmd: Dict[str, Any], cmd_index: int,
             "depart_tick": int(tick),
             "arrive_tick": int(tick) + int(travel_ticks),
             "status": "TRAVELING",
+            "scouts_sent": int(scouts_sent),
+            "scout_loss_reduction_milli": int(scout_loss_reduction_milli),
         }
         jobs[job_id] = job
         eid = _new_id("event", _seed_as_int(world), tick, 132100 + int(cmd_index))
