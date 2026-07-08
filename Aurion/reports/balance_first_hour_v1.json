@@ -6,24 +6,24 @@
       "ok": true
     },
     {
-      "detail": "17 (<= 34)",
+      "detail": "19 (<= 34)",
       "name": "time_to_first_train",
       "ok": true
     },
     {
-      "detail": "24 (<= 58)",
+      "detail": "33 (<= 58)",
       "name": "time_to_first_scout",
       "ok": true
     },
     {
-      "detail": "None (<= 72)",
+      "detail": "39 (<= 72)",
       "name": "time_to_first_raid",
-      "ok": false
+      "ok": true
     },
     {
-      "detail": "6 (<= 0)",
+      "detail": "0 (<= 0)",
       "name": "idle_steps",
-      "ok": false
+      "ok": true
     },
     {
       "detail": "0.000 (<= 0.15)",
@@ -36,7 +36,7 @@
       "ok": true
     },
     {
-      "detail": "3 (>= 3)",
+      "detail": "7 (>= 3)",
       "name": "quests_advanced",
       "ok": true
     },
@@ -46,38 +46,38 @@
       "ok": true
     },
     {
-      "detail": "4 (>= 4)",
+      "detail": "10 (>= 4)",
       "name": "rewards_claimed",
       "ok": true
     },
     {
-      "detail": "0 (<= 10)",
+      "detail": "2 (<= 10)",
       "name": "raid_count",
       "ok": true
     }
   ],
   "metrics": {
-    "actions_executed": 43,
+    "actions_executed": 24,
     "command_rejections": 0,
     "craft_actions": 0,
     "dungeon_actions": 0,
     "feed_results_count": 15,
-    "idle_steps": 6,
+    "idle_steps": 0,
     "market_actions": 0,
-    "quests_advanced": 3,
-    "raid_count": 0,
-    "rewards_claimed": 4,
+    "quests_advanced": 7,
+    "raid_count": 2,
+    "rewards_claimed": 10,
     "salvage_actions": 0,
-    "steps": 55,
+    "steps": 45,
     "tiles_claimed": 0,
     "time_to_first_build": 1,
     "time_to_first_claim": 11,
-    "time_to_first_raid": null,
-    "time_to_first_scout": 24,
+    "time_to_first_raid": 39,
+    "time_to_first_scout": 33,
     "time_to_first_tile": null,
-    "time_to_first_train": 17
+    "time_to_first_train": 19
   },
-  "ok": false,
+  "ok": true,
   "raid_balance": {
     "first_camp_target_defense": 6,
     "first_raid_reachable_early": true,
@@ -85,5 +85,5 @@
     "starter_npc_effective_defense": 4
   },
   "schema": "balance_first_hour_v1",
-  "verdict": "FIRST_HOUR_BALANCE_FAIL"
+  "verdict": "FIRST_HOUR_BALANCE_PASS"
 }

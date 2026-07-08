@@ -160,7 +160,7 @@ def _primary_secondary_actions(
     available_actions: List[Dict[str, Any]],
 ) -> Tuple[Optional[str], List[str]]:
     acts = [a for a in (available_actions or []) if isinstance(a, dict)]
-    combat_prefix = ("target_", "train_militia", "scout_")
+    combat_prefix = ("target_", "train_scout", "train_militia", "scout_")
     build_prefix = ("build_",)
 
     def _pick(prefixes: Tuple[str, ...]) -> Optional[str]:

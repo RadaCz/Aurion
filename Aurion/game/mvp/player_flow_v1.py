@@ -252,6 +252,58 @@ def build_player_flow(status: Dict[str, Any], *, player_id: str) -> Dict[str, An
                     "reason": active_desc or "You need an army for your first raid."}
         elif top_target and isinstance(top_target.get("action"), dict):
             ak = str(top_target.get("action_kind") or "scout")
+            known = bool(top_target.get("known"))
+            tile = top_target.get("tile") if isinstance(top_target.get("tile"), dict) else {}
+            tx, ty = tile.get("x"), tile.get("y")
+            if ak != "raid" and known:
+                # Target already scouted but the deck deems us outmatched. Re-scouting a KNOWN target
+                # reveals nothing and burns a consumable scout (scout_ops slice 2) -> the flow used to
+                # loop here. Train more militia until the deck flips to a winnable raid, THEN strike.
+                actions = [a for a in actions if not str(a.get("id", "")).startswith(("build_", "train_", "target_", "scout_"))]
+                actions.insert(0, {
+                    "id": "train_militia_5", "label": f"Train militia ({mil})",
+                    "api": "/api/game/quick/train", "query": {"unit": "militia", "n": 2},
+                    "payload": {}, "enabled": True, "primary": True,
+                })
+                phase = "training_army"
+                goal = {"id": active_id_str, "label": active_label or "Train a stronger army",
+                        "reason": active_desc or f"The camp outmatches {mil} militia — train more, then raid."}
+            else:
+                actions = [a for a in actions if not str(a.get("id", "")).startswith(("build_", "train_", "target_"))]
+                actions.insert(0, {
+                    "id": f"target_{ak}",
+                    "label": str(top_target.get("headline") or (
+                        f"⚔️ Raid ({tx},{ty})" if ak == "raid" else f"🔭 Scout ({tx},{ty})")),
+                    "api": str(top_target["action"].get("api") or ""),
+                    "query": {},
+                    "payload": top_target["action"].get("payload") or {},
+                    "enabled": True, "primary": True,
+                })
+                phase = "ready_to_raid" if ak == "raid" else "first_scout"
+                goal = {"id": active_id_str, "label": active_label or (
+                    "Send your first raid" if ak == "raid" else f"Scout target ({tx},{ty})"),
+                    "reason": active_desc or (
+                        f"You have {mil} militia — target ({tx},{ty}) is scouted, strike now." if ak == "raid"
+                        else "Scout the NPC camp first — then a safer raid.")}
+
+    # Scout the target BEFORE the raid: the chain trains a scout unit (t2_train_scout) then sends it
+    # (t2_scout_target). Scouting CONSUMES a scout (scout_ops slice 2), so recommending the deck's scout
+    # action with zero scouts at home just loops on a `no_scouts` reject and the raid stays unreachable.
+    # Train a scout first, then promote the deck's scout action — mirrors the militia handler above.
+    if active_id_str in ("t2_train_scout", "t2_scout_target") and building_level(buildings, "barracks") >= 1:
+        scouts_home = int((s.get("troops") or {}).get("scout") or 0)
+        if scouts_home < 1:
+            actions = [a for a in actions if not str(a.get("id", "")).startswith(("target_", "scout_"))]
+            actions.insert(0, {
+                "id": "train_scout_1", "label": "Train a scout",
+                "api": "/api/game/quick/train", "query": {"unit": "scout", "n": 1},
+                "payload": {}, "enabled": True, "primary": True,
+            })
+            phase = "training_army"
+            goal = {"id": active_id_str, "label": active_label or "Train a scout",
+                    "reason": active_desc or "Scouting sends (and risks) a scout — train one first."}
+        elif top_target and isinstance(top_target.get("action"), dict):
+            ak = str(top_target.get("action_kind") or "scout")
             tile = top_target.get("tile") if isinstance(top_target.get("tile"), dict) else {}
             tx, ty = tile.get("x"), tile.get("y")
             actions = [a for a in actions if not str(a.get("id", "")).startswith(("build_", "train_", "target_"))]
@@ -266,10 +318,8 @@ def build_player_flow(status: Dict[str, Any], *, player_id: str) -> Dict[str, An
             })
             phase = "ready_to_raid" if ak == "raid" else "first_scout"
             goal = {"id": active_id_str, "label": active_label or (
-                "Send your first raid" if ak == "raid" else f"Scout target ({tx},{ty})"),
-                "reason": active_desc or (
-                    f"You have {mil} militia — target ({tx},{ty}) is scouted, strike now." if ak == "raid"
-                    else "Scout the NPC camp first — then a safer raid.")}
+                f"Scout target ({tx},{ty})"),
+                "reason": active_desc or "You have a scout — reveal the camp's defenses."}
 
     # Territory before deeper combat: when the active quest is "claim tiles", drive a one-click
     # CLAIM_TILE on the nearest free frontier tile (a non-raid objective -> target variety + growth)
@@ -405,7 +455,8 @@ def build_player_flow(status: Dict[str, Any], *, player_id: str) -> Dict[str, An
 
     # Put the goal-aligned action FIRST so the client's primary button matches current_goal.
     _primary_prefix = {"ready_to_raid": "target_", "first_scout": "target_",
-                       "training_army": ("target_", "train_militia", "scout_"),
+                       "training_scout": "train_scout",
+                       "training_army": ("target_", "train_scout", "train_militia", "scout_"),
                        "building_economy": "build_", "spawn": "build_",
                        "questing": "guide_", "claiming": "claim_reward",
                        "claiming_tiles": "claim_tile", "market": "market_",
