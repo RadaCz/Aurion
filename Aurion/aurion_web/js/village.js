@@ -482,6 +482,11 @@ function buildingInspectorInnerHtml(id){
   const ctaHtml=locked
     ? `<button class="btn sm btn-locked" disabled data-testid="inspector-build-cta">${escHtml(lockReason||t("taskmaster.wait"))}</button>`
     : `<button class="btn gold sm" style="width:100%" data-testid="inspector-build-cta" onclick="doBuild('${id}'${slotArg})">${escHtml(ctaLabel)}</button>`;
+  // The workshop is where villagers are armed: a built one is the entry to the
+  // craft->equip flow (the squad workshop lives in the Army tab).
+  const armCta=(id==="workshop"&&lv>0)
+    ? `<button class="btn gold sm" style="width:100%;margin-top:6px" data-testid="workshop-arm-cta" onclick="closeBuildingInspector();switchTab('army')">⚒️ ${escHtml(t("village.armVillagers"))}</button>`
+    : "";
   return `
     <div class="inspector-head"><span class="inspector-layer">${layer}</span><button type="button" class="inspector-close" data-testid="inspector-close" onclick="closeBuildingInspector()">×</button></div>
     <div class="inspector-title">${buildingSpriteHtml(id, lv, meta.e)} <div><b data-testid="inspector-slot-name">${escHtml(name)}</b><div class="hint">Lv ${lv} → Lv ${nextLv}</div></div></div>
@@ -490,7 +495,7 @@ function buildingInspectorInnerHtml(id){
     ${costHtml}
     ${durHtml}
     ${lockReason?`<div class="inspector-row inspector-lock"><span>${t("village.requires")}</span><b>${escHtml(lockReason)}</b></div>`:""}
-    <div class="inspector-cta-row">${ctaHtml}</div>
+    <div class="inspector-cta-row">${ctaHtml}${armCta}</div>
     ${(ep&&ep.summary)?`<details class="inspector-details" data-testid="inspector-details"><summary>${escHtml(t("village.whyNow"))}</summary><div>${escHtml(ep.summary)}</div></details>`:""}`;
 }
 window.buildingInspectorInnerHtml=buildingInspectorInnerHtml;
