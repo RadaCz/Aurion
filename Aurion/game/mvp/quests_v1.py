@@ -387,10 +387,11 @@ def _compute_progress(
                 for line in events_path.read_text(encoding="utf-8").splitlines():
                     if not line.strip():
                         continue
+                    ev = None
                     try:
                         ev = json.loads(line)
-                    except (ValueError, json.JSONDecodeError):
-                        continue
+                    except (OSError, ValueError, TypeError, json.JSONDecodeError, UnicodeDecodeError, AssertionError):
+                        ev = None  # Skip malformed line
                     if not isinstance(ev, dict) or str(ev.get("type") or "") != "SCOUT_REPORT":
                         continue
                     p = ev.get("payload") if isinstance(ev.get("payload"), dict) else {}
@@ -764,10 +765,11 @@ def _eval_complete(
                 for line in events_path.read_text(encoding="utf-8").splitlines():
                     if not line.strip():
                         continue
+                    ev = None
                     try:
                         ev = json.loads(line)
-                    except (ValueError, json.JSONDecodeError):
-                        continue
+                    except (OSError, ValueError, TypeError, json.JSONDecodeError, UnicodeDecodeError, AssertionError):
+                        ev = None  # Skip malformed line
                     if not isinstance(ev, dict) or str(ev.get("type") or "") != "SCOUT_REPORT":
                         continue
                     p = ev.get("payload") if isinstance(ev.get("payload"), dict) else {}
