@@ -329,6 +329,7 @@ inventory.json → equipped → battle_v1.py → gear modifiers → battle outco
 | Pain messages | `game/content/pain_messages_v1.json` | Report JSON | `ui_reports.js` |
 | Villager names | `game/content/villager_names_v1.json` | Report JSON | `ui_reports.js` |
 | Gear | `inventory.json` | `/api/game/inventory` | `ui_gear.js` |
+| Unit train cost/time | `game/mvp/unit_economy.py` | `/api/game/status` → `unit_economy` | `aurion_web/js/army.js` (roster cost line) |
 | Keys | `inventory.json` | `/api/game/inventory` | `ui_gear.js`, `ui_dungeon.js` |
 
 ---

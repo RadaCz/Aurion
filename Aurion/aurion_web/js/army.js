@@ -532,6 +532,18 @@ function renderArmy(){
       actions.appendChild(b);
     });
     card.appendChild(actions);
+    // Honest bookkeeping: cost + time from status.unit_economy (SSOT projection).
+    const ue=((S.status&&S.status.unit_economy)||{})[u.k];
+    if(ue&&ue.cost){
+      const parts=Object.keys(ue.cost).filter(k=>Number(ue.cost[k])>0)
+        .map(k=>`${Number(ue.cost[k])} ${resName(k)||k}`).join(" · ");
+      if(parts){
+        const line=el("div","army-train-cost hint",
+          escHtml(t("army.trainCostLine",{cost:parts,n:Math.max(1,Number(ue.duration_ticks)||1)})));
+        line.dataset.testid="army-train-cost-"+u.k;
+        card.appendChild(line);
+      }
+    }
     if(!canTrain){
       const lock=el("div","empty-state-illus army-lock-empty");
       lock.dataset.testid="army-locked-empty";

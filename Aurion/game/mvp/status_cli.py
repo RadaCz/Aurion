@@ -6,6 +6,18 @@ from typing import Any, Dict, List, Optional, Tuple
 import hashlib
 
 
+def _unit_economy_projection() -> Dict[str, Any]:
+    """Per-unit train cost (n=1) + flat batch duration from the unit_economy SSOT."""
+    from game.mvp.unit_economy import unit_train_cost, unit_train_duration
+    out: Dict[str, Any] = {}
+    for unit in ("militia", "archer", "scout"):
+        out[unit] = {
+            "cost": unit_train_cost(unit, amount=1),
+            "duration_ticks": int(unit_train_duration(unit, amount=1)),
+        }
+    return out
+
+
 def _read_json_safe(p: Path, default: Any) -> Any:
     try:
         if not p.exists():
@@ -1879,6 +1891,9 @@ def read_status_summary(workdir: str, player_id: str) -> dict:
         } if alliance_tag else None,
         "queues": queues,
         "troops": troops,
+        # Unit training economy (cost per unit, flat batch duration) so Train
+        # buttons can show honest cost/time — projection of unit_economy SSOT.
+        "unit_economy": _unit_economy_projection(),
         # KROK 94: Villager pool backend truth
         "villager_pool": _get_villager_pool(wd, village_id) if village_id else None,
         "reports_recent": reports_recent,
