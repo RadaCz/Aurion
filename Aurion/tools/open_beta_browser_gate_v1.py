@@ -87,13 +87,15 @@ def _run_open_beta_extension_steps(
 
         try:
             page.goto(f"{base}/play.html", wait_until="domcontentloaded", timeout=25000)
+            # Boot gates first: the F20 entry funnel (and a pending spawn) block
+            # the whole app — the HUD cannot render until they pass.
+            _ensure_village_or_spawn(page)
             page.wait_for_selector('[data-testid="res-wood"]', timeout=30000)
         except _GATE_ERRS as e:
             step("p1_load_no_errors", False, str(e)[:120])
             browser.close()
             return _finish_extension(steps, console_errors, page_errors)
 
-        _ensure_village_or_spawn(page)
         _dismiss_onboard_overlay(page)
         try:
             page.evaluate("""() => {
@@ -407,11 +409,14 @@ def _run_open_beta_extension_steps(
         except _GATE_ERRS as e:
             step("v692_map_cache_paint", False, str(e)[:120])
 
-        # v693 — build queue dock visible on village tab
+        # v693 — the in-flight work surface is visible on the village tab.
+        # The standalone build-queue dock was consolidated into the persistent
+        # Active Orders panel (3380b49); either surface satisfies the intent.
         try:
             page.click('.tab[data-tab="village"]', timeout=5000)
             page.wait_for_timeout(400)
-            bq = page.query_selector('[data-testid="build-queue-dock"]')
+            bq = (page.query_selector('[data-testid="build-queue-dock"]')
+                  or page.query_selector('[data-testid="active-orders"]'))
             step("v693_build_queue_dock", bq is not None, "build_queue_visible" if bq else "no_dock")
         except _GATE_ERRS as e:
             step("v693_build_queue_dock", False, str(e)[:120])

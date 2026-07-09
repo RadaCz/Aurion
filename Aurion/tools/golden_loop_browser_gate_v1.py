@@ -38,6 +38,9 @@ def _ensure_village_or_spawn(page) -> None:  # type: ignore[no-untyped-def]
                 """() => {
                   const wood = document.querySelector('[data-testid="res-wood"]');
                   if (wood) return 'ready';
+                  // F20 entry funnel blocks boot until skipped/completed.
+                  const entry = document.querySelector('[data-testid="entry-skip"]');
+                  if (entry) { entry.click(); return 'entry'; }
                   const spawn = document.querySelector('[data-testid="spawn-submit"]');
                   if (spawn) { spawn.click(); return 'spawn'; }
                   return '';
@@ -45,7 +48,7 @@ def _ensure_village_or_spawn(page) -> None:  # type: ignore[no-untyped-def]
             )
             if state == "ready":
                 return
-            if state == "spawn":
+            if state in ("spawn", "entry"):
                 page.wait_for_timeout(1200)
                 continue
             page.wait_for_timeout(500)
@@ -215,6 +218,10 @@ def run_golden_loop_browser_gate(
                 step("play_html_loads", False, str(e)[:160])
                 browser.close()
                 return _finish(steps, console_errors, page_errors, bad_assets)
+
+            # Boot gates first: the F20 entry funnel (and a pending spawn) block
+            # the whole app — the HUD cannot render until they pass.
+            _ensure_village_or_spawn(page)
 
             # 2) Village ready — resource HUD or iso board, no infinite spinner (30s)
             village_ok = False

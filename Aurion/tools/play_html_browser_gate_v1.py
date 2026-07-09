@@ -42,6 +42,9 @@ def _ensure_village_or_spawn(page) -> None:  # type: ignore[no-untyped-def]
                 """() => {
                   const wood = document.querySelector('[data-testid="res-wood"]');
                   if (wood) return 'ready';
+                  // F20 entry funnel blocks boot until skipped/completed.
+                  const entry = document.querySelector('[data-testid="entry-skip"]');
+                  if (entry) { entry.click(); return 'entry'; }
                   const spawn = document.querySelector('[data-testid="spawn-submit"]');
                   if (spawn) { spawn.click(); return 'spawn'; }
                   return '';
@@ -49,7 +52,7 @@ def _ensure_village_or_spawn(page) -> None:  # type: ignore[no-untyped-def]
             )
             if state == "ready":
                 return
-            if state == "spawn":
+            if state in ("spawn", "entry"):
                 page.wait_for_timeout(1200)
                 continue
             page.wait_for_timeout(500)
@@ -151,6 +154,10 @@ def run_browser_gate(*, workdir: Path, headless: bool = True, tick_interval: flo
                   } catch(_e) {}
                 }""")
                 page.goto(f"{base}/play.html", wait_until="domcontentloaded", timeout=20000)
+
+                # Boot gates first: the F20 entry funnel (and a pending spawn)
+                # block the whole app — the HUD cannot render until they pass.
+                _ensure_village_or_spawn(page)
 
                 # 1) resource HUD renders (real DOM)
                 try:
