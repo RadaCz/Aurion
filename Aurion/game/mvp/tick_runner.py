@@ -7262,74 +7262,10 @@ def apply_command(world, players, villages, cmd: Dict[str, Any], cmd_index: int,
 
 
 
-    if ctype == "TRAIN":
-        vid = str(payload.get("village_id") or "")
-        unit = str(payload.get("unit") or "militia")
-        amount = int(payload.get("count") or payload.get("amount") or 0)
-        _require(vid in villages["villages"], "unknown_village", "village_id not found")
-        v = villages["villages"][vid]
-        _require(v["owner_id"] == pid, "not_owner", "player does not own village")
-        # KROK 46: Units v2 - militia, archer, scout (scout requires barracks lvl >= 1)
-        _require(unit in ("militia", "archer", "scout"), "unknown_unit", "unit must be militia, archer, or scout")
-        _require(amount > 0, "invalid_amount", "count must be > 0")
-        
-        # KROK 46: Barracks requirement for archer and scout
-        buildings = v.get("buildings") if isinstance(v.get("buildings"), dict) else {}
-        barracks_lvl = int(buildings.get("barracks", 0) or 0)
-        if unit in ("archer", "scout") and barracks_lvl < 1:
-            eid = _new_id("event", _seed_as_int(world), tick, 130000 + int(cmd_index))
-            events_out.append({
-                "schema": "event_v0",
-                "id": eid,
-                "execute_tick": int(tick),
-                "type": "COMMAND_REJECTED",
-                "payload": {
-                    "player_id": pid,
-                    "command_id": cmd.get("id"),
-                    "command_type": ctype,
-                    "reason": "barracks_required",
-                    "village_id": vid,
-                    "unit": unit,
-                    "required_barracks_level": 1,
-                },
-            })
-            return _ret({"applied": False, "rejected": True, "reason": "barracks_required", "required_barracks_level": 1})
-
-        # Upkeep guard: if village is in food deficit, block new training (P35.1).
-        try:
-            troops = (v.get("troops") or {}) if isinstance(v.get("troops"), dict) else {}
-            militia = int(troops.get("militia", 0) or 0)
-            archer = int(troops.get("archer", 0) or 0)
-            scout = int(troops.get("scout", 0) or 0)  # KROK 46: Include scout in upkeep
-            upkeep = militia * 1 + archer * 2 + scout * 1  # KROK 46: Scout upkeep = 1 food
-            if upkeep > 0 and int((v.get("resources") or {}).get("food", 0) or 0) <= 0:
-                eid = _new_id("event", _seed_as_int(world), tick, 120803 + int(cmd_index))
-                events_out.append({
-                    "schema": "event_v0",
-                    "id": eid,
-                    "execute_tick": int(tick),
-                    "type": "COMMAND_REJECTED",
-                    "payload": {"player_id": pid, "command_id": cmd.get("id"), "command_type": ctype, "reason": "food_deficit", "village_id": vid},
-                })
-                return _ret({"applied": False, "rejected": True, "reason": "food_deficit"})
-        except (OSError, ValueError, TypeError, KeyError, json.JSONDecodeError, UnicodeDecodeError, AssertionError) as e:
-            raise AssertionError("LAST_ACTIVE_TICK_UPDATE_FAILED") from e
-
-        # Hard caps (MVP anti-exploit)
-        max_q = int(rs_params.get("max_train_queue_len", 10) or 10)
-        if max_q > 0 and isinstance(v.get("train_queue"), list) and len(v.get("train_queue")) >= max_q:
-            eid = _new_id("event", _seed_as_int(world), tick, 120800 + int(cmd_index))
-            events_out.append({
-                "schema": "event_v0",
-                "id": eid,
-                "execute_tick": int(tick),
-                "type": "COMMAND_REJECTED",
-                "payload": {"player_id": pid, "command_id": cmd.get("id"), "command_type": ctype, "reason": "train_queue_full", "village_id": vid},
-            })
-            return _ret({"applied": False, "rejected": True, "reason": "train_queue_full"})
-
-
-
+    # NOTE(v709): a guard-only duplicate of the TRAIN block used to sit here and
+    # fall through into the real one below (same rejects, same event-id offsets).
+    # Removed as behavior-preserving; tests/test_train_validation_v1.py pins every
+    # reject reason, exactly-once cost payment and exactly-once TRAIN_COMPLETE.
     if ctype == "TRAIN":
         vid = str(payload.get("village_id") or "")
         unit = str(payload.get("unit") or "militia")

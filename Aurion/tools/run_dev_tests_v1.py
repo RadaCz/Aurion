@@ -67,6 +67,7 @@ _DEV_GLOBS = (
     "tests/test_nav_tabs_are_buttons_v1.py",
     "tests/test_map_filter_counts_v1.py",
     "tests/test_nav_more_visibility_v1.py",
+    "tests/test_train_validation_v1.py",
 )
 
 
