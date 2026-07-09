@@ -201,6 +201,33 @@ def run_smoke(*, base_url: str, use_dev_tick: bool = False, tick_wait_s: float =
     ) if isinstance(status, dict) else {}
     sx, sy = int(mine.get("x") or 0), int(mine.get("y") or 0)
 
+    # v709 fail-closed contract: with no scouts home the route rejects NOW
+    # (400 no_scouts), not one tick later in the feed. Prove it, then take the
+    # honest path: train scouts in the barracks, then the scout is accepted.
+    st, rej = _http(
+        ctx,
+        "POST",
+        "/api/game/quick/scout",
+        body={"x": sx + 1, "y": sy, "player_id": ctx.player_id, "client_request_id": _crid("scout0")},
+    )
+    rcode = str((rej or {}).get("error") or "") if isinstance(rej, dict) else ""
+    ok &= ctx.step("scout_fail_closed", st == 400 and rcode == "no_scouts", f"st={st} error={rcode}")
+    st, _ = _http(
+        ctx,
+        "POST",
+        "/api/game/quick/train?unit=scout&n=2",
+        body={"player_id": ctx.player_id, "client_request_id": _crid("trainscout")},
+    )
+    ok &= ctx.step("scout_train", st == 200, f"st={st}")
+    if use_dev_tick:
+        _advance_ticks(ctx, 8)
+    else:
+        deadline = time.time() + tick_wait_s
+        while time.time() < deadline:
+            st, status = _http(ctx, "GET", f"/api/game/status?player_id={ctx.player_id}")
+            if int(((status or {}).get("troops") or {}).get("scout") or 0) >= 1:
+                break
+            time.sleep(1.5)
     st, scouted = _http(
         ctx,
         "POST",

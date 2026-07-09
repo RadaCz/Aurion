@@ -40,15 +40,14 @@ function phaseSkipsClaimReward(phase){
 }
 function flowPrimaryAction(){
   const pf=(S.status&&S.status.player_flow)||{};
-  const actions=pf.available_actions||[];
+  const acts=pf.available_actions||[];
   // claim never outranks an enabled strategic action (audit P0 #5)
-  const strategic=actions.some(a=>a&&a.id!=="claim_reward"&&a.enabled!==false&&a.api);
-  const skipClaim=strategic||phaseSkipsClaimReward(pf.phase);
-  const pool=skipClaim?actions.filter(a=>a&&a.id!=="claim_reward"):actions;
+  const skip=acts.some(a=>a&&a.id!=="claim_reward"&&a.enabled!==false&&a.api)||phaseSkipsClaimReward(pf.phase);
+  const pool=skip?acts.filter(a=>a&&a.id!=="claim_reward"):acts;
   return pool.find(a=>a&&(a.primary||a.recommended))
     ||pool.find(a=>a&&a.enabled!==false)
-    ||actions.find(a=>a&&a.enabled!==false)
-    ||actions[0]||null;
+    ||acts.find(a=>a&&a.enabled!==false)
+    ||acts[0]||null;
 }
 window.flowPrimaryAction=flowPrimaryAction;
 function deckFlowAction(tgt){

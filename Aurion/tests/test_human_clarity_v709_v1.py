@@ -24,8 +24,13 @@ def test_taskmaster_no_claim_secondary_button():
 
 
 def test_taskmaster_blocks_secondary_for_build_actions():
-    assert 'startsWith("build_")' in TASK
-    assert 'startsWith("train_")' in TASK
+    # Decision updated by the owner's UI audit (2026-07-09, P0 #5): the optional
+    # claim link shows WHENEVER it is not the effective CTA itself — rewards sit
+    # below the strategic action, they are not hidden during build/train. The
+    # old build_/train_ suppression is retired; see test_active_orders_hierarchy_v1.
+    assert "claimAct.id!==effective.id" in TASK.replace(" ", "")
+    assert 'startsWith("build_")' not in TASK
+    assert 'startsWith("train_")' not in TASK
 
 
 def test_hud_gated_by_kingdom_meta_in_travian_shell():
