@@ -329,6 +329,18 @@ inventory.json → equipped → battle_v1.py → gear modifiers → battle outco
 
 ---
 
+## Research Locked Screen (jeden CTA, ne šedá zeď)
+
+**Surface:** Research tab bez postavené laboratoře ukazuje soustředěný locked hero (ikona + „Research locked" + 3 teaser unlocky z catalogu + jeden zlatý CTA „Build Research Lab") místo celého tech stromu zašedlého zámky. Plný strom se renderuje až po postavení labu (`has_lab`).
+
+**SSOT:** `game/mvp/research_surface_v1.py` → `catalog` (kurátorský subset `_CATALOG_KEYS`), `has_lab`. Lab = `workshop` budova (`hasResearchLab()` v village.js).
+
+**UI Files:** `aurion_web/js/research.js` (`researchLockedHtml` + `!rs.has_lab` větev v `renderResearchPanel` vrací před tree renderem; CTA → `switchTab('village')` + `selectBuildingPlot('workshop')`), `aurion-shell.css .research-locked*`, i18n `research.lockedTitle/lockedLead/lockedUnlocksLabel/buildLabCta`.
+
+**Tests:** `test_research_locked_screen_v1.py` (4); guardy `test_research_hall_v1`, `test_implementation_todo_v6` (tree-rows string) zachovány.
+
+---
+
 ## Quick Reference: SSOT Locations
 
 | Feature | SSOT File | API Endpoint | UI File |

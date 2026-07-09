@@ -1331,6 +1331,19 @@ body.game-play .research-loop-text{flex:1;min-width:180px;font-size:12px;color:v
 body.game-play .research-loop-cta{white-space:nowrap}
 @media (max-width:520px){ body.game-play .research-loop{padding:8px 10px} body.game-play .research-loop-text{min-width:140px} }
 
+/* Research locked hero — one CTA, no grey wall of locks (UI audit #16) */
+body.game-play .research-locked{
+  display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;
+  padding:22px 16px;
+}
+body.game-play .research-locked-art{font-size:40px;line-height:1;opacity:.85}
+body.game-play .research-locked-title{font-size:17px;font-weight:700;color:var(--ink,#3a2c18)}
+body.game-play .research-locked-lead{font-size:13px;color:var(--ink2,#5a4830);line-height:1.4;max-width:340px}
+body.game-play .research-locked-unlocks-label{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink3,#8a7654);margin-top:4px}
+body.game-play .research-locked-unlocks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;width:100%;max-width:280px}
+body.game-play .research-locked-unlock{display:flex;align-items:center;gap:8px;justify-content:center;font-size:13px;color:var(--ink2,#5a4830)}
+body.game-play .research-locked-cta{margin-top:8px}
+
 /* Active Orders — one persistent parchment panel (build/train/research/marches). */
 body.game-play #activeOrdersDock{margin:8px 0}
 body.game-play .active-orders-card{

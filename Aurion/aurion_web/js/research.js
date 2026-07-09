@@ -111,6 +111,30 @@ function renderResearchGraph(nodes){
     <div class="research-graph-cols">${cols.join("")}</div>
   </div>`;
 }
+function researchLockedHtml(rs){
+  // No lab yet: one focused CTA + a short teaser of what the lab unlocks —
+  // NOT the full tech tree greyed out (UI audit #16 "grey wall of locks").
+  // Teasers come from the curated surface catalog (first three), never the
+  // whole node set. The CTA routes to the village lab plot (the workshop slot
+  // renderLabSlotPreview already builds through).
+  const catalog=(rs&&Array.isArray(rs.catalog))?rs.catalog.slice(0,3):[];
+  const unlocks=catalog.map(entry=>{
+    const key=String(entry.research_key||"");
+    return `<li class="research-locked-unlock" data-testid="research-locked-unlock">
+      <span class="research-tree-icon">${researchTechIcon(key)}</span>
+      <span class="research-locked-unlock-name">${escHtml(researchTechLabel(entry))}</span>
+    </li>`;
+  }).join("");
+  const unlocksBlock=unlocks?`<div class="research-locked-unlocks-label">${escHtml(t("research.lockedUnlocksLabel"))}</div>
+    <ul class="research-locked-unlocks" data-testid="research-locked-unlocks">${unlocks}</ul>`:"";
+  return `<div class="research-locked" data-testid="research-locked">
+    <div class="research-locked-art" aria-hidden="true">🔬</div>
+    <div class="research-locked-title">${escHtml(t("research.lockedTitle"))}</div>
+    <div class="research-locked-lead">${escHtml(t("research.lockedLead"))}</div>
+    ${unlocksBlock}
+    <button type="button" class="btn gold research-locked-cta" data-testid="research-locked-cta" onclick="closeGameModal&&closeGameModal();switchTab('village');setTimeout(function(){if(window.selectBuildingPlot)selectBuildingPlot('workshop')},120)">🔬 ${escHtml(t("research.buildLabCta"))}</button>
+  </div>`;
+}
 function renderResearchPanel(){
   const rs=researchSurface();
   const panel=el("div","research-panel");
@@ -119,6 +143,12 @@ function renderResearchPanel(){
   if(!researchHasContent(rs)){
     panel.innerHTML=`<div class="panelhead panelhead-v6"><h2>${t("research.panelTitle")}</h2></div>
       <div class="rs" style="color:var(--ink3);font-size:12px;line-height:1.4">${t("research.deferredHint")}</div>`;
+    return panel;
+  }
+  // No Research Lab yet -> focused locked hero, one CTA, no grey wall of locks.
+  if(rs&&!rs.has_lab&&!rs.research_active){
+    panel.innerHTML=`<div class="panelhead panelhead-v6"><h2>${t("research.panelTitle")}</h2></div>
+      ${researchLockedHtml(rs)}`;
     return panel;
   }
   let queueHtml="";
