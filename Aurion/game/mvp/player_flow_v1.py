@@ -177,7 +177,9 @@ def build_player_flow(status: Dict[str, Any], *, player_id: str) -> Dict[str, An
         "api": "/api/game/quick/build", "query": {"building": _quick_build_id(rec_building)},
         "payload": {}, "enabled": True,
     })
-    top_target = next((t for t in target_deck if isinstance(t, dict) and isinstance(t.get("action"), dict)), None)
+    # Preflight v2 invariant: a player with NO village cannot scout/raid — the
+    # quick routes fail closed (400 no_village), so the flow must not offer them.
+    top_target = next((t for t in target_deck if isinstance(t, dict) and isinstance(t.get("action"), dict)), None) if has_village else None
     if mil < raid_ready + 3 and int(buildings.get("barracks") or 0) >= 1:
         actions.append({
             "id": "train_militia_3", "label": "Train 3 militia",

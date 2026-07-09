@@ -54,11 +54,20 @@ def preflight_train(village: Dict[str, Any], unit: str) -> None:
 
 
 def preflight_scout(village: Dict[str, Any]) -> None:
-    """Mirror of tick_runner SCOUT_SEND: >= 1 scout must be home."""
+    """Mirror of tick_runner SCOUT_SEND: an owned village, then >= 1 scout home."""
     if not isinstance(village, dict):
-        return
+        # Preflight v2: no owned village -> the tick would reject no_village;
+        # fail closed at the route instead of queue-then-reject.
+        raise WriterError("no_village", "no village yet — found your village first")
     if _count(_troops(village), "scout") < 1:
         raise WriterError("no_scouts", "no scouts at home — train scouts in the Barracks")
+
+
+def preflight_owned_village(village_id: Any, *, code: str = "missing_village") -> None:
+    """Preflight v2: quick actions from a player with no village fail closed
+    (same 400 error codes the route used to return, now WITH a last_action_report)."""
+    if not village_id:
+        raise WriterError(code, "player has no village yet — found your village first")
 
 
 def preflight_raid(from_village: Dict[str, Any]) -> None:

@@ -165,15 +165,16 @@ def handle_quick_post(handler: Any, path: str, u: Any, body: dict) -> None:
             n_int = 1
         s = read_status_summary(handler._get_workdir(), player_id=player_id)
         vid = s.get("village_id")
-        if not vid:
-            handler._send_json(400, {"error": "missing_village"})
-            return
         cmd_type = "TRAIN"
-        payload = {"village_id": vid, "unit": unit, "count": int(max(1, n_int))}
-        from clients.game_api.quick_preflight import preflight_train
-        _vdoc = handler._load_json("villages.json", {"schema": "villages_v0", "villages": {}})
-        _vmap = _vdoc.get("villages") if isinstance(_vdoc.get("villages"), dict) else {}
-        run_preflight = (lambda v=_vmap.get(str(vid)), u=unit: preflight_train(v, u))
+        payload = {"village_id": str(vid or ""), "unit": unit, "count": int(max(1, n_int))}
+        from clients.game_api.quick_preflight import preflight_train, preflight_owned_village
+        if not vid:
+            # Preflight v2: missing_village fails closed WITH a last_action_report.
+            run_preflight = (lambda: preflight_owned_village(None))
+        else:
+            _vdoc = handler._load_json("villages.json", {"schema": "villages_v0", "villages": {}})
+            _vmap = _vdoc.get("villages") if isinstance(_vdoc.get("villages"), dict) else {}
+            run_preflight = (lambda v=_vmap.get(str(vid)), u=unit: preflight_train(v, u))
     elif path == "/api/game/quick/expedition":
         cmd_type = "EXPEDITION"
         payload = {}
@@ -226,21 +227,24 @@ def handle_quick_post(handler: Any, path: str, u: Any, body: dict) -> None:
             if isinstance(v, dict) and str(v.get("owner_id") or "") == str(player_id):
                 from_village_id = str(vid)
                 break
+        from clients.game_api.quick_preflight import preflight_raid, preflight_owned_village
         if not from_village_id:
-            handler._send_json(400, {"error": "missing_player_village"})
-            return
-        if str(from_village_id) == str(to_village_id):
-            handler._send_json(400, {"error": "cannot_attack_own_village"})
-            return
-        cmd_type = "ATTACK"
-        from clients.game_api.quick_raid import resolve_raid_troops
-        payload = {"from_village_id": str(from_village_id), "to_village_id": str(to_village_id),
-                   "troops": resolve_raid_troops(vmap.get(str(from_village_id)) or {}, body)}
-        tac = str(body.get("attacker_tactic") or body.get("tactic_id") or "").strip()
-        if tac:
-            payload["attacker_tactic"] = tac
-        from clients.game_api.quick_preflight import preflight_raid
-        run_preflight = (lambda v=vmap.get(str(from_village_id)): preflight_raid(v))
+            # Preflight v2: missing_player_village fails closed WITH a last_action_report.
+            cmd_type = "ATTACK"
+            payload = {"from_village_id": "", "to_village_id": str(to_village_id), "troops": {"militia": 1}}
+            run_preflight = (lambda: preflight_owned_village(None, code="missing_player_village"))
+        else:
+            if str(from_village_id) == str(to_village_id):
+                handler._send_json(400, {"error": "cannot_attack_own_village"})
+                return
+            cmd_type = "ATTACK"
+            from clients.game_api.quick_raid import resolve_raid_troops
+            payload = {"from_village_id": str(from_village_id), "to_village_id": str(to_village_id),
+                       "troops": resolve_raid_troops(vmap.get(str(from_village_id)) or {}, body)}
+            tac = str(body.get("attacker_tactic") or body.get("tactic_id") or "").strip()
+            if tac:
+                payload["attacker_tactic"] = tac
+            run_preflight = (lambda v=vmap.get(str(from_village_id)): preflight_raid(v))
     elif path == "/api/game/quick/attack_npc":
         # Same as /quick/raid but asserts the target is an NPC camp/village.
         try:

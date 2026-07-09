@@ -134,6 +134,57 @@ def test_raid_with_garrison_is_accepted(game):
     assert st == 200, f"raid with a garrison must pass preflight, got {st}: {data}"
 
 
+def _post_as(port, player_id, path, body, rid):
+    return http_json("127.0.0.1", port, "POST", path,
+                     body={**body, "player_id": player_id, "client_request_id": rid})
+
+
+def test_scout_without_village_is_immediate_400(game):
+    # Preflight v2: a player with NO owned village must fail closed at the
+    # route (tick reason: no_village), never queue-then-reject.
+    wd, port = game
+    st, data, _ = _post_as(port, "ghost_1", "/api/game/quick/scout", {"x": 6, "y": 5}, "pf_nv_scout")
+    assert st == 400, f"scout without a village must fail closed, got {st}: {data}"
+    assert data.get("error") == "no_village"
+    assert "SCOUT_SEND" not in _queued_types(wd)
+    assert data.get("last_action_report_written") is True
+
+
+def test_train_without_village_is_immediate_400_with_report(game):
+    wd, port = game
+    st, data, _ = _post_as(port, "ghost_2", "/api/game/quick/train?unit=militia&n=1", {}, "pf_nv_train")
+    assert st == 400, f"train without a village must fail closed, got {st}: {data}"
+    assert data.get("error") == "missing_village"
+    assert "TRAIN" not in [t for t in _queued_types(wd)]
+    assert data.get("last_action_report_written") is True, "missing_village must stay observable in Reports"
+
+
+def test_raid_without_village_is_immediate_400_with_report(game):
+    wd, port = game
+    # target exists (player2's village at 6,5) but the attacker owns nothing
+    st, data, _ = _post_as(port, "ghost_3", "/api/game/quick/raid", {"x": 6, "y": 5}, "pf_nv_raid")
+    assert st == 400, f"raid without a village must fail closed, got {st}: {data}"
+    assert data.get("error") == "missing_player_village"
+    assert data.get("last_action_report_written") is True
+
+
+def test_player_flow_without_village_offers_no_combat_actions(game):
+    # Acceptance: has_village=false -> no enabled scout/raid/train in the flow.
+    from game.mvp.status_cli import read_status_summary
+    wd, _port = game
+    st = read_status_summary(str(wd), player_id="ghost_4")
+    pf = st.get("player_flow") or {}
+    assert pf.get("has_village") is False
+    for a in (pf.get("available_actions") or []):
+        aid = str(a.get("id") or "")
+        api = str(a.get("api") or "")
+        if a.get("enabled") is False:
+            continue
+        assert "scout" not in aid and "raid" not in aid and "train" not in aid, \
+            f"no-village flow must not offer combat action {aid}"
+        assert "/quick/scout" not in api and "/quick/raid" not in api and "/quick/train" not in api
+
+
 def test_rejected_preflight_writes_last_action_report(game):
     # A fail-closed 400 must stay observable in the Reports feed, exactly like
     # WriterError rejections (same route branch).
