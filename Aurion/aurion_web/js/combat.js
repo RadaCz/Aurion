@@ -159,10 +159,17 @@ function attackTargetIntelHtml(x,y,mission){
   const rec=(dt.recommended_troops||{}).militia;
   const loot=dt.loot_estimate||dt.possible_reward||{};
   const lootTxt=Object.entries(loot).filter(([,v])=>Number(v)>0).slice(0,3).map(([k,v])=>`${v} ${resName(k)||k}`).join(" · ");
+  // Scout confidence (#4/#31/#56): real field from defense_estimate, just wasn't
+  // surfaced here yet. No carry capacity / loot range added — neither exists in
+  // the engine (single point loot_estimate, no carry mechanic) — nefejkuj čísla.
+  const confidence=String((dt.defense_estimate||{}).confidence||"");
+  const confKey="combat.scoutConfidence."+(confidence||"no_data");
+  const confLbl=t(confKey)!==confKey?t(confKey):"";
   return `${armyMissionHtml(mission)}<div class="attack-intel card" data-testid="attack-target-intel" style="border-color:var(--gold);margin-bottom:10px">
     <div class="k"><span>${t("combat.targetRisk")}</span><b>${escHtml(risk||"?")}</b></div>
     ${rec?`<div class="k"><span>${t("combat.recommendedTroops")}</span><b>${rec} ${t("army.militia")}</b></div>`:""}
     ${lootTxt?`<div class="k"><span>${t("combat.lootPreview")}</span><b>${escHtml(lootTxt)}</b></div>`:""}
+    ${confLbl?`<div class="k" data-testid="attack-target-confidence"><span>${t("combat.scoutConfidenceLabel")}</span><b>${escHtml(confLbl)}</b></div>`:""}
   </div>`;
 }
 function defaultFirstRaidTactic(presets){
