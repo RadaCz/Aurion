@@ -44,10 +44,12 @@ def test_same_target_row_bound_to_report_coords():
     assert "coordinates" in fn, "row must be gated on real coordinates"
 
 
-def test_open_target_centers_map():
+def test_open_target_centers_map_and_selects_tile():
     src = _read("js/reports.js")
     wiring = src.split("data-rt-action")[-1]
     assert "centerMapOnTile" in src, "Open target must center the map, not just switch tabs"
+    assert "selectTile" in src and "tileAtCoords" in src, \
+        "Open target must SELECT the target tile so its context panel opens"
     assert "openAttackModal" in src, "Raid again must open the prepared attack modal"
     assert "doScout" in src, "Scout again must reuse the real scout action"
     _ = wiring

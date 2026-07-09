@@ -90,10 +90,14 @@ def test_report_same_target_buttons_drive_the_loop(tmp_path: Path, monkeypatch):
             }""")
             assert coords == {"x": "5", "y": "0"}, f"target row must bind the report coords, got {coords}"
 
-            # 1) Open target on map -> map tab + centered on the target tile.
+            # 1) Open target on map -> map tab + centered AND the target tile
+            #    selected (its context panel opens - the player lands ON the decision).
             page.click('[data-testid="report-open-target"]', timeout=5000)
             page.wait_for_function(
                 "() => S.tab === 'map' && S.mapCenter && Number(S.mapCenter.x) === 5 && Number(S.mapCenter.y) === 0",
+                timeout=10000)
+            page.wait_for_function(
+                "() => S.sel && Number(S.sel.x) === 5 && Number(S.sel.y) === 0",
                 timeout=10000)
 
             # 2) Raid again -> attack modal for the SAME coords, and NO auto-send.

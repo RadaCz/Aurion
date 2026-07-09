@@ -479,6 +479,17 @@ function wireReportTargetActions(rootEl){
       if(action==="scout"&&typeof doScout==="function"){ doScout(x,y,1); return; }
       if(typeof switchTab==="function") switchTab("map");
       if(typeof centerMapOnTile==="function") centerMapOnTile(x,y);
+      // Select the target tile so its context panel opens (audit: "Open target"
+      // must land the player ON the decision, not just near it). The map render
+      // is async — retry briefly until the tile exists in the painted grid.
+      let tries=0;
+      const trySelect=()=>{
+        tries++;
+        const tl=(typeof tileAtCoords==="function")?tileAtCoords(x,y):null;
+        if(tl&&typeof selectTile==="function"){ selectTile(tl,null,document.querySelector(".mapgrid")); return; }
+        if(tries<8) setTimeout(trySelect,300);
+      };
+      setTimeout(trySelect,350);
     };
   });
 }
