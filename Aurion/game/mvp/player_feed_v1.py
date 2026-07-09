@@ -417,6 +417,16 @@ def build_player_feed(
             "status": "completed", "tick": tick, "id": str(r.get("id") or r.get("event_id") or ""),
             "summary": summary, "next_hint": hint,
         }
+        # Same-target loop closers (UI audit #15): resolve the target village to
+        # map coords so the report card can offer Raid again / Scout again /
+        # Open target honestly. Read-time projection only.
+        _tvid = str(r.get("to") or r.get("target_id") or "")
+        _tv = villages.get(_tvid) if isinstance(villages, dict) else None
+        if isinstance(_tv, dict) and _tv.get("x") is not None and _tv.get("y") is not None:
+            try:
+                item["target"] = {"village_id": _tvid, "x": int(_tv.get("x")), "y": int(_tv.get("y"))}
+            except (TypeError, ValueError):
+                pass
         if kind == "battle":
             if won:
                 item["next_action"] = {"label_key": "report.action.scout_next", "tab": "map"}

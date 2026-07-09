@@ -1082,6 +1082,10 @@
 .ao-empty-actions{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
 .ao-empty-actions .btn{flex:1 1 auto;min-width:0}
 
+/* Report same-target loop closers (Raid again / Scout again / Open target) */
+.report-target-actions{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.report-target-actions .btn{flex:1 1 auto;min-width:0}
+
 .game-shell.rail-collapse-default{
   grid-template-columns:minmax(40px,5%) minmax(0,1fr) minmax(40px,5%);
   gap:8px;align-items:stretch;min-height:calc(100vh - 140px);

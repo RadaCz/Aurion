@@ -380,7 +380,10 @@ function reportViewModel(report){
     vm.netValue=(co.net_value!=null)?Math.round(Number(co.net_value)||0):null;
     vm.target=sanitizeReportText(String(co.headline||"").replace(/^\s*(victory|defeat|resolved)\s*:?\s*/i,""));
     vm.summary=sanitizeReportText(co.body||it.summary||"");
-    vm.coordinates=reportCoordsFrom(co.headline)||reportCoordsFrom(it.summary);
+    // Explicit target coords from the feed projection beat regex-parsing copy.
+    vm.coordinates=(it.target&&it.target.x!=null&&it.target.y!=null)
+      ? (it.target.x+"|"+it.target.y)
+      : (reportCoordsFrom(co.headline)||reportCoordsFrom(it.summary));
     if(verdict==="victory"){ vm.kind="raid_victory"; vm.outcome="victory"; vm.title=t("reports.victoryTitle"); }
     else if(verdict==="defeat"){ vm.kind="raid_defeat"; vm.outcome="defeat"; vm.title=t("reports.defeatTitle"); }
     else { vm.kind="raid_resolved"; vm.outcome="completion"; vm.title=t("reports.resolvedTitle"); }
@@ -434,8 +437,11 @@ function reportOutcomeMeta(outcome){
   }
 }
 function reportCtaHtml(act){
-  // R5: exactly ONE dominant gold CTA; only render when the action is actually supported.
-  if(!act) return `<button type="button" class="btn gold" data-testid="report-next-action" onclick="switchTab('map')">${escHtml(t("report.action.open_map"))}</button>`;
+  // R5: exactly ONE dominant gold CTA; only render when the action is actually
+  // supported. No backend action -> NO button (UI audit #15): a generic "Open
+  // map" pretending to be a target action loses the player's context — the
+  // same-target row (reportTargetActionsHtml) owns coordinate actions.
+  if(!act) return "";
   const lbl=resolveLabel(act)||act.label||t("reports.nextAction");
   if(act.api){
     const payload=JSON.stringify(act).replace(/'/g,"&#39;");
@@ -444,7 +450,37 @@ function reportCtaHtml(act){
   if(act.tab){
     return `<button type="button" class="btn gold" data-testid="report-next-action" onclick="switchTab('${escHtml(String(act.tab))}')">${escHtml(lbl)}</button>`;
   }
-  return `<button type="button" class="btn gold" data-testid="report-next-action" onclick="switchTab('map')">${escHtml(t("report.action.open_map"))}</button>`;
+  return "";
+}
+function reportTargetActionsHtml(vm){
+  // Same-target loop closers (audit #15/#39): only for combat/scout cards with
+  // REAL coordinates parsed from the report itself — never an invented target.
+  if(!vm||!vm.coordinates) return "";
+  const kind=String(vm.kind||"");
+  if(!(kind==="scout"||kind.indexOf("raid_")===0||kind.indexOf("retaliation_")===0)) return "";
+  const parts=String(vm.coordinates).split("|");
+  const x=Number(parts[0]), y=Number(parts[1]);
+  if(!Number.isFinite(x)||!Number.isFinite(y)) return "";
+  const btn=(action,tid,label)=>`<button type="button" class="btn sm" data-testid="${tid}" data-rt-action="${action}" data-rt-x="${x}" data-rt-y="${y}">${escHtml(label)}</button>`;
+  return `<div class="report-target-actions" data-testid="report-target-actions">
+    ${btn("raid","report-raid-again",t("report.action.raid_again"))}
+    ${btn("scout","report-scout-again",t("report.action.scout_again"))}
+    ${btn("map","report-open-target",t("report.action.open_target"))}
+  </div>`;
+}
+function wireReportTargetActions(rootEl){
+  if(!rootEl) return;
+  rootEl.querySelectorAll("[data-rt-action]").forEach(b=>{
+    b.onclick=()=>{
+      const x=Number(b.dataset.rtX), y=Number(b.dataset.rtY);
+      if(!Number.isFinite(x)||!Number.isFinite(y)) return;
+      const action=String(b.dataset.rtAction||"");
+      if(action==="raid"&&typeof openAttackModal==="function"){ openAttackModal(x,y); return; }
+      if(action==="scout"&&typeof doScout==="function"){ doScout(x,y,1); return; }
+      if(typeof switchTab==="function") switchTab("map");
+      if(typeof centerMapOnTile==="function") centerMapOnTile(x,y);
+    };
+  });
 }
 function reportChipsHtml(vm){
   // Losses are UNITS, not resources — localize via unitName so Czech mode
@@ -542,8 +578,10 @@ function reportResultCardEl(vm, combat){
     ${vm.summary?`<div class="report-result-summary">${escHtml(vm.summary)}</div>`:""}
     ${reportChipsHtml(vm)}
     ${ctaRow}
+    ${reportTargetActionsHtml(vm)}
     ${spendRecommendationsHtml()}
     ${reportProofHtml(vm)}`;
+  wireReportTargetActions(card);
   return card;
 }
 function reportTimelineItemEl(vm){

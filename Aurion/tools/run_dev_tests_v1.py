@@ -62,6 +62,7 @@ _DEV_GLOBS = (
     "tests/test_bottom_nav_more_v1.py",
     "tests/test_active_orders_hierarchy_v1.py",
     "tests/test_train_button_costs_v1.py",
+    "tests/test_report_same_target_actions_v1.py",
 )
 
 

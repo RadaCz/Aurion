@@ -317,6 +317,18 @@ inventory.json → equipped → battle_v1.py → gear modifiers → battle outco
 
 ---
 
+## Report Same-Target Actions (Raid again / Scout again / Open target)
+
+**Surface:** Battle/scout report karta nabízí tři akce vázané na koordináty VLASTNÍHO reportu; „Open target" přepne mapu + vycentruje, „Raid again" otevře připravený attack modal, „Scout again" pošle scout. Bez koordinát se řádek poctivě nerenderuje a chybějící backend next_action už NEfakuje generické „Open map".
+
+**SSOT:** `game/mvp/player_feed_v1.py` — battle feed item dostává `target:{village_id,x,y}` (resolve z villages mapy, read-time projekce). `reports.js reportViewModel` preferuje explicitní `it.target` před regex-parsováním copy.
+
+**UI Files:** `aurion_web/js/reports.js` (`reportTargetActionsHtml`, `wireReportTargetActions`, `reportCtaHtml` bez fake fallbacku), `play.css .report-target-actions`, i18n `report.action.raid_again/scout_again/open_target`.
+
+**Tests:** `test_report_same_target_actions_v1.py` (7).
+
+---
+
 ## Quick Reference: SSOT Locations
 
 | Feature | SSOT File | API Endpoint | UI File |
