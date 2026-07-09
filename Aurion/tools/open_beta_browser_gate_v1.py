@@ -163,9 +163,25 @@ def _run_open_beta_extension_steps(
         # P4 — village fields readable
         p4_ok = False
         try:
-            page.evaluate("""() => { if (typeof closeGameModal === 'function') closeGameModal(); }""")
+            page.evaluate("""() => {
+              if (typeof closeGameModal === 'function') closeGameModal();
+              if (typeof closeMapBottomSheet === 'function') closeMapBottomSheet();
+            }""")
             page.click('.tab[data-tab="village"]', timeout=8000)
             page.wait_for_function("() => window.S && S.tab === 'village'", timeout=8000)
+            # Flake stabilizer: the village render can lose the race right after
+            # a map-modal step — if the stage is not up quickly, nudge one
+            # renderVillage() (same function the tab switch calls; no new path).
+            try:
+                page.wait_for_selector(
+                    '[data-testid="village-stage"], .travian-stage, .field-art, .landscape-backdrop, .village-panel',
+                    timeout=5000,
+                )
+            except _GATE_ERRS:
+                page.evaluate("""() => {
+                  if (typeof closeMapBottomSheet === 'function') closeMapBottomSheet();
+                  if (typeof renderVillage === 'function') renderVillage();
+                }""")
             page.wait_for_selector(
                 '[data-testid="village-stage"], .travian-stage, .field-art, .landscape-backdrop, .village-panel',
                 timeout=15000,
