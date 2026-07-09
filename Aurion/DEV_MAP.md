@@ -341,6 +341,16 @@ inventory.json → equipped → battle_v1.py → gear modifiers → battle outco
 
 ---
 
+## Nav Tabs = Buttons (a11y)
+
+**Surface:** 4 primární nav taby (Village/Map/Army/Reports) jsou `<button type="button" class="tab">`, ne `<div>` — klávesnicově fokusovatelné + Enter/Space aktivace + button semantika pro AT. More button i sekundární vstupy už buttony byly.
+
+**UI Files:** `aurion_web/play.html` (#tabs blok), `aurion_web/play.css` (`.tab` base: `appearance:none;font-family:inherit;text-align:left` — reset native button chrome, nulově-rizikový). Click delegace app.js `closest('.tab[data-tab]')` + `.on` toggle fungují na buttonech beze změny.
+
+**Tests:** `test_nav_tabs_are_buttons_v1.py` (4); guardy hlídají jen atribut `data-tab` (ne tag) → zůstávají zelené. Follow-up (neuděláno): plný ARIA tablist/tab/tabpanel pattern.
+
+---
+
 ## Quick Reference: SSOT Locations
 
 | Feature | SSOT File | API Endpoint | UI File |
