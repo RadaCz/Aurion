@@ -21,6 +21,8 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Optional
 
+from game.mvp.unit_economy import unit_train_cost
+
 # Localized reason fallbacks when an event carries no human_hint (mirrors play.html REJECT_REASONS).
 _REJECT_EN = {
     "food_deficit": "not enough food — build a Farm 🌾",
@@ -61,6 +63,16 @@ def _build_combat_outcome(r: Dict[str, Any], *, pid: str, won: bool, lost: bool)
     survivors = r.get("survivors") if isinstance(r.get("survivors"), dict) else {}
     loss_parts = [f"{int(v)} {k}" for k, v in sorted(losses.items()) if int(v or 0) > 0]
     surv_parts = [f"{int(v)} {k}" for k, v in sorted(survivors.items()) if int(v or 0) > 0]
+
+    # Net value (Polish Fáze 2): "did this pay off?" — grounded in real numbers only.
+    # loot and unit_train_cost are both denominated in the same resource basket
+    # (wood/clay/iron/food), so summing them is a real cost basis, not an invented weight.
+    loot_value = sum(int(v or 0) for v in loot.values() if isinstance(v, (int, float)))
+    loss_value = sum(
+        sum(unit_train_cost(unit, amount=int(n)).values())
+        for unit, n in losses.items() if isinstance(n, int) and n > 0
+    )
+    net_value = int(loot_value - loss_value)
     target = str(r.get("to") or r.get("target_id") or "target")
     verdict = "Victory" if won else ("Defeat" if lost else "Resolved")
     headline = f"{verdict}: {target} broken" if won else (
@@ -106,6 +118,7 @@ def _build_combat_outcome(r: Dict[str, Any], *, pid: str, won: bool, lost: bool)
         "units_returned": dict(survivors),
         "units_lost": dict(losses),
         "loot_gained": loot if loot else ({"total": int(loot_total)} if isinstance(loot_total, int) else {}),
+        "net_value": net_value,
         "unlocks": unlocks,
         "next_step": next_step,
     }

@@ -234,6 +234,15 @@ function reportFeedCardHtml(it){
   const detail=co&&co.body?humanizeEntityText(co.body):feedHintText(it);
   let chips="";
   if(co&&co.loot_gained) chips=formatLootChipsInline(co.loot_gained);
+  // Net value (#59): "did this pay off?" — real numbers only (loot minus lost-unit
+  // replacement cost), computed server-side in combat_outcome_v1.net_value.
+  let netValueHtml="";
+  if(co&&co.net_value!=null){
+    const nv=Math.round(Number(co.net_value)||0);
+    if(nv>0) netValueHtml=`<div class="report-net-value profit" data-testid="report-net-value">${escHtml(t("reports.netValue.profit",{n:nv}))}</div>`;
+    else if(nv<0) netValueHtml=`<div class="report-net-value loss" data-testid="report-net-value">${escHtml(t("reports.netValue.loss",{n:Math.abs(nv)}))}</div>`;
+    else netValueHtml=`<div class="report-net-value even" data-testid="report-net-value">${escHtml(t("reports.netValue.even"))}</div>`;
+  }
   let actions="";
   if(it.next_action){
     const act=it.next_action;
@@ -254,6 +263,7 @@ function reportFeedCardHtml(it){
     <div class="report-headline">${escHtml(headline)}</div>
     ${detail?`<div class="report-detail">${escHtml(detail)}</div>`:""}
     ${chips?`<div class="loot-chips">${chips}</div>`:""}
+    ${netValueHtml}
     ${actions?`<div class="report-actions">${actions}</div>`:""}
     ${proof}
   </div>`;
@@ -355,7 +365,7 @@ function reportViewModel(report){
   const status=String(it.status||"").toLowerCase();
   const vm={
     kind:"other", outcome:"completion", title:"", summary:"", target:"", coordinates:null,
-    loot:null, ownLosses:null, enemyLosses:null, nextAction:(it.next_action||null),
+    loot:null, ownLosses:null, enemyLosses:null, netValue:null, nextAction:(it.next_action||null),
     proof:{ tick:(it.tick!=null?it.tick:null), kind:(it.kind||""), status:(it.status||""),
             // stable id: real event/report id, else a deterministic composite so every card is
             // always addressable (the audit must never silently skip an id-less card).
@@ -367,6 +377,7 @@ function reportViewModel(report){
     vm.loot=reportLootObj(co.loot_gained);
     vm.ownLosses=reportLootObj(co.units_lost);
     vm.enemyLosses=reportLootObj(co.enemy_losses||co.defender_losses);
+    vm.netValue=(co.net_value!=null)?Math.round(Number(co.net_value)||0):null;
     vm.target=sanitizeReportText(String(co.headline||"").replace(/^\s*(victory|defeat|resolved)\s*:?\s*/i,""));
     vm.summary=sanitizeReportText(co.body||it.summary||"");
     vm.coordinates=reportCoordsFrom(co.headline)||reportCoordsFrom(it.summary);
@@ -446,7 +457,13 @@ function reportChipsHtml(vm){
   let html="";
   if(vm.loot){ html+=Object.keys(vm.loot).map(k=>`<span class="report-chip report-chip-gain">+${vm.loot[k]} ${escHtml(label(k))}</span>`).join(""); }
   if(vm.ownLosses){ html+=Object.keys(vm.ownLosses).map(k=>`<span class="report-chip report-chip-loss">−${vm.ownLosses[k]} ${escHtml(label(k))}</span>`).join(""); }
-  return html?`<div class="report-result-chips" data-testid="report-result-chips">${html}</div>`:"";
+  let netHtml="";
+  if(vm.netValue!=null&&vm.netValue!==0){
+    const cls=vm.netValue>0?"report-chip-gain":"report-chip-loss";
+    const txt=vm.netValue>0?t("reports.netValue.profit",{n:vm.netValue}):t("reports.netValue.loss",{n:Math.abs(vm.netValue)});
+    netHtml=`<span class="report-chip report-chip-net ${cls}" data-testid="report-result-net-value">${escHtml(txt)}</span>`;
+  }
+  return (html||netHtml)?`<div class="report-result-chips" data-testid="report-result-chips">${html}${netHtml}</div>`:"";
 }
 function reportProofHtml(vm){
   // Technical proof is developer/build inspection, not a default player surface.

@@ -332,3 +332,12 @@ body.game-play .map-minimap{
   border-radius:8px !important;
   box-shadow:0 3px 8px rgba(0,0,0,.5),inset 0 0 0 2px rgba(109,74,40,.25) !important;
 }
+
+/* ===== battle report net value (Fáze 2, #59): "did this pay off?" ===== */
+body.game-play .report-net-value{
+  margin-top:8px;padding:5px 10px;border-radius:8px;
+  font-weight:800;font-size:13px;display:inline-block;
+}
+body.game-play .report-net-value.profit{ background:rgba(35,120,70,.16); color:#1f7a46; border:1px solid rgba(35,120,70,.35); }
+body.game-play .report-net-value.loss{ background:rgba(180,60,60,.14); color:#b23c3c; border:1px solid rgba(180,60,60,.35); }
+body.game-play .report-net-value.even{ background:rgba(154,163,199,.14); color:var(--mat-ink-soft); border:1px solid rgba(154,163,199,.3); }
