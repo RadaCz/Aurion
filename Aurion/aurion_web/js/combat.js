@@ -133,6 +133,10 @@ function expectedLossesLabel(risk, known){
   if(r==="high") return t("combat.losses.high");
   return t("combat.losses.unknown");
 }
+function tickCountText(n){
+  const v=Math.floor(Number(n)||0);
+  return v===1?t("common.tick",{n:v}):t("common.ticks",{n:v});
+}
 function armyMissionHtml(mission){
   if(!mission||!mission.squad||!mission.decision) return "";
   const sq=mission.squad, target=mission.target||{}, decision=mission.decision||{};
@@ -142,14 +146,14 @@ function armyMissionHtml(mission){
   const gear=sq.gear_delta||{};
   const riskLabel=typeof resolveRiskLabel==="function"?resolveRiskLabel(target.risk):String(target.risk||"?");
   return `<div class="attack-mission card" data-testid="army-mission-preview" style="border-color:var(--gold);margin-bottom:10px">
-    <div class="k"><span>${t("combat.missionReadiness")}</span><b data-testid="army-mission-readiness">${escHtml(t("combat.readiness."+String(decision.readiness||"scout")))}</b></div>
-    <div class="k"><span>${t("combat.squadPower")}</span><b>${Math.floor(Number(sq.power)||0)} · ${Math.floor(Number(sq.attack)||0)} / ${Math.floor(Number(sq.defense)||0)}</b></div>
-    ${(Number(gear.attack)||Number(gear.defense))?`<div class="k" data-testid="army-mission-gear"><span>${t("combat.gearContribution")}</span><b>+${Math.floor(Number(gear.attack)||0)} / +${Math.floor(Number(gear.defense)||0)}</b></div>`:""}
-    <div class="k"><span>${t("combat.targetRisk")}</span><b data-testid="army-mission-risk">${escHtml(riskLabel)}</b></div>
-    <div class="k"><span>${t("combat.expectedLosses")}</span><b data-testid="army-mission-losses">${escHtml(expectedLossesLabel(target.risk, target.known))}</b></div>
-    ${target.travel_ticks?`<div class="k"><span>${t("combat.travelTime")}</span><b>${t("common.ticks",{n:target.travel_ticks})}</b></div>`:""}
-    <div class="k"><span>${t("combat.expectedOutcome")}</span><b>${escHtml(t("combat.outcome."+String(decision.expected_outcome||"unknown")))}</b></div>
-    ${lootTxt?`<div class="k"><span>${t("combat.lootPreview")}</span><b>${escHtml(lootTxt)}</b></div>`:""}
+    <div class="k"><span>${t("combat.missionReadiness")}: </span><b data-testid="army-mission-readiness">${escHtml(t("combat.readiness."+String(decision.readiness||"scout")))}</b></div>
+    <div class="k"><span>${t("combat.squadPower")}: </span><b>${Math.floor(Number(sq.power)||0)} · ${Math.floor(Number(sq.attack)||0)} / ${Math.floor(Number(sq.defense)||0)}</b></div>
+    ${(Number(gear.attack)||Number(gear.defense))?`<div class="k" data-testid="army-mission-gear"><span>${t("combat.gearContribution")}: </span><b>+${Math.floor(Number(gear.attack)||0)} / +${Math.floor(Number(gear.defense)||0)}</b></div>`:""}
+    <div class="k"><span>${t("combat.targetRisk")}: </span><b data-testid="army-mission-risk">${escHtml(riskLabel)}</b></div>
+    <div class="k"><span>${t("combat.expectedLosses")}: </span><b data-testid="army-mission-losses">${escHtml(expectedLossesLabel(target.risk, target.known))}</b></div>
+    ${target.travel_ticks?`<div class="k"><span>${t("combat.travelTime")}: </span><b>${tickCountText(target.travel_ticks)}</b></div>`:""}
+    <div class="k"><span>${t("combat.expectedOutcome")}: </span><b>${escHtml(t("combat.outcome."+String(decision.expected_outcome||"unknown")))}</b></div>
+    ${lootTxt?`<div class="k"><span>${t("combat.lootPreview")}: </span><b>${escHtml(lootTxt)}</b></div>`:""}
   </div>`;
 }
 function attackTargetIntelHtml(x,y,mission){
@@ -166,10 +170,10 @@ function attackTargetIntelHtml(x,y,mission){
   const confKey="combat.scoutConfidence."+(confidence||"no_data");
   const confLbl=t(confKey)!==confKey?t(confKey):"";
   return `${armyMissionHtml(mission)}<div class="attack-intel card" data-testid="attack-target-intel" style="border-color:var(--gold);margin-bottom:10px">
-    <div class="k"><span>${t("combat.targetRisk")}</span><b>${escHtml(risk||"?")}</b></div>
-    ${rec?`<div class="k"><span>${t("combat.recommendedTroops")}</span><b>${rec} ${t("army.militia")}</b></div>`:""}
-    ${lootTxt?`<div class="k"><span>${t("combat.lootPreview")}</span><b>${escHtml(lootTxt)}</b></div>`:""}
-    ${confLbl?`<div class="k" data-testid="attack-target-confidence"><span>${t("combat.scoutConfidenceLabel")}</span><b>${escHtml(confLbl)}</b></div>`:""}
+    <div class="k"><span>${t("combat.targetRisk")}: </span><b>${escHtml(risk||"?")}</b></div>
+    ${rec?`<div class="k"><span>${t("combat.recommendedTroops")}: </span><b>${rec} ${t("army.militia")}</b></div>`:""}
+    ${lootTxt?`<div class="k"><span>${t("combat.lootPreview")}: </span><b>${escHtml(lootTxt)}</b></div>`:""}
+    ${confLbl?`<div class="k" data-testid="attack-target-confidence"><span>${t("combat.scoutConfidenceLabel")}: </span><b>${escHtml(confLbl)}</b></div>`:""}
   </div>`;
 }
 function defaultFirstRaidTactic(presets){

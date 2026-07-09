@@ -67,11 +67,13 @@ def test_army_gear_chips_and_hero_magic_v1() -> None:
     assert 'dataset.testid="army-craft-chip"' in army
     assert "openGearFlowAction" in army
     assert 'data-testid="hero-spell-count"' in army or 'dataset.testid="hero-spell-count"' in army
-    assert 'data-testid="hero-magic-deferred"' in army or 'dataset.testid="hero-magic-deferred"' in army
+    # UI audit P0 (2026-07-09): no "Magic: deferred" chip for players until magic gameplay exists.
+    assert "hero-magic-deferred" not in army
+    assert "army.magicDeferred" not in army
     assert 'data-testid="hero-spell-list"' in army or 'dataset.testid="hero-spell-list"' in army
     assert "heroSpellListHtml" in army
     assert "army.spellCount" in en
-    assert "army.magicDeferred" in en
+    assert "army.magicDeferred" not in en
     assert "army.spellbookTitle" in en
 
 

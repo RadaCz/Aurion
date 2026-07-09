@@ -9,9 +9,9 @@ window.AURION_I18N_CS = {
   "tab.reports": "Reporty",
   "tab.kingdom": "Království",
   "rail.queue": "Fronta",
-  "rail.queue.empty": "Stavba a pochody se zobrazí zde (V1).",
+  "rail.queue.empty": "Stavba a pochody se zobrazí zde.",
   "rail.now": "Teď",
-  "rail.now.empty": "Hlavní akce a hrozby (V3).",
+  "rail.now.empty": "Hlavní akce a hrozby.",
   "rail.inspector": "Inspektor budovy",
   "boot.founding": "Zakládám vesnici…",
   "footer.tagline": "Aurion — deterministický strategický organismus",
@@ -238,7 +238,6 @@ window.AURION_I18N_CS = {
   "faction.economyGeneric": "{name}: ekonomický modifikátor frakce",
 
   "army.spellCount": "Magie: {n} kouzel",
-  "army.magicDeferred": "Magie: odloženo",
   "army.spellbookTitle": "Kouzelník (jen náhled)",
   "army.spellCd": "CD {n} ticků",
 

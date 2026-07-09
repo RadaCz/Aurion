@@ -132,7 +132,7 @@ function heroSpellChipHtml(hero){
   if(count>0){
     return `<span class="chip" data-testid="hero-spell-count">${t("army.spellCount",{n:count})}</span>`;
   }
-  return `<span class="chip tag" data-testid="hero-magic-deferred">${t("army.magicDeferred")}</span>`;
+  return ""; // no magic chip until spell gameplay ships (UI audit P0: no "deferred" copy for players)
 }
 function heroSpellListHtml(hero){
   const sb=(hero&&hero.spellbook)||[];
