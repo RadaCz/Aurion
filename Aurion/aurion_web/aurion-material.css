@@ -341,3 +341,9 @@ body.game-play .report-net-value{
 body.game-play .report-net-value.profit{ background:rgba(35,120,70,.16); color:#1f7a46; border:1px solid rgba(35,120,70,.35); }
 body.game-play .report-net-value.loss{ background:rgba(180,60,60,.14); color:#b23c3c; border:1px solid rgba(180,60,60,.35); }
 body.game-play .report-net-value.even{ background:rgba(154,163,199,.14); color:var(--mat-ink-soft); border:1px solid rgba(154,163,199,.3); }
+
+/* ===== unit accounting (Fáze 2, #31/#51): away count next to home count ===== */
+body.game-play .army-away{
+  display:block;font-size:10px;font-weight:700;
+  color:var(--mat-ink-soft);white-space:nowrap;
+}

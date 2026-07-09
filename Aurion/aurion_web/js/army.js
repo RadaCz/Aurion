@@ -1,5 +1,19 @@
 "use strict";
 /* ---------------- ARMY ---------------- */
+// Unit accounting (Fáze 2 #31/#51): available (village.troops, already shown per card)
+// + away (this) + training (renderTrainQueueStrip, already exists). No "wounded" state —
+// the engine has no such concept (survivors/losses only), so it is never fabricated here.
+function armyAwayCounts(){
+  const out={militia:0,archer:0,scout:0};
+  if(typeof activeTravels!=="function") return out;
+  activeTravels().forEach(tr=>{
+    if(typeof isHostileTravel==="function"&&isHostileTravel(tr)) return; // not mine
+    const troops=(tr&&(tr.troops||tr.squad))||{};
+    if(typeof troops!=="object") return;
+    Object.keys(out).forEach(k=>{ out[k]+=Math.floor(Number(troops[k])||0); });
+  });
+  return out;
+}
 function collectUnitgearCounts(){
   const st=S.status||{};
   const out={};
@@ -487,17 +501,20 @@ function renderArmy(){
   if(archerUnlocked()) units.push({k:"archer",key:"army.archer",roleKey:"army.archerRole",e:"🏹"});
   if(scoutUnlocked()) units.push({k:"scout",key:"army.scout",roleKey:"army.scoutRole",e:"🔭"});
   const canTrain=barracksLv>0;
+  const away=armyAwayCounts();
   units.forEach(u=>{
     const count=Math.floor(tr[u.k]||0);
+    const awayN=Math.floor(away[u.k]||0);
     const uname=t(u.key);
     const card=el("div","army-card army-card-parchment");
     card.dataset.testid="army-unit-"+u.k;
     const fig=typeof unitFigurineHtml==="function"?unitFigurineHtml(u.k,{size:40}):`<span class="unit-sil unit-sil-${u.k} army-card-sil" aria-hidden="true"></span>`;
     const wchip=typeof unitWeaponChipHtml==="function"?unitWeaponChipHtml(u.k):"";
+    const awayBadge=awayN>0?`<span class="army-away" data-testid="army-away-${u.k}">${escHtml(t("army.awayCount",{n:awayN}))}</span>`:"";
     card.innerHTML=`<div class="army-card-head">
         ${fig}
         <div><div class="army-card-name">${uname}</div><div class="army-card-role">${t(u.roleKey)} ${wchip}</div></div>
-        <div class="army-count" data-testid="army-count-${u.k}">${count}</div>
+        <div><div class="army-count" data-testid="army-count-${u.k}">${count}</div>${awayBadge}</div>
       </div>`;
     const gearBadges=unitGearBadgesHtml(u.k);
     if(gearBadges){

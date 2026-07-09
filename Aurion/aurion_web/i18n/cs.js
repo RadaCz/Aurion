@@ -180,6 +180,7 @@ window.AURION_I18N_CS = {
   "map.oasis": "Oáza",
 
   "army.trainQueue": "Fronta výcviku",
+  "army.awayCount": "+{n} venku",
   "army.trainQueueEmpty": "Žádné jednotky ve výcviku",
   "army.expeditionTitle": "Poslat vojsko",
   "army.expeditionHint": "Vyber jednotky pro expedice na mapě",

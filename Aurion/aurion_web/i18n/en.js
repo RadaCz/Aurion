@@ -181,6 +181,7 @@ window.AURION_I18N_EN = {
   "map.oasis": "Oasis",
 
   "army.trainQueue": "Training queue",
+  "army.awayCount": "+{n} away",
   "army.trainQueueEmpty": "No units in training",
   "army.expeditionTitle": "Send troops",
   "army.expeditionHint": "Select units for map expeditions",
