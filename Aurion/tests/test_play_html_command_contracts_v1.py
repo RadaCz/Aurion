@@ -33,6 +33,17 @@ def server(tmp_path, monkeypatch):
                   payload={"nickname": "T", "village_name": "V", "x": 5, "y": 5},
                   client_request_id="reg")
     run_tick(str(wd), contract_path=str(wd / "contract.json"))
+    # v709 preflight contract: quick/scout fails closed (400 no_scouts) when no scout
+    # is home — see tests/test_quick_action_preflight_v1.py. This file asserts the
+    # coords-parsing contract (400 bad_coords, never 500), so give the player scouts.
+    import json as _json
+    vdoc = _json.loads((wd / "villages.json").read_text(encoding="utf-8"))
+    for v in vdoc.get("villages", {}).values():
+        if isinstance(v, dict) and v.get("owner_id") == "player1":
+            troops = v.get("troops") if isinstance(v.get("troops"), dict) else {}
+            troops["scout"] = 2
+            v["troops"] = troops
+    (wd / "villages.json").write_text(_json.dumps(vdoc, sort_keys=True), encoding="utf-8")
     with start_game_api_server(workdir=str(wd)) as (_httpd, port):
         yield port
 

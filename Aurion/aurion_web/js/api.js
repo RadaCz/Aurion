@@ -98,7 +98,12 @@ function rejectReasonCode(lr){
 }
 
 function rejectReasonLabel(lr){
-  const reason=rejectReasonCode(lr);
-  const reasonKey="reject."+reason;
-  return (reason && t(reasonKey)!==reasonKey)?t(reasonKey):t("reject.fallback");
+  // Accepts a bare code ("no_scouts"), a code with detail ("no_scouts: ..."),
+  // a code suffix ("Action rejected: no_scouts"), or an already-translated
+  // message (returned as-is; reason codes never contain whitespace).
+  const raw=rejectReasonCode(lr);
+  const candidates=[raw].concat(raw.split(":").map(function(s){ return s.trim(); }));
+  for(const c of candidates){ const k="reject."+c; if(c && t(k)!==k) return t(k); }
+  if(/\s/.test(raw.trim())) return raw.trim();
+  return t("reject.fallback");
 }

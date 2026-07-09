@@ -134,6 +134,11 @@ def handle_quick_post(handler: Any, path: str, u: Any, body: dict) -> None:
             handler._send_json(500, {"error": "craft_shard_failed", "detail": str(e)})
         return
 
+    # Fail-closed preflight (v709): set per-branch, invoked inside the write_command
+    # try-block so a preflight rejection reuses the WriterError 400 + last_action_report
+    # path. Mirrors tick rules only — see clients/game_api/quick_preflight.py.
+    run_preflight = None
+
     if path == "/api/game/quick/build":
         from game.mvp.player_flow_v1 import _quick_build_id
         building = _quick_build_id((q.get("building") or [""])[0] or "farm")
@@ -165,6 +170,10 @@ def handle_quick_post(handler: Any, path: str, u: Any, body: dict) -> None:
             return
         cmd_type = "TRAIN"
         payload = {"village_id": vid, "unit": unit, "count": int(max(1, n_int))}
+        from clients.game_api.quick_preflight import preflight_train
+        _vdoc = handler._load_json("villages.json", {"schema": "villages_v0", "villages": {}})
+        _vmap = _vdoc.get("villages") if isinstance(_vdoc.get("villages"), dict) else {}
+        run_preflight = (lambda v=_vmap.get(str(vid)), u=unit: preflight_train(v, u))
     elif path == "/api/game/quick/expedition":
         cmd_type = "EXPEDITION"
         payload = {}
@@ -184,6 +193,13 @@ def handle_quick_post(handler: Any, path: str, u: Any, body: dict) -> None:
         except (TypeError, ValueError):
             _cnt = 3
         payload = {"to_x": x, "to_y": y, "count": max(1, min(5, _cnt))}
+        # Preflight reads the same village the tick will use: first owned (sorted).
+        from clients.game_api.quick_preflight import preflight_scout
+        _vdoc = handler._load_json("villages.json", {"schema": "villages_v0", "villages": {}})
+        _vmap = _vdoc.get("villages") if isinstance(_vdoc.get("villages"), dict) else {}
+        _owned = sorted([k for k, v in _vmap.items()
+                         if isinstance(v, dict) and str(v.get("owner_id") or "") == str(player_id)])
+        run_preflight = (lambda v=(_vmap.get(_owned[0]) if _owned else None): preflight_scout(v))
 
     elif path == "/api/game/quick/raid":
         # Travel + battle resolve against a village at tile coords (must be occupied).
@@ -223,6 +239,8 @@ def handle_quick_post(handler: Any, path: str, u: Any, body: dict) -> None:
         tac = str(body.get("attacker_tactic") or body.get("tactic_id") or "").strip()
         if tac:
             payload["attacker_tactic"] = tac
+        from clients.game_api.quick_preflight import preflight_raid
+        run_preflight = (lambda v=vmap.get(str(from_village_id)): preflight_raid(v))
     elif path == "/api/game/quick/attack_npc":
         # Same as /quick/raid but asserts the target is an NPC camp/village.
         try:
@@ -279,6 +297,8 @@ def handle_quick_post(handler: Any, path: str, u: Any, body: dict) -> None:
         handler._send_json(400, {"error": "missing_client_request_id"})
         return
     try:
+        if run_preflight is not None:
+            run_preflight()
         res = write_command(
             workdir=handler._get_workdir(),
             player_id=player_id,

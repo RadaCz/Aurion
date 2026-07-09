@@ -160,8 +160,25 @@ def run_gate(*, workdir: Path, serve_port: int = 0, build_settle: int = 6,
             mil1 = int((status().get("troops") or {}).get("militia") or 0)
             step("train_credited", mil1 > mil0, f"militia {mil0} -> {mil1}")
 
-            # --- 4) scout -> scout report ---
+            # --- 4) scout — the honest path (v709 fail-closed preflight) ---
+            # 4a) with no scouts home the route must reject NOW, not one tick later in the feed.
             sx, sy = int(mine.get("x") or 0), int(mine.get("y") or 0)
+            st, err = _http("POST", f"{base}/api/game/quick/scout",
+                            body={"x": sx + 1, "y": sy, "player_id": pid, "client_request_id": crid("s0")}, headers=H)
+            ecode = str((err or {}).get("error") or "") if isinstance(err, dict) else ""
+            step("scout_fail_closed_no_scouts", st == 400 and ecode == "no_scouts", f"st={st} error={ecode}")
+            # 4b) build barracks (scout training requires barracks lvl 1).
+            st, _ = _http("POST", f"{base}/api/game/quick/build?building=barracks",
+                          body={"player_id": pid, "client_request_id": crid("bb")}, headers=H)
+            step("barracks_build_accepted", st == 200, f"st={st}")
+            tick(build_settle)
+            b_lvl = int(building_level(((status().get("village") or {}).get("buildings") or {}), "barracks"))
+            step("barracks_completed", b_lvl >= 1, f"barracks_level={b_lvl}")
+            # 4c) train scouts, then the scout command is accepted for real.
+            st, _ = _http("POST", f"{base}/api/game/quick/train?unit=scout&n=2",
+                          body={"player_id": pid, "client_request_id": crid("ts")}, headers=H)
+            step("scout_train_accepted", st == 200, f"st={st}")
+            tick(train_settle)
             st, _ = _http("POST", f"{base}/api/game/quick/scout",
                           body={"x": sx + 1, "y": sy, "player_id": pid, "client_request_id": crid("s")}, headers=H)
             step("scout_accepted", st == 200, f"st={st} to=({sx+1},{sy})")

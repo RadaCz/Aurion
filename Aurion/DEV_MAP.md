@@ -281,6 +281,20 @@ inventory.json → equipped → battle_v1.py → gear modifiers → battle outco
 
 ---
 
+## Quick Action Preflight (fail-closed 400 před queue)
+
+**Surface:** Žádná vlastní — mění kontrakt `POST /api/game/quick/{train,scout,raid}`: akce, kterou by tick stejně odmítl (barracks_required / food_deficit / no_scouts / no_troops), vrací 400 hned a command se NEzařadí. Hráč nikdy nevidí „klik → 200 → o tick později rejected ve feedu".
+
+**SSOT pravidel:** `game/mvp/tick_runner.py` (TRAIN KROK 46 + P35.1, SCOUT_SEND, ATTACK no_troops) — preflight je jejich zrcadlo, NIKDY přísnější (militia bez kasáren projde; food guard jen při upkeep > 0).
+
+**API:** `clients/game_api/quick_preflight.py` (`preflight_train/scout/raid`, vyhazuje `WriterError`) ← volá `clients/game_api/quick_actions_route.py` uvnitř write_command try-bloku (sdílí 400 + last_action_report větev).
+
+**UI Files:** `aurion_web/js/shell.js` `apiPost()` (známý reason_code → i18n `reject.*` player copy), `aurion_web/js/api.js` `rejectReasonLabel()` (kód jako prefix/sufix zprávy, lidská zpráva prochází beze změny).
+
+**Tests:** `test_quick_action_preflight_v1.py` (8: fail-closed + not-queued + happy paths + LAR), `test_play_html_command_contracts_v1.py` (fixture dostává scouty), golden loop gate krok `scout_fail_closed_no_scouts` + poctivá cesta barracks→train scout→scout.
+
+---
+
 ## Quick Reference: SSOT Locations
 
 | Feature | SSOT File | API Endpoint | UI File |

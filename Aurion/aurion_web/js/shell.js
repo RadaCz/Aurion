@@ -261,6 +261,10 @@ async function apiPost(path, body){
   const txt = await r.text(); let j=null; try{ j=JSON.parse(txt); }catch(_e){}
   if(!r.ok){
     if(j&&(j.error==="bad_origin"||j.reason_code==="bad_origin")){ throw new Error(t("common.badOrigin")); }
+    // Known reject codes become player copy (i18n reject.*) — a raw code or the
+    // generic "Action rejected: <code>" must not reach a toast (v709 preflight).
+    const rcode=String((j&&(j.reason_code||j.error))||"").split(":")[0].trim();
+    if(rcode && t("reject."+rcode)!==("reject."+rcode)){ throw new Error(t("reject."+rcode)); }
     const code=(j&&(j.reason_text||j.detail||j.error))||("HTTP "+r.status);
     throw new Error(String(code));
   }
