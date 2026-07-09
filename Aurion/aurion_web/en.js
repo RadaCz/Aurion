@@ -8,9 +8,9 @@ window.AURION_I18N_EN = {
   "tab.reports": "Reports",
   "tab.kingdom": "Kingdom",
   "rail.queue": "Queue",
-  "rail.queue.empty": "Builds and marches appear here (V1).",
+  "rail.queue.empty": "Builds and marches appear here.",
   "rail.now": "Now",
-  "rail.now.empty": "Main actions and threats (V3).",
+  "rail.now.empty": "Main actions and threats.",
   "rail.inspector": "Building inspector",
   "boot.founding": "Founding village…",
   "footer.tagline": "Aurion — deterministic strategy organism",
@@ -246,7 +246,6 @@ window.AURION_I18N_EN = {
   "faction.economyGeneric": "{name}: faction economy modifier",
 
   "army.spellCount": "Magic: {n} spells",
-  "army.magicDeferred": "Magic: deferred",
   "army.spellbookTitle": "Spellbook (read-only)",
   "army.spellCd": "CD {n} ticks",
 

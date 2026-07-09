@@ -11,9 +11,9 @@ window.AURION_I18N_EN = {
   "tab.research": "Research",
   "tab.more": "More",
   "rail.queue": "Queue",
-  "rail.queue.empty": "Builds and marches appear here (V1).",
+  "rail.queue.empty": "Builds and marches appear here.",
   "rail.now": "Now",
-  "rail.now.empty": "Main actions and threats (V3).",
+  "rail.now.empty": "Main actions and threats.",
   "rail.inspector": "Building inspector",
   "boot.founding": "Founding village…",
   "footer.tagline": "Aurion — deterministic strategy organism",
@@ -114,6 +114,7 @@ window.AURION_I18N_EN = {
   "common.badOrigin": "This session link isn't allowed by the server. Ask the host to add it (AURION_WEB_CORS_ORIGINS).",
   "common.warehouse": "storage {cap}",
   "common.ticks": "{n} ticks",
+  "common.tick": "{n} tick",
   "common.lv": "Lv {n}",
 
   "village.startTitle": "🏰 Start your first village",
@@ -331,7 +332,6 @@ window.AURION_I18N_EN = {
   "faction.economyGeneric": "{name}: faction economy modifier",
 
   "army.spellCount": "Magic: {n} spells",
-  "army.magicDeferred": "Magic: deferred",
   "army.spellbookTitle": "Spellbook (read-only)",
   "army.spellCd": "CD {n} ticks",
 
@@ -1320,7 +1320,7 @@ window.AURION_I18N_EN = {
   "combat.gearContribution": "Squad gear",
   "combat.travelTime": "Travel time",
   "combat.expectedOutcome": "Expected outcome",
-  "combat.readiness.ready": "Ready to raid",
+  "combat.readiness.ready": "Ready",
   "combat.readiness.scout": "Scout before committing",
   "combat.readiness.reinforce": "Reinforce the squad",
   "combat.readiness.empty": "Select troops",

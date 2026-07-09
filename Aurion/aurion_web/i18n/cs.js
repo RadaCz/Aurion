@@ -12,9 +12,9 @@ window.AURION_I18N_CS = {
   "tab.research": "Výzkum",
   "tab.more": "Více",
   "rail.queue": "Fronta",
-  "rail.queue.empty": "Stavba a pochody se zobrazí zde (V1).",
+  "rail.queue.empty": "Stavba a pochody se zobrazí zde.",
   "rail.now": "Teď",
-  "rail.now.empty": "Hlavní akce a hrozby (V3).",
+  "rail.now.empty": "Hlavní akce a hrozby.",
   "rail.inspector": "Inspektor budovy",
   "boot.founding": "Zakládám vesnici…",
   "footer.tagline": "Aurion — deterministický strategický organismus",
@@ -115,6 +115,7 @@ window.AURION_I18N_CS = {
   "common.badOrigin": "Tento odkaz na hru server nepovolil. Požádej hostitele, ať ho přidá (AURION_WEB_CORS_ORIGINS).",
   "common.warehouse": "sklad {cap}",
   "common.ticks": "{n} ticků",
+  "common.tick": "{n} tick",
   "common.lv": "Lv {n}",
 
   "village.startTitle": "🏰 Založ první vesnici",
@@ -323,7 +324,6 @@ window.AURION_I18N_CS = {
   "faction.economyGeneric": "{name}: ekonomický modifikátor frakce",
 
   "army.spellCount": "Magie: {n} kouzel",
-  "army.magicDeferred": "Magie: odloženo",
   "army.spellbookTitle": "Kouzelník (jen náhled)",
   "army.spellCd": "CD {n} ticků",
 
@@ -1238,7 +1238,7 @@ window.AURION_I18N_CS = {
   "combat.gearContribution": "Výbava družiny",
   "combat.travelTime": "Doba cesty",
   "combat.expectedOutcome": "Očekávaný výsledek",
-  "combat.readiness.ready": "Připraveno k nájezdu",
+  "combat.readiness.ready": "Připraveno",
   "combat.readiness.scout": "Nejdřív proveď průzkum",
   "combat.readiness.reinforce": "Posil družinu",
   "combat.readiness.empty": "Vyber jednotky",
