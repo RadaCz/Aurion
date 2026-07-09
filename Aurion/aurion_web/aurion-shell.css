@@ -402,6 +402,13 @@ body.game-play .map-filter-btn.on{
   border-color:var(--aurion-gold);
   color:var(--aurion-gold-bright);
 }
+body.game-play .map-filter-btn{display:inline-flex;align-items:center;gap:6px}
+body.game-play .map-filter-count{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:16px;height:16px;padding:0 4px;border-radius:999px;
+  background:rgba(0,0,0,.28);color:#e8d8b0;font-size:10px;font-weight:800;line-height:1;
+}
+body.game-play .map-filter-btn.on .map-filter-count{background:rgba(255,206,92,.28);color:var(--aurion-gold-bright)}
 body.game-play .map-scene-full .maplayout{
   padding-top:44px;
 }

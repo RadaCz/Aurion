@@ -5,6 +5,29 @@ const MAP_FIRST_PAINT_TIMEOUT_MS = 1200;
 const MAP_RADIUS_DEFAULT = 6;
 if(!S.mapFilters) S.mapFilters={all:true,enemies:false,oasis:false,npc:false,owned:false,fog:false,dungeon:false};
 
+function mapFilterCount(k){
+  // Per-category tile count from the SAME source the map paints (S.map.tiles).
+  // "mine" mirrors the paint loop: occupied_by === my village_id.
+  const tiles=(S.map&&Array.isArray(S.map.tiles))?S.map.tiles:[];
+  const myVid=(S.sess&&S.sess.village_id)||null;
+  const isMine=t=>!!(t&&t.occupied_by&&myVid&&t.occupied_by===myVid);
+  let n=0;
+  for(const t of tiles){
+    if(!t) continue;
+    let hit=false;
+    switch(k){
+      case "all": hit=true; break;
+      case "enemies": hit=!!(t.occupied_by&&!isMine(t)); break;
+      case "owned": hit=isMine(t); break;
+      case "npc": hit=!!t.poi; break;
+      case "dungeon": hit=!!(t.dungeon_tier||/dungeon/i.test(String((t.poi||{}).type||""))); break;
+      case "oasis": hit=(typeof isOasisTile==="function")?isOasisTile(t):false; break;
+      case "fog": hit=!!t.fog; break;
+    }
+    if(hit) n++;
+  }
+  return n;
+}
 function renderMapFilterBar(){
   const bar=el("div","map-filter-bar");
   bar.dataset.testid="map-filter-bar";
@@ -22,7 +45,8 @@ function renderMapFilterBar(){
     btn.type="button";
     btn.dataset.filter=d.k;
     btn.dataset.testid="map-filter-"+d.k;
-    btn.textContent=d.label;
+    const cnt=mapFilterCount(d.k);
+    btn.innerHTML=`<span class="map-filter-label">${escHtml(d.label)}</span><span class="map-filter-count" data-testid="map-filter-count-${d.k}">${cnt}</span>`;
     btn.onclick=()=>{
       if(d.k==="all"){ S.mapFilters={all:true,enemies:false,oasis:false,npc:false,owned:false,fog:false,dungeon:false}; }
       else { S.mapFilters.all=false; S.mapFilters[d.k]=!S.mapFilters[d.k]; if(!Object.keys(S.mapFilters).some(k=>k!=="all"&&S.mapFilters[k])) S.mapFilters.all=true; }

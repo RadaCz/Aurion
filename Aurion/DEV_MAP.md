@@ -351,6 +351,18 @@ inventory.json → equipped → battle_v1.py → gear modifiers → battle outco
 
 ---
 
+## Map Filter Counts (legenda, ne debug strip)
+
+**Surface:** Levý map filter bar má u každého filtru živý count (All 49, NPC 3, Dungeon 1…) z aktuálně VIDITELNÝCH dlaždic → čte se jako legenda, ne debug toggle.
+
+**SSOT:** `aurion_web/js/world.js` `mapFilterCount(k)` — per-kategorie predikáty zrcadlící `tileMatchesMapFilter` (mine = `occupied_by===village_id`, stejné pravidlo jako paint loop world.js:489); zdroj `S.map.tiles`. Count = počet viditelných dlaždic kategorie (owned=0 když domácí dlaždice není ve viewportu — poctivé).
+
+**UI Files:** world.js renderMapFilterBar (label+count spany, testid `map-filter-count-<k>`), aurion-shell.css `.map-filter-count` chip.
+
+**Tests:** `test_map_filter_counts_v1.py` (3).
+
+---
+
 ## Quick Reference: SSOT Locations
 
 | Feature | SSOT File | API Endpoint | UI File |
