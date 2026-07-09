@@ -30,6 +30,14 @@ function renderMapFilterBar(){
     };
     bar.appendChild(btn);
   });
+  if(typeof openFarmListModal==="function"){
+    const farmBtn=el("button","map-filter-btn map-farm-list-btn");
+    farmBtn.type="button";
+    farmBtn.dataset.testid="map-open-farm-list";
+    farmBtn.textContent="🎯 "+t("farmList.title");
+    farmBtn.onclick=()=>openFarmListModal();
+    bar.appendChild(farmBtn);
+  }
   return bar;
 }
 
@@ -716,6 +724,11 @@ function mapTileModalHtml(tile, guide){
   if(primary) h+=`<div class="game-modal-section game-modal-primary-cta">${primary}</div>`;
   const secondary=[];
   if(!mine) secondary.push(`<button class="btn sm" onclick="closeGameModal();doTravel(${tile.x},${tile.y})">${t("map.travelBtn")}</button>`);
+  if(!mine&&(occ||npcPoi||isDungeon)&&typeof farmListToggle==="function"){
+    const onList=typeof farmListHas==="function"&&farmListHas(tile.x,tile.y);
+    const lbl=onList?t("farmList.remove"):t("farmList.add");
+    secondary.push(`<button class="btn sm" data-testid="map-modal-farm-toggle" onclick="farmListToggle(${tile.x},${tile.y});reopenMapTileModal(${tile.x},${tile.y})">${escHtml(lbl)}</button>`);
+  }
   const deckKind=dt?String(dt.action_kind||"").toLowerCase():"";
   const primaryIsScout=primary.includes("doScout")||primary.includes("scout-action")||primary.includes("scout-no-scouts");
   const scoutDeckBlocked=dt&&String(dt.action_kind||"").toLowerCase()==="scout"&&dt.action&&dt.action.enabled===false;
@@ -912,6 +925,14 @@ async function pollRaidResult(x,y,milBefore){
   else toast("⚔️ — Reporty");
   if(S.tab==="map") await renderMap();
 }
+function reopenMapTileModal(x,y){
+  // Farm-list toggle needs the tile modal to refresh its add/remove label after
+  // the click — reuse the real tile lookup + selectTile path rather than a second
+  // render code path for the same modal.
+  const tl=(typeof tileAtCoords==="function")?tileAtCoords(x,y):null;
+  if(tl&&typeof selectTile==="function") selectTile(tl,null,null);
+}
+window.reopenMapTileModal=reopenMapTileModal;
 function selectTile(tile,tileEl,grid){
   S.sel=tile;
   S.selectedBuilding=null;

@@ -342,6 +342,24 @@ body.game-play .report-net-value.profit{ background:rgba(35,120,70,.16); color:#
 body.game-play .report-net-value.loss{ background:rgba(180,60,60,.14); color:#b23c3c; border:1px solid rgba(180,60,60,.35); }
 body.game-play .report-net-value.even{ background:rgba(154,163,199,.14); color:var(--mat-ink-soft); border:1px solid rgba(154,163,199,.3); }
 
+/* ===== farm list (Fáze 2, #41): personal shortlist, live-enriched rows ===== */
+body.game-play .farm-list-row{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  padding:8px 10px;margin-bottom:6px;border-radius:8px;
+  background:linear-gradient(160deg,var(--mat-parchment-hi),var(--mat-parchment));
+  border:1px solid var(--mat-wood-dk);
+}
+body.game-play .farm-list-coords{ font-weight:800;color:var(--mat-wood-dk);min-width:64px; }
+body.game-play .farm-list-detail{ display:flex;flex-wrap:wrap;gap:5px;flex:1; }
+body.game-play .farm-list-chip{
+  font-size:11px;font-weight:700;color:var(--mat-ink);
+  background:rgba(255,255,255,.4);border:1px solid rgba(74,49,24,.3);
+  border-radius:6px;padding:2px 7px;
+}
+body.game-play .farm-list-chip.farm-list-oor{ color:var(--mat-ink-soft);font-style:italic; }
+body.game-play .farm-list-actions{ display:flex;gap:6px; }
+body.game-play .map-farm-list-btn{ margin-left:auto; }
+
 /* ===== unit accounting (Fáze 2, #31/#51): away count next to home count ===== */
 body.game-play .army-away{
   display:block;font-size:10px;font-weight:700;
