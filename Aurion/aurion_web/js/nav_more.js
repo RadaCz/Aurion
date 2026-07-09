@@ -26,8 +26,27 @@
   document.addEventListener("keydown", function(ev){
     if(ev.key==="Escape" && isOpen()) setOpen(false);
   });
+  // The More menu must respect the same flags the rails respect (reviewer P0):
+  // content_arc.suppress_ui (Act 1 suppresses market/alliance/season_meta) and
+  // vertical_slice.ui_hide via the existing vsUiHidden rule. Display-only —
+  // buttons stay in the DOM (surfacing guards assert their existence).
+  function navMoreApplyVisibility(){
+    const st=(window.S&&S.status)||{};
+    const arc=st.content_arc||{};
+    const sup=Array.isArray(arc.suppress_ui)?arc.suppress_ui.map(String):[];
+    const setShown=(id,shown)=>{
+      const b=document.getElementById(id);
+      if(b) b.style.display=shown?"":"none";
+    };
+    setShown("navMarketBtn", sup.indexOf("market")===-1);
+    setShown("navKingdomBtn", sup.indexOf("alliance")===-1 && sup.indexOf("season_meta")===-1);
+    const researchHidden=(typeof vsUiHidden==="function")?vsUiHidden("research"):false;
+    setShown("navResearchBtn", !researchHidden);
+  }
+  window.navMoreApplyVisibility=navMoreApplyVisibility;
   // qBadge sits inside the collapsed menu — mirror its count on the More button.
   function navMoreSyncBadge(){
+    navMoreApplyVisibility(); // re-apply on every status refresh (same hook)
     const q=document.getElementById("qBadge");
     const mb=document.getElementById("moreBadge");
     if(!q||!mb) return;
