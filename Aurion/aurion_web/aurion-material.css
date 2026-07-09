@@ -358,6 +358,9 @@ body.game-play .report-chip-enemy{
   border:1px solid rgba(154,163,199,.4);
 }
 
+/* ===== target memory (Travian spine A1): shared with farm list rows ===== */
+body.game-play .tile-target-intel .farm-list-detail{ display:flex;flex-wrap:wrap;gap:5px; }
+
 /* ===== farm list (Fáze 2, #41): personal shortlist, live-enriched rows ===== */
 body.game-play .farm-list-row{
   display:flex;align-items:center;gap:10px;flex-wrap:wrap;

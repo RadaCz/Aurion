@@ -43,7 +43,7 @@ function farmListEnrich(entry){
   const dt=(typeof deckTargetAt==="function")?deckTargetAt(x,y):null;
   const feed=(S.status&&Array.isArray(S.status.player_feed))?S.status.player_feed:[];
   const wantCoords=x+"|"+y;
-  let lastScoutTick=null, lastResult=null;
+  let lastScoutTick=null, lastCombatOutcome=null;
   for(let i=0;i<feed.length;i++){
     const it=feed[i];
     if(!it||typeof it!=="object") continue;
@@ -52,32 +52,56 @@ function farmListEnrich(entry){
       ?(reportCoordsFrom((co&&co.headline)||it.summary||"")||null):null;
     if(coords!==wantCoords) continue;
     if(lastScoutTick==null&&String(it.kind||"")==="SCOUT_RESULT") lastScoutTick=(it.tick!=null?it.tick:null);
-    if(lastResult==null&&co&&co.verdict) lastResult=String(co.verdict);
-    if(lastScoutTick!=null&&lastResult!=null) break;
+    if(lastCombatOutcome==null&&co&&co.verdict) lastCombatOutcome=co; // newest match only
+    if(lastScoutTick!=null&&lastCombatOutcome!=null) break;
   }
+  // Fog gate (mirrors scout_intel_v1's own invariant): defender composition is
+  // only ever shown once the LIVE deck confirms this target is actually scouted —
+  // never leak troop counts on an unscouted or stale-out-of-range tile.
+  const defEst=dt&&dt.defense_estimate;
+  const knownDefenders=(defEst&&defEst.confidence==="scouted"&&defEst.known_units)?defEst.known_units:null;
   return {
     x, y, inDeck:!!dt,
     risk:dt?String(dt.risk_band||dt.risk||""):"",
     lootEstimate:dt?(dt.loot_estimate||dt.possible_reward||{}):{},
     recommendedTroops:dt?((dt.recommended_troops||{}).militia):null,
-    lastScoutTick, lastResult
+    knownDefenders,
+    lastScoutTick,
+    lastResult:lastCombatOutcome?String(lastCombatOutcome.verdict):null,
+    lastLoot:lastCombatOutcome?(lastCombatOutcome.loot_gained||{}):null,
+    lastLosses:lastCombatOutcome?(lastCombatOutcome.units_lost||{}):null
   };
 }
 
-function farmListRowHtml(entry){
-  const e=farmListEnrich(entry);
+function _farmListUnitDictText(dict){
+  return Object.entries(dict||{}).filter(([,v])=>Number(v)>0).slice(0,3)
+    .map(([k,v])=>`${v} ${(typeof unitName==="function"?unitName(k):null)||resName(k)||k}`).join(", ");
+}
+
+function farmListChipsHtml(e){
   const lootTxt=Object.entries(e.lootEstimate||{}).filter(([,v])=>Number(v)>0).slice(0,2)
     .map(([k,v])=>`${v} ${resName(k)||k}`).join(" · ");
+  const defendersTxt=_farmListUnitDictText(e.knownDefenders);
+  const lastLootTxt=_farmListUnitDictText(e.lastLoot);
+  const lastLossesTxt=_farmListUnitDictText(e.lastLosses);
   const chips=[];
   if(e.risk) chips.push(`<span class="farm-list-chip">${escHtml(t("combat.targetRisk"))}: ${escHtml(e.risk)}</span>`);
   if(e.recommendedTroops) chips.push(`<span class="farm-list-chip">${escHtml(t("combat.recommendedTroops"))}: ${e.recommendedTroops}</span>`);
   if(lootTxt) chips.push(`<span class="farm-list-chip">${escHtml(lootTxt)}</span>`);
+  if(defendersTxt) chips.push(`<span class="farm-list-chip" data-testid="farm-list-known-defenders">${escHtml(t("farmList.knownDefenders",{units:defendersTxt}))}</span>`);
   if(e.lastScoutTick!=null) chips.push(`<span class="farm-list-chip">${escHtml(t("farmList.lastScout",{n:e.lastScoutTick}))}</span>`);
   if(e.lastResult) chips.push(`<span class="farm-list-chip">${escHtml(t("farmList.lastResult",{v:e.lastResult}))}</span>`);
+  if(lastLootTxt) chips.push(`<span class="farm-list-chip">${escHtml(t("farmList.lastLoot",{units:lastLootTxt}))}</span>`);
+  if(lastLossesTxt) chips.push(`<span class="farm-list-chip">${escHtml(t("farmList.lastLosses",{units:lastLossesTxt}))}</span>`);
   if(!e.inDeck) chips.push(`<span class="farm-list-chip farm-list-oor">${escHtml(t("farmList.outOfRange"))}</span>`);
+  return chips.join("");
+}
+
+function farmListRowHtml(entry){
+  const e=farmListEnrich(entry);
   return `<div class="farm-list-row" data-testid="farm-list-row" data-coords="${e.x}|${e.y}">
     <div class="farm-list-coords">(${e.x},${e.y})</div>
-    <div class="farm-list-detail">${chips.join("")}</div>
+    <div class="farm-list-detail">${farmListChipsHtml(e)}</div>
     <div class="farm-list-actions">
       <button type="button" class="btn sm" data-testid="farm-list-open" onclick="closeGameModal();switchTab('map');if(typeof centerMapOnTile==='function')centerMapOnTile(${e.x},${e.y})">${escHtml(t("farmList.openOnMap"))}</button>
       <button type="button" class="btn sm ghost" data-testid="farm-list-remove" onclick="farmListToggle(${e.x},${e.y});renderFarmListModalBody()">${escHtml(t("farmList.remove"))}</button>

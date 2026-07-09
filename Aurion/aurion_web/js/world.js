@@ -682,6 +682,16 @@ function mapTileModalHtml(tile, guide){
     marches.forEach(tr=>{ h+=`<div class="hint">${travelTroopIcon(tr)} ${escHtml(formatMarchSummary(tr))}</div>`; });
     h+=`</div>`;
   }
+  // Target memory (Travian spine A1): the SAME read-time projection the farm
+  // list already uses (farmListEnrich) — never a duplicate scan, never fake
+  // "unknown" data on a target that was actually never scouted.
+  const _notMine=tile.occupied_by&&S.sess&&tile.occupied_by!==S.sess.village_id;
+  if((_notMine||(tile.poi&&String(tile.poi.type||tile.poi.kind||"").toLowerCase().includes("dungeon")))
+     &&typeof farmListEnrich==="function"){
+    const intel=farmListEnrich({x:tile.x,y:tile.y});
+    const intelChips=typeof farmListChipsHtml==="function"?farmListChipsHtml(intel):"";
+    if(intelChips) h+=`<div class="game-modal-section" data-testid="tile-target-intel"><div class="game-modal-section-title">${t("farmList.title")}</div><div class="farm-list-detail">${intelChips}</div></div>`;
+  }
   const sg=siegeAtTile(tile.x,tile.y);
   if(sg){
     const pct=Math.min(100,Math.round(100*Number(sg.progress_ticks||0)/Math.max(1,Number(sg.required_ticks||1))));
