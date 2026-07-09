@@ -53,8 +53,12 @@ def test_legend_distinguishes_target_types_and_shows_in_fullscreen():
         assert key in src, f"legend missing {key}"
     # faction-consistent swatches (mine=blue token; enemy keeps the guarded shield marker)
     assert "legend-sw-mine" in src and "enemy-shield-sw" in src
-    # rendered unconditionally (not gated behind !fullscreen)
-    assert "gridWrap.appendChild(renderMapLegend())" in src.replace(" ", "").replace("gridWrap.appendChild(renderMapLegend())", "gridWrap.appendChild(renderMapLegend())")
+    # Rendered unconditionally in BOTH modes (never gated behind a bare if(!fullscreen)):
+    # the desktop-rails work routes it to the rail (detailZone) when fullscreen and to the
+    # grid wrap otherwise. Assert the exact ternary so both destinations stay covered.
+    compact = src.replace(" ", "")
+    assert "(fullscreen?detailZone:gridWrap).appendChild(renderMapLegend())" in compact, \
+        "legend must render unconditionally — rail (detailZone) when fullscreen, grid wrap otherwise"
 
 
 def test_filters_preserved():
