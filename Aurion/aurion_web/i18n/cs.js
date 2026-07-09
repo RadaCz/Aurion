@@ -10,6 +10,7 @@ window.AURION_I18N_CS = {
   "tab.kingdom": "Království",
   "tab.expedition": "Výprava",
   "tab.research": "Výzkum",
+  "tab.more": "Více",
   "rail.queue": "Fronta",
   "rail.queue.empty": "Stavba a pochody se zobrazí zde (V1).",
   "rail.now": "Teď",

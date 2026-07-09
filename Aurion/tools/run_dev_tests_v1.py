@@ -58,6 +58,8 @@ _DEV_GLOBS = (
     "tests/test_open_beta_final_v690_v1.py",
     "tests/test_open_beta_browser*.py",
     "tests/test_kingdom_hub_v691_v1.py",
+    "tests/test_quick_action_preflight_v1.py",
+    "tests/test_bottom_nav_more_v1.py",
 )
 
 

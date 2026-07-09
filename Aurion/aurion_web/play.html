@@ -94,11 +94,14 @@
         <div class="tab" data-tab="map" title="Map"><span class="ui-ic ui-ic-tab-map"></span> <span data-i18n="tab.map">Map</span></div>
         <div class="tab" data-tab="army" title="Army"><span class="ui-ic ui-ic-tab-army"></span> <span data-i18n="tab.army">Army</span></div>
         <div class="tab" data-tab="reports" title="Reports"><span class="ui-ic ui-ic-tab-reports"></span> <span data-i18n="tab.reports">Reports</span> <span class="badge reports-new" id="rBadge" style="display:none" data-testid="reports-new-badge">!</span></div>
-        <button type="button" class="tab tab-icon-only" data-modal="quests" id="navQuestsBtn" title="Quests"><span class="ui-ic ui-ic-tab-quests"></span> <span class="badge" id="qBadge" style="display:none">0</span></button>
-        <button type="button" class="tab tab-icon-only" data-modal="market" id="navMarketBtn" title="Market"><span class="ui-ic ui-ic-tab-market"></span></button>
-        <button type="button" class="tab" data-tab="expedition" id="navExpeditionBtn" data-testid="nav-expedition-btn" title="Expedition"><span class="ui-ic ui-ic-tab-expedition" aria-hidden="true"></span> <span data-i18n="tab.expedition">Expedition</span></button>
-        <button type="button" class="tab" data-tab="research" id="navResearchBtn" data-testid="nav-research-btn" title="Research"><span class="ui-ic ui-ic-tab-research" aria-hidden="true"></span> <span data-i18n="tab.research">Research</span></button>
-        <button type="button" class="tab tab-icon-only" data-modal="kingdom" id="navKingdomBtn" data-testid="nav-kingdom-btn" title="Kingdom"><span class="ui-ic ui-ic-tab-kingdom"></span> <span data-i18n="tab.kingdom">Kingdom</span></button>
+        <button type="button" class="tab" id="navMoreBtn" data-testid="nav-more-btn" aria-haspopup="true" aria-expanded="false" title="More"><span class="ui-ic ui-ic-tab-more" aria-hidden="true"></span> <span data-i18n="tab.more">More</span> <span class="badge" id="moreBadge" style="display:none">0</span></button>
+        <div class="nav-more-menu" id="navMoreMenu" hidden>
+          <button type="button" class="tab" data-modal="quests" id="navQuestsBtn" title="Quests"><span class="ui-ic ui-ic-tab-quests"></span> <span data-i18n="tab.quests">Quests</span> <span class="badge" id="qBadge" style="display:none">0</span></button>
+          <button type="button" class="tab" data-modal="market" id="navMarketBtn" title="Market"><span class="ui-ic ui-ic-tab-market"></span> <span data-i18n="tab.market">Market</span></button>
+          <button type="button" class="tab" data-tab="expedition" id="navExpeditionBtn" data-testid="nav-expedition-btn" title="Expedition"><span class="ui-ic ui-ic-tab-expedition" aria-hidden="true"></span> <span data-i18n="tab.expedition">Expedition</span></button>
+          <button type="button" class="tab" data-tab="research" id="navResearchBtn" data-testid="nav-research-btn" title="Research"><span class="ui-ic ui-ic-tab-research" aria-hidden="true"></span> <span data-i18n="tab.research">Research</span></button>
+          <button type="button" class="tab" data-modal="kingdom" id="navKingdomBtn" data-testid="nav-kingdom-btn" title="Kingdom"><span class="ui-ic ui-ic-tab-kingdom"></span> <span data-i18n="tab.kingdom">Kingdom</span></button>
+        <!-- /navMoreMenu --></div>
       </div>
     </div>
   </nav>
@@ -169,6 +172,7 @@
 <script src="js/farm_list.js?v=v708"></script>
 <script src="js/onboard_play.js?v=v708"></script>
 <script src="js/onboard_funnel.js?v=v708"></script>
+<script src="js/nav_more.js?v=v708"></script>
 <script src="js/app.js?v=v708"></script>
 </body>
 </html>

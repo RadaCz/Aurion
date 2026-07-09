@@ -295,6 +295,18 @@ inventory.json → equipped → battle_v1.py → gear modifiers → battle outco
 
 ---
 
+## Bottom Nav — More menu (5 primárních vstupů)
+
+**Surface:** Spodní nav = Village | Map | Army | Reports | More. Quests/Market/Expedition/Research/Kingdom žijí ve sklopeném More menu (`#navMoreMenu` UVNITŘ `#tabs` — delegace kliků v app.js je vázaná na `#tabs`, přesun ven by je odpojil). Tlačítka si drží původní id + data-modal/data-tab, takže surfacing guardy (`test_expedition_hall_v1`, `test_research_hall_v1`) zůstávají zelené.
+
+**API:** žádné — čistě prezentace.
+
+**UI Files:** `aurion_web/js/nav_more.js` (open/close, ESC, klik mimo, badge mirror `navMoreSyncBadge`), `aurion_web/play.html` (nav blok + sentinel `<!-- /navMoreMenu -->` pro testy), `aurion_web/play.css` (`.nav-more-menu`, `.ui-ic-tab-more`), `aurion_web/js/quests.js` `refreshQuestBadge` volá badge mirror; i18n `tab.more`.
+
+**Tests:** `test_bottom_nav_more_v1.py` (7 statických kontraktů: 4+More primární zóna, položky v menu, aria toggle, ESC, badge mirror, i18n).
+
+---
+
 ## Quick Reference: SSOT Locations
 
 | Feature | SSOT File | API Endpoint | UI File |

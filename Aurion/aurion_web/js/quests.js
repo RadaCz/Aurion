@@ -140,4 +140,5 @@ function refreshQuestBadge(){
   const open=items.filter(q=>q&&!q.done).length;
   const n=claimable||open;
   if(n>0){ b.style.display=""; b.textContent=String(n); } else b.style.display="none";
+  if(typeof navMoreSyncBadge==="function") navMoreSyncBadge();
 }

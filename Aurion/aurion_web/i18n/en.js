@@ -9,6 +9,7 @@ window.AURION_I18N_EN = {
   "tab.kingdom": "Kingdom",
   "tab.expedition": "Expedition",
   "tab.research": "Research",
+  "tab.more": "More",
   "rail.queue": "Queue",
   "rail.queue.empty": "Builds and marches appear here (V1).",
   "rail.now": "Now",
