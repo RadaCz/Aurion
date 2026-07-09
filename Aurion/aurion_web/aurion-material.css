@@ -342,6 +342,22 @@ body.game-play .report-net-value.profit{ background:rgba(35,120,70,.16); color:#
 body.game-play .report-net-value.loss{ background:rgba(180,60,60,.14); color:#b23c3c; border:1px solid rgba(180,60,60,.35); }
 body.game-play .report-net-value.even{ background:rgba(154,163,199,.14); color:var(--mat-ink-soft); border:1px solid rgba(154,163,199,.3); }
 
+/* ===== report center (Fáze 2, #5/#47): type filters + enemy-loss intel chip ===== */
+body.game-play .reports-filter-bar{ display:flex;flex-wrap:wrap;gap:6px;margin:8px 0; }
+body.game-play .reports-filter-btn{
+  font-size:12px;font-weight:700;padding:4px 10px;border-radius:8px;
+  background:linear-gradient(180deg,var(--mat-parchment-hi),var(--mat-parchment-dk));
+  color:var(--mat-ink);border:1px solid var(--mat-wood-dk);
+}
+body.game-play .reports-filter-btn.on{
+  background:linear-gradient(180deg,var(--mat-wood-hi),var(--mat-wood));
+  color:var(--mat-parchment-hi);
+}
+body.game-play .report-chip-enemy{
+  background:rgba(154,163,199,.18);color:var(--mat-ink-soft);
+  border:1px solid rgba(154,163,199,.4);
+}
+
 /* ===== farm list (Fáze 2, #41): personal shortlist, live-enriched rows ===== */
 body.game-play .farm-list-row{
   display:flex;align-items:center;gap:10px;flex-wrap:wrap;

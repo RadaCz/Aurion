@@ -457,6 +457,16 @@ function reportChipsHtml(vm){
   let html="";
   if(vm.loot){ html+=Object.keys(vm.loot).map(k=>`<span class="report-chip report-chip-gain">+${vm.loot[k]} ${escHtml(label(k))}</span>`).join(""); }
   if(vm.ownLosses){ html+=Object.keys(vm.ownLosses).map(k=>`<span class="report-chip report-chip-loss">−${vm.ownLosses[k]} ${escHtml(label(k))}</span>`).join(""); }
+  // Loss table, mine vs. enemy (#5/#47): reportViewModel already computed
+  // enemyLosses from the real defender_losses field — it just wasn't rendered.
+  // Neutral styling (not report-chip-loss) — this isn't MY loss, it's intel on theirs.
+  if(vm.enemyLosses){
+    const total=Object.values(vm.enemyLosses).reduce((a,b)=>a+Number(b||0),0);
+    if(total>0){
+      const parts=Object.keys(vm.enemyLosses).map(k=>`${vm.enemyLosses[k]} ${escHtml(label(k))}`).join(", ");
+      html+=`<span class="report-chip report-chip-enemy" data-testid="report-chip-enemy-loss">${escHtml(t("reports.enemyLosses",{units:parts}))}</span>`;
+    }
+  }
   let netHtml="";
   if(vm.netValue!=null&&vm.netValue!==0){
     const cls=vm.netValue>0?"report-chip-gain":"report-chip-loss";
@@ -529,6 +539,42 @@ function reportTimelineItemEl(vm){
   return row;
 }
 
+// Type filters (#5/#47): client-side UI state (S._reportsFilter, same tier as
+// S.mapFilters) over the real vm.kind buckets reportViewModel already produces —
+// no new backend endpoint, no invented categories.
+function reportsFilterBucket(vmKind){
+  const k=String(vmKind||"");
+  if(k.startsWith("raid_")||k.startsWith("retaliation_")) return "combat";
+  if(k==="scout") return "scout";
+  if(k==="build"||k==="train") return "economy";
+  if(k==="quest") return "quest";
+  if(k==="dungeon") return "dungeon";
+  return "other";
+}
+function reportsFilterBarHtml(){
+  const cur=S._reportsFilter||"all";
+  const defs=[
+    {k:"all",label:t("reports.filter.all")},
+    {k:"combat",label:t("reports.filter.combat")},
+    {k:"scout",label:t("reports.filter.scout")},
+    {k:"economy",label:t("reports.filter.economy")},
+    {k:"quest",label:t("reports.filter.quest")},
+    {k:"dungeon",label:t("reports.filter.dungeon")}
+  ];
+  const chips=defs.map(d=>`<button type="button" class="reports-filter-btn${cur===d.k?" on":""}" data-testid="reports-filter-${d.k}" onclick="reportsSetFilter('${d.k}')">${escHtml(d.label)}</button>`).join("");
+  return `<div class="reports-filter-bar" data-testid="reports-filter-bar">${chips}</div>`;
+}
+function reportsSetFilter(k){
+  S._reportsFilter=k;
+  const modalRoot=document.getElementById("gameModalRoot");
+  if(modalRoot&&modalRoot.classList.contains("open")&&modalRoot.dataset.testid==="reports-modal"){
+    openReportsModal();
+  } else if(S.tab==="reports"&&typeof renderReports==="function"){
+    renderReports();
+  }
+}
+window.reportsSetFilter=reportsSetFilter;
+
 async function buildReportsPanelEl(){
   let d=null;
   try{ d=await apiGet("/api/game/reports/recent?limit=20"); }catch(_e){}
@@ -554,14 +600,27 @@ async function buildReportsPanelEl(){
     return p;
   }
 
+  p.appendChild(el("div",null,reportsFilterBarHtml()));
+  const activeFilter=S._reportsFilter||"all";
+  const filteredFeed=(activeFilter==="all")?feed:feed.filter(it=>reportsFilterBucket(reportViewModel(it).kind)===activeFilter);
+  if(!filteredFeed.length){
+    const noMatch=el("div","empty-state-illus reports-empty-illus");
+    noMatch.dataset.testid="reports-filter-empty";
+    noMatch.innerHTML=`<div class="empty-state-art" aria-hidden="true">📜</div>
+      <div class="empty-state-title">${escHtml(t("reports.filterEmptyTitle"))}</div>`;
+    p.appendChild(noMatch);
+    p._reportsItems=items; p._reportsFeed=feed;
+    return p;
+  }
+
   // R2: newest meaningful report as the main result card.
-  const mainItem=feed[0];
+  const mainItem=filteredFeed[0];
   const mainVm=reportViewModel(mainItem);
   const mainCombat=isCombatFeedItem(mainItem);
   p.appendChild(reportResultCardEl(mainVm, mainCombat));
 
   // R6: compact timeline of older items (3–5 shown, rest behind "Show older").
-  const rest=feed.slice(1);
+  const rest=filteredFeed.slice(1);
   if(rest.length){
     p.appendChild(el("div","report-timeline-head",`<span>${escHtml(t("reports.olderHeading"))}</span>`));
     const list=el("div","report-timeline"); list.dataset.testid="reports-timeline";
