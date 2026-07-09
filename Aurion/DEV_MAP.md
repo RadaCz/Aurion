@@ -307,6 +307,16 @@ inventory.json → equipped → battle_v1.py → gear modifiers → battle outco
 
 ---
 
+## Right Rail Hierarchy (current task → active orders → optional reward)
+
+**Surface:** Pravý rail: taskmasterDock (jeden zlatý CTA = strategická akce) → activeOrdersDock → reward claim jen jako malý link na task kartě. Pravidlo: `claim_reward` NIKDY nepřebije enabled strategickou akci s api.
+
+**SSOT:** `shell.js` `flowPrimaryAction()` (autorita výběru primární akce — guard test_single_primary_cta_v699 hlídá `a.primary||a.recommended` v prvních 500 znacích těla), `taskmaster_dock.js` (render + claim link), `active_orders.js` (empty state = výzva k akci: Build/Train/Scout → switchTab).
+
+**Tests:** `test_active_orders_hierarchy_v1.py` (5), `test_single_primary_cta_*` (guardy zachovány).
+
+---
+
 ## Quick Reference: SSOT Locations
 
 | Feature | SSOT File | API Endpoint | UI File |

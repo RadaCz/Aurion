@@ -122,7 +122,14 @@ function renderActiveOrders(){
   activeOrdersScoutRows().forEach(r=>rows.push(r));
   const body=rows.length
     ? `<div class="ao-list">${rows.map(activeOrdersRowHtml).join("")}</div>`
-    : `<div class="ao-empty hint">${escHtml(t("orders.empty"))}</div>`;
+    : `<div class="ao-empty">
+        <div class="hint">${escHtml(t("orders.emptyLead"))}</div>
+        <div class="ao-empty-actions">
+          <button type="button" class="btn sm" data-testid="ao-start-build" data-ao-go="village">${escHtml(t("orders.startBuild"))}</button>
+          <button type="button" class="btn sm" data-testid="ao-start-train" data-ao-go="army">${escHtml(t("orders.startTrain"))}</button>
+          <button type="button" class="btn sm" data-testid="ao-start-scout" data-ao-go="map">${escHtml(t("orders.startScout"))}</button>
+        </div>
+      </div>`;
   dock.innerHTML=`<div class="active-orders-card${rows.length?"":" active-orders-idle"}" data-testid="active-orders">
     <div class="ao-head"><span class="ao-title">${escHtml(t("orders.title"))}</span>
       ${rows.length?`<span class="ao-count" data-testid="active-orders-count">${rows.length}</span>`:""}</div>
@@ -135,6 +142,9 @@ function renderActiveOrders(){
       if(typeof switchTab==="function") switchTab("map");
       if(Number.isFinite(x)&&Number.isFinite(y)&&typeof centerMapOnTile==="function") centerMapOnTile(x,y);
     };
+  });
+  dock.querySelectorAll("[data-ao-go]").forEach(btn=>{
+    btn.onclick=()=>{ if(typeof switchTab==="function") switchTab(btn.dataset.aoGo); };
   });
 }
 

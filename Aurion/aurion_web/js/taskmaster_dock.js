@@ -15,11 +15,10 @@ function taskmasterEffectivePrimary(primary, claimAct){
 }
 
 function taskmasterShouldShowClaimSecondary(effective, claimAct){
-  if(!claimAct||!effective) return false;
-  if(claimAct.id===effective.id) return false;
-  const eid=String(effective.id||"");
-  if(eid.startsWith("build_")||eid.startsWith("train_")) return false;
-  return false;
+  // Optional reward stays reachable as a small link whenever it is not the
+  // main CTA itself (UI audit: reward below the strategic action, never above).
+  if(!claimAct||claimAct.enabled===false||!effective) return false;
+  return claimAct.id!==effective.id;
 }
 
 function taskmasterClaimLinkHtml(claimAct){
@@ -74,8 +73,7 @@ function renderTaskmasterDock(){
 
   const effectiveLabel=effective&&(resolveLabel(effective)||effective.label||"");
   const title=effectiveLabel||goal.label||goal.title||resolveLabel(qr)||t("taskmaster.defaultTitle");
-  const showClaimLink=taskmasterShouldShowClaimSecondary(effective, claimAct)
-    &&!(effective&&effective.id!=="claim_reward"&&effective.api);
+  const showClaimLink=taskmasterShouldShowClaimSecondary(effective, claimAct);
   const rewardSource=(showClaimLink&&claimAct)?((qr.claimable||[])[0]||{}).reward:qr.reward||{};
   const rewards=taskmasterRewardHtml(rewardSource);
   const claimLinkHtml=showClaimLink?taskmasterClaimLinkHtml(claimAct):"";

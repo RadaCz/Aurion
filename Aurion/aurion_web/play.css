@@ -1078,6 +1078,10 @@
 .nav-more-menu[hidden]{display:none!important}
 .nav-more-menu .tab{flex:0 0 auto;justify-content:flex-start;min-width:0}
 
+/* Active Orders empty state — a call to action, not a shrug */
+.ao-empty-actions{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.ao-empty-actions .btn{flex:1 1 auto;min-width:0}
+
 .game-shell.rail-collapse-default{
   grid-template-columns:minmax(40px,5%) minmax(0,1fr) minmax(40px,5%);
   gap:8px;align-items:stretch;min-height:calc(100vh - 140px);

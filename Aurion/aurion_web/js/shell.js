@@ -41,7 +41,9 @@ function phaseSkipsClaimReward(phase){
 function flowPrimaryAction(){
   const pf=(S.status&&S.status.player_flow)||{};
   const actions=pf.available_actions||[];
-  const skipClaim=phaseSkipsClaimReward(pf.phase);
+  // claim never outranks an enabled strategic action (audit P0 #5)
+  const strategic=actions.some(a=>a&&a.id!=="claim_reward"&&a.enabled!==false&&a.api);
+  const skipClaim=strategic||phaseSkipsClaimReward(pf.phase);
   const pool=skipClaim?actions.filter(a=>a&&a.id!=="claim_reward"):actions;
   return pool.find(a=>a&&(a.primary||a.recommended))
     ||pool.find(a=>a&&a.enabled!==false)
