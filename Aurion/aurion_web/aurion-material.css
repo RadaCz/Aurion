@@ -358,6 +358,26 @@ body.game-play .report-chip-enemy{
   border:1px solid rgba(154,163,199,.4);
 }
 
+/* ===== spend recommendations (Travian spine B1) ===== */
+body.game-play .spend-recs{ margin-top:8px;padding-top:8px;border-top:1px dashed rgba(74,49,24,.25); }
+body.game-play .spend-recs-label{ display:block;font-size:11px;font-weight:700;color:var(--mat-ink-soft);margin-bottom:5px; }
+body.game-play .spend-recs-row{ display:flex;flex-wrap:wrap;gap:6px; }
+
+/* ===== "since last time" (Travian spine B2) ===== */
+body.game-play .village-since-last{
+  margin:6px 8px 4px;padding:8px 12px;border-radius:10px;
+  background:linear-gradient(160deg,var(--mat-parchment-hi),var(--mat-parchment));
+  border:1px solid var(--mat-wood-dk);
+}
+body.game-play .vsl-title{ font-size:11px;font-weight:800;color:var(--mat-wood-dk);text-transform:uppercase;letter-spacing:.03em; }
+body.game-play .vsl-row{ font-size:12px;color:var(--mat-ink);padding:2px 0; }
+body.game-play .vsl-section+.vsl-section{ margin-top:6px; }
+body.game-play .vsl-recs-row{ display:flex;flex-wrap:wrap;gap:6px;margin-top:3px; }
+
+/* ===== research payoff per node (Travian spine B3) ===== */
+body.game-play .research-tree-desc{ font-size:11px;color:var(--mat-ink-soft,var(--ink3));flex-basis:100%; }
+body.game-play .research-tree-unlocks{ font-size:11px;color:var(--mat-wood-dk,var(--gold));flex-basis:100%; }
+
 /* ===== target memory (Travian spine A1): shared with farm list rows ===== */
 body.game-play .tile-target-intel .farm-list-detail{ display:flex;flex-wrap:wrap;gap:5px; }
 

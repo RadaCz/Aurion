@@ -249,6 +249,42 @@ function renderVillageCommandBar(){
 window.villageDefenseState=villageDefenseState;
 window.renderVillageCommandBar=renderVillageCommandBar;
 
+// "Since last time" (Travian spine B2): the village home reads its own
+// existing feed/flow data — no new events, no new store. "What happened" =
+// the newest real player_feed items (same text helpers reports.js already
+// uses); "recommended" = the top real player_flow.available_actions (already
+// priority-ordered by the backend — not a second, invented ranking here).
+function villageSinceLastTimeHtml(){
+  const feed=((S.status&&Array.isArray(S.status.player_feed))?S.status.player_feed:[])
+    .filter(it=>typeof isRejectedFeedItem!=="function"||!isRejectedFeedItem(it));
+  const acts=((S.status&&S.status.player_flow)||{}).available_actions;
+  if(!feed.length&&!(Array.isArray(acts)&&acts.length)) return null;
+  const wrap=el("div","village-since-last");
+  wrap.dataset.testid="village-since-last";
+  let h="";
+  if(feed.length){
+    const rows=feed.slice(0,3).map(it=>{
+      const txt=(typeof reportItemTitle==="function"?reportItemTitle(it):null)||it.summary||"";
+      return `<div class="vsl-row" data-testid="vsl-event">${escHtml(txt)}</div>`;
+    }).join("");
+    h+=`<div class="vsl-section"><div class="vsl-title">${escHtml(t("village.sinceLastTitle"))}</div>${rows}</div>`;
+  }
+  if(Array.isArray(acts)&&acts.length){
+    const top=acts.filter(a=>a&&a.enabled!==false).slice(0,3);
+    if(top.length){
+      const chips=top.map(a=>{
+        const lbl=(typeof resolveLabel==="function"?resolveLabel(a):null)||a.label||a.id;
+        return `<button type="button" class="btn sm gold" data-testid="vsl-recommend" onclick='doFlowAction(${JSON.stringify(a).replace(/'/g,"&#39;")})'>${escHtml(lbl)}</button>`;
+      }).join("");
+      h+=`<div class="vsl-section"><div class="vsl-title">${escHtml(t("village.recommendedTitle"))}</div><div class="vsl-recs-row">${chips}</div></div>`;
+    }
+  }
+  if(!h) return null;
+  wrap.innerHTML=h;
+  return wrap;
+}
+window.villageSinceLastTimeHtml=villageSinceLastTimeHtml;
+
 function renderBuildingInspector(id){
   const drawer=$("#inspectorDrawer");
   const inner=buildingInspectorInnerHtml(id);
@@ -1015,6 +1051,8 @@ function renderVillage(){
   if(fullscreen){
     const idStrip=renderVillageIdentityStrip();
     if(idStrip) root.appendChild(idStrip);
+    const sinceLast=villageSinceLastTimeHtml();
+    if(sinceLast) root.appendChild(sinceLast);
     const cmdBar=renderVillageCommandBar();
     if(cmdBar) root.appendChild(cmdBar);
     const stage=el("div","isoStage travian-stage"+(viewMode==="interior"?" view-interior":" view-fields"));

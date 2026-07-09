@@ -79,9 +79,15 @@ def _node_entry(
         "research_key": key,
         "label_key": f"research.{key}",
         "name": str(spec.get("name") or key),
+        # Travian spine B3: the effect text already lives in tech_v1.json (spec["desc"])
+        # but was never projected onto the node the UI actually reads. No cost field
+        # exists in this content — research is free, gated by lab level + prereq +
+        # duration only (verified against tech_v1.json); never fabricate one.
+        "desc": str(spec.get("desc") or ""),
         "duration_ticks": int(spec.get("duration_ticks") or 0),
         "status": status,
         "prereqs": prereq_keys,
+        "unlocks": [],  # filled in by build_research_surface (needs the full node set)
         "depth": int(depth),
     }
 
@@ -117,6 +123,15 @@ def build_research_surface(
             key, spec, done=done, active_key=active_key, lab_lv=lab_lv, depth=depth,
         ))
     tree.sort(key=lambda n: (int(n.get("depth") or 0), str(n.get("research_key") or "")))
+
+    # unlocks = inverse of prereqs (a real, derivable relationship — not a second
+    # invented dataset): node A "unlocks" node B whenever B lists A as a prereq.
+    for node in tree:
+        node_key = str(node.get("research_key") or "")
+        node["unlocks"] = sorted(
+            str(other.get("research_key") or "") for other in tree
+            if node_key in (other.get("prereqs") or [])
+        )
 
     catalog: List[Dict[str, Any]] = []
     tree_by_key = {str(n.get("research_key") or ""): n for n in tree}

@@ -486,6 +486,33 @@ function reportProofHtml(vm){
   if(p.id) rows.push(`id ${escHtml(String(p.id))}`);
   return `<details class="report-proof" data-testid="report-proof"><summary>${escHtml(t("reports.proofTitle"))}</summary><div class="report-proof-body">${rows.join(" · ")}</div></details>`;
 }
+// Spend recommendations (Travian spine B1): "you can now" — 2-3 REAL affordable
+// actions read straight from player_flow.available_actions (the same array
+// buildingInspectorInnerHtml already uses for cost/afford chips). No new data,
+// no invented suggestions; if nothing is affordable, name the cheapest locked
+// spend action honestly ("save up for X") instead of showing nothing.
+function spendRecommendationsHtml(){
+  const acts=((S.status&&S.status.player_flow)||{}).available_actions;
+  if(!Array.isArray(acts)) return "";
+  const isSpend=a=>a&&typeof a==="object"&&a.cost&&typeof a.cost==="object"
+    &&(String(a.id||"").startsWith("build_")||String(a.id||"").startsWith("train_"));
+  const affordable=acts.filter(a=>isSpend(a)&&a.enabled!==false).slice(0,3);
+  if(affordable.length){
+    const chips=affordable.map(a=>{
+      const lbl=resolveLabel(a)||a.label||a.id;
+      return `<button type="button" class="btn sm gold" data-testid="spend-rec" onclick='doFlowAction(${JSON.stringify(a).replace(/'/g,"&#39;")})'>${escHtml(lbl)}</button>`;
+    }).join("");
+    return `<div class="spend-recs" data-testid="spend-recommendations"><span class="spend-recs-label">${escHtml(t("reports.spendRecs.title"))}</span><div class="spend-recs-row">${chips}</div></div>`;
+  }
+  const locked=acts.filter(a=>isSpend(a)&&a.enabled===false)
+    .sort((a,b)=>Object.values(a.cost||{}).reduce((x,y)=>x+Number(y||0),0)-Object.values(b.cost||{}).reduce((x,y)=>x+Number(y||0),0));
+  if(locked.length){
+    const lbl=resolveLabel(locked[0])||locked[0].label||locked[0].id;
+    return `<div class="spend-recs" data-testid="spend-recommendations-saveup"><span class="spend-recs-label">${escHtml(t("reports.spendRecs.saveUp",{name:lbl}))}</span></div>`;
+  }
+  return "";
+}
+
 function reportResultCardEl(vm, combat){
   const meta=reportOutcomeMeta(vm.outcome);
   const card=el("div","report-result-card "+meta.cls+(combat?" reportitem-new":""));
@@ -515,6 +542,7 @@ function reportResultCardEl(vm, combat){
     ${vm.summary?`<div class="report-result-summary">${escHtml(vm.summary)}</div>`:""}
     ${reportChipsHtml(vm)}
     ${ctaRow}
+    ${spendRecommendationsHtml()}
     ${reportProofHtml(vm)}`;
   return card;
 }

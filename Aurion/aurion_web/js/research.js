@@ -62,12 +62,22 @@ function renderResearchTreeRows(nodes){
     const chipCls=st==="completed"?"chip ok":(st==="active"?"chip ok":(st.startsWith("locked")?"chip tag":"chip"));
     const prereqHtml=(st==="locked_prereq"||st.startsWith("locked"))?researchPrereqChips(entry):"";
     const prog=(st==="active"&&entry.progress_pct!=null)?researchProgressBarHtml(entry.progress_pct,t("research.progressPct",{n:Math.round(entry.progress_pct)})):"";
+    // Payoff per node (Travian spine B3): effect text (i18n — the raw content-JSON
+    // desc is English source text, never shown as a literal) + real unlocks
+    // (derived server-side from the prereq graph, not invented). No cost line —
+    // research genuinely has none (gated by lab level + prereq + duration only).
+    const descKey="research."+key+".desc";
+    const descTxt=t(descKey)!==descKey?t(descKey):"";
+    const unlockKeys=Array.isArray(entry.unlocks)?entry.unlocks:[];
+    const unlockNames=unlockKeys.map(uk=>researchTechLabel({label_key:"research."+uk,research_key:uk,name:uk})).join(", ");
     return `<div class="research-tree-row ${cls}" data-testid="research-tree-row" data-key="${escHtml(key)}">
       <span class="research-tree-icon">${researchTechIcon(key)}</span>
       <span class="${chipCls} research-tree-status">${escHtml(researchStatusLabel(st))}</span>
       <span class="research-tree-label">${escHtml(researchTechLabel(entry))}</span>
       ${entry.duration_ticks?`<span class="hint research-tree-dur"> · ${t("common.ticks",{n:entry.duration_ticks})}</span>`:""}
       ${prog}${prereqHtml}
+      ${descTxt?`<div class="research-tree-desc" data-testid="research-tree-desc">${escHtml(descTxt)}</div>`:""}
+      ${unlockNames?`<div class="research-tree-unlocks" data-testid="research-tree-unlocks">${escHtml(t("research.unlocksLabel",{names:unlockNames}))}</div>`:""}
     </div>`;
   }).join("");
   return `<div class="research-tree-rows" data-testid="research-tree-rows">${rows}</div>`;
