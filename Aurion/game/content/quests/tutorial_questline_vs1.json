@@ -96,7 +96,7 @@
         {
           "id": "t2_research",
           "title": "Research an Upgrade",
-          "description": "Build a Research Lab and complete your first research.",
+          "description": "Build the Forge and complete your first research.",
           "complete_when": {"type": "RESEARCH_COMPLETED", "gte": 1},
           "reward": {"clay": 60, "food": 40},
           "cta": {"label": "Open Research", "action": "tab:village"}
