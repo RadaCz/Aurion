@@ -107,7 +107,7 @@ function renderTrainingQueueOverlay(){
     const unit=String(it.unit||it.unit_id||"militia");
     const n=Math.floor(Number(it.count||it.n||1));
     const chip=el("span","train-queue-chip");
-    chip.innerHTML=`<span class="unit-sil unit-sil-${unit}"></span> ${n} ${escHtml(t(unit==="archer"?"army.archer":"army.militia"))}`;
+    chip.innerHTML=`<span class="unit-sil unit-sil-${unit}"></span> ${n} ${escHtml(t({militia:"army.militia",archer:"army.archer",scout:"army.scout"}[unit]||"army.militia"))}`;
     wrap.appendChild(chip);
   });
   return wrap;
