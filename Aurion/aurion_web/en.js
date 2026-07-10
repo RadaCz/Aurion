@@ -118,7 +118,7 @@ window.AURION_I18N_EN = {
   "villager.saveAlloc": "Save allocation",
   "villager.allocSaved": "Workers reassigned",
   "villager.allocErr": "Allocation failed: {msg}",
-  "villager.fieldShare": "{n}% on {res}",
+  "villager.fieldShare": "{n}% of villagers work {res}",
 
   "economy.recommendedNext": "Build next:",
 

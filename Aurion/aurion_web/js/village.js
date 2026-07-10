@@ -616,7 +616,9 @@ function buildVillageSlot(id,lv,opts){
   const tipHtml=`<div class="parcel-tip" data-testid="parcel-tip"><b>${escHtml(slotName)}${lv>0?(" · Lv"+lv):""}</b>${tipRows.join("")}</div>`;
   // Center buildings keep a small always-on name plate (only 5 of them); field
   // parcels rely on the badge + tip so the ring reads as land, not a form.
-  const nameHtml=isField?"":`<div class="nm">${escHtml(slotName)}${lv>0?(" Lv"+lv):""}</div>`;
+  // v710d: the corner lvtag ("L1") is the ONE always-on level display — the
+  // name plate repeating " Lv1" gave HQ a double level label (audit hit).
+  const nameHtml=isField?"":`<div class="nm">${escHtml(slotName)}</div>`;
   if(state==="buildable"&&isField&&o.buildAction) tok.classList.add("slot-build-hint");
   tok.innerHTML=`${built&&!isField?`<div class="lvtag">L${lv}</div>`:""}
     <div class="slot-ring"></div>

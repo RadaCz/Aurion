@@ -840,8 +840,11 @@ body.game-play .field-ring-slot[data-state="empty"] .field-lv-badge{
   background:rgba(28,22,10,.55); color:#e8dcbf; border-color:rgba(210,186,130,.4);
 }
 
-/* Parcel tip: name/prod/cost revealed on hover / focus / selection only. */
-body.game-play .field-ring-slot .parcel-tip{
+/* Parcel tip: name/prod/cost revealed on hover / focus / selection only.
+   v710d: the gate covers EVERY village slot — interior buildings were left
+   ungated, so their tips all rendered at once and stacked over each other
+   (the audit's overlapping-labels screen). */
+body.game-play .village-slot .parcel-tip{
   position:absolute; left:50%; bottom:-6px; transform:translate(-50%,100%) scale(.96);
   min-width:96px; max-width:150px; padding:5px 8px; border-radius:9px;
   background:rgba(18,14,8,.94); border:1px solid rgba(232,192,96,.4);
@@ -849,12 +852,12 @@ body.game-play .field-ring-slot .parcel-tip{
   opacity:0; pointer-events:none; z-index:20;
   transition:opacity .14s ease, transform .14s ease;
 }
-body.game-play .field-ring-slot .parcel-tip b{ font-size:11px; font-weight:800; color:#f5e8c8; white-space:nowrap; }
-body.game-play .field-ring-slot .parcel-tip span{ font-size:10px; color:#cfc3a2; line-height:1.25; }
-body.game-play .field-ring-slot .parcel-tip .parcel-tip-cost{ color:#ffce8a; }
-body.game-play .field-ring-slot:hover .parcel-tip,
-body.game-play .field-ring-slot.sel .parcel-tip,
-body.game-play .field-ring-slot:focus-within .parcel-tip{
+body.game-play .village-slot .parcel-tip b{ font-size:11px; font-weight:800; color:#f5e8c8; white-space:nowrap; }
+body.game-play .village-slot .parcel-tip span{ font-size:10px; color:#cfc3a2; line-height:1.25; }
+body.game-play .village-slot .parcel-tip .parcel-tip-cost{ color:#ffce8a; }
+body.game-play .village-slot:hover .parcel-tip,
+body.game-play .village-slot.sel .parcel-tip,
+body.game-play .village-slot:focus-within .parcel-tip{
   opacity:1; transform:translate(-50%,100%) scale(1);
 }
 
@@ -900,5 +903,5 @@ body.game-play .inspector-drawer.village-edge-panel .inspector-details>summary{
     position:fixed; left:8px; right:8px; bottom:calc(var(--dock-h,68px) + 8px);
     width:auto; max-height:46vh;
   }
-  body.game-play .field-ring-slot .parcel-tip{ display:none; }
+  body.game-play .village-slot .parcel-tip{ display:none; }
 }

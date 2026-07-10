@@ -73,6 +73,7 @@ _DEV_GLOBS = (
     "tests/test_forge_unlocks_research_v1.py",
     "tests/test_forge_identity_v1.py",
     "tests/test_crop_field_identity_v1.py",
+    "tests/test_village_readability_v1.py",
 )
 
 

@@ -118,7 +118,7 @@ window.AURION_I18N_CS = {
   "villager.saveAlloc": "Uložit rozdělení",
   "villager.allocSaved": "Dělníci přeřazeni",
   "villager.allocErr": "Přiřazení selhalo: {msg}",
-  "villager.fieldShare": "{n}% na {res}",
+  "villager.fieldShare": "{n}% vesničanů pracuje: {res}",
   "economy.recommendedNext": "Postav dál:",
 
   "map.coordsPipe": "({x}|{y})",
