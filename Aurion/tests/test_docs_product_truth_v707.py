@@ -34,7 +34,7 @@ def test_status_points_to_current_truth():
     txt = read("docs/STATUS.md")
     assert "product/PRODUCT_TRUTH.md" in txt
     assert "VS1_TRAVIAN_CORE_FEEL" in txt
-    assert "v706" in txt
+    assert "v708" in txt
 
 
 def test_old_mvp_is_marked_core_baseline_not_current_scope():
