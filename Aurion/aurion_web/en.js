@@ -174,7 +174,6 @@ window.AURION_I18N_EN = {
   "army.archerRole": "Ranged support (soon)",
   "army.train": "Train +{n}",
   "army.needBarracks": "Build Barracks first.",
-  "army.lockedUntilBarracks": "Army unlocks after you build Barracks in the village. Then you can train Militia.",
   "army.softLockLead": "Build Barracks first. Focus on your current village task.",
   "army.backToVillage": "Back to Village",
   "army.unlockPath": "Road to your first raid",

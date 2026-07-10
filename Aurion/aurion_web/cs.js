@@ -173,7 +173,6 @@ window.AURION_I18N_CS = {
   "army.archerRole": "Vzdálená podpora (brzy)",
   "army.train": "Vycvičit +{n}",
   "army.needBarracks": "Nejdřív postav Kasárnu.",
-  "army.lockedUntilBarracks": "Armáda se odemkne po postavení Kasáren ve vesnici. Potom začneš trénovat milici.",
   "army.needBarracksVillage": "Nejdřív postav Kasárnu ve vesnici.",
   "army.hero": "🦸 Velitel",
   "army.heroAwakened": "Tvůj velitel vede nájezdy — první výhra dá XP.",

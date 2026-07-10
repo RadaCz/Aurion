@@ -36,6 +36,11 @@ def test_army_locked_uses_i18n():
                 "army.unlockScoutHint", "army.unlockArcherHint"):
         assert key in js, f"locked-army copy must come from i18n ({key})"
     assert "renderArmyLocked" in js
+    # the retired key must not linger in any catalog — its value states the
+    # opposite of the recorded rule (militia trains without barracks)
+    for cat in ("i18n/en.js", "i18n/cs.js", "en.js", "cs.js"):
+        assert "army.lockedUntilBarracks" not in _read(cat), \
+            f"retired untruthful copy must stay deleted ({cat})"
 
 
 def test_taskmaster_uses_i18n():
