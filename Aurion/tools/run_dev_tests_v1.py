@@ -83,6 +83,7 @@ _DEV_GLOBS = (
     "tests/test_resource_bar_eta_v1.py",
     "tests/test_village_priority_alerts_v1.py",
     "tests/test_village_build_focus_v1.py",
+    "tests/test_village_building_art_v1.py",
 )
 
 
