@@ -89,6 +89,15 @@ def test_first_15min_browser_loop(tmp_path: Path, monkeypatch):
             page.screenshot(path=str(shots / "02_active_order.png"))
             tick(6)
 
+            # 5b) pre-barracks army truth (owner decision 2026-07-09): militia
+            #     trains WITHOUT barracks — the button is enabled at barracks 0
+            #     while scout stays disabled with an inline reason.
+            page.evaluate("() => switchTab('army')")
+            page.wait_for_selector('[data-testid="army-train-militia-1"]:not([disabled])', timeout=15000)
+            page.wait_for_selector('[data-testid="army-train-scout-1"][disabled]', timeout=10000)
+            page.wait_for_selector('[data-testid="army-lock-note-scout"]', timeout=5000)
+            page.screenshot(path=str(shots / "02b_army_prebarracks.png"))
+
             # 6) scout BEFORE any scout exists: tile detail shows the inline
             #    fail-closed reason + a Train-scouts CTA (not a naked toast)
             page.evaluate("() => switchTab('map')")

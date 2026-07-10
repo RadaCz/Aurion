@@ -27,8 +27,14 @@ def test_market_strings_use_i18n():
 
 
 def test_army_locked_uses_i18n():
+    # Decision updated 2026-07-09 (owner, DECISIONS.md): militia trains WITHOUT
+    # barracks, so the full-screen lock copy (army.lockedUntilBarracks — which
+    # claimed the opposite) is retired. The repurposed shared unlock card and
+    # the per-unit lock notes must still speak i18n, never literals.
     js = _read("js/army.js")
-    assert "army.lockedUntilBarracks" in js
+    for key in ("army.needBarracksVillage", "empty.armyLockedHint", "empty.armyLockedCta",
+                "army.unlockScoutHint", "army.unlockArcherHint"):
+        assert key in js, f"locked-army copy must come from i18n ({key})"
     assert "renderArmyLocked" in js
 
 

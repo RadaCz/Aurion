@@ -251,6 +251,8 @@ window.AURION_I18N_EN = {
   "army.scoutRole": "Recon — needed to scout the map",
   "army.train": "Train +{n}",
   "army.trainCostLine": "Per unit: {cost} · trains in {n} ticks",
+  "army.unlockScoutHint": "Build Barracks to unlock scouts.",
+  "army.unlockArcherHint": "Barracks level 2 (or archery research) unlocks archers.",
   "army.needBarracks": "Build Barracks first.",
   "army.lockedUntilBarracks": "Army unlocks after you build Barracks in the village. Then you can train Militia.",
   "army.softLockLead": "Build Barracks first. Focus on your current village task.",

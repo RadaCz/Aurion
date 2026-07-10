@@ -402,20 +402,20 @@ function renderArmyComingSoon(){
 }
 
 function renderArmyLocked(){
-  const fullscreen=isTravianShell();
-  const root=el("div",fullscreen?"army-scene-full army-scene-locked":"");
-  const p=el("div",fullscreen?"army-panel-full panel army-panel army-locked-panel typo-premium":"panel army-panel army-locked-panel typo-premium");
-  p.dataset.testid="army-panel-locked";
-  p.appendChild(el("div","panelhead",`<h2>${t("army.title")}</h2><span class="hint">${t("common.locked")}</span>`));
-  p.appendChild(el("div","lead",t("army.lockedUntilBarracks")));
-  p.appendChild(el("div","",armyUnlockPathHtml(1)));
-  const b=el("button","btn gold",t("empty.armyLockedCta"));
+  // Repurposed (owner decision 2026-07-09, see DECISIONS.md): militia trains
+  // WITHOUT barracks, so the full-screen lock is retired. This now returns the
+  // ONE shared unlock card under the roster — the single barracks CTA for the
+  // still-locked units (scout: barracks 1, archer: barracks 2 / research).
+  const lock=el("div","empty-state-illus army-lock-empty");
+  lock.dataset.testid="army-locked-empty";
+  lock.innerHTML=`<div class="empty-state-art" aria-hidden="true">🏰</div>
+    <div class="empty-state-title">${escHtml(t("army.needBarracksVillage"))}</div>
+    <div class="empty-state-hint">${escHtml(t("empty.armyLockedHint"))}</div>`;
+  const b=el("button","btn gold sm empty-state-cta",t("empty.armyLockedCta"));
   b.dataset.testid="army-locked-cta";
   b.onclick=()=>{ switchTab("village"); setTimeout(()=>selectBuildingPlot("barracks"),120); };
-  p.appendChild(b);
-  root.appendChild(p);
-  $("#view").innerHTML="";
-  $("#view").appendChild(root);
+  lock.appendChild(b);
+  return lock;
 }
 
 function renderArmy(){
@@ -437,10 +437,8 @@ function renderArmy(){
     renderArmyComingSoon();
     return;
   }
-  if(barracksLv<=0){
-    renderArmyLocked();
-    return;
-  }
+  // No hard lock at barracks 0 (owner decision 2026-07-09): the engine never
+  // required barracks for militia — the roster renders with per-unit gates.
   const tr=(S.status&&S.status.troops)||{}; const hero=(S.status&&S.status.hero)||null;
   const mil=Math.floor(tr.militia||0); const arch=Math.floor(tr.archer||0);
   const fullscreen=isTravianShell();
@@ -497,10 +495,14 @@ function renderArmy(){
 
   const roster=el("div","army-roster");
   roster.dataset.testid="army-roster";
-  const units=[{k:"militia",key:"army.militia",roleKey:"army.militiaRole",e:"🗡️"}];
-  if(archerUnlocked()) units.push({k:"archer",key:"army.archer",roleKey:"army.archerRole",e:"🏹"});
-  if(scoutUnlocked()) units.push({k:"scout",key:"army.scout",roleKey:"army.scoutRole",e:"🔭"});
-  const canTrain=barracksLv>0;
+  // Per-unit gates matching the engine (KROK 46): militia always; scout needs
+  // barracks 1; archer needs barracks 2 or archery research. Locked units stay
+  // VISIBLE with an inline reason — hiding them lied about what exists.
+  const units=[
+    {k:"militia",key:"army.militia",roleKey:"army.militiaRole",e:"🗡️",trainable:true},
+    {k:"archer",key:"army.archer",roleKey:"army.archerRole",e:"🏹",trainable:archerUnlocked(),lockKey:"army.unlockArcherHint"},
+    {k:"scout",key:"army.scout",roleKey:"army.scoutRole",e:"🔭",trainable:scoutUnlocked(),lockKey:"army.unlockScoutHint"},
+  ];
   const away=armyAwayCounts();
   units.forEach(u=>{
     const count=Math.floor(tr[u.k]||0);
@@ -523,15 +525,21 @@ function renderArmy(){
       card.appendChild(gWrap.firstChild);
     }
     const actions=el("div","army-actions");
+    const canTrain=(u.trainable!==false); // per-unit gate (militia never locks)
     [1,5].forEach(n=>{
       const b=el("button","btn sm",t("army.train",{n}));
       b.dataset.testid="army-train-"+u.k+"-"+n;
       b.disabled=!canTrain;
-      b.title=canTrain?"":t("army.needBarracks");
+      b.title=canTrain?"":t(u.lockKey||"army.needBarracks");
       b.onclick=()=>doTrain(u.k,n,uname);
       actions.appendChild(b);
     });
     card.appendChild(actions);
+    if(!canTrain){
+      const note=el("div","hint army-unit-lock-note",t(u.lockKey||"army.needBarracks"));
+      note.dataset.testid="army-lock-note-"+u.k;
+      card.appendChild(note);
+    }
     // Honest bookkeeping: cost + time from status.unit_economy (SSOT projection).
     const ue=((S.status&&S.status.unit_economy)||{})[u.k];
     if(ue&&ue.cost){
@@ -544,17 +552,11 @@ function renderArmy(){
         card.appendChild(line);
       }
     }
-    if(!canTrain){
-      const lock=el("div","empty-state-illus army-lock-empty");
-      lock.dataset.testid="army-locked-empty";
-      lock.innerHTML=`<div class="empty-state-art" aria-hidden="true">🏰</div>
-        <div class="empty-state-title">${escHtml(t("army.needBarracksVillage"))}</div>
-        <div class="empty-state-hint">${escHtml(t("empty.armyLockedHint"))}</div>
-        <button class="btn gold sm empty-state-cta" data-testid="army-locked-cta" onclick="switchTab('village');setTimeout(function(){selectBuildingPlot('barracks')},120)">${escHtml(t("empty.armyLockedCta"))}</button>`;
-      card.appendChild(lock);
-    }
     roster.appendChild(card);
   });
+  // ONE shared unlock card for whatever is still locked (repurposed
+  // renderArmyLocked) — per-card duplicates would multiply the gold CTA.
+  if(units.some(u=>u.trainable===false)) roster.appendChild(renderArmyLocked());
   p.appendChild(roster);
   p.appendChild(renderTrainQueueStrip());
 

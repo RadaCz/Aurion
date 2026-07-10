@@ -250,6 +250,8 @@ window.AURION_I18N_CS = {
   "army.scoutRole": "Průzkum — nutný ke scoutování mapy",
   "army.train": "Vycvičit +{n}",
   "army.trainCostLine": "Za jednotku: {cost} · výcvik {n} tiků",
+  "army.unlockScoutHint": "Postav Kasárnu a odemkneš scouty.",
+  "army.unlockArcherHint": "Kasárna úr. 2 (nebo výzkum lukostřelby) odemknou lučištníky.",
   "army.needBarracks": "Nejdřív postav Kasárnu.",
   "army.lockedUntilBarracks": "Armáda se odemkne po postavení Kasáren ve vesnici. Potom začneš trénovat milici.",
   "army.needBarracksVillage": "Nejdřív postav Kasárnu ve vesnici.",
