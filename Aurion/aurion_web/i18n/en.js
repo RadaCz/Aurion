@@ -673,6 +673,8 @@ window.AURION_I18N_EN = {
   "res.need": "Need: {n}",
   "res.goFields": "Open your fields — build production",
   "res.storageNearFull": "{res} storage almost full — production will be wasted",
+  "res.fullEta": "full in {n}t",
+  "res.emptyEta": "empty in {n}t",
   "village.identity.population": "Population: {n}",
   "village.identity.focus": "Focus: {label}",
   "village.identity.threat": "⚑ Threat: {name}",

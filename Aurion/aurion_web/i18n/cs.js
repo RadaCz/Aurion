@@ -595,6 +595,8 @@ window.AURION_I18N_CS = {
   "res.need": "Potřeba: {n}",
   "res.goFields": "Otevři svá pole — postav produkci",
   "res.storageNearFull": "Sklad {res}: skoro plný — produkce přijde vniveč",
+  "res.fullEta": "plný za {n}t",
+  "res.emptyEta": "prázdný za {n}t",
   "village.identity.population": "Populace: {n}",
   "village.identity.focus": "Cíl: {label}",
   "village.identity.threat": "⚑ Hrozba: {name}",

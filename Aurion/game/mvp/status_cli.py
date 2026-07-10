@@ -18,6 +18,28 @@ def _unit_economy_projection() -> Dict[str, Any]:
     return out
 
 
+def _troop_upkeep_projection(troops: Dict[str, Any], params: Dict[str, Any]) -> Dict[str, Any]:
+    """Read-time mirror of the tick's P35.1 upkeep sink so the UI can show an
+    honest NET food rate. Same rules as the tick (KROK 46): militia=1,
+    archer=2, scout=1 food per tick, active only when
+    world.params.unit_upkeep_enabled == 1 (legacy-safe default off)."""
+    enabled = 0
+    if isinstance(params, dict):
+        try:
+            enabled = int(params.get("unit_upkeep_enabled") or 0)
+        except (TypeError, ValueError):
+            enabled = 0
+    per_tick = 0
+    if enabled == 1 and isinstance(troops, dict):
+        def _n(key: str) -> int:
+            try:
+                return max(0, int(troops.get(key, 0) or 0))
+            except (TypeError, ValueError):
+                return 0
+        per_tick = _n("militia") * 1 + _n("archer") * 2 + _n("scout") * 1
+    return {"enabled": enabled == 1, "food_per_tick": int(per_tick)}
+
+
 def _read_json_safe(p: Path, default: Any) -> Any:
     try:
         if not p.exists():
@@ -1894,6 +1916,8 @@ def read_status_summary(workdir: str, player_id: str) -> dict:
         # Unit training economy (cost per unit, flat batch duration) so Train
         # buttons can show honest cost/time — projection of unit_economy SSOT.
         "unit_economy": _unit_economy_projection(),
+        # Net-food truth for the resource bar: mirrors the tick's P35.1 sink.
+        "troop_upkeep": _troop_upkeep_projection(troops, params),
         # KROK 94: Villager pool backend truth
         "villager_pool": _get_villager_pool(wd, village_id) if village_id else None,
         "reports_recent": reports_recent,

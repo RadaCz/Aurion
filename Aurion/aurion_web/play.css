@@ -741,6 +741,8 @@
 .res-prod-arrow{font-size:8px;color:var(--good);margin-left:2px}
 .res-storage-bar{height:3px;margin-top:3px}
 .res-cap{font-size:10px;color:var(--ink3);font-weight:600}
+.res-eta{font-size:10px;color:var(--ink3);font-weight:600;margin-top:1px}
+.res-eta-empty{color:var(--bad,#d9534f);font-weight:800}
 .res-cap.res-storage-warn{color:var(--bad,#d9534f);font-weight:800}
 .res-storage-bar.res-storage-warn i{background:var(--bad,#d9534f)!important}
 .res-gain-flash{animation:resGainFlash 1.2s ease-out 1}

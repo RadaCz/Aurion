@@ -300,8 +300,14 @@ function renderTop(){
   // loot/reward-like and worth a flash; plain production must never flash. State diff only.
   const prevRes=S._prevTopRes||null; const prevTick=S._prevTopTick;
   const curTick=(S.status&&S.status.tick!=null)?Number(S.status.tick):null;
+  // net-food truth (v713 slice 4): the tick drains upkeep after production,
+  // so the plannable food rate is production minus the projected sink
+  const upkeep=(S.status&&S.status.troop_upkeep)||{};
+  const upkeepFood=Math.max(0,Math.floor(Number(upkeep.food_per_tick)||0));
+  const RES_BUILDING={wood:"lumberyard",clay:"clay_pit",iron:"iron_mine",food:"crop_field"};
   RES.forEach(r=>{
     const val=Math.floor(res[r.k]||0); const pp=prod[r.k]||0;
+    const rate=r.k==="food"?pp-upkeepFood:pp;
     const pct = cap>0 ? Math.min(100, Math.round(val/cap*100)) : 0;
     const nearFull = cap>0 && pct>=90;
     const col = getComputedStyle(document.documentElement).getPropertyValue(r.c);
@@ -310,13 +316,25 @@ function renderTop(){
     const ticksElapsed=(curTick!=null&&prevTick!=null)?Math.max(1,curTick-prevTick):1;
     const delta=prevRes?val-Math.floor(prevRes[r.k]||0):0;
     const gainFlash=prevRes!=null && delta > pp*ticksElapsed;
+    // fill/empty ETA — computed from cap and the net rate, or not shown at all
+    let etaHtml="";
+    if(cap>0&&rate>0&&val<cap){
+      etaHtml=`<div class="res-eta" data-testid="res-eta-${r.k}">⏳ ${escHtml(t("res.fullEta",{n:Math.ceil((cap-val)/rate)}))}</div>`;
+    } else if(rate<0&&val>0){
+      etaHtml=`<div class="res-eta res-eta-empty" data-testid="res-eta-${r.k}">⚠ ${escHtml(t("res.emptyEta",{n:Math.ceil(val/(-rate))}))}</div>`;
+    }
     const e=el("div","res res-compact res-ornate"+(gainFlash?" res-gain-flash":""));
     e.dataset.testid="res-"+r.k;
-    // operational HUD (#13): a resource is a door to its production — click jumps to the fields view
+    // operational HUD (#13): a resource is a door to its production — click
+    // jumps to the building that makes it (falls back to the fields view)
     e.title=t("res.goFields");
     e.setAttribute("role","button");
     e.tabIndex=0;
-    e.onclick=()=>{ if(typeof switchTab==="function") switchTab("village"); if(typeof setVillageView==="function") setVillageView("fields"); };
+    e.onclick=()=>{
+      if(typeof switchTab==="function") switchTab("village");
+      if(typeof villageFocusBuilding==="function") villageFocusBuilding(RES_BUILDING[r.k]);
+      else if(typeof setVillageView==="function") setVillageView("fields");
+    };
     e.onkeydown=(ev)=>{ if(ev.key==="Enter"||ev.key===" "){ ev.preventDefault(); e.onclick(); } };
     const prodArrow=pp>0?`<span class="res-prod-arrow" aria-hidden="true">▲</span>`:"";
     // storage accounting (#3): the value alone hides how close the warehouse is to overflow —
@@ -326,7 +344,7 @@ function renderTop(){
     e.innerHTML=`<span class="ic res-ic res-ic-${r.k}" aria-hidden="true"></span><div class="res-body">
         <div class="v">${val.toLocaleString()}${capHtml}${prodArrow} ${pp?`<span class="pp">+${pp}</span>`:"<span class='pp muted'>+0</span>"}</div>
         <div class="sub">${resName(r.k)}</div>
-        ${needHtml}
+        ${needHtml}${etaHtml}
         ${cap?`<div class="bar res-storage-bar${nearFull?" res-storage-warn":""}" data-testid="res-storage-bar"><i style="width:${pct}%;background:${col}"></i></div>`:""}
       </div>`;
     bar.appendChild(e);
