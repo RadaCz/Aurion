@@ -102,7 +102,12 @@ def build_research_surface(
 ) -> Dict[str, Any]:
     """Project research tree teaser + queue for UI."""
     blds = village_buildings if isinstance(village_buildings, dict) else {}
-    lab_lv = int(blds.get("research_lab") or 0)
+    # v710: the ONE physical building — the workshop/Forge (Kovárna, ebbc78a),
+    # the key the village slot actually builds — satisfies the lab gate. The
+    # research_lab key had NO village slot, so the tech tree was permanently
+    # unreachable through the UI. Read-time projection; the engine's
+    # RESEARCH_START never gated on a building.
+    lab_lv = max(int(blds.get("research_lab") or 0), int(blds.get("workshop") or 0))
     done = {str(x) for x in (research_done or []) if isinstance(x, str) and x}
     queue = research_queue if isinstance(research_queue, list) else []
     active_key = ""
