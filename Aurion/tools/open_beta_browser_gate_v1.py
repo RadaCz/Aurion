@@ -352,7 +352,8 @@ def _run_open_beta_extension_steps(
                 )
                 awaken = page.query_selector('[data-testid="hero-awaken-banner"]')
                 hero_section = page.query_selector('[data-testid="army-hero-section"]')
-                doll_ok = doll is not None and int(slots or 0) >= 6
+                # v711: exactly three canonical hero slots (head/body/weapon)
+                doll_ok = doll is not None and int(slots or 0) == 3
                 dormant_ok = (awaken is not None or hero_section is not None) and not doll_ok
                 step(
                     "v690_hero_paper_doll",

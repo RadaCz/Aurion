@@ -257,15 +257,15 @@ function heroIsDormant(hero){
 }
 function heroPaperDollHtml(hero){
   if(!hero||heroIsDormant(hero)) return "";
-  const heroGear=(hero&&hero.gear)||{};
-  const gear=(S.status&&S.status.gear_by_role)||{};
+  // v711: the engine has exactly THREE hero gear slots (head/body/weapon —
+  // hero_gear_state_v1). The old doll invented six and read hero.gear.* keys
+  // the store never writes; it now reads the SAME truth the Armory panel does
+  // (status.inventory.equipped) with the same gear.slot* names.
+  const equipped=(((S.status&&S.status.inventory)||{}).equipped)||{};
   const slots=[
-    {id:"weapon",testid:"hero-slot-weapon",icon:"⚔️",label:t("hero.slotWeapon"),filled:!!(heroGear.weapon||gear.melee||gear.ranged)},
-    {id:"armor",testid:"hero-slot-armor",icon:"🛡️",label:t("hero.slotArmor"),filled:!!(heroGear.armor||gear.tank)},
-    {id:"helm",testid:"hero-slot-helm",icon:"⛑️",label:t("hero.slotHelm"),filled:!!heroGear.helm},
-    {id:"boots",testid:"hero-slot-boots",icon:"👢",label:t("hero.slotBoots"),filled:!!heroGear.boots},
-    {id:"ring",testid:"hero-slot-ring",icon:"💍",label:t("hero.slotRing"),filled:!!heroGear.ring},
-    {id:"charm",testid:"hero-slot-charm",icon:"📿",label:t("hero.slotCharm"),filled:!!heroGear.charm}
+    {id:"head",testid:"hero-slot-head",icon:"⛑️",label:t("gear.slotHead"),filled:!!equipped.head},
+    {id:"body",testid:"hero-slot-body",icon:"🛡️",label:t("gear.slotBody"),filled:!!equipped.body},
+    {id:"weapon",testid:"hero-slot-weapon",icon:"⚔️",label:t("gear.slotWeapon"),filled:!!equipped.weapon}
   ];
   let h=`<div class="hero-paper-doll" data-testid="hero-paper-doll"><div class="legend"><b>${t("hero.equipment")}</b></div><div class="hero-paper-grid">`;
   slots.forEach(s=>{

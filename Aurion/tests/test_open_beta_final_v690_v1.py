@@ -121,10 +121,14 @@ def test_coach_wires_dungeon_key_badge():
     assert "openDungeonHubModal" in coach
 
 
-def test_hero_paper_doll_six_slots():
+def test_hero_paper_doll_canonical_slots():
+    # v711 decision update (owner brief): the engine has exactly THREE hero
+    # gear slots (head/body/weapon, hero_gear_state_v1). The v690 six-slot doll
+    # invented four phantoms; test_hero_gear_slots_reconciled_v1 locks the
+    # full contract.
     army = _read("js/army.js")
     assert "hero-paper-doll" in army
-    for slot in ("weapon", "armor", "helm", "boots", "ring", "charm"):
+    for slot in ("head", "body", "weapon"):
         assert f'hero-slot-{slot}' in army
 
 
