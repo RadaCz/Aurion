@@ -817,8 +817,6 @@ function renderConstructionOverlay(stage){
 function centerBuildingEffectHint(id, lv){
   if(id==="warehouse") return t("village.effectCapacity",{n:50*Math.max(1,lv+1)});
   if(id==="barracks") return t("village.effectUnlock");
-  if(id==="market") return t("village.marketUnlock");
-  if(id==="rally_point") return t("village.rallyUnlock");
   if(id==="wall") return t("village.wallHint");
   if(id==="workshop") return t("village.workshopHint");
   if(id==="hq") return t("village.hqHint");

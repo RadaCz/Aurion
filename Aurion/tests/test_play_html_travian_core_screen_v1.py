@@ -20,13 +20,18 @@ def test_build_queue_dock_wired():
 
 
 def test_center_field_split():
+    # v711 decision update (owner brief): market + rally_point were PHANTOM
+    # buildings — never in the canonical catalog, no live render path, nothing
+    # required them. test_no_phantom_buildings_v1 now locks the inverse: every
+    # UI building id must exist in the catalog. The center/field split itself
+    # is still asserted here.
     village = _read("js/village.js")
     assert "village-field-cards" in village
     assert "village-center-cards" in village
     assert "renderCenterBuildingCards" in village
     store = _read("js/store.js")
-    assert '"market"' in store
-    assert '"rally_point"' in store
+    assert '"market"' not in store.split("const RES")[0], "phantom building must not return"
+    assert '"rally_point"' not in store, "phantom building must not return"
 
 
 def test_army_archer_gated():

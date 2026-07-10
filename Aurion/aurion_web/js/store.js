@@ -50,8 +50,6 @@ const BLD = {
   farm:      {key:"building.farm", e:"🍞", descKey:"building.farm.desc"},
   warehouse: {key:"building.warehouse", e:"📦", descKey:"building.warehouse.desc"},
   barracks:  {key:"building.barracks", e:"⚔️", descKey:"building.barracks.desc"},
-  market:    {key:"building.market", e:"🏪", descKey:"building.market.desc"},
-  rally_point:{key:"building.rally_point", e:"🚩", descKey:"building.rally_point.desc"},
   wall:      {key:"building.wall", e:"🛡️", descKey:"building.wall.desc"},
   workshop:  {key:"building.workshop", e:"🛠️", descKey:"building.workshop.desc"},
 };
@@ -59,7 +57,10 @@ function bldName(k){ return t(BLD[k]?.key || k); }
 function bldDesc(k){ return t(BLD[k]?.descKey || ""); }
 const BLD_ORDER = ["hq","lumberyard","clay_pit","iron_mine","crop_field","farm","warehouse","barracks","wall","workshop"];
 const FIELD_ORDER = ["lumberyard","clay_pit","iron_mine","crop_field","farm"];
-const CENTER_ORDER = ["hq","warehouse","barracks","market","rally_point","wall","workshop"];
+// v711: market + rally_point removed — phantom BUILDINGS the canonical catalog
+// never knew (the Market feature/NPC trader keeps its modal; only the fake
+// building identity is gone).
+const CENTER_ORDER = ["hq","warehouse","barracks","wall","workshop"];
 const RES = [
   {k:"wood", key:"resource.wood", e:"🪵", c:"--wood"},
   {k:"clay", key:"resource.clay", e:"🧱", c:"--clay"},
