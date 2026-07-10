@@ -373,6 +373,18 @@ body.game-play .vsl-title{ font-size:11px;font-weight:800;color:var(--mat-wood-d
 body.game-play .vsl-row{ font-size:12px;color:var(--mat-ink);padding:2px 0; }
 body.game-play .vsl-section+.vsl-section{ margin-top:6px; }
 body.game-play .vsl-recs-row{ display:flex;flex-wrap:wrap;gap:6px;margin-top:3px; }
+/* welcome-back additions (v713): dismiss, red incoming stripe, single Next */
+body.game-play .village-welcome-back{ position:relative;padding-right:30px; }
+body.game-play .vsl-dismiss{
+  position:absolute;top:4px;right:6px;border:0;background:transparent;
+  color:var(--mat-ink-soft);font-size:13px;font-weight:800;cursor:pointer;padding:2px 4px;
+}
+body.game-play .vsl-incoming{
+  font-weight:800;color:#7a1f1a;background:rgba(180,60,40,.14);
+  border-left:3px solid #a33020;border-radius:4px;padding:4px 8px;margin-bottom:4px;
+}
+body.game-play .vsl-army{ color:var(--mat-ink-soft); }
+body.game-play .vsl-next-wrap{ display:flex;align-items:center;gap:8px;margin-top:6px; }
 
 /* ===== research payoff per node (Travian spine B3) ===== */
 body.game-play .research-tree-desc{ font-size:11px;color:var(--mat-ink-soft,var(--ink3));flex-basis:100%; }

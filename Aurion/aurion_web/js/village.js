@@ -249,38 +249,89 @@ function renderVillageCommandBar(){
 window.villageDefenseState=villageDefenseState;
 window.renderVillageCommandBar=renderVillageCommandBar;
 
-// "Since last time" (Travian spine B2): the village home reads its own
-// existing feed/flow data — no new events, no new store. "What happened" =
-// the newest real player_feed items (same text helpers reports.js already
-// uses); "recommended" = the top real player_flow.available_actions (already
-// priority-ordered by the backend — not a second, invented ranking here).
+// Welcome-back summary (v713 slice 1, evolved from Travian spine B2):
+// "since last time" now means it — events are filtered by the tick the
+// player last saw the village (localStorage, per player), army/incoming
+// rows read live travels, and exactly ONE gold Next action comes from the
+// flow. Nothing new and no incoming -> no panel. Still read-only over
+// existing feed/flow/travel data — no new events, no new store.
+const VSL_SEEN_KEY="aurion.village.last_seen_tick.v1";
+function vslLastSeenTick(){
+  try{
+    const raw=JSON.parse(localStorage.getItem(VSL_SEEN_KEY)||"null");
+    const pid=String((S.sess&&S.sess.player_id)||"");
+    if(raw&&typeof raw==="object"&&raw[pid]!=null) return Number(raw[pid]);
+  }catch(_e){}
+  return NaN;
+}
+function vslMarkSeen(tick){
+  try{
+    const pid=String((S.sess&&S.sess.player_id)||"");
+    let raw=null;
+    try{ raw=JSON.parse(localStorage.getItem(VSL_SEEN_KEY)||"null"); }catch(_e2){ raw=null; }
+    if(!raw||typeof raw!=="object") raw={};
+    raw[pid]=Math.floor(Number(tick)||0);
+    localStorage.setItem(VSL_SEEN_KEY, JSON.stringify(raw));
+  }catch(_e){}
+}
+function dismissWelcomeBack(){
+  S._vslSnap=[];
+  if(S.tab==="village"&&typeof renderVillage==="function") renderVillage();
+}
+window.dismissWelcomeBack=dismissWelcomeBack;
+const VSL_KIND_ICONS={BUILD_FINISHED:"🏗",TRAIN_FINISHED:"🛡",RAID_RESULT:"⚔",
+  DUNGEON_RESULT:"⚔",RETALIATION_RESULT:"⚔",SCOUT_RESULT:"🔭",QUEST_REWARD_CLAIMED:"🎁"};
 function villageSinceLastTimeHtml(){
   const feed=((S.status&&Array.isArray(S.status.player_feed))?S.status.player_feed:[])
     .filter(it=>typeof isRejectedFeedItem!=="function"||!isRejectedFeedItem(it));
-  const acts=((S.status&&S.status.player_flow)||{}).available_actions;
-  if(!feed.length&&!(Array.isArray(acts)&&acts.length)) return null;
-  const wrap=el("div","village-since-last");
+  const curTick=Math.floor(Number(S.status&&S.status.tick)||0);
+  if(S._vslSnap===undefined){
+    const last=vslLastSeenTick();
+    // first ever visit (no stored tick): nothing is "since last time" — don't dump history
+    S._vslSnap=isFinite(last)
+      ?feed.filter(it=>it&&String(it.status||"")!=="failed"&&Number(it.tick)>last).slice(0,3)
+      :[];
+    vslMarkSeen(curTick);
+  }
+  const snap=S._vslSnap||[];
+  const travels=(typeof activeTravels==="function")?activeTravels():[];
+  const incoming=travels.filter(tr=>typeof isHostileTravel==="function"&&isHostileTravel(tr));
+  if(!snap.length&&!incoming.length) return null;
+  const wrap=el("div","village-since-last village-welcome-back");
   wrap.dataset.testid="village-since-last";
-  let h="";
-  if(feed.length){
-    const rows=feed.slice(0,3).map(it=>{
+  let h=`<button type="button" class="vsl-dismiss" data-testid="vsl-dismiss" aria-label="${escHtml(t("village.welcomeBack.dismiss"))}">✕</button>`;
+  // a threat outranks good news — incoming renders first, red
+  incoming.slice(0,1).forEach(tr=>{
+    const eta=(typeof travelEtaTicks==="function")?travelEtaTicks(tr):0;
+    h+=`<div class="vsl-row vsl-incoming" data-testid="vsl-incoming">🛡 ${escHtml(t("village.welcomeBack.incoming",{n:eta}))}</div>`;
+  });
+  if(snap.length){
+    const rows=snap.map(it=>{
       const txt=(typeof reportItemTitle==="function"?reportItemTitle(it):null)||it.summary||"";
-      return `<div class="vsl-row" data-testid="vsl-event">${escHtml(txt)}</div>`;
+      const ic=VSL_KIND_ICONS[String(it.kind||"")]||"•";
+      return `<div class="vsl-row" data-testid="vsl-event">${ic} ${escHtml(txt)}</div>`;
     }).join("");
     h+=`<div class="vsl-section"><div class="vsl-title">${escHtml(t("village.sinceLastTitle"))}</div>${rows}</div>`;
   }
-  if(Array.isArray(acts)&&acts.length){
-    const top=acts.filter(a=>a&&a.enabled!==false).slice(0,3);
-    if(top.length){
-      const chips=top.map(a=>{
-        const lbl=(typeof resolveLabel==="function"?resolveLabel(a):null)||a.label||a.id;
-        return `<button type="button" class="btn sm gold" data-testid="vsl-recommend" onclick='doFlowAction(${JSON.stringify(a).replace(/'/g,"&#39;")})'>${escHtml(lbl)}</button>`;
-      }).join("");
-      h+=`<div class="vsl-section"><div class="vsl-title">${escHtml(t("village.recommendedTitle"))}</div><div class="vsl-recs-row">${chips}</div></div>`;
-    }
+  const own=travels.filter(tr=>!(typeof isHostileTravel==="function"&&isHostileTravel(tr)));
+  const returning=own.filter(tr=>tr.phase==="return"||tr.mission==="return").length;
+  if(own.length){
+    h+=`<div class="vsl-row vsl-army" data-testid="vsl-army">⚔ ${escHtml(t("village.welcomeBack.armyAway",{out:own.length-returning,ret:returning}))}</div>`;
   }
-  if(!h) return null;
+  // Next = the flow's own ranking (player_flow.available_actions), one gold CTA
+  let next=(typeof flowPrimaryAction==="function")?flowPrimaryAction():null;
+  if(!next){
+    const acts=((S.status&&S.status.player_flow)||{}).available_actions;
+    next=(Array.isArray(acts)?acts:[]).find(a=>a&&a.enabled!==false)||null;
+  }
+  if(next){
+    const lbl=(typeof resolveLabel==="function"?resolveLabel(next):null)||next.label||next.id||"";
+    h+=`<div class="vsl-section vsl-next-wrap"><span class="vsl-title">${escHtml(t("village.welcomeBack.next"))}</span> <button type="button" class="btn sm gold vsl-next" data-testid="vsl-next">${escHtml(lbl)}</button></div>`;
+  }
   wrap.innerHTML=h;
+  const dis=wrap.querySelector(".vsl-dismiss"); if(dis) dis.onclick=dismissWelcomeBack;
+  const nx=wrap.querySelector(".vsl-next");
+  if(nx) nx.onclick=()=>{ if(typeof doFlowAction==="function") doFlowAction(next); };
   return wrap;
 }
 window.villageSinceLastTimeHtml=villageSinceLastTimeHtml;

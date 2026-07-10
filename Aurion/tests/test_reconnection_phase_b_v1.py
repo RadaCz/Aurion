@@ -98,8 +98,11 @@ def test_since_last_time_wired_into_village_home():
 def test_i18n_en_ssot_plus_cs():
     en = (WEB / "i18n" / "en.js").read_text(encoding="utf-8")
     cs = (WEB / "i18n" / "cs.js").read_text(encoding="utf-8")
+    # v713 owner brief: the recommended-chip row was replaced by one gold Next
+    # action, so village.recommendedTitle is retired; the Next label key holds
+    # the same "panel copy speaks i18n" intent.
     for key in ('"reports.spendRecs.title"', '"reports.spendRecs.saveUp"',
-                '"village.sinceLastTitle"', '"village.recommendedTitle"',
+                '"village.sinceLastTitle"', '"village.welcomeBack.next"',
                 '"research.unlocksLabel"', '"research.warfare_1.desc"'):
         assert key in en, f"{key} missing in en.js (SSOT)"
         assert key in cs, f"{key} missing in cs.js (mirror)"
