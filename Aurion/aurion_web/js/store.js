@@ -55,8 +55,10 @@ const BLD = {
 };
 function bldName(k){ return t(BLD[k]?.key || k); }
 function bldDesc(k){ return t(BLD[k]?.descKey || ""); }
-const BLD_ORDER = ["hq","lumberyard","clay_pit","iron_mine","crop_field","farm","warehouse","barracks","wall","workshop"];
-const FIELD_ORDER = ["lumberyard","clay_pit","iron_mine","crop_field","farm"];
+// v711: crop_field is THE food building in the build UI; `farm` stays only as
+// a hidden data alias (engine seeds write it; bldLevel maxes the two keys).
+const BLD_ORDER = ["hq","lumberyard","clay_pit","iron_mine","crop_field","warehouse","barracks","wall","workshop"];
+const FIELD_ORDER = ["lumberyard","clay_pit","iron_mine","crop_field"];
 // v711: market + rally_point removed — phantom BUILDINGS the canonical catalog
 // never knew (the Market feature/NPC trader keeps its modal; only the fake
 // building identity is gone).
