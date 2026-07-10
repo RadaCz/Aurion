@@ -56,13 +56,6 @@ _HTTP_BODIES: List[Tuple[str, bytes]] = []   # (path, body) for the leak scan
 _OPERATOR_CALLS = {"n": 0}
 
 
-def _free_port() -> int:
-    s = socket.socket()
-    try:
-        s.bind(("127.0.0.1", 0))
-        return int(s.getsockname()[1])
-    finally:
-        s.close()
 
 
 def _req(base: str, path: str, method: str = "GET", body: Optional[dict] = None,
@@ -140,7 +133,7 @@ def _packet_text_surfaces(packet: dict) -> str:
 def run_pilot(*, with_browser: bool = True) -> int:
     from studio.auth import create_user
     from studio.delivery.agent_delivery_bundle_v1 import verify_agent_delivery_bundle
-    from studio.http_api import serve
+    from studio.http_api import create_server
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     SHOTS.mkdir(parents=True, exist_ok=True)
@@ -150,8 +143,8 @@ def run_pilot(*, with_browser: bool = True) -> int:
     wd = str(tmp)
     create_user(wd, "novum", "pw_novum", roles=["user"])
     create_user(wd, "operator", "pw_operator", roles=["admin", "user"])
-    port = _free_port()
-    threading.Thread(target=serve, args=(wd, "127.0.0.1", port), daemon=True).start()
+    _httpd, port = create_server(wd, "127.0.0.1", 0)
+    threading.Thread(target=_httpd.serve_forever, daemon=True).start()
     base = f"http://127.0.0.1:{port}"
     assert _wait(base), "server did not start"
 

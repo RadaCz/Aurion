@@ -178,7 +178,7 @@ def main() -> int:
     import threading
     from studio.auth import create_user
     from studio.delivery.agent_delivery_bundle_v1 import verify_agent_delivery_bundle
-    from studio.http_api import serve
+    from studio.http_api import create_server
 
     SAMPLE = json.loads((REPO_ROOT / "studio" / "templates" / "client_intake_agent_v1" / "sample_input.json").read_text(encoding="utf-8"))
     os.environ["AURION_STUDIO_WEBHOOK_URL"] = _webhook_url()
@@ -191,9 +191,6 @@ def main() -> int:
     def chk(n, ok):
         checks.append((n, bool(ok)))
         print(("PASS " if ok else "FAIL ") + n)
-
-    def free_port():
-        s = socket.socket(); s.bind(("127.0.0.1", 0)); p = s.getsockname()[1]; s.close(); return p
 
     def req(base, path, method="GET", body=None, token="", origin=None):
         data = json.dumps(body).encode() if body is not None else None
@@ -225,8 +222,8 @@ def main() -> int:
     create_user(wd, "novum", "pw_c_real_1", roles=["user"])
     create_user(wd, "operator", "pw_a_real_1", roles=["admin", "user"])
     create_user(wd, "intruder", "pw_i_real_1", roles=["user"])
-    port = free_port()
-    threading.Thread(target=serve, args=(wd, "127.0.0.1", port), daemon=True).start()
+    _httpd, port = create_server(wd, "127.0.0.1", 0)
+    threading.Thread(target=_httpd.serve_forever, daemon=True).start()
     base = f"http://127.0.0.1:{port}"
     for _ in range(50):
         try:

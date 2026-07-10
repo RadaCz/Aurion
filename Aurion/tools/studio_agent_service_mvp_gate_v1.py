@@ -54,13 +54,6 @@ def _check(name: str, ok: bool, detail: str = "") -> None:
     print(("PASS " if ok else "FAIL ") + name + (f" — {detail}" if detail and not ok else ""))
 
 
-def _free_port() -> int:
-    s = socket.socket()
-    try:
-        s.bind(("127.0.0.1", 0))
-        return int(s.getsockname()[1])
-    finally:
-        s.close()
 
 
 def _req(url: str, method: str = "GET", body: Optional[dict] = None, token: str = "") -> Tuple[int, bytes, str]:
@@ -136,7 +129,7 @@ def main() -> int:
     _ERROR_BODIES.clear()
     from studio.contracts.agent_contract_v1 import rendered_schema_json, validate_agent_contract
     from studio.delivery.agent_delivery_bundle_v1 import verify_agent_delivery_bundle
-    from studio.http_api import serve
+    from studio.http_api import create_server
 
     sample = _sample_intake()
 
@@ -165,8 +158,8 @@ def main() -> int:
     # ---- anonymous production flow on a fresh workdir --------------------
     with tempfile.TemporaryDirectory() as wd:
         guard_repo_write(Path(wd))
-        port = _free_port()
-        threading.Thread(target=serve, args=(wd, "127.0.0.1", port), daemon=True).start()
+        _httpd, port = create_server(wd, "127.0.0.1", 0)
+        threading.Thread(target=_httpd.serve_forever, daemon=True).start()
         base = f"http://127.0.0.1:{port}"
         _check("server_up", _wait_health(base))
 
@@ -497,8 +490,8 @@ def main() -> int:
         os.makedirs(os.path.join(wd, "_auth"), exist_ok=True)
         Path(wd, "_auth", "users.json").write_text('{"users": {}}', encoding="utf-8")
         Path(wd, "_auth", "invite_code.txt").write_text("GATE-INVITE\n", encoding="utf-8")
-        port = _free_port()
-        threading.Thread(target=serve, args=(wd, "127.0.0.1", port), daemon=True).start()
+        _httpd, port = create_server(wd, "127.0.0.1", 0)
+        threading.Thread(target=_httpd.serve_forever, daemon=True).start()
         base = f"http://127.0.0.1:{port}"
         _check("register_server_up", _wait_health(base))
 
@@ -525,8 +518,8 @@ def main() -> int:
         create_user(wd, "owner_user", "pw_owner", roles=["admin", "user"])
         create_user(wd, "other_user", "pw_other", roles=["user"])
 
-        port = _free_port()
-        threading.Thread(target=serve, args=(wd, "127.0.0.1", port), daemon=True).start()
+        _httpd, port = create_server(wd, "127.0.0.1", 0)
+        threading.Thread(target=_httpd.serve_forever, daemon=True).start()
         base = f"http://127.0.0.1:{port}"
         _check("auth_server_up", _wait_health(base))
 

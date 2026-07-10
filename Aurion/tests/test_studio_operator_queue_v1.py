@@ -6,16 +6,14 @@ from __future__ import annotations
 import hashlib
 import json
 import os
-import socket
 import tempfile
-import threading
 from pathlib import Path
 from urllib.parse import urlsplit
 
 import pytest
 
 from studio.auth import create_user
-from studio.http_api import serve
+from tests._helpers.studio_server import start_studio_server_thread
 from tests._helpers.http_client import http_request
 
 pytestmark = [pytest.mark.api, pytest.mark.studio]
@@ -27,13 +25,6 @@ SAMPLE = json.loads(
 )
 
 
-def _free_port() -> int:
-    s = socket.socket()
-    try:
-        s.bind(("127.0.0.1", 0))
-        return int(s.getsockname()[1])
-    finally:
-        s.close()
 
 
 def _req(base, path, method="GET", body=None, token="", origin=None):
@@ -99,8 +90,7 @@ def stack():
         create_user(wd, "admin", "pw_admin", roles=["admin", "user"])
         create_user(wd, "cust_a", "pw_a", roles=["user"])
         create_user(wd, "cust_b", "pw_b", roles=["user"])
-        port = _free_port()
-        threading.Thread(target=serve, args=(wd, "127.0.0.1", port), daemon=True).start()
+        _httpd, port = start_studio_server_thread(wd)
         base = f"http://127.0.0.1:{port}"
         assert _wait(base)
         toks = {}
@@ -307,8 +297,7 @@ def test_origin_guard_holds_with_auth_off(tmp_path):
     """Auth OFF is exactly when CSRF matters most: a local operator's browser
     must not be usable by a hostile page to approve local orders."""
     wd = str(tmp_path)
-    port = _free_port()
-    threading.Thread(target=serve, args=(wd, "127.0.0.1", port), daemon=True).start()
+    _httpd, port = start_studio_server_thread(wd)
     base = f"http://127.0.0.1:{port}"
     assert _wait(base)
     st, j = _jreq(base, "/intake", "POST",
@@ -676,8 +665,7 @@ def test_legacy_approve_cannot_bypass_review(stack):
 
 def test_auth_off_legacy_approve_also_requires_review(tmp_path):
     wd = str(tmp_path)
-    port = _free_port()
-    threading.Thread(target=serve, args=(wd, "127.0.0.1", port), daemon=True).start()
+    _httpd, port = start_studio_server_thread(wd)
     base = f"http://127.0.0.1:{port}"
     assert _wait(base)
     st, j = _jreq(base, "/intake", "POST",

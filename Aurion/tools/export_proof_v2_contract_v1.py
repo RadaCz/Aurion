@@ -68,8 +68,11 @@ def run_contract(*, workdir: Path, report_path: Path) -> dict[str, Any]:
 
         st2, exp, _ = http_json("127.0.0.1", port, "GET", "/api/game/export?stage=MVP_READY")
         exp = exp or {}
+        # on failure carry the server's error body — a bare status code made the
+        # 2026-07-10 parallel-run flake undiagnosable from gate reports
+        _exp_err = "" if st2 == 200 else f" body={json.dumps(exp, sort_keys=True, ensure_ascii=False)[:220]}"
         checks.append(_chk("export_responds", st2 == 200 and exp.get("schema") == "game_export_response_v1",
-                            f"st={st2} schema={exp.get('schema')}"))
+                            f"st={st2} schema={exp.get('schema')}{_exp_err}"))
 
         missing = [k for k in _REQUIRED_PROOF_KEYS if not exp.get(k)]
         checks.append(_chk("export_has_world_content_proofs", not missing,

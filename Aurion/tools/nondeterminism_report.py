@@ -73,6 +73,11 @@ ALLOWLINE_SUBSTRINGS: Tuple[str, ...] = (
 ALLOW_FINDINGS: Tuple[Tuple[str, str], ...] = (
     # Studio HTTP layer uses urllib.parse for request parsing; deterministic data only.
     ("studio/http_api.py", "network_urllib"),
+    # The studio HTTP server binds its own listening socket exclusively on
+    # Windows (SO_EXCLUSIVEADDRUSE) so a concurrent test server cannot
+    # silently steal the port; a bind-time socket option is operational
+    # transport setup, not truth.
+    ("studio/http_api.py", "network_socket"),
     # Studio production CLI uses sleep for polling; not part of truth artifacts.
     ("studio/production_cli.py", "time.sleep"),
     # Payment adapter makes outbound EVM RPC calls to verify on-chain transactions.

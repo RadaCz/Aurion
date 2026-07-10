@@ -8,14 +8,12 @@ from __future__ import annotations
 
 import json
 import re
-import socket
 import tempfile
-import threading
 from pathlib import Path
 
 import pytest
 
-from studio.http_api import serve
+from tests._helpers.studio_server import start_studio_server_thread
 from tests._helpers.http_client import http_json_url
 
 pytestmark = [pytest.mark.studio]
@@ -82,13 +80,6 @@ def test_public_catalog_routes_agent_to_structured_customer_flow():
     assert 'a.href = studioURL(`/orders/${encodeURIComponent(orderId)}/download' in customer
 
 
-def _free_port() -> int:
-    s = socket.socket()
-    try:
-        s.bind(("127.0.0.1", 0))
-        return int(s.getsockname()[1])
-    finally:
-        s.close()
 
 
 def _wait(base: str) -> bool:
@@ -113,8 +104,7 @@ def test_customer_ui_browser_three_viewports():
     shots.mkdir(parents=True, exist_ok=True)
 
     with tempfile.TemporaryDirectory() as wd:
-        port = _free_port()
-        threading.Thread(target=serve, args=(wd, "127.0.0.1", port), daemon=True).start()
+        _httpd, port = start_studio_server_thread(wd)
         base = f"http://127.0.0.1:{port}"
         assert _wait(base)
 

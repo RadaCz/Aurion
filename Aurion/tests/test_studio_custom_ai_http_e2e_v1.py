@@ -11,25 +11,16 @@ And that with NO ANTHROPIC_API_KEY the generator fails SOFT to the deterministic
 from __future__ import annotations
 
 import os
-import socket
 import tempfile
-import threading
 
 import pytest
 
-from studio.http_api import serve
+from tests._helpers.studio_server import start_studio_server_thread
 from tests._helpers.http_client import http_json_url
 
 pytestmark = [pytest.mark.api, pytest.mark.studio]
 
 
-def _free_port() -> int:
-    s = socket.socket()
-    try:
-        s.bind(("127.0.0.1", 0))
-        return int(s.getsockname()[1])
-    finally:
-        s.close()
 
 
 def test_custom_ai_v1_http_e2e_delivers_with_scaffold_fallback(monkeypatch) -> None:
@@ -37,8 +28,7 @@ def test_custom_ai_v1_http_e2e_delivers_with_scaffold_fallback(monkeypatch) -> N
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
 
     with tempfile.TemporaryDirectory() as d:
-        port = _free_port()
-        threading.Thread(target=serve, args=(d, "127.0.0.1", port), daemon=True).start()
+        _httpd, port = start_studio_server_thread(d)
         base = f"http://127.0.0.1:{port}"
 
         # 1) Order the flagship product by product_id (was 400 unknown_template before catalog fix).

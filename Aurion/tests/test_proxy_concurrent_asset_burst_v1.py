@@ -17,12 +17,17 @@ from http.server import HTTPServer
 from pathlib import Path
 
 import pytest
+from tools.net_bind_v1 import REUSE_ADDRESS, bind_socket_exclusively
 
 pytestmark = [pytest.mark.gate, pytest.mark.e2e, pytest.mark.slow_io]
 
 
 class _Reuse(HTTPServer):
-    allow_reuse_address = True
+    allow_reuse_address = REUSE_ADDRESS
+
+    def server_bind(self):
+        bind_socket_exclusively(self.socket)
+        HTTPServer.server_bind(self)
 
 
 def test_proxy_survives_parallel_asset_burst() -> None:

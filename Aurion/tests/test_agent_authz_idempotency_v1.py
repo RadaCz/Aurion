@@ -5,16 +5,14 @@ Real studio.http_api server; production auth store (per-user workdirs)."""
 from __future__ import annotations
 
 import json
-import socket
 import tempfile
-import threading
 from pathlib import Path
 from urllib.parse import urlsplit
 
 import pytest
 
 from studio.auth import create_user
-from studio.http_api import serve
+from tests._helpers.studio_server import start_studio_server_thread
 from tests._helpers.http_client import http_request
 
 pytestmark = [pytest.mark.api, pytest.mark.studio]
@@ -25,13 +23,6 @@ SAMPLE = json.loads(
 )
 
 
-def _free_port() -> int:
-    s = socket.socket()
-    try:
-        s.bind(("127.0.0.1", 0))
-        return int(s.getsockname()[1])
-    finally:
-        s.close()
 
 
 def _req(url, method="GET", body=None, token=""):
@@ -70,8 +61,7 @@ def auth_server():
     with tempfile.TemporaryDirectory() as wd:
         create_user(wd, "owner", "pw_owner", roles=["admin", "user"])
         create_user(wd, "other", "pw_other", roles=["user"])
-        port = _free_port()
-        threading.Thread(target=serve, args=(wd, "127.0.0.1", port), daemon=True).start()
+        _httpd, port = start_studio_server_thread(wd)
         base = f"http://127.0.0.1:{port}"
         assert _wait(base)
         _, jo = _jreq(f"{base}/auth/login", "POST", {"user_id": "owner", "password": "pw_owner"})

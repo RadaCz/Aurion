@@ -40,6 +40,7 @@ if str(ROOT) not in sys.path:
 
 from aurion_core.path_policy import guard_repo_write
 from clients.game_api.web_cors_v1 import compute_web_cors_origins
+from tools.net_bind_v1 import REUSE_ADDRESS, bind_socket_exclusively
 
 
 def configure_public_cors(base: str, serve_port: int,
@@ -60,7 +61,11 @@ def configure_public_cors(base: str, serve_port: int,
 
 
 class _Reuse(HTTPServer):
-    allow_reuse_address = True
+    allow_reuse_address = REUSE_ADDRESS
+
+    def server_bind(self):
+        bind_socket_exclusively(self.socket)
+        HTTPServer.server_bind(self)
 
 
 def run(*, serve_port: int, base: str, ops_key: Optional[str], workdir: Path,

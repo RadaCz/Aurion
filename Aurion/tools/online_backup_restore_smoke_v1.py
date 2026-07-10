@@ -29,6 +29,7 @@ if str(ROOT) not in sys.path:
 
 from aurion_core.canonical_json import canonical_dumps
 from aurion_core.path_policy import guard_repo_write
+from tools.net_bind_v1 import REUSE_ADDRESS, bind_socket_exclusively
 
 _IGNORE = shutil.ignore_patterns("__pycache__", "*.pyc", "*.pyo", "*.log", "tmp", "logs")
 
@@ -38,7 +39,11 @@ def _chk(name: str, ok: bool, detail: str = "") -> dict[str, Any]:
 
 
 class _Reuse(HTTPServer):
-    allow_reuse_address = True
+    allow_reuse_address = REUSE_ADDRESS
+
+    def server_bind(self):
+        bind_socket_exclusively(self.socket)
+        HTTPServer.server_bind(self)
 
 
 def _studio_server(workdir: Path) -> Tuple[Any, int]:

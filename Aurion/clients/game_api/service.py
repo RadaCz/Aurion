@@ -9,6 +9,7 @@ import json
 import mimetypes
 import os
 import re
+import socket
 import socketserver
 import threading
 import time
@@ -13722,8 +13723,17 @@ class _GameAPIHandler(http.server.BaseHTTPRequestHandler):
 
 
 class _ThreadingTCPServer(socketserver.ThreadingMixIn, socketserver.TCPServer):
-    allow_reuse_address = True
+    # Windows SO_REUSEADDR lets a SECOND socket bind an actively listening
+    # port and silently steal its traffic (parallel test runs did exactly
+    # that) — bind exclusively there; POSIX keeps SO_REUSEADDR for fast
+    # restarts, where it has the intended TIME_WAIT-only meaning.
+    allow_reuse_address = (os.name != "nt")
     daemon_threads = True
+
+    def server_bind(self):
+        if os.name == "nt":
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        super().server_bind()
 
 
 def _csp_header_for_html_bytes(html_bytes: bytes) -> str:

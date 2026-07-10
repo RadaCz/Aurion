@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import os as _os
 import http.server
 import socketserver
 from pathlib import Path
@@ -64,8 +65,16 @@ def main() -> int:
     class _ThreadingTCPServer(socketserver.ThreadingMixIn, socketserver.TCPServer):
         """Threaded dev HTTP server with safe restart behavior."""
 
-        allow_reuse_address = True
+        # Windows SO_REUSEADDR allows silent port theft by a second listener;
+        # bind exclusively there (POSIX keeps SO_REUSEADDR for fast restarts).
+        allow_reuse_address = (_os.name != "nt")
         daemon_threads = True
+
+        def server_bind(self):
+            if _os.name == "nt":
+                import socket as _socket
+                self.socket.setsockopt(_socket.SOL_SOCKET, _socket.SO_EXCLUSIVEADDRUSE, 1)
+            socketserver.TCPServer.server_bind(self)
 
     with _ThreadingTCPServer((args.host, args.port), Handler) as httpd:
         url = f"http://{args.host}:{args.port}/"

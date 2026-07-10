@@ -12,12 +12,17 @@ import threading
 from http.server import HTTPServer
 
 import pytest
+from tools.net_bind_v1 import REUSE_ADDRESS, bind_socket_exclusively
 
 pytestmark = [pytest.mark.api, pytest.mark.studio, pytest.mark.contract]
 
 
 class _Reuse(HTTPServer):
-    allow_reuse_address = True
+    allow_reuse_address = REUSE_ADDRESS
+
+    def server_bind(self):
+        bind_socket_exclusively(self.socket)
+        HTTPServer.server_bind(self)
 
 
 def test_studio_single_order_status_alias_returns_order(tmp_path) -> None:

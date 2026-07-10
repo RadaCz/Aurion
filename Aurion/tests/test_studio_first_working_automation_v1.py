@@ -6,9 +6,7 @@ from __future__ import annotations
 
 import json
 import os
-import socket
 import tempfile
-import threading
 from pathlib import Path
 
 import pytest
@@ -27,6 +25,7 @@ from studio.integrations.action_outbox_v1 import (
     transition_action,
 )
 from studio.persistence.locks_v1 import MalformedAuthorityState
+from tests._helpers.studio_server import start_studio_server_thread
 
 pytestmark = [pytest.mark.studio]
 
@@ -176,13 +175,6 @@ def test_no_webhook_configured_is_configuration_required(tmp_path, monkeypatch):
 
 # ---------------------------------------------------------------- public path-leak regression
 
-def _free_port():
-    s = socket.socket()
-    try:
-        s.bind(("127.0.0.1", 0))
-        return int(s.getsockname()[1])
-    finally:
-        s.close()
 
 
 def test_customer_responses_never_leak_paths(monkeypatch):
@@ -193,8 +185,7 @@ def test_customer_responses_never_leak_paths(monkeypatch):
 
     with tempfile.TemporaryDirectory(prefix="D_secret_leaktest_") as wd:
         create_user(wd, "novum", "pw_customer_x", roles=["user"])
-        port = _free_port()
-        threading.Thread(target=serve, args=(wd, "127.0.0.1", port), daemon=True).start()
+        _httpd, port = start_studio_server_thread(wd)
         # http_request retries deterministically until the server thread is ready
         # (no wall-clock sleep) and standardizes on http.client (no urllib).
         def jreq(path, method="GET", body=None, token=""):

@@ -43,13 +43,6 @@ def _check(name: str, ok: bool, detail: str = "") -> None:
     print(("PASS " if ok else "FAIL ") + name + (f" — {detail}" if detail and not ok else ""))
 
 
-def _free_port() -> int:
-    s = socket.socket()
-    try:
-        s.bind(("127.0.0.1", 0))
-        return int(s.getsockname()[1])
-    finally:
-        s.close()
 
 
 def _req(base: str, path: str, method: str = "GET", body: Optional[dict] = None, token: str = ""):
@@ -125,7 +118,7 @@ def main() -> int:
     from playwright.sync_api import sync_playwright
 
     from studio.auth import create_user
-    from studio.http_api import serve
+    from studio.http_api import create_server
 
     guard_repo_write(SHOTS)
     SHOTS.mkdir(parents=True, exist_ok=True)
@@ -134,8 +127,8 @@ def main() -> int:
         create_user(wd, "admin", "pw_admin", roles=["admin", "user"])
         for c in ("a", "b", "c"):
             create_user(wd, f"cust_{c}", f"pw_{c}", roles=["user"])
-        port = _free_port()
-        threading.Thread(target=serve, args=(wd, "127.0.0.1", port), daemon=True).start()
+        _httpd, port = create_server(wd, "127.0.0.1", 0)
+        threading.Thread(target=_httpd.serve_forever, daemon=True).start()
         base = f"http://127.0.0.1:{port}"
         for _ in range(50):
             try:

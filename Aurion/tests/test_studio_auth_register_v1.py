@@ -6,26 +6,17 @@ from __future__ import annotations
 
 import json
 import os
-import socket
 import tempfile
-import threading
 from urllib.parse import urlsplit
 
 import pytest
 
-from studio.http_api import serve
+from tests._helpers.studio_server import start_studio_server_thread
 from tests._helpers.http_client import http_json_url, http_request
 
 pytestmark = [pytest.mark.api, pytest.mark.studio]
 
 
-def _free_port() -> int:
-    s = socket.socket()
-    try:
-        s.bind(("127.0.0.1", 0))
-        return int(s.getsockname()[1])
-    finally:
-        s.close()
 
 
 def _post(url, body):
@@ -54,8 +45,7 @@ def register_server():
             f.write('{"users": {}}')
         with open(os.path.join(wd, "_auth", "invite_code.txt"), "w", encoding="utf-8") as f:
             f.write("INVITE-XYZ\n")
-        port = _free_port()
-        threading.Thread(target=serve, args=(wd, "127.0.0.1", port), daemon=True).start()
+        _httpd, port = start_studio_server_thread(wd)
         base = f"http://127.0.0.1:{port}"
         assert _post(f"{base}/auth/login", {})[0] in (400, 401)
         yield base

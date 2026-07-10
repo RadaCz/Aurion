@@ -33,6 +33,7 @@ if str(ROOT) not in sys.path:
 
 from aurion_core.canonical_json import canonical_dumps
 from aurion_core.path_policy import guard_repo_write
+from tools.net_bind_v1 import REUSE_ADDRESS, bind_socket_exclusively
 
 _DEPLOY_ARTIFACTS = {
     "caddyfile": ROOT / "deploy" / "linux" / "Caddyfile",
@@ -72,7 +73,11 @@ def _self_signed_cert(out_dir: Path) -> Optional[tuple[str, str]]:
 
 
 class _Reuse(HTTPServer):
-    allow_reuse_address = True
+    allow_reuse_address = REUSE_ADDRESS
+
+    def server_bind(self):
+        bind_socket_exclusively(self.socket)
+        HTTPServer.server_bind(self)
 
 
 def local_dryrun_smoke(*, workdir: Path, report_path: Path, https: bool = False) -> dict[str, Any]:

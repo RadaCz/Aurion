@@ -32,6 +32,7 @@ if str(ROOT) not in sys.path:
 
 from aurion_core.canonical_json import canonical_dumps
 from aurion_core.path_policy import guard_repo_write
+from tools.net_bind_v1 import REUSE_ADDRESS, bind_socket_exclusively
 
 _SCHEMA = "ui_runtime_flow_gate_v1"
 _PASS = "UI_RUNTIME_FLOW_READY"
@@ -439,7 +440,11 @@ def _run_browser_runtime_flow(base_url: str, timeout_sec: float, *, screenshots_
 
 
 class _Reuse(HTTPServer):
-    allow_reuse_address = True
+    allow_reuse_address = REUSE_ADDRESS
+
+    def server_bind(self):
+        bind_socket_exclusively(self.socket)
+        HTTPServer.server_bind(self)
 
 
 def _run_with_local_stack(*, report_dir: Path, timeout_sec: float, serve_port: int, screenshots: bool) -> dict[str, Any]:

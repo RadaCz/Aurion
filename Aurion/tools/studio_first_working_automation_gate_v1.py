@@ -47,15 +47,6 @@ def _check(name: str, ok: bool, detail: str = "") -> None:
     print(("PASS " if ok else "FAIL ") + name + (f" — {detail}" if detail and not ok else ""))
 
 
-def _free_port() -> int:
-    s = socket.socket()
-    try:
-        s.bind(("127.0.0.1", 0))
-        return int(s.getsockname()[1])
-    finally:
-        s.close()
-
-
 def _req(base, path, method="GET", body=None, token="", origin=None):
     data = json.dumps(body, sort_keys=True, ensure_ascii=False).encode("utf-8") if body is not None else None
     r = urllib.request.Request(base + path, data=data, method=method)
@@ -106,9 +97,12 @@ def _reviewed_approve(base, owner, oid, tok):
     return _jreq(base, f"/agent/operator/orders/{owner}/{oid}/approve", "POST", body, tok)
 
 
-def _serve(wd, port):
-    from studio.http_api import serve
-    threading.Thread(target=serve, args=(wd, "127.0.0.1", port), daemon=True).start()
+def _serve(wd):
+    """Bind port 0 (race-free under parallel runs) and serve in a thread."""
+    from studio.http_api import create_server
+    httpd, port = create_server(wd, "127.0.0.1", 0)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    return port
 
 
 def _browser_evidence(base, cust, cust_pw, admin, admin_pw, delivered_oid):
@@ -192,8 +186,7 @@ def main() -> int:
         create_user(wd, "novum", "pw_customer_1", roles=["user"])
         create_user(wd, "operator", "pw_admin_1", roles=["admin", "user"])
         create_user(wd, "intruder", "pw_intruder_1", roles=["user"])
-        port = _free_port()
-        _serve(wd, port)
+        port = _serve(wd)
         base = f"http://127.0.0.1:{port}"
         _check("server_up", _wait(base))
 
@@ -243,8 +236,7 @@ def main() -> int:
                st == 200 and j.get("duplicate") is True and rx.effect_count.get(action_id) == 1, str(j)[:150])
 
         # restart preserves DELIVERED (new server, same persistent workdir)
-        port2 = _free_port()
-        _serve(wd, port2)
+        port2 = _serve(wd)
         base2 = f"http://127.0.0.1:{port2}"
         _check("restart_server_up", _wait(base2))
         tok_c2 = _login(base2, "novum", "pw_customer_1")

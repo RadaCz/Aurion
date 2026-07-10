@@ -41,6 +41,7 @@ if str(ROOT) not in sys.path:
 
 from aurion_core.canonical_json import canonical_dumps
 from aurion_core.path_policy import guard_repo_write
+from tools.net_bind_v1 import REUSE_ADDRESS, bind_socket_exclusively
 
 
 def _http_json(host: str, port: int, method: str, path: str, *, body: Optional[Mapping[str, Any]] = None) -> tuple[int, Any]:
@@ -87,7 +88,11 @@ def _start_studio(workdir: Path) -> tuple[HTTPServer, int]:
     import studio.http_api as _mod
 
     class _Reuse(HTTPServer):
-        allow_reuse_address = True
+        allow_reuse_address = REUSE_ADDRESS
+
+        def server_bind(self):
+            bind_socket_exclusively(self.socket)
+            HTTPServer.server_bind(self)
 
     httpd = _Reuse(("127.0.0.1", 0), _mod.Handler)
     httpd.workdir = str(workdir)  # type: ignore[attr-defined]

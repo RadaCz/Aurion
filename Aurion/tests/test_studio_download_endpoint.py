@@ -4,28 +4,17 @@ import pytest
 pytestmark = [pytest.mark.studio]
 
 import hashlib
-import socket
-import threading
 import tempfile
 
-from studio.http_api import serve
+from tests._helpers.studio_server import start_studio_server_thread
 from studio.machine import advance_to_full
 from tests._helpers.http_client import http_json_url, http_request
 
-def _free_port() -> int:
-    s = socket.socket()
-    try:
-        s.bind(("127.0.0.1", 0))
-        return int(s.getsockname()[1])
-    finally:
-        s.close()
 
 def test_download_zip_and_hash() -> None:
     with tempfile.TemporaryDirectory() as d:
         advance_to_full(d, "o1", auto_payment=True)
-        port = _free_port()
-        t = threading.Thread(target=serve, args=(d, "127.0.0.1", port), daemon=True)
-        t.start()
+        _httpd, port = start_studio_server_thread(d)
 
         # Export to get sha256 metadata.
         st, meta, _hdrs = http_json_url(
@@ -50,9 +39,7 @@ def test_download_zip_and_hash() -> None:
 def test_download_blocks_unsafe_out() -> None:
     with tempfile.TemporaryDirectory() as d:
         advance_to_full(d, "o1", auto_payment=True)
-        port = _free_port()
-        t = threading.Thread(target=serve, args=(d, "127.0.0.1", port), daemon=True)
-        t.start()
+        _httpd, port = start_studio_server_thread(d)
 
         # Path traversal must be rejected.
         st, _raw, _hdrs = http_request(

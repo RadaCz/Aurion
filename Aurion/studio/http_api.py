@@ -1672,12 +1672,31 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(b)
 
-def serve(workdir, host="127.0.0.1", port=8080):
-    class _ReuseHTTPServer(HTTPServer):
-        allow_reuse_address = True
+class _StudioHTTPServer(HTTPServer):
+    # Windows SO_REUSEADDR lets a SECOND socket bind an actively listening
+    # port and silently steal its traffic (parallel test runs mixed packets
+    # across concurrent studio servers) — bind exclusively there; POSIX
+    # keeps SO_REUSEADDR for fast restarts.
+    allow_reuse_address = (os.name != "nt")
 
-    httpd = _ReuseHTTPServer((host, port), Handler)
+    def server_bind(self):
+        if os.name == "nt":
+            import socket
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        HTTPServer.server_bind(self)
+
+
+def create_server(workdir, host="127.0.0.1", port=8080):
+    """Build the studio server without blocking. Pass port=0 to let the OS
+    assign one (the only race-free way to pick a port under parallel tests);
+    the actual bound port is in the returned tuple."""
+    httpd = _StudioHTTPServer((host, port), Handler)
     httpd.workdir = workdir
     here = os.path.dirname(__file__)
     httpd.ui_root = os.path.join(here, "ui")
+    return httpd, int(httpd.server_address[1])
+
+
+def serve(workdir, host="127.0.0.1", port=8080):
+    httpd, _actual = create_server(workdir, host=host, port=port)
     httpd.serve_forever()

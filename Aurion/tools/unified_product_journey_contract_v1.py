@@ -38,6 +38,7 @@ from aurion_core.canonical_json import canonical_dumps
 from aurion_core.path_policy import guard_repo_write
 from clients.game_api.service import _ServerConfig, create_server
 from game.mvp.tick_runner import init_workdir
+from tools.net_bind_v1 import REUSE_ADDRESS, bind_socket_exclusively
 
 _SEED = 1
 _SCAN_RADIUS = 4
@@ -393,7 +394,11 @@ def _start_studio_server(workdir: Path) -> tuple[HTTPServer, int]:
     import studio.http_api as _studio_mod
 
     class _ReuseHTTPServer(HTTPServer):
-        allow_reuse_address = True
+        allow_reuse_address = REUSE_ADDRESS
+
+        def server_bind(self):
+            bind_socket_exclusively(self.socket)
+            HTTPServer.server_bind(self)
 
     httpd = _ReuseHTTPServer(("127.0.0.1", 0), _studio_mod.Handler)
     httpd.workdir = str(workdir)  # type: ignore[attr-defined]
