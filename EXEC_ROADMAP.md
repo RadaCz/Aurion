@@ -2,6 +2,18 @@
 
 _Audit date: 2026-07-06. Written to be executed by Claude with `CLAUDE.md` loaded. Radek reads the verdict; the model executes the briefs._
 
+## Status update (2026-07-10 re-audit)
+
+| Move | Status |
+|---|---|
+| 1 — Backup + git remote | **DONE** — repo re-rooted at the v36 folder, branch `main`, private remote `origin` = github.com/RadaCz/Aurion. Residual: unpushed local commits accumulate (sessions can't push); Radek pushes after each batch. |
+| 2 — 5 real playtesters | **OPEN — now the single top priority.** TCF gate PASS, playable-beta gate unblocked, full suite 3506 green, first playtest explicitly "unblocked" (commit `1d2fbdc`). Nothing engineering-side remains. |
+| 3 — Clean the tree | **DONE** — worktree is clean apart from report churn + a few phantom-dirty (CRLF) files; parallel-session work merges via `claude/*` branches. |
+| 4 — Studio: 1 customer in 14 days | **OPEN, clock not started** — Stripe keys still not created; n8n intake loop built instead (supply, not demand). Day-14 rule applies from whenever Radek sends the first 20 DMs. |
+| 5 — Cut gate pyramid | **OPEN** — untouched; safe now that Moves 1+3 are done. |
+
+The 2026-07-07..10 wave (combat depth, scout unit, threat/defense, i18n, UI clarity — ~70 commits) was high-quality Stop-rule-1 territory: more depth before any external player. It's shipped and good — but the next unit of effort belongs to Move 2, not more systems.
+
 ## The audit in one paragraph
 
 This is a world-class factory with no shipping dock. Two products exist — a game at v708 and a Studio with a priced catalog ($29–$199) — and both have **zero external users and zero revenue**. The engineering machine is extraordinary: ~1,100 test files, 41 verification gates, deterministic golden baselines, 700+ internal versions. The distribution machine does not exist: never deployed, Stripe never turned on, no off-site backup, every "playtest" in `reports/playtests/` is self-play or an autoplayer. The last 8 days of git history (63 commits) show the pattern precisely: depth systems for a game nobody plays (Jul 3–4), then a pivot to building a *third* product — an agent-service automation platform (16 commits, Jul 5–6) — instead of selling either of the first two. The constraint stopped being "can we build it" a long time ago. It is now "will a human touch it", and that question only gets answered by the owner-gated steps that keep getting deferred: deploy, invite, charge.

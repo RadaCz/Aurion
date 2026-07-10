@@ -1,15 +1,17 @@
 ---
 name: aurion-slice-commit
-description: Safely stage and commit one vertical slice in AURION's shared dirty worktree (git root Aurion/, local-only, owner hunks mixed in). Use whenever committing anything in this repo, or when the user says "commit", "commitni", "ulož to do gitu".
+description: Safely stage and commit one vertical slice in AURION's shared dirty worktree (git root = v36 folder, branch main, owner pushes; owner hunks mixed in). Use whenever committing anything in this repo, or when the user says "commit", "commitni", "ulož to do gitu".
 ---
 
 # AURION slice commit
 
-The worktree is shared state: the owner and multiple agent sessions keep uncommitted work in it, and **there is no remote — nothing here is recoverable if destroyed**. This skill produces one clean vertical-slice commit containing exactly your change, with proof that nothing foreign was swept in.
+The worktree is shared state: the owner and multiple agent sessions keep uncommitted work in it, and **uncommitted work has no backup** — the GitHub remote (origin = github.com/RadaCz/Aurion, branch `main`) only protects what's committed *and pushed*. This skill produces one clean vertical-slice commit containing exactly your change, with proof that nothing foreign was swept in.
 
 ## Hard rules
 
-- Work from inside `Aurion\` (the git root), not the v36 root.
+- Git root is the v36 folder (`AurionZ_v36\`), branch `main`. Staged paths therefore carry the `Aurion/` prefix (e.g. `Aurion/tests/test_x_v1.py`). Pytest/tools still run from inside `Aurion\`.
+- **Pushing is the owner's step** (`git push origin main`) — sessions usually lack push permission. After committing, list unpushed commits in `.agents/fable/STATE.md` and tell Radek to push. Never push --force.
+- `core.autocrlf=true`: files can show as modified with an *empty* content diff (line-ending phantom). Never stage or "fix" those; leave them and note them as phantom-dirty.
 - **Forbidden always:** `git add -A`, `git add .`, `git add -u`, `git commit -a`, `git stash`, `git clean`, `git checkout -- <file you didn't change>`, `git reset --hard`, any `--force`, any history rewrite (`rebase`, `commit --amend` on pushed... amend at all — prefer a follow-up commit).
 - One commit = one vertical slice: implementation + its tests + its doc updates. Two unrelated fixes = two commits.
 - Message format: `type(scope): lowercase imperative` — types seen in history: `fix`, `test`, `docs`, `game`, `studio`, `chore`. Example: `fix(dungeon): validate squad before consuming key`.
@@ -33,7 +35,7 @@ Red flag: if `git diff <file>` shows the whole file rewritten (CRLF churn from a
 ### 2. Stage MINE files by explicit path
 
 ```powershell
-git add Aurion-relative/path/one.py tests/test_thing_v1.py docs/DEV_MAP.md
+git add Aurion/game/mvp/thing.py Aurion/tests/test_thing_v1.py Aurion/DEV_MAP.md
 ```
 
 Never wildcards across directories. Tab-complete or paste exact paths.
@@ -43,8 +45,8 @@ Never wildcards across directories. Tab-complete or paste exact paths.
 For a file like `tick_runner.py` or `service.py` that carries owner hunks alongside yours:
 
 ```powershell
-# Export the full diff of that file
-git diff -- game/mvp/tick_runner.py > ..\..\_slice.patch
+# Export the full diff of that file (path from the v36 git root)
+git diff -- Aurion/game/mvp/tick_runner.py > ..\_slice.patch
 ```
 
 Edit `_slice.patch` down to only your hunks (delete foreign hunk blocks entirely, keep the file header), then:

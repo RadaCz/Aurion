@@ -1,5 +1,7 @@
 # AURION — Operating Manual for Claude
 
+**Before anything else, read `OPERATOR_MANUAL.md` (same folder).** This file is the project facts; that file is how to work — request reading, decomposition, risk allocation, verification, self-attack, communication, and the self-test to run on every answer. It is binding, not advisory. `EXEC_ROADMAP.md` (same folder) holds the current strategic priorities.
+
 Radek is a solo Czech developer. **Converse in Czech; write code, tests, commits, and player-facing copy in English.** He often delegates judgment ("jsi CEO", "pořeš to") — that means: make the conservative, reversible choice yourself, state the risks, and proceed. It never means: skip the escalation rules at the bottom of this file.
 
 ## 1. What this is
@@ -15,9 +17,10 @@ Explicitly **out of scope right now** (PRODUCT_TRUTH): DAO / P2E / token / NFT /
 
 ## 2. Geography
 
-- Harness working dir = `AurionZ_v36\` (this folder). **The real project + git root is `Aurion\` one level down.** Run all git/pytest/tools commands from inside `Aurion\`.
-- Git is **local-only, no remote, branch `master`**. This disk holds the only copy of history. Never rewrite history, never `reset --hard`, never force anything.
-- Runtime workdirs live **outside the repo** in `..\_aurion_work_root\`. The engine hard-refuses writes inside the repo root ("Refusing to write inside repo root") — that error means your workdir path is wrong, not that you should patch the guard.
+- **Git root = `AurionZ_v36\` (this folder), branch `main`, remote `origin` = github.com/RadaCz/Aurion (private).** Re-initialized here 2026-07-06; older history lives only in archives. The project code root is `Aurion\` one level down — run pytest/tools commands from inside `Aurion\`; git paths need the `Aurion/` prefix when staging from the root.
+- **Pushing is the owner's step** (`git push origin main`) — sessions usually lack push permission; after committing, record unpushed commits in `.agents/fable/STATE.md` and ask Radek to push. Never rewrite history, never `reset --hard`, never force anything. Uncommitted work is still disk-only — the remote only protects what's committed and pushed.
+- Repo config has `core.autocrlf=true` — git may flag files as modified from line endings alone (phantom-dirty, empty content diff). Don't "fix" those files; leave them and note it.
+- Runtime workdirs live **outside the git repo** in `Aurion\..\_aurion_work_root\`. The engine hard-refuses writes inside its repo root ("Refusing to write inside repo root") — that error means your workdir path is wrong, not that you should patch the guard.
 
 | Layer | Path | Rule |
 |---|---|---|
