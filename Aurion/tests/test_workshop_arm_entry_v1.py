@@ -47,12 +47,18 @@ def test_workshop_inspector_has_arm_entry():
 
 
 def test_arm_entry_routes_to_the_craft_flow():
+    # #42 update (same intent, stronger landing): the CTA routes through
+    # openArmyGearDrawer(), which switches to the army tab AND opens the
+    # armory drawer at the squad workshop — a bare switchTab left the flow
+    # collapsed at the bottom of the scene.
     src = _read("js/village.js")
     body = _fn_body(src, "function buildingInspectorInnerHtml")
-    # the CTA leads to where the squad workshop (craft->equip) lives — the army tab
     i = body.index("workshop-arm-cta")
     seg = body[i - 40:i + 160]
-    assert "switchTab('army')" in seg or 'switchTab("army")' in seg
+    assert "openArmyGearDrawer()" in seg
+    army = _read("js/army.js")
+    fn = army.split("function openArmyGearDrawer", 1)[1].split("\nfunction ", 1)[0]
+    assert 'switchTab("army")' in fn, "the drawer opener must still land on the army tab"
 
 
 def test_arm_entry_i18n_parity():
