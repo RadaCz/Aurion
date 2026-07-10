@@ -8,7 +8,7 @@
 |---|-----|---------|
 | 1 | [../README.md](../README.md) | First entry, commands |
 | 2 | [START_HERE.md](START_HERE.md) | Short Windows start |
-| 3 | [STATUS.md](STATUS.md) | Current state today (v706) |
+| 3 | [STATUS.md](STATUS.md) | Current state today (version per [../VERSION.txt](../VERSION.txt)) |
 | 4 | [product/PRODUCT_TRUTH.md](product/PRODUCT_TRUTH.md) | **Highest player-product truth** |
 | 5 | [product/CURRENT_SCOPE.md](product/CURRENT_SCOPE.md) | In/out scope |
 | 6 | [product/ROADMAP.md](product/ROADMAP.md) | Nearest work |

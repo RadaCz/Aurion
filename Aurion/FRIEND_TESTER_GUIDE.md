@@ -9,23 +9,19 @@ confused.
 
 ## 1. What to open
 
-Open this address in your browser:
+The operator starts the game with `AURION.cmd play`, then open this address in your browser (or the link the operator sent you):
 
 ```
-http://127.0.0.1:7070/
+http://127.0.0.1:8080/play.html
 ```
-
-That is the **Portal** — the front door to the Game and the Studio.
 
 ## 2. What to click
 
 **Game (the strategy world):**
-1. Click **Play Now**.
-2. Click **Beta Start** — you get a village on a map.
-3. Build or upgrade something in your village.
-4. Open the **Last Action Report** — it explains what just happened.
-5. Open the **map** and click a nearby tile.
-6. Open the **Export Proof** panel.
+1. Go through the first-run setup (name → faction) — you get a village on a map.
+2. Follow the golden task on the right (build, then train).
+3. Open the **map** and click a nearby tile — scout it, then raid it.
+4. Open **Reports** — every action gives a short readable report with a next hint.
 
 **Studio (the order service):**
 1. Go back to the Portal and click **Open Studio**.
@@ -47,17 +43,8 @@ Tell us, in plain words:
 - Did anything not do what you expected?
 - Did any screen feel empty or unclear?
 
-You can write it however you like, or use the bug form in
-`reports/alpha_feedback/README.md`.
-
-For a cleaner hand-off, the operator can generate a deterministic tester packet:
-
-```powershell
-RUN_TESTER_PACKET.cmd friend_001 0
-```
-
-The packet includes this guide, the 10-minute playtest checklist, scope lock,
-and a prefilled `alpha_feedback_v1` JSON template.
+You can write it however you like — plain words beat forms. The operator's
+15-minute protocol lives in `reports/playtests/HUMAN_PLAYTEST_15MIN_V669.md`.
 
 ## 5. What is NOT done yet (please don't report these as bugs)
 

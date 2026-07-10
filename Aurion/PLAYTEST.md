@@ -2,16 +2,14 @@
 
 Tento dokument popisuje, jak spustit a otestovat hru pro veřejný playtest.
 
-## v706 restart checklist (EN + Travian shell)
+## Restart checklist (before judging UI changes)
 
-Before judging UI changes after a sprint:
-
-1. **Restart the launcher** (stop `RUN_MINI_APP.cmd` / game API process completely).
-2. **Hard refresh** the browser: `Ctrl+F5` on `play.html?v=v706`.
-3. **New guest session**: use **New Game** / `beta/start` — do not reuse an old workdir with Czech `reports/*_last_action.json`.
+1. **Restart the launcher**: `AURION.cmd stop`, then `AURION.cmd play`.
+2. **Hard refresh** the browser: `Ctrl+F5` on `play.html?v=<current build>`.
+3. **New guest session**: use **New Game** / `beta/start` — do not reuse an old workdir.
 4. **First-hour loop**: Village fields → build farm → Map → scout → raid → Reports scene tab → replay (no JSON) → claim reward.
 
-If Czech text still appears after the above, file a bug — the server is not running the current build.
+If stale copy still appears after the above, file a bug — the server is not running the current build.
 
 ## Požadavky
 
@@ -23,17 +21,15 @@ If Czech text still appears after the above, file a bug — the server is not ru
 
 1. **Spusť stack:**
    ```powershell
-   .\RUN_MINI_APP.cmd
+   AURION.cmd play
    ```
 
 2. **Otevři UI:**
-   - http://127.0.0.1:8088/
+   - http://127.0.0.1:8080/play.html
 
 3. **Nový hráč:**
-   - Klikni na **▶ New Game**
-   - Zadej jméno hráče a vesnice
-   - Vyber spawn pozici na mapě
-   - Potvrď registraci
+   - Projdi first-run setup (jméno → frakce)
+   - Dostaneš vesnici na mapě
 
 ## Quest chain
 
@@ -127,7 +123,7 @@ If Czech text still appears after the above, file a bug — the server is not ru
 
 ## Troubleshooting
 
-- **UI nefunguje:** Zkontroluj, že API běží na http://127.0.0.1:8098/
+- **UI nefunguje:** `AURION.cmd stop` a spusť znovu `AURION.cmd play` (vše běží na jednom originu :8080)
 - **Commands se neaplikují:** Zkontroluj, že ticker běží
 - **Reports se nezobrazují:** Počkej na dokončení battle/trade eventu
 

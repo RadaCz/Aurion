@@ -52,4 +52,4 @@ python -m tools.play_ui_screenshot_audit_v1
 
 Manual: restart launcher → new guest → `play.html?v=v708` → Ctrl+F5 → run first-hour loop in English only.
 
-See [operations/PLAYTEST.md](../operations/PLAYTEST.md) restart checklist.
+See the restart checklist in [PLAYTEST.md](../../PLAYTEST.md).

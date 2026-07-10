@@ -4,7 +4,7 @@ _Vytvořeno 2026-06-29. Cíl: udělat AI-agent sprawl čitelným, aby budoucí �
 
 ## Hotovo (2026-06-29)
 
-- **Git obnoven.** Root v36 měl prázdný `.git`. Repo nově sedí v `Aurion/` (matchuje `.gitignore`). Baseline commit = první sledovaný stav, vše odtud vratné.
+- **Git obnoven.** Root v36 měl prázdný `.git`. Repo tehdy sedělo v `Aurion/`. _(Aktualizace 2026-07-10: git root je nyní v36 složka, větev `main`, remote `origin` = github.com/RadaCz/Aurion.)_
 - **`.gitignore` rozšířen** o scratch dirs (`_tmp_*`, `tmp`, `logs`) a `_auth/` (lokální user data — nepatří do gitu).
 - **Disk balast smazán:** `_video_tools_pkgs` (153 MB), `_aurion_work_root` (30 MB), `_video_review_frames` (11 MB), `Aurion.zip` (24 MB), scratch dirs. ≈ **220 MB**.
 - **Staré evidence-docs → `docs/archive/root-cleanup-2026-06/`** (7 souborů: v598/601/602 reporty, scoreboard, deploy notes, autopilot, live-organism).
@@ -59,4 +59,4 @@ agregátor + jeho strom najednou (velký, ale čistý commit). Dokud agregátory
 
 ## Backup riziko (akce pro majitele)
 
-Git je **jen lokální, bez remote** — `Aurion.zip` smazán. **Jediná kopie projektu je na tomto disku.** Doporučení: založit privátní GitHub remote a pushnout (`git remote add origin … && git push -u origin main`). Do té doby = single point of failure.
+~~Git je jen lokální, bez remote~~ **VYŘEŠENO (2026-07-06):** privátní GitHub remote existuje (`origin` = github.com/RadaCz/Aurion, větev `main`). Zbývající riziko: necommitnutá a nepushnutá práce je pořád jen na tomto disku — pushovat po každém slice.

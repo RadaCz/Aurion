@@ -4,7 +4,7 @@
 > **Audit (2026-06):** organism ~68% · original vision ~52% · paid-public-ready ~30–35% — lots of code/tests, less integration, users, ops proof.  
 > **Version:** `VERSION.txt` · **Scope:** [CURRENT_SCOPE.md](CURRENT_SCOPE.md) · **Tests:** [TEST_STRATEGY.md](TEST_STRATEGY.md)
 
-Last updated: 2026-06-29 (v706 documentation rebase)
+Last updated: 2026-06-29 (v706 documentation rebase); sprint log below is historical — current state and P0 focus live in [../STATUS.md](../STATUS.md)
 
 ---
 

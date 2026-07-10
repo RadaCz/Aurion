@@ -1,7 +1,6 @@
 # Playable Beta Gate — human handoff criteria
 
-> **Current status:** BLOCKED by Travian Core Feel P0.  
-> Do not hand to friends until `TRAVIAN_CORE_FEEL_GATE` is at least `NEEDS_POLISH` with human sign-off, not `BLOCKED`.
+> **Current status (2026-07-10):** UNBLOCKED — `TRAVIAN_CORE_FEEL_GATE` = PASS (v708, solo + autoplayer). The remaining gap is running P1–P7 with real humans; the tester brief is ready.
 
 > **Purpose:** Objective PASS/FAIL before giving Aurion to 5 friends.  
 > **Automated (static):** `tests/test_playable_beta_gate_v1.py` (P1–P7 wiring + optional live API)  

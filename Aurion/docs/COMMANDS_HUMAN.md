@@ -1,4 +1,6 @@
-﻿# Aurion â€” commands for humans (v670)
+﻿# Aurion — commands for humans
+
+_Last reviewed: 2026-07-10 — current version in [../VERSION.txt](../VERSION.txt). (Note: parts of this file have UTF-8 mojibake from an older encoding pass; content is otherwise valid.)_
 
 **108 `.cmd` files exist (root budget).** You only need **one entrypoint** and a few optional tiers.
 

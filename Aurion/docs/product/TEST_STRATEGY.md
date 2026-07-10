@@ -1,6 +1,6 @@
 # Aurion — Test strategy (v2)
 
-> **Problem:** ~986 files / ~2475 tests — mostly valuable, but default run was ~20 min of mixed legacy + product + ops.  
+> **Problem:** 1000+ test files (full suite ~3506 tests as of 2026-07-09) — mostly valuable, but default run was ~20 min of mixed legacy + product + ops.  
 > **Fix:** Tiered lanes with **skip-by-default** for legacy, longrun, ops, browser.
 
 ## Commands

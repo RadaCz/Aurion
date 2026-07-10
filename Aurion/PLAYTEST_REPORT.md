@@ -1,5 +1,8 @@
 # Playtest Report: Plný Gameplay Loop
-**Datum:** 2024-12-XX  
+
+> **ARCHIVNÍ SNAPSHOT (KROK 138–142, prosinec 2024, éra telegram mini-app UI).** Nepopisuje současný build — aktuální stav je v `docs/STATUS.md`, aktuální playtest podklady v `reports/playtests/`.
+
+**Datum:** 2024-12 (přesný den nezaznamenán)  
 **Verze:** KROK 138.1 - 142  
 **Testovací prostředí:** Windows 10, Python 3.10.6
 

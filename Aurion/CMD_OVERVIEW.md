@@ -1,4 +1,6 @@
-# CMD entrypoints (v666)
+# CMD entrypoints
+
+_Last reviewed: 2026-07-10 — current version in [VERSION.txt](VERSION.txt)._
 
 **Human guide:** [docs/COMMANDS_HUMAN.md](docs/COMMANDS_HUMAN.md) · **Full catalog:** [docs/COMMANDS.md](docs/COMMANDS.md)
 
@@ -17,9 +19,10 @@
 ## Verify tiers
 
 ```
-AURION.cmd verify          # T0 + T1 (~2–5 min)
-AURION.cmd verify rc       # release candidate gate
-AURION.cmd verify full     # full suite (~12 min)
+AURION.cmd verify          # dev lane (~4 min) = tools.run_dev_tests_v1
+AURION.cmd verify rc       # release candidate gate (~5 min)
+AURION.cmd verify full     # full suite (batched)
+AURION.cmd verify legacy   # old T0 + T1 lane
 AURION.cmd rc              # alias for verify rc
 ```
 

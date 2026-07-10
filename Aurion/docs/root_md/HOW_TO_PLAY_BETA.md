@@ -1,5 +1,7 @@
 # Aurion Open Beta – How to Play (v168)
 
+> **Historický návod (v168, mini-app éra, port 8088).** Dnes: `AURION.cmd play` → http://127.0.0.1:8080/play.html — viz [../../PLAYTEST.md](../../PLAYTEST.md).
+
 ⚠ **Beta world** – progress will be wiped. This is a test world.
 
 ## Goal (what you can do right now)

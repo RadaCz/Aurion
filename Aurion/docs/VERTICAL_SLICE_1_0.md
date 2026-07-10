@@ -33,7 +33,7 @@ These systems may exist in the engine but are not shown to first-session players
 4. Train 3 militia
 5. Attack one nearby NPC tile and open the battle replay
 6. Loot a basic item, salvage it, and craft one simple upgrade
-7. Enter dungeon tier 1 if available, then read the report — see [EXPEDITION_DUNGEON_SPEC.md](docs/product/EXPEDITION_DUNGEON_SPEC.md) for hero expedition → key → dungeon flow
+7. Enter dungeon tier 1 if available, then read the report — see [EXPEDITION_DUNGEON_SPEC.md](product/EXPEDITION_DUNGEON_SPEC.md) for hero expedition → key → dungeon flow
 8. End session with one clear goal for next time: upgrade Farm and try a different tactic
 
 ## Success criteria

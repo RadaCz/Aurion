@@ -92,9 +92,9 @@ Last updated: 2026-06-30 (v708 — VS1 combat-first, docs aligned)
 
 ## Documentation map (read this, not six “start here” files)
 
-1. **[../README.md](../README.md)** — first success (`play`, `verify`)
-2. **[README.md](README.md)** (this folder) — full doc index
-3. **[STATUS.md](STATUS.md)** — what works *now* (≤100 lines)
+1. **[../../README.md](../../README.md)** — first success (`play`, `verify`)
+2. **[../README.md](../README.md)** — full doc index
+3. **[../STATUS.md](../STATUS.md)** — what works *now* (short, current)
 4. **This file** — scope arguments
 
 Historical v666 open-alpha evidence: `reports/releases/OPEN_ALPHA_PHASES_COMPLETE_V666.md` (archived milestone, not current version).

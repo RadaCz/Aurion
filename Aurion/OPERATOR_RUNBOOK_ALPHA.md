@@ -1,31 +1,27 @@
-# Aurion Operator Runbook — Closed Alpha (Patch 704)
+# Aurion Operator Runbook — Closed Alpha
 
-One page for **you** (the operator) to run, test, reset, and package the closed
-alpha build. Every command assumes the repo root as working directory.
+_Last updated: 2026-07-10 (v708)._ One page for **you** (the operator) to run, test, reset, and package the closed alpha build. Every command assumes the `Aurion\` folder as working directory.
 
 ---
 
 ## 1. Install
 
 ```
-python -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements.txt
+SETUP_FIRST_TIME.cmd
 ```
 
-Python 3.10+ required. Ports used: Portal 7070, Studio 8080, Game 8098.
+(Python 3.10+ required; the script handles venv + requirements.)
 
 ## 2. Run
 
-Start the three surfaces (each in its own terminal):
+The canonical player stack is **single-origin** — one command:
 
 ```
-python clients/game_api/service.py        # Game API on 8098
-python -m studio.http_api_cli             # Studio on 8080
-python -m aurion_web.server               # Portal on 7070
+AURION.cmd play          # game + web on http://127.0.0.1:8080/play.html
+AURION.cmd stop          # free stuck ports (502)
 ```
 
-Open the Portal: http://127.0.0.1:7070/ and click **Play Now**.
+Studio UI is served under `/studio/` on the same origin. The old three-terminal setup (Portal 7070 / Studio 8080 / Game 8098) is legacy — do not hand testers the portal.
 
 ## 3. Reset
 
@@ -39,10 +35,10 @@ RUN_RESET_ALPHA_STATE.cmd               # delete
 ## 4. Test
 
 ```
-python -m pytest -n auto                 # full suite (slow, ~6 min)
-RUN_CLOSED_ALPHA_GATE.cmd                # 6-step closed alpha gate
-RUN_GAME_MVP_MATRIX.cmd                  # 9 game systems
-RUN_STUDIO_SAAS_MATRIX.cmd              # Studio SaaS checks
+AURION.cmd verify                        # dev lane (~4 min) — daily default
+AURION.cmd rc                            # release candidate gate (~5 min)
+AURION.cmd verify full                   # full suite (batched)
+RUN_CLOSED_ALPHA_GATE.cmd                # legacy 6-step closed alpha gate
 ```
 
 Never run the full suite when iterating — run targeted files instead.
@@ -92,4 +88,4 @@ regression test.
 
 ---
 
-Release routine: `python -m tools.scoreboard_verify` before tagging a build.
+Release routine: `AURION.cmd rc` before tagging a build.

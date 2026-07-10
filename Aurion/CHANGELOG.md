@@ -1,5 +1,7 @@
 # CHANGELOG
 
+> **v671+ is chronicled in git history and [AURION_STATUS.md](AURION_STATUS.md), not here.** Current version: [VERSION.txt](VERSION.txt). Highlights since this log froze: v706 EN copy SSOT, v708 VS1 combat-first + Travian parity surfaces, 2026-07-07..10 clarity/coherence wave (combat depth, scout as unit, threat/defense, i18n localization, active orders). See `docs/STATUS.md` for the live picture.
+
 ## v670 (Doc truth rebaseline + play shell V0–V6)
 
 - **VERSION.txt → v670**; dynamic version tests (`test_version_truth.py`); v666 snapshot archived.

@@ -1,144 +1,44 @@
 # Aurion Runbook (One Page)
 
-This runbook is **operational**, not design. It is the shortest path from zero to:
+_Last updated: 2026-07-10 (v708). Operational, not design._
 
-- Studio order → demo → (payment marker) → full → receipt/manifest bundle
-- Game UI → map → action → report/replay surfaces
+## 1) Game (single origin, canonical)
 
-## 0) Preconditions
-
-- Python is available in PATH.
-- You run from repo root.
-
-## 1) Start (Windows)
-
-### Public beta launcher (Game + web launcher)
-
-- Double-click:
-
-```
-RUN_BETA.cmd
+```powershell
+AURION.cmd play          # boots game + web on one origin → http://127.0.0.1:8080/play.html
+AURION.cmd stop          # free stuck ports (502 / zombie servers)
 ```
 
-### Studio UI (port 8080)
+The launcher runs the in-process ticker; `play.html` shows an explicit frozen-world warning if the ticker stalls.
 
-- Double-click:
+## 2) Studio (same origin)
 
-```
-START_AAA_PORTAL.cmd
-```
+Studio UI is served under `/studio/` on the same stack. Order flow: catalog → intake (demo free) → payment marker (dev) → full delivery bundle with SHA-256 manifest. Payments default to the local marker adapter — no real money path is live.
 
-Or run:
+## 3) Verify
 
-```
-AURION_START.cmd
-```
-
-## 2) Start (Linux/macOS)
-
-Use the same python entrypoints as in the `.cmd` scripts.
-
-Minimal:
-
-```
-python -m clients.game_api.server
+```powershell
+AURION.cmd verify        # dev lane (~4 min) = python -m tools.run_dev_tests_v1
+AURION.cmd rc            # pre-merge gate (~5 min) = tools.release_candidate_gate_v1
+AURION.cmd verify full   # full suite (batched, Windows-safe)
 ```
 
-and (in another shell):
+Loop-level proof (real stack, build→train→scout→raid→report):
 
-```
-python -m studio.http_api
-```
-
-## 3) Studio: order → demo → payment → full
-
-1) Open Studio UI:
-
-- http://127.0.0.1:8080/ui/index.html
-
-2) Create an order (choose Template, leave Order ID empty for deterministic id).
-
-3) Download demo from the receipt/one-product screen.
-
-4) Pay (dev): enable **Auto payment** or use the payment endpoint that writes a local marker.
-
-5) Refresh order status; download **Full**.
-
-6) Verify bundle deterministically:
-
-```
-python -m studio.bundle_verify_cli --bundle <path_to_zip>
+```powershell
+python -m tools.play_html_golden_loop_gate_v1
 ```
 
-## 4) Game: map-first UI
+## 4) Engine sanity without pytest
 
-1) Open Game UI:
-
-- http://127.0.0.1:8098/
-
-2) Use map tile panel.
-
-Local play defaults enable UI-only projections (no engine side-effects):
-
-- PvP targets (top-3) from owned village tiles
-- World goal hint
-- Region id + region owner
-
-These are controlled by env gates (set by `AURION_PLAY.cmd` and `START_AAA_PORTAL.cmd`):
-
-- `AURION_UI_PVP_TARGETS=1`
-- `AURION_UI_WORLD_GOAL_TILE=1`
-- `AURION_UI_TILE_REGION=1`
-- `AURION_UI_TILE_REGION_OWNER=1`
-
-3) Server-side SSOT endpoints:
-
-- GET /api/game/map/tile_explain?...
-- GET /api/game/ops/summary
-
-## 5) Proof / release gates
-
-### Canonical tests
-
-Windows shortcut:
-
-```
-RUN_TESTS_CANONICAL.cmd
+```powershell
+python -m tools.game_selfcheck
 ```
 
-CLI:
+Uses a workdir outside the repo (`..\_aurion_work_root\`). "Refusing to write inside repo root" = wrong workdir path.
 
-```
-python -m tools.pytest_canonical
-```
+## 5) Troubleshooting
 
-### Scoreboard verify
-
-Dev evidence:
-
-```
-python -m tools.scoreboard_verify --work-root _aurion_work_root --seed 1
-```
-
-Ship gate:
-
-```
-python -m tools.scoreboard_verify --work-root _aurion_work_root --seed 1 --mode ship
-```
-
-## Studio trust proof (receipt)
-- UI: http://127.0.0.1:8080/ui/receipt.html?order_id=<ORDER_ID>
-- Demo download: /orders/<id>/download?stage=DEMO_READY&latest=1
-- Full download: /orders/<id>/download?stage=FULL_READY&latest=1
-- Verify: python -m studio.bundle_verify_cli <downloaded_bundle.zip>
-
-
-## CI (strict)
-
-- Full strict run (requires pytest-xdist; refuses fallback):
-
-  `AURION_CI_FULL_XDIST_STRICT.cmd`
-
-- Install xdist:
-
-  `pip install pytest-xdist`
+- Port in use / `WinError 5`: `AURION.cmd stop`, kill stray `serve_and_smoke` processes, rerun.
+- Stale UI after changes: hard refresh (`Ctrl+F5`) with cache-busted URL `play.html?v=<anything>`.
+- Logs: `AURION.cmd logs` (opens `..\_aurion_work_root\.aurion\logs`).

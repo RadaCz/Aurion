@@ -1,5 +1,7 @@
 # MVP Implementation Status
 
+> **Historický snapshot (MVP éra, bez data).** Neaktualizuje se — aktuální stav je v [STATUS.md](STATUS.md). Položky "MISSING" níže už z velké části existují (reports screen i replay viewer jsou v play.html).
+
 ## Commands
 - FOUND_VILLAGE: DONE
 - BUILD: DONE

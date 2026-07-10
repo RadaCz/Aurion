@@ -2,6 +2,50 @@
 
 **Účel:** Rychlá reference pro vývojáře - kde najít SSOT, API, a UI implementaci pro každý feature.
 
+**Kanonický player klient je `aurion_web/play.html` + `aurion_web/js/*.js`.** `clients/game_api/web_ui/` a `clients/telegram_mini_app/` jsou legacy dvojčata (maintenance-only) — staré entry mapované na `telegram_mini_app` UI soubory jsou v git historii tohoto souboru (revize před 2026-07-10); jejich backendová pravda (dungeon_raid, weekly_stats, daily_quests, battle_v1, market) platí dál a je zachycená v tabulkách níže.
+
+_Last reviewed: 2026-07-10._
+
+---
+
+## Core loop surfaces (kanonický klient)
+
+| Feature | Backend truth | API | UI (aurion_web/js) |
+|---|---|---|---|
+| Village / fields / build | `game/mvp/tick_runner.py` (dispatch) + production snapshot | `/api/game/state`, `/api/game/quick/build` | `village.js`, `build_queue_dock.js` |
+| Map / world / filtry | `game/world/map_generator.py`, `map_poi_resolver_v1.py`, `game/mvp/fog_of_war_v1.py` | `/api/game/ui/world`, `/api/game/village_at` | `world.js`, `map_interact.js`, `farm_list.js` |
+| Army / training | per-unit gates zrcadlí engine (`game/mvp/unit_economy.py`, `units_v1.json`) | `/api/game/quick/train` | `army.js`, `unit_figurine.js` |
+| Combat / battle replay | `game/mvp/battle_v1.py` (NPC), `game/mvp/raids.py` (PvP), `game/mvp/squad_combat_v1.py` | reports + replay payloady | `combat.js`, `travel.js` |
+| Scout (skutečná jednotka) | `game/mvp/scout_ops_v1.py` (train/consume/risk/return) | `SCOUT_SEND`, `/api/game/quick/scout` | `army.js`, `scout_flavor.js`, `world.js` |
+| Threat / defense / retaliation | `game/mvp/threat_retaliation_v1.py` | status projekce (defense pole) | `defense_decision.js`, `shell.js` (warning banner) |
+| Reports / player feed | `game/mvp/player_feed_v1.py` (`build_player_feed`), `clients/game_api/last_action_report.py` | `/api/game/reports`, `status.player_feed` | `reports.js` |
+| Quests / golden path | `game/mvp/quests_v1.py`, `questline_v1.py`, obsah `game/content/quests/` | `status.daily_quest`, quest payloady | `quests.js`, `taskmaster_dock.js` |
+| Active orders (build+train+research+marches) | queue projekce ve statusu | `/api/game/state` queues | `active_orders.js` |
+| Daily/weekly cíle (HUD) | `game/mvp/daily_quests.py`, `game/mvp/weekly_stats.py` (`WEEKLY_BADGE_THRESHOLDS`) | `/api/game/state` → `daily_quest`, `stats.weekly` | `quests.js`, `taskmaster_dock.js` |
+| Onboarding / first session | `game/mvp/player_flow_v1.py` | `/api/game/beta/start` (vs1) | `entry_flow.js`, `first_session.js`, `onboard_*.js`, `coach.js` |
+
+## Depth surfaces
+
+| Feature | Backend truth | API | UI |
+|---|---|---|---|
+| Hero gear (drop→equip→salvage→craft) | `game/gear/hero_gear_state_v1.py`, `hero_gear_combat_v1.py`, `hero_gear_economy_v1.py`, `hero_gear_projection_v1.py`; law: `game/contracts/game_gear_law_contract_v1.json` | `EQUIP_GEAR`/`UNEQUIP_GEAR`, `SALVAGE_ITEM`, `CRAFT_HERO_GEAR_FROM_SHARDS`, `/api/game/inventory` | `gear_panel.js` |
+| Squad gear (blueprint→craft→arm villagers) | `game/gear/squad_gear_projection_v1.py`; `CRAFT_UNIT_GEAR`/`EQUIP_VILLAGERS` v tick_runner | quick craft routes | `squad_workshop.js` (fáze 2 UI otevřená) |
+| Dungeons (klíče, choice breach/hold/gamble, net_gain, pain messages) | `game/mvp/dungeon_raid.py` (kanonický zdroj HERO_GEAR; key check tier≥3), `battle_v1.py` (`pain_messages`, `lost_villager_names` z `game/content/*_v1.json`) | `DUNGEON_RAID`, `/api/game/reports` | `dungeon_hub.js`, `combat.js`, `reports.js` |
+| Expedice (D&D textovka) | `game/alpha/expeditions.py` + advance v tick_runner | `EXPEDITION_SEND/START/CHOOSE/CLAIM` | `expedition.js`, `expedition_arc.js` |
+| Research | `game/mvp/research_surface_v1.py`, strom `game/content/research_tree_enhanced_v1.json`, lab-gated `RESEARCH_START` | status projekce | `research.js` |
+| Market / hero market | `game/mvp/market.py`, `game/mvp/hero_market_mvp_v1.py` | market routes | `market.js` |
+| Marches / travel | `TRAVEL_START` (`payload.{to_x,to_y,mode}`) | travel routes | `marches_dock.js`, `travel.js` |
+| Klíče (economy) | `inventory.json` items `type:"key"`; drop/consume v `dungeon_raid.py`; trade v `market.py` | `/api/game/inventory` | `gear_panel.js`, `dungeon_hub.js` |
+
+## Cross-cutting
+
+| Concern | Kde |
+|---|---|
+| i18n (EN SSOT, cs mirror) | `aurion_web/i18n/en.js` + `cs.js`; backend emituje stabilní klíče + params, frontend renderuje |
+| Feature gating (VS1) | `world_config.json` `vertical_slice.ui_hide` → API 403 `disabled_by_vertical_slice`; testy: `tests/_helpers/vs1.ensure_vs1_contract_surfaces` |
+| Determinismus / goldeny | `game/golden/`, `tools/game_golden_baseline.py`; deterministické gate ×2 byte-identické |
+| Loop-level proof | `tools/play_html_golden_loop_gate_v1.py`, browser gaty (Playwright), `reports/game_loop_gate_*.json` |
+
 ---
 
 ## First-Run Entry Flow (identity → faction → doctrine → founding)
@@ -33,251 +77,6 @@
 **UI Files:** `aurion_web/js/world.js` (banner + tile badge), `aurion_web/js/combat.js` (modal preview + Wait), i18n `map.missionOutmatched*`, `combat.wait`, `combat.losses.*`.
 
 **Tests:** `test_first_conflict_guidance_v1.py` (+ stávající fog gate / fun cards regrese)
-
----
-
-## HUD (Weekly/Daily Goals)
-
-**Surface:** HUD v `ui_tabs_impl.js` (weekly badge progress bars, daily/weekly goals)
-
-**SSOT:** `/api/game/state` → `stats.weekly`, `stats.weekly_thresholds`, `daily_quest`
-
-**API:** `game/mvp/status_cli.py` → `read_status_summary()` → vrací `stats.weekly`, `stats.weekly_thresholds`, `daily_quest`
-
-**Backend Truth:**
-- Weekly stats: `game/mvp/weekly_stats.py` → `WEEKLY_BADGE_THRESHOLDS`, `get_weekly_stats()`, `get_weekly_badges()`
-- Daily quest: `game/mvp/daily_quests.py` → daily quest state
-
-**UI Files:**
-- `clients/telegram_mini_app/static/ui/ui_tabs_impl.js` (L314-385) - HUD render
-- `clients/telegram_mini_app/static/ui/ui_core_impl.js` (L3169-3282) - `refreshAll()` → `/api/game/state`
-
-**Data Flow:**
-```
-/api/game/state → window.__lastStatus → updateTravianTopFromStatus() → HUD render
-```
-
----
-
-## Dungeon End-of-Run Summary
-
-**Surface:** End-of-run screen v `ui_dungeon.js` (loot, losses, villager names, key consumed, key drop, gear shard)
-
-**SSOT:** Report JSON v `reports/battle_*.json`
-
-**API:** `/api/game/reports` → vrací reports s `dungeon_room`, `dungeon_tier`, `choice`, `pain_messages`, `lost_villager_names`, `key_consumed`, `key_drop`, `gear_shard`, `net_gain`
-
-**Backend Truth:**
-- `game/mvp/dungeon_raid.py` → `apply_dungeon_raid()` → zapisuje report s kompletními daty
-- `game/mvp/battle_v1.py` → `resolve_battle_v1()` → generuje `pain_messages`, `lost_villager_names`
-
-**UI Files:**
-- `clients/telegram_mini_app/static/ui/modules/ui_dungeon.js` (L5-33, L92-230) - `loadLastDungeonReport()`, end-of-run screen
-- `clients/telegram_mini_app/static/ui/modules/ui_reports.js` - report rendering
-
-**Data Flow:**
-```
-dungeon_raid.py → reports/battle_*.json → /api/game/reports → loadLastDungeonReport() → end-of-run summary
-```
-
----
-
-## NPC Seed (5,0) - DEV Mode Access
-
-**Surface:** Map UI v `ui_map.js` (DEV click na tile 5,0)
-
-**SSOT:** `game/mvp/tick_runner.py` → `init_workdir()` → vytváří `npc_village_0` na (5,0) s `owner_id="npc_0"`
-
-**API:** `/api/game/village_at?x=5&y=0` (KROK 140) → vrací village data
-
-**Backend Truth:**
-- `game/mvp/tick_runner.py` (L395-430) - `init_workdir()` seed NPC
-- `clients/game_api/service.py` (L1952-1981) - `/api/game/village_at` handler
-
-**UI Files:**
-- `clients/telegram_mini_app/static/ui/modules/ui_map.js` (L219-260) - DEV click handler, NPC panel render
-
-**Data Flow:**
-```
-init_workdir() → villages.json (npc_village_0) → /api/game/village_at → DEV click (5,0) → NPC panel
-```
-
----
-
-## Weekly Badge Progress (Dungeon End Screen)
-
-**Surface:** Delver progress banner v `ui_dungeon.js` (end-of-run screen)
-
-**SSOT:** `/api/game/state` → `stats.weekly.dungeon_clears`, `stats.weekly_thresholds.dungeon_clears`
-
-**API:** `game/mvp/status_cli.py` → `read_status_summary()` → vrací `stats.weekly`, `stats.weekly_thresholds`
-
-**Backend Truth:**
-- `game/mvp/weekly_stats.py` → `WEEKLY_BADGE_THRESHOLDS["dungeon_clears"]` = 3
-- `game/mvp/dungeon_raid.py` (L917-924) → `increment_dungeon_clear()` po CLEARED
-
-**UI Files:**
-- `clients/telegram_mini_app/static/ui/modules/ui_dungeon.js` (L36-53, L200-230) - `loadWeeklyBadgeProgress()`, Delver banner
-
-**Data Flow:**
-```
-dungeon_raid.py → increment_dungeon_clear() → weekly_stats.json → /api/game/state → loadWeeklyBadgeProgress() → Delver banner
-```
-
----
-
-## Guards (Code Quality Tests)
-
-**Surface:** Automated tests v `tests/`
-
-**SSOT:** Test files enforce invariants
-
-**Test Files:**
-- `tests/test_ui_no_inline_onclick_in_modules.py` - zakazuje `onclick="` v UI modulech
-- `tests/test_no_bare_except_in_game_mvp.py` - zakazuje `except:` bez explicitních typů
-- `tests/test_ui_hud_daily_source.py` - zakazuje `d.quests.daily`, vyžaduje `d.daily_quest`
-
-**Target Files:**
-- UI modules: `clients/telegram_mini_app/static/ui/modules/*.js`
-- Game MVP: `game/mvp/*.py`
-- HUD: `clients/telegram_mini_app/static/ui/ui_tabs_impl.js`
-
----
-
-## Daily Quest Source
-
-**Surface:** Daily goal v HUD (`ui_tabs_impl.js`)
-
-**SSOT:** `/api/game/state` → `daily_quest`
-
-**API:** `game/mvp/status_cli.py` → `read_status_summary()` → vrací `daily_quest` (z `game/mvp/daily_quests.py`)
-
-**Backend Truth:**
-- `game/mvp/daily_quests.py` - daily quest state management
-
-**UI Files:**
-- `clients/telegram_mini_app/static/ui/ui_tabs_impl.js` (L350-359) - daily goal render
-- `clients/telegram_mini_app/static/ui/modules/ui_daily.js` - daily quest panel
-
-**Data Flow:**
-```
-daily_quests.py → /api/game/state → window.__lastStatus → HUD daily goal
-```
-
----
-
-## Dungeon Choice Contract
-
-**Surface:** Dungeon choice buttons v `ui_dungeon.js` (Breach/Hold/Gamble)
-
-**SSOT:** Backend akceptuje `breach`, `hold`, `gamble` (KROK 100)
-
-**API:** `DUNGEON_RAID` command → `game/mvp/dungeon_raid.py` → `apply_dungeon_raid()`
-
-**Backend Truth:**
-- `game/mvp/dungeon_raid.py` (L450-470) - choice mapping: `breach`/`hold`/`gamble` canonical, legacy `cautious`/`balanced`/`brutal` mapovány
-- `game/mvp/battle_v1.py` - `apply_choice_modifiers()` aplikuje multipliers
-
-**UI Files:**
-- `clients/telegram_mini_app/static/ui/modules/ui_dungeon.js` (L245-270) - choice buttons s risk preview
-
-**Data Flow:**
-```
-UI choice button → DUNGEON_RAID command → dungeon_raid.py → apply_choice_modifiers() → battle_v1.py
-```
-
----
-
-## Net Gain Calculation
-
-**Surface:** End-of-run summary v `ui_dungeon.js`
-
-**SSOT:** Report JSON → `net_gain.resources`, `net_gain.loot_total`, `net_gain.lost_value_estimate`
-
-**API:** Report v `reports/battle_*.json` obsahuje `net_gain` dict
-
-**Backend Truth:**
-- `game/mvp/dungeon_raid.py` (L926-940) - počítá `net_gain = loot_total - lost_value_estimate`
-
-**UI Files:**
-- `clients/telegram_mini_app/static/ui/modules/ui_dungeon.js` (L179-186) - net gain display
-
-**Data Flow:**
-```
-dungeon_raid.py → report.net_gain → loadLastDungeonReport() → end-of-run summary
-```
-
----
-
-## Pain Messages & Lost Villager Names
-
-**Surface:** Battle reports v `ui_reports.js` (top of report)
-
-**SSOT:** Report JSON → `pain_messages.attacker`, `lost_villager_names.attacker`
-
-**API:** Report v `reports/battle_*.json` obsahuje `pain_messages`, `lost_villager_names`
-
-**Backend Truth:**
-- `game/mvp/battle_v1.py` - generuje `pain_messages` z `game/content/pain_messages_v1.json`
-- `game/mvp/battle_v1.py` - generuje `lost_villager_names` z `game/content/villager_names_v1.json`
-
-**UI Files:**
-- `clients/telegram_mini_app/static/ui/modules/ui_reports.js` - report rendering (top section)
-
-**Data Flow:**
-```
-battle_v1.py → pain_messages + lost_villager_names → report JSON → ui_reports.js → top of report
-```
-
----
-
-## Key Economy
-
-**Surface:** Dungeon key gating, market trading, inventory
-
-**SSOT:** `inventory.json` → `items[]` s `type: "key"`
-
-**API:** 
-- `/api/game/inventory` - vrací inventory
-- Market trades keys jako items
-
-**Backend Truth:**
-- `game/mvp/dungeon_raid.py` (L550-570) - key check pro Tier 3+, key consumption
-- `game/mvp/dungeon_raid.py` (L615-665) - key drops z dungeons
-- `game/mvp/market.py` - key trading
-
-**UI Files:**
-- `clients/telegram_mini_app/static/ui/modules/ui_dungeon.js` - key gate message, key consumed banner
-- `clients/telegram_mini_app/static/ui/modules/ui_gear.js` - inventory display
-
-**Data Flow:**
-```
-dungeon_raid.py → key check → inventory.json → key consumed → key drop → inventory.json
-```
-
----
-
-## Gear System
-
-**Surface:** Gear panel v `ui_gear.js` (equipped slots, stash, preview)
-
-**SSOT:** `inventory.json` → `equipped: {head, body, weapon}`, `items[]` s `type: "gear"`
-
-**API:** 
-- `EQUIP_GEAR` / `UNEQUIP_GEAR` commands
-- `/api/game/inventory` - vrací inventory
-
-**Backend Truth:**
-- `game/mvp/tick_runner.py` - `EQUIP_GEAR`/`UNEQUIP_GEAR` handlers (locked v PLAY mode)
-- `game/mvp/battle_v1.py` - gear affixes ovlivňují battle (KROK 95)
-
-**UI Files:**
-- `clients/telegram_mini_app/static/ui/modules/ui_gear.js` - gear panel, preview values (locked v PLAY)
-
-**Data Flow:**
-```
-inventory.json → equipped → battle_v1.py → gear modifiers → battle outcome
-```
 
 ---
 
@@ -363,22 +162,38 @@ inventory.json → equipped → battle_v1.py → gear modifiers → battle outco
 
 ---
 
-## Quick Reference: SSOT Locations
+## Guards (Code Quality Tests)
 
-| Feature | SSOT File | API Endpoint | UI File |
-|---------|-----------|--------------|---------|
-| Weekly stats | `weekly_stats.json` | `/api/game/state` → `stats.weekly` | `ui_tabs_impl.js` |
-| Weekly thresholds | `game/mvp/weekly_stats.py` → `WEEKLY_BADGE_THRESHOLDS` | `/api/game/state` → `stats.weekly_thresholds` | `ui_tabs_impl.js`, `ui_dungeon.js` |
-| Daily quest | `game/mvp/daily_quests.py` | `/api/game/state` → `daily_quest` | `ui_tabs_impl.js`, `ui_daily.js` |
-| Dungeon report | `reports/battle_*.json` | `/api/game/reports` | `ui_dungeon.js`, `ui_reports.js` |
-| NPC village (5,0) | `villages.json` (npc_village_0) | `/api/game/village_at?x=5&y=0` | `ui_map.js` |
-| Pain messages | `game/content/pain_messages_v1.json` | Report JSON | `ui_reports.js` |
-| Villager names | `game/content/villager_names_v1.json` | Report JSON | `ui_reports.js` |
-| Gear | `inventory.json` | `/api/game/inventory` | `ui_gear.js` |
-| Unit train cost/time | `game/mvp/unit_economy.py` | `/api/game/status` → `unit_economy` | `aurion_web/js/army.js` (roster cost line) |
-| Keys | `inventory.json` | `/api/game/inventory` | `ui_gear.js`, `ui_dungeon.js` |
+**Surface:** Automated tests v `tests/` — každý guard kóduje uzavřené rozhodnutí. Červený guard = tvoje změna porušuje rozhodnutí; oprav kód, ne test.
+
+**Test Files (výběr):**
+- `tests/test_ui_no_inline_onclick_in_modules.py` - zakazuje `onclick="` v UI modulech
+- `tests/test_no_bare_except_in_game_mvp.py` - zakazuje `except:` bez explicitních typů
+- `tests/test_version_truth.py`, `tests/test_docs_current_version.py` - docs musí sedět s `VERSION.txt`
+- `tests/test_layer_separation_contract_v1.py` - truth vrstvy nesmí importovat ops vrstvy
+- `tests/test_single_primary_cta_*` - jeden zlatý CTA
+- marker ban - žádné task markery / samostatné `...` v kódu a kanonických docs
+- SFX disabled (`test_sfx_disabled`) - audio je owner-gated off
+
+**Target Files:** UI moduly `aurion_web/js/*.js`, engine `game/mvp/*.py`, docs.
 
 ---
 
-**Last Updated:** KROK 143-147  
+## Quick Reference: SSOT Locations
+
+| Feature | SSOT File | API Endpoint | UI File (aurion_web) |
+|---------|-----------|--------------|----------------------|
+| Weekly stats | `game/mvp/weekly_stats.py` (`WEEKLY_BADGE_THRESHOLDS`) | `/api/game/state` → `stats.weekly` | `quests.js`, `taskmaster_dock.js` |
+| Daily quest | `game/mvp/daily_quests.py` | `/api/game/state` → `daily_quest` | `quests.js`, `taskmaster_dock.js` |
+| Battle/dungeon report | `reports/battle_*.json` | `/api/game/reports` | `reports.js`, `dungeon_hub.js` |
+| Pain messages | `game/content/pain_messages_v1.json` | Report JSON | `reports.js` |
+| Villager names | `game/content/villager_names_v1.json` | Report JSON | `reports.js` |
+| Gear | `inventory.json` (equipped + items) | `/api/game/inventory` | `gear_panel.js` |
+| Keys | `inventory.json` items `type:"key"` | `/api/game/inventory` | `gear_panel.js`, `dungeon_hub.js` |
+| Unit train cost/time | `game/mvp/unit_economy.py` | `/api/game/status` → `unit_economy` | `army.js` (roster cost line) |
+| Dungeon choice | `game/mvp/dungeon_raid.py` (breach/hold/gamble, legacy mapování) | `DUNGEON_RAID` | `dungeon_hub.js`, `combat.js` |
+
+---
+
+**Last Updated:** 2026-07-10  
 **Maintainer:** Development team

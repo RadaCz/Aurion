@@ -1,6 +1,14 @@
 # Known issues
 
-_Last reviewed: 2026-06-23._
+_Last reviewed: 2026-07-10 (v708)._
+
+## 2026-07-10 review summary
+
+- Full pytest suite: 3506 passed (2026-07-09). `GAME_LOOP_GATE_PASS` 9/9 (2026-07-10).
+- Repo now lives on GitHub (`origin` = RadaCz/Aurion, branch `main`, git root = v36 folder); commits may wait locally until the owner pushes.
+- The "~15 systems wired but no UI" gap below has narrowed: research, expedition, craft/workshop, scout, threat/defense and gear now have player-facing surfaces (see `DEV_MAP.md`). Still backend-only or partial: alliances, mafia, market depth, PvP matchmaking, hero depth.
+- Still true: **never publicly deployed, zero external playtesters** — the packet is ready and this is the top open item.
+- Entries below this line are the running historical log (older fixes stay for reference).
 
 ## Golden loop (player: build→train→scout→raid→report) — status
 **Fixed + runtime-verified (2026-06-14):**

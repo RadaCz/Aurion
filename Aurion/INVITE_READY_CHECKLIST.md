@@ -1,19 +1,19 @@
 # Aurion – Invite-ready checklist (Alpha/Beta)
 
-This is the minimal, binary gate to safely invite external testers.
+_Last updated: 2026-07-10 (v708)._ This is the minimal, binary gate to safely invite external testers.
 
 ## 0) Preconditions
 - Use a **fresh work root** for the invite build (do not reuse a dev workdir).
 - Do not change locked/ops files after manifest is frozen.
 
-## 1) Full tests (must be green)
-Run on Windows:
+## 1) Tests (must be green)
 
 ```cmd
-AURION_PYTEST_FULLRUN.cmd
+AURION.cmd verify          # dev lane (~4 min)
+AURION.cmd rc              # release candidate gate (~5 min)
 ```
 
-Expected: `... passed, ... skipped` and **no FAIL**.
+Expected: `... passed` and **no FAIL**.
 
 ## 2) Freeze manifest (must verify)
 
@@ -23,37 +23,28 @@ python scripts/freeze_manifest.py --verify
 
 Expected: `[OK] Manifest verification PASS`
 
-## 3) Ship gate (must say ship_required_objectives_ok=true)
+## 3) Loop proof on the real stack (must PASS)
 
 ```cmd
-python -m tools.scoreboard_verify --mode ship --work-root ..\_aurion_work_root
+python -m tools.play_html_golden_loop_gate_v1
 ```
 
-Expected: JSON contains:
-- `"ship_required_objectives_ok": true`
+Expected: `PLAY_HTML_GOLDEN_LOOP_PASS`
 
-## 4) Beta stack health gate (must be OK)
-Local host check:
+## 4) Public-surface security gate (before sharing any URL)
 
 ```cmd
-VERIFY_BETA_HEALTH.cmd
+python -m tools.public_surface_exposure_gate_v1 --base <url>
 ```
 
-Public host check (bind services to 0.0.0.0):
+Expected: exit code 0 (destructive/dev endpoints gated).
 
-```cmd
-VERIFY_PUBLIC_BETA_HEALTH.cmd
-```
+## 5) Tester materials
 
-Expected: exit code 0 and health endpoints return 200.
-
-## 5) RC bundle (optional but recommended)
-
-```cmd
-python -m tools.release.build_rc_bundle --rc RC0 --dist-dir dist
-```
-
-Outputs: `dist/Aurion_RC0.zip` + `dist/rc_manifest.json`
+- Brief: [FRIEND_TESTER_GUIDE.md](FRIEND_TESTER_GUIDE.md)
+- Protocol: `reports/playtests/HUMAN_PLAYTEST_15MIN_V669.md`
+- Ops: `docs/ops/LIVE_BETA_OPS.md`
 
 ## When to invite testers
+
 Invite testers only when steps **1–4** are all green.

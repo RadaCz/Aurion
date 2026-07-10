@@ -1,5 +1,7 @@
 # Aurion Status by Layers (LOCKED_GREEN line)
 
+> **Historický snapshot — nepopisuje současný stav.** Aktuální stav: [../STATUS.md](../STATUS.md), produktová pravda: [../product/PRODUCT_TRUTH.md](../product/PRODUCT_TRUTH.md). (DAO/P2E níže je odložená vize, ne současný cíl; porty 8088/8098 jsou legacy éra.)
+
 ## AURION CORE (zamčený základ / kontrakty / determinismus): 100 %
 Core je hotový a zamčený.
 
