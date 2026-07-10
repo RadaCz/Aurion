@@ -1325,6 +1325,28 @@ body.game-play .expedition-hall-card{
   background:rgba(240,230,204,.5);
 }
 body.game-play .expedition-hall-card-head{font-size:14px;color:var(--ink,#2a2010);margin-bottom:4px}
+/* v715 — offer cards: real expeditions with duration/risk/reward */
+body.game-play .expedition-hall-commander{
+  font-size:12px;font-weight:700;color:var(--ink,#2a2010);
+  background:rgba(106,80,48,.12);border:1px solid rgba(106,80,48,.35);
+  border-radius:8px;padding:5px 10px;align-self:flex-start;
+}
+body.game-play .expedition-offers{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+body.game-play .expedition-offer-card{
+  border:1px solid rgba(106,80,48,.4);border-radius:10px;padding:9px 12px;
+  background:rgba(240,230,204,.5);cursor:pointer;
+}
+body.game-play .expedition-offer-card:hover{border-color:rgba(200,152,48,.6)}
+body.game-play .expedition-offer-card.selected{
+  outline:2px solid var(--gold,#e8c060);outline-offset:1px;background:rgba(248,236,200,.65);
+}
+body.game-play .expedition-offer-head{display:flex;align-items:center;gap:8px;font-size:13px}
+body.game-play .expedition-offer-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+body.game-play .expedition-offer-chips .chip{font-size:11px;padding:2px 8px}
+body.game-play .expedition-risk.risk-low{color:#2f6a1f;border-color:rgba(60,140,50,.5)}
+body.game-play .expedition-risk.risk-medium{color:#7a5a10;border-color:rgba(170,130,30,.5)}
+body.game-play .expedition-risk.risk-high{color:#7a1f1a;border-color:rgba(170,50,40,.55)}
+body.game-play .expedition-reward-key{color:#6a4a90;border-color:rgba(120,90,180,.5)}
 @media (max-width:520px){ body.game-play .expedition-hall-art{height:60px} }
 
 /* Research hall — reachable tech tree + the visible expedition<->research loop. */

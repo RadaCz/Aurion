@@ -6808,17 +6808,12 @@ class _GameAPIHandler(http.server.BaseHTTPRequestHandler):
             return
 
         if path == "/api/game/expedition_templates":
-            # Read-only expedition template catalog (data-driven content pipeline).
+            # Read-only expedition offer catalog (v715: index enriched with
+            # duration + honest reward summary — logic lives in the module).
             try:
-                repo_root = Path(__file__).resolve().parents[2]
-                idx = repo_root / "game" / "content" / "expeditions" / "index.json"
-                obj = json.loads(idx.read_text(encoding="utf-8")) if idx.exists() else {"schema": "expedition_index_v1", "items": []}
-                if not isinstance(obj, dict):
-                    obj = {"schema": "expedition_index_v1", "items": []}
-                obj.setdefault("schema", "expedition_index_v1")
-                if not isinstance(obj.get("items"), list):
-                    obj["items"] = []
-            except (OSError, ValueError, TypeError, KeyError, RuntimeError, AssertionError) as e:
+                from clients.game_api.expedition_catalog import build_expedition_catalog
+                obj = build_expedition_catalog(repo_root=Path(__file__).resolve().parents[2])
+            except (OSError, ValueError, TypeError, KeyError, RuntimeError, AssertionError, ImportError) as e:
                 self._send_json(500, {"error": "expedition_templates_failed", "detail": str(e)})
                 print("[OPS_WARN] game_api service swallowed exception", str(e))
                 return

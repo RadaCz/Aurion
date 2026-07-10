@@ -432,13 +432,49 @@ async function doDungeonEnter(x,y,tier){
 }
 
 /* Expedition Hall — the reachable entry point (nav) into the D&D adventure.
-   Purely a discoverability wrapper: it reads the existing state machine and
-   dispatches to the existing send/start/continue/claim actions. */
+   v715: the idle hall shows REAL offers from the content catalog (title,
+   duration, difficulty-as-risk, reward preview) instead of a single vague
+   "an expedition awaits" card. Still a read-only wrapper over the existing
+   state machine and send/start/continue/claim actions. */
+function ensureExpeditionCatalog(){
+  if(S._expedCatalog!==undefined) return;
+  S._expedCatalog=null; // fetch in flight — render shows a skeleton, not a lie
+  apiGet("/api/game/expedition_templates").then(doc=>{
+    S._expedCatalog=(doc&&Array.isArray(doc.items))?doc.items:[];
+    if(S.tab==="expedition"&&typeof renderExpeditionPanel==="function") renderExpeditionPanel();
+  }).catch(()=>{ S._expedCatalog=[]; });
+}
+function expeditionRiskLabel(difficulty){
+  const d=Math.floor(Number(difficulty)||0);
+  if(d<=1) return {cls:"risk-low",label:t("expedition.riskLow")};
+  if(d<=3) return {cls:"risk-medium",label:t("expedition.riskMedium")};
+  return {cls:"risk-high",label:t("expedition.riskHigh")};
+}
+function expeditionOfferCardHtml(o,selected){
+  const risk=expeditionRiskLabel(o.difficulty);
+  const chips=[];
+  if(o.travel_ticks!=null) chips.push(`<span class="chip">⏱ ${escHtml(t("expedition.offerDuration",{n:Math.floor(Number(o.travel_ticks)||0)}))}</span>`);
+  chips.push(`<span class="chip expedition-risk ${risk.cls}">${escHtml(risk.label)}</span>`);
+  const rw=o.reward||{};
+  Object.keys(rw.loot||{}).forEach(k=>{
+    const n=Math.floor(Number(rw.loot[k])||0);
+    if(n>0) chips.push(`<span class="chip">+${n} ${escHtml((typeof resName==="function"&&resName(k))||k)}</span>`);
+  });
+  if(Number(rw.xp)>0) chips.push(`<span class="chip">${escHtml(t("expedition.rewardXp",{n:Math.floor(Number(rw.xp))}))}</span>`);
+  if(rw.key===true) chips.push(`<span class="chip expedition-reward-key">🗝 ${escHtml(t("expedition.rewardKey"))}</span>`);
+  return `<div class="expedition-offer-card${selected?" selected":""}" data-testid="expedition-offer-card" data-offer="${escHtml(String(o.key))}" role="button" tabindex="0">
+      <div class="expedition-offer-head"><b>${escHtml(String(o.title||o.key))}</b>${selected?`<span class="tag now">${escHtml(t("expedition.offerSelected"))}</span>`:""}</div>
+      <div class="expedition-offer-chips">${chips.join("")}</div>
+    </div>`;
+}
 function expeditionHallBodyHtml(){
   const st=heroExpeditionState();
   const keys=expeditionKeyCount();
+  const hero=(S.status&&S.status.hero)||{};
+  const stateLabel=t("expedition.state."+st)!==("expedition.state."+st)?t("expedition.state."+st):st;
   let body=`<div class="expedition-hall" data-testid="expedition-hall" data-state="${escHtml(st)}">
     <div class="expedition-hall-art" aria-hidden="true"></div>
+    <div class="expedition-hall-commander" data-testid="expedition-hall-commander">🧙 ${escHtml(t("expedition.commanderStatus",{lv:Math.floor(Number(hero.level)||0),state:stateLabel}))}</div>
     <p class="lead">${escHtml(t("expedition.hallLead"))}</p>
     <div class="expedition-hall-reward" data-testid="expedition-hall-reward">🗝️ ${escHtml(t("expedition.hallReward",{n:keys}))}</div>`;
   const cta=(tid,label,onclick)=>`<button type="button" class="btn gold" style="width:100%;margin-top:12px" data-testid="${tid}" onclick="${onclick}">${escHtml(label)}</button>`;
@@ -461,15 +497,34 @@ function expeditionHallBodyHtml(){
     body+=`<div class="expedition-hall-state">${escHtml(t("expedition.completeToast"))}</div>`;
     body+=cta("expedition-hall-claim",t("expedition.hallClaim"),"closeGameModal();doExpeditionClaim('"+String(r.expedition_id||"").replace(/'/g,"\\'")+"')");
   } else {
-    const key=defaultExpeditionKey();
-    body+=`<div class="expedition-hall-card" data-testid="expedition-hall-available">
-        <div class="expedition-hall-card-head"><b>${escHtml(t("expedition.hallAvailable"))}</b></div>
-        <div class="hint">${escHtml(t("expedition.sendHint"))}</div>
-      </div>`;
-    body+=cta("expedition-hall-send",t("expedition.sendBtn"),"closeGameModal();doExpeditionSend('"+String(key).replace(/'/g,"\\'")+"')");
+    ensureExpeditionCatalog();
+    const catalog=Array.isArray(S._expedCatalog)?S._expedCatalog:null;
+    const sel=String(S._expedSelected||defaultExpeditionKey());
+    if(catalog===null){
+      body+=`<div class="expedition-hall-card" data-testid="expedition-hall-available"><div class="hint">${escHtml(t("expedition.offersLoading"))}</div></div>`;
+    } else if(!catalog.length){
+      body+=`<div class="expedition-hall-card" data-testid="expedition-hall-available">
+          <div class="expedition-hall-card-head"><b>${escHtml(t("expedition.hallAvailable"))}</b></div>
+          <div class="hint">${escHtml(t("expedition.sendHint"))}</div>
+        </div>`;
+    } else {
+      body+=`<div class="expedition-offers" data-testid="expedition-offers">`;
+      catalog.forEach(o=>{ body+=expeditionOfferCardHtml(o, String(o.key)===sel); });
+      body+=`</div>`;
+    }
+    const sendKey=(catalog&&catalog.length&&catalog.some(o=>String(o.key)===sel))?sel:defaultExpeditionKey();
+    body+=cta("expedition-hall-send",t("expedition.sendBtn"),"closeGameModal();doExpeditionSend('"+String(sendKey).replace(/'/g,"\\'")+"')");
   }
   body+=`</div>`;
   return body;
+}
+function wireExpeditionOfferCards(root){
+  (root||document).querySelectorAll('[data-testid="expedition-offer-card"]').forEach(card=>{
+    const pick=()=>{ S._expedSelected=String(card.dataset.offer||""); renderExpeditionPanel(); };
+    card.onclick=pick;
+    card.onkeydown=(ev)=>{ if(ev.key==="Enter"||ev.key===" "){ ev.preventDefault(); pick(); } };
+    card.title=t("expedition.selectOffer");
+  });
 }
 // Expedition is a PANEL in the persistent frame (resource bar + Active Orders
 // stay visible), not a fullscreen modal. The in-progress D&D scene remains its
@@ -480,6 +535,7 @@ function renderExpeditionPanel(){
   const root=el("div","expedition-page panel typo-premium");
   root.dataset.testid="expedition-panel";
   root.innerHTML=`<div class="panelhead"><h2>${escHtml(t("expedition.hallTitle"))}</h2></div>${expeditionHallBodyHtml()}`;
+  wireExpeditionOfferCards(root);
   view.innerHTML=""; view.appendChild(root);
 }
 function openExpeditionHallModal(){
