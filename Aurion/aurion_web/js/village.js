@@ -188,6 +188,57 @@ function villageDefenseState(){
   });
   return {home:home, wall:wall, away:away};
 }
+// Priority alert strip (v713 slice 5): at most 3 alerts, priority-ordered,
+// each with a REAL trigger read from status and a click that leads to the
+// fix. Incoming always outranks the rest. Renders in the fullscreen scene
+// (the legacy economy-pressure banner stays on the legacy panel only).
+function renderVillagePriorityAlerts(){
+  const s=S.status||{};
+  const v=s.village||{};
+  if(!v||!(typeof statusHasVillage==="function"?statusHasVillage():v.id)) return null;
+  const alerts=[];
+  const travels=(typeof activeTravels==="function")?activeTravels():[];
+  const hostile=travels.filter(tr=>typeof isHostileTravel==="function"&&isHostileTravel(tr));
+  if(hostile.length){
+    const eta=(typeof travelEtaTicks==="function")?travelEtaTicks(hostile[0]):0;
+    alerts.push({id:"va-incoming",cls:"va-danger",ic:"🛡",txt:t("village.alert.incoming",{n:eta}),go:()=>switchTab("army")});
+  }
+  const prod=((v.building_effects||{}).estimated_base_production_per_tick)||{};
+  const upkeep=s.troop_upkeep||{};
+  const netFood=Math.floor(Number(prod.food)||0)-Math.max(0,Math.floor(Number(upkeep.food_per_tick)||0));
+  const foodNow=Math.floor(Number((v.resources||{}).food)||0);
+  if(netFood<0||(upkeep.enabled&&Number(upkeep.food_per_tick)>0&&foodNow<=0)){
+    alerts.push({id:"va-food",cls:"va-danger",ic:"‼",txt:t("village.alert.foodDeficit"),go:()=>villageFocusBuilding("crop_field")});
+  }
+  const st=villageStoragePct();
+  if(st&&st.pct>=100){
+    alerts.push({id:"va-storage",cls:"va-warn",ic:"📦",txt:t("village.alert.storageFull"),go:()=>villageFocusBuilding("warehouse")});
+  }
+  const ds=(typeof villageDefenseState==="function")?villageDefenseState():{home:0,away:false};
+  if(ds.home>0&&!ds.away){
+    alerts.push({id:"va-army",cls:"va-info",ic:"⚔",txt:t("village.alert.armyReady",{n:ds.home}),go:()=>switchTab("army")});
+  }
+  const buildQ=((s.queues||{}).build)||[];
+  if(!buildQ.length){
+    const rec=(((s.economy_pressure||[])[0])||{}).recommend;
+    alerts.push({id:"va-build",cls:"va-info",ic:"🏗",txt:t("village.alert.buildersIdle"),
+      go:()=>{ if(rec) villageFocusBuilding(String(rec)); else if(typeof setVillageView==="function") setVillageView("interior"); }});
+  }
+  const top=alerts.slice(0,3);
+  if(!top.length) return null;
+  const strip=el("div","village-alert-strip");
+  strip.dataset.testid="village-alert-strip";
+  top.forEach(a=>{
+    const b=el("button","va-item "+a.cls,`<span class="va-ic" aria-hidden="true">${a.ic}</span><span class="va-txt">${escHtml(a.txt)}</span>`);
+    b.type="button";
+    b.dataset.testid=a.id;
+    b.onclick=a.go;
+    strip.appendChild(b);
+  });
+  return strip;
+}
+window.renderVillagePriorityAlerts=renderVillagePriorityAlerts;
+
 function renderVillageIdentityStrip(){
   // My fortress at a glance (#34): handle+faction, coords, population, production/tick,
   // current focus, named threat. Everything read from status — a village NAME does not
@@ -210,11 +261,26 @@ function renderVillageIdentityStrip(){
   }).filter(Boolean).join("");
   const goal=((s.player_flow||{}).current_goal||{}).label||"";
   const threatName=(((s.target_deck||[]).find(e=>e&&String(e.threat_name||"").trim()))||{}).threat_name||"";
+  // army/hero/wall status chips (v713 slice 5) — existing aggregates only
+  const troops=s.troops||{};
+  const home=["militia","archer","scout"].reduce((n,k)=>n+Math.max(0,Math.floor(Number(troops[k])||0)),0);
+  const travels=(typeof activeTravels==="function")?activeTravels():[];
+  const marching=travels.filter(tr=>!(typeof isHostileTravel==="function"&&isHostileTravel(tr))).length;
+  const training=(((s.queues||{}).train)||[]).reduce((n,it)=>n+Math.max(1,Math.floor(Number(it&&it.amount)||1)),0);
+  const armyChip=(home||marching||training)
+    ?`<span class="vi-chip vi-army" data-testid="village-identity-army">⚔ ${escHtml(t("village.identity.army",{home:home,out:marching,train:training}))}</span>`:"";
+  const expItems=((s.active_expeditions||{}).items)||[];
+  const heroAway=expItems.some(it=>it&&["SENT","ARRIVED","IN_PROGRESS"].includes(String(it.status||"")));
+  const heroChip=(s.hero&&s.hero.id)
+    ?`<span class="vi-chip vi-hero" data-testid="village-identity-hero">🧙 ${escHtml(heroAway?t("village.identity.heroExpedition"):t("village.identity.heroHome"))}</span>`:"";
+  const wallLv=Math.floor(Number((v.buildings||{}).wall)||0);
+  const wallChip=wallLv?`<span class="vi-chip vi-wall" data-testid="village-identity-wall">🧱 ${escHtml(t("village.identity.wall",{n:wallLv}))}</span>`:"";
   strip.innerHTML=
     `<span class="vi-title" data-testid="village-identity-title">${escHtml(nick)}${fac?` · ${escHtml(fac)}`:""}</span>`+
     (coords?`<span class="vi-chip vi-coords">${coords}</span>`:"")+
     (pop?`<span class="vi-chip vi-pop" title="${escHtml(t("village.identity.population",{n:pop}))}"><span class="ui-ic ui-ic-user" aria-hidden="true"></span> ${pop}</span>`:"")+
     (prodHtml?`<span class="vi-chip vi-prod">${prodHtml}</span>`:"")+
+    armyChip+heroChip+wallChip+
     (goal?`<span class="vi-chip vi-focus">${escHtml(t("village.identity.focus",{label:goal}))}</span>`:"")+
     (threatName?`<span class="vi-chip vi-threat" data-testid="village-identity-threat">${escHtml(t("village.identity.threat",{name:threatName}))}</span>`:"");
   return strip;
@@ -1102,6 +1168,8 @@ function renderVillage(){
   if(fullscreen){
     const idStrip=renderVillageIdentityStrip();
     if(idStrip) root.appendChild(idStrip);
+    const alerts=renderVillagePriorityAlerts();
+    if(alerts) root.appendChild(alerts);
     const sinceLast=villageSinceLastTimeHtml();
     if(sinceLast) root.appendChild(sinceLast);
     const cmdBar=renderVillageCommandBar();
