@@ -373,6 +373,17 @@ body.game-play .vsl-title{ font-size:11px;font-weight:800;color:var(--mat-wood-d
 body.game-play .vsl-row{ font-size:12px;color:var(--mat-ink);padding:2px 0; }
 body.game-play .vsl-section+.vsl-section{ margin-top:6px; }
 body.game-play .vsl-recs-row{ display:flex;flex-wrap:wrap;gap:6px;margin-top:3px; }
+/* build-queue focus (v713 slice 6): the village owns its build queue */
+body.game-play .village-build-focus{
+  margin:4px 8px;padding:8px 12px;border-radius:10px;
+  background:linear-gradient(160deg,var(--mat-parchment-hi),var(--mat-parchment));
+  border:2px solid var(--mat-wood-dk);
+}
+body.game-play .vbf-title{ font-size:11px;font-weight:800;color:var(--mat-wood-dk);text-transform:uppercase;letter-spacing:.03em; }
+body.game-play .vbf-row{ font-size:13px;color:var(--mat-ink);padding:3px 0;cursor:pointer; }
+body.game-play .vbf-row.vbf-current{ font-size:14px;font-weight:700; }
+body.game-play .vbf-more{ font-size:11px;color:var(--mat-ink-soft); }
+
 /* priority alert strip (v713 slice 5): max 3, click = go to the fix */
 body.game-play .village-alert-strip{ display:flex;flex-wrap:wrap;gap:6px;margin:4px 8px; }
 body.game-play .va-item{

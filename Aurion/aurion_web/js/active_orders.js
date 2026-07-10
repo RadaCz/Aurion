@@ -115,8 +115,15 @@ function renderActiveOrders(){
   dock.style.display="block";
   const rows=[];
   activeOrdersThreatRows().forEach(r=>rows.push(r)); // hostile incoming first — most urgent
-  const b=activeOrdersBuildRow(); if(b) rows.push(b);
-  activeOrdersTrainRows().forEach(r=>rows.push(r));
+  // De-dup with the village scene (v713 slice 6): the village owns its build
+  // and train queues there (build-focus panel + training overlay), so this
+  // panel stays the GLOBAL spine — threats, marches, scouts, expeditions —
+  // and repeats build/train only on the other scenes.
+  const villageOwnsQueues=(S.tab==="village");
+  if(!villageOwnsQueues){
+    const b=activeOrdersBuildRow(); if(b) rows.push(b);
+    activeOrdersTrainRows().forEach(r=>rows.push(r));
+  }
   const rr=activeOrdersResearchRow(); if(rr) rows.push(rr);
   activeOrdersMarchRows().forEach(r=>rows.push(r));
   activeOrdersScoutRows().forEach(r=>rows.push(r));

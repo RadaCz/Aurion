@@ -308,12 +308,66 @@ function renderVillageCommandBar(){
     const vuln=ds.away||ds.home<=0;
     h+=`<div class="vcb-item vcb-defense${vuln?" warn":""}" data-testid="vcb-defense"><span class="vcb-ic" aria-hidden="true">🛡️</span><span class="vcb-text">${escHtml(t("village.defenders",{n:ds.home}))} · ${escHtml(t("village.wallLevel",{n:ds.wall}))}</span>${vuln?`<span class="vcb-vuln" data-testid="vcb-vulnerable">${escHtml(t("village.vulnerable"))}</span>`:""}</div>`;
   }
+  // live research + workshop chips (v713 slice 6) — read-time projections only
+  if(hasV){
+    const rs=(S.status&&S.status.research_surface)||{};
+    if(rs.research_active&&rs.active_key){
+      const lbl=(typeof researchTechLabel==="function")
+        ? researchTechLabel({label_key:"research."+rs.active_key,research_key:rs.active_key,name:rs.active_key})
+        : String(rs.active_key);
+      const left=Math.max(0,Number(rs.ticks_left)||0);
+      h+=`<div class="vcb-item vcb-research" data-testid="vcb-research"><span class="vcb-ic" aria-hidden="true">🔬</span><span class="vcb-text">${escHtml(lbl)}${left?` · ${escHtml(t("research.eta",{n:left}))}`:""}</span></div>`;
+    }
+    const sg=(S.status&&S.status.squad_gear)||{};
+    const avail=Array.isArray(sg.available_gear)?sg.available_gear:[];
+    const ready=avail.reduce((n,g)=>n+Math.max(0,Math.floor(Number(g&&g.quantity)||0)),0);
+    const crafts=Array.isArray(sg.craftable)?sg.craftable:[];
+    const now=crafts.filter(c=>c&&c.unlocked&&c.workshop_ok&&c.affordable).length;
+    const missing=crafts.filter(c=>c&&c.unlocked&&c.workshop_ok&&!c.affordable).length;
+    if(ready||now||missing){
+      const gearPct=Math.floor(Number(((S.status||{}).gear_combat||{}).damage_bonus_pct)||0);
+      let txt=`${t("village.workshop.ready",{n:ready})} · ${t("village.workshop.craftable",{n:now})}`;
+      if(missing) txt+=` · ${t("village.workshop.missingMat",{n:missing})}`;
+      if(gearPct>0) txt+=` · ${t("village.gearScore",{n:gearPct})}`;
+      h+=`<div class="vcb-item vcb-workshop clickable" data-testid="vcb-workshop" role="button" tabindex="0"><span class="vcb-ic" aria-hidden="true">🔨</span><span class="vcb-text">${escHtml(txt)}</span></div>`;
+    }
+  }
   if(!h) return null;
   bar.innerHTML=h;
+  const ws=bar.querySelector(".vcb-workshop");
+  if(ws) ws.onclick=()=>{ if(typeof villageFocusBuilding==="function") villageFocusBuilding("workshop"); };
   return bar;
 }
 window.villageDefenseState=villageDefenseState;
 window.renderVillageCommandBar=renderVillageCommandBar;
+
+// Build-queue focus (v713 slice 6): the village scene OWNS the build queue —
+// one dominant panel with the running build and its finish tick straight from
+// queues.build (Active Orders drops its build/train rows on this scene so the
+// two surfaces never say the same thing twice).
+function renderVillageBuildFocus(){
+  const buildQ=(((S.status&&S.status.queues)||{}).build)||[];
+  if(!buildQ.length) return null;
+  const tick=Math.floor(Number((S.status&&S.status.tick)||0));
+  const wrap=el("div","village-build-focus");
+  wrap.dataset.testid="village-build-focus";
+  const rows=buildQ.slice(0,3).map((a,i)=>{
+    const bid=String(a.building_id||a.building||"?");
+    const lv=Math.floor(Number(a.level||a.target_level||0));
+    const eta=Math.floor(Number(a.eta_tick||a.finish_tick||a.done_tick||0));
+    const left=eta>tick?eta-tick:0;
+    const name=(typeof bldName==="function"&&bldName(bid))||bid;
+    const etaTxt=left?` · ⏳ ${escHtml(t("village.buildFocus.eta",{left:left,tick:eta}))}`:"";
+    return `<div class="vbf-row${i===0?" vbf-current":""}" data-testid="village-build-row" data-bid="${escHtml(bid)}">🏗 <b>${escHtml(name)}</b>${lv?` → Lv${lv}`:""}${etaTxt}</div>`;
+  }).join("");
+  const more=buildQ.length>3?`<div class="vbf-more">+${buildQ.length-3}</div>`:"";
+  wrap.innerHTML=`<div class="vbf-title">${escHtml(t("village.buildFocus.title"))}</div>${rows}${more}`;
+  wrap.querySelectorAll(".vbf-row").forEach(row=>{
+    row.onclick=()=>{ if(typeof villageFocusBuilding==="function") villageFocusBuilding(row.dataset.bid); };
+  });
+  return wrap;
+}
+window.renderVillageBuildFocus=renderVillageBuildFocus;
 
 // Welcome-back summary (v713 slice 1, evolved from Travian spine B2):
 // "since last time" now means it — events are filtered by the tick the
@@ -1174,6 +1228,8 @@ function renderVillage(){
     if(sinceLast) root.appendChild(sinceLast);
     const cmdBar=renderVillageCommandBar();
     if(cmdBar) root.appendChild(cmdBar);
+    const buildFocus=renderVillageBuildFocus();
+    if(buildFocus) root.appendChild(buildFocus);
     const stage=el("div","isoStage travian-stage"+(viewMode==="interior"?" view-interior":" view-fields"));
     stage.dataset.testid="village-stage";
     renderLandscapeBackdrop(stage);

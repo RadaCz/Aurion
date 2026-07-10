@@ -80,12 +80,14 @@ def test_first_15min_browser_loop(tmp_path: Path, monkeypatch):
             page.wait_for_selector('[data-testid="village-stage"], .travian-stage, .village-panel', timeout=15000)
             page.screenshot(path=str(shots / "01_village.png"))
 
-            # 3-4) build via the ONE gold CTA; the queued build shows up in
-            #    Active Orders once the tick processes the command (queues are
-            #    truth, not optimistic UI) — so advance one tick first.
+            # 3-4) build via the ONE gold CTA; the queued build shows up in the
+            #    village build-focus panel once the tick processes the command
+            #    (queues are truth, not optimistic UI) — so advance one tick
+            #    first. (v713 slice 6: the village scene owns its build queue;
+            #    Active Orders keeps build rows only on the other scenes.)
             page.click('[data-testid="taskmaster-cta"]:not([disabled])', timeout=10000)
             tick(2)
-            page.wait_for_selector('[data-testid="active-orders-row"]', timeout=15000)
+            page.wait_for_selector('[data-testid="village-build-focus"]', timeout=15000)
             page.screenshot(path=str(shots / "02_active_order.png"))
             tick(6)
 
