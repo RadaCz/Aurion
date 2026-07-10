@@ -6,10 +6,10 @@
     "path": "game/contracts/game_contract_v0.json"
   },
   "meta": {
-    "content_hash": "0464605c016834efd86726b6e3148a587e04e5480ea5bf09d9e896ff326912d0",
+    "content_hash": "a79efd7bb2ebb052176fdd2c1b4457365284b8458075007e9872986b52441cc1",
     "content_snapshot": {
       "game/config": {
-        "combined_hash": "10a057e2198b6b61e87e6ee417c55721f69b3c6c7c6808a40c31967d00b9bf6e",
+        "combined_hash": "ea428f3bdf7efd25ff0564642a471866a0cb41338ffc507fbeddcfa527e31157",
         "files": [
           {
             "hash": "5263836066436daf9163df1889938f8f82da1dd44bd1dc97d07710d1ea6b5b72",
@@ -18,10 +18,6 @@
           {
             "hash": "9593246c7c412d279579cd6776c724709166e2af226937965ca3506dfcc4278e",
             "path": "game/config/blueprint_balancing_v1.json"
-          },
-          {
-            "hash": "75a77855c73c6873a0dd79dda2bf8df62942343044ce7e1fcdd007e81d374a2d",
-            "path": "game/config/buildings_v1.json"
           },
           {
             "hash": "acb628c895545f996d3b12c3e1e0d4152acbbf02ebf420bfd9456b5f0f1d2d74",
@@ -58,7 +54,7 @@
         ]
       },
       "game/content": {
-        "combined_hash": "d9a6edaf9bcd83bc1c731844d089e353ab18c3c82af8efdea070a5886154d898",
+        "combined_hash": "b84a718628a18e90ce72d77382e7a9d5beb83216c6c00d54258b5e4b759310d8",
         "files": [
           {
             "hash": "05ef73d91eeebde63d710c95b1048e98f38eb30e16e92931b4ad2415ad23e666",
@@ -261,7 +257,7 @@
             "path": "game/content/quests/tutorial_questline_v2.json"
           },
           {
-            "hash": "11a0bd6af306a29f03deb4dae990df56c552eb8ee791dcaabfd128547e2f07ac",
+            "hash": "da6bd6f9c5f4739665846b05e274ef7ef67548d81c9f06375d573c7f30908f09",
             "path": "game/content/quests/tutorial_questline_vs1.json"
           },
           {
@@ -285,7 +281,7 @@
             "path": "game/content/shop/catalog_v1.json"
           },
           {
-            "hash": "9e1f7550b899eb5739a850100e2b20af6ff1b7d81355408233b663ae6a33e880",
+            "hash": "85b38be27d6bed30a3ba14c9efa7f843f6424c76300fd0820ecd517bacc519b5",
             "path": "game/content/ui/reasons_v1.json"
           },
           {
