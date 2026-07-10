@@ -294,6 +294,7 @@ window.AURION_I18N_EN = {
   "army.selectedCount": "{n} selected",
   "army.goToMap": "Go to map",
   "army.gearDrawerTitle": "Armory (gear & workshop)",
+  "army.gearDrawerTeaser": "Armory — {n}× gear ready: villagers → {unit} (+{a} ATK · +{d} DEF each)",
   "army.commanderBarTitle": "Commander",
   "army.weaponIdentity": "Weapon",
   "weapon.spear": "Spear",

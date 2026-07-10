@@ -85,6 +85,7 @@ _DEV_GLOBS = (
     "tests/test_village_build_focus_v1.py",
     "tests/test_village_building_art_v1.py",
     "tests/test_no_port_toctou_v1.py",
+    "tests/test_gear_before_after_surfacing_v1.py",
 )
 
 

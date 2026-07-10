@@ -286,6 +286,7 @@ window.AURION_I18N_CS = {
   "army.selectedCount": "{n} vybráno",
   "army.goToMap": "Vyrazit na mapu",
   "army.gearDrawerTitle": "Zbrojnice (výzbroj a dílna)",
+  "army.gearDrawerTeaser": "Zbrojnice — {n}× výbava připravena: vesničané → {unit} (+{a} ÚTOK · +{d} OBRANA za kus)",
   "army.commanderBarTitle": "Velitel",
   "army.weaponIdentity": "Zbraň",
   "weapon.spear": "Kopí",

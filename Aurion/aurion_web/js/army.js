@@ -146,6 +146,25 @@ function heroSpellListHtml(hero){
   }).join("");
   return `<div class="hero-spellbook" data-testid="hero-spell-list"><div class="legend"><span class="hint">${t("army.spellbookTitle")}</span></div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${chips}</div></div>`;
 }
+// #42 open-on-intent: every entry that promises "arm your villagers" must
+// land on the OPEN armory drawer at the squad workshop — not on a screen
+// where the transformation flow is collapsed at the bottom.
+function openArmyGearDrawer(){
+  S._openGearDrawer=true;
+  S._gearDrawerOpen=true;
+  switchTab("army");
+}
+window.openArmyGearDrawer=openArmyGearDrawer;
+function armyGearDrawerTeaser(){
+  const sg=(S.status&&S.status.squad_gear)||{};
+  const avail=Array.isArray(sg.available_gear)?sg.available_gear:[];
+  if(!avail.length) return "";
+  const top=avail[0];
+  const unit=(typeof squadUnitLabel==="function")?squadUnitLabel(top.unit_type):String(top.unit_type||"");
+  const total=avail.reduce((n,g)=>n+Math.max(0,Math.floor(Number(g&&g.quantity)||0)),0);
+  return t("army.gearDrawerTeaser",{n:total,unit:unit,
+    a:Math.floor(Number(top.attack_per_unit)||0),d:Math.floor(Number(top.defense_per_unit)||0)});
+}
 function openGearFlowAction(kind){
   const pf=(S.status&&S.status.player_flow)||{};
   const acts=(pf.available_actions||[]);
@@ -609,8 +628,23 @@ function renderArmy(){
   // roles, salvage/craft. Real D2/D3 panels, only moved under a drawer so the
   // command screen leads with commander/roster/rally, not an inventory wall.
   const drawerWrap=el("div");
-  drawerWrap.innerHTML=`<details class="army-gear-drawer" data-testid="army-gear-drawer"><summary class="army-gear-drawer-summary" data-testid="army-gear-drawer-summary">🛠️ ${escHtml(t("army.gearDrawerTitle"))}</summary><div class="army-gear-drawer-body" data-testid="army-gear-drawer-body"></div></details>`;
+  // live teaser (#42): the drawer advertises the real transformation on offer
+  const teaser=armyGearDrawerTeaser();
+  const summaryTxt=teaser||t("army.gearDrawerTitle");
+  drawerWrap.innerHTML=`<details class="army-gear-drawer" data-testid="army-gear-drawer"><summary class="army-gear-drawer-summary" data-testid="army-gear-drawer-summary">🛠️ ${escHtml(summaryTxt)}</summary><div class="army-gear-drawer-body" data-testid="army-gear-drawer-body"></div></details>`;
   const gearDrawer=drawerWrap.firstElementChild;
+  // the open state survives the tick re-renders (the details element is
+  // rebuilt every render — without this the drawer slammed shut after ~3s)
+  if(S._gearDrawerOpen) gearDrawer.open=true;
+  gearDrawer.addEventListener("toggle",()=>{ S._gearDrawerOpen=gearDrawer.open; });
+  if(S._openGearDrawer){
+    S._openGearDrawer=false;
+    gearDrawer.open=true;
+    setTimeout(()=>{
+      const ws=gearDrawer.querySelector('[data-testid="squad-workshop"],[data-testid="squad-ws-gear-list"]');
+      if(ws&&typeof ws.scrollIntoView==="function") ws.scrollIntoView({block:"start"});
+    },80);
+  }
   const drawerBody=gearDrawer.querySelector('[data-testid="army-gear-drawer-body"]');
   if(typeof renderHeroGearPanel==="function"){
     const gp=renderHeroGearPanel();

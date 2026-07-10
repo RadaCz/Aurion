@@ -335,7 +335,8 @@ function renderVillageCommandBar(){
   if(!h) return null;
   bar.innerHTML=h;
   const ws=bar.querySelector(".vcb-workshop");
-  if(ws) ws.onclick=()=>{ if(typeof villageFocusBuilding==="function") villageFocusBuilding("workshop"); };
+  // the chip promises gear — land on the OPEN squad workshop, not a closed drawer
+  if(ws) ws.onclick=()=>{ if(typeof openArmyGearDrawer==="function") openArmyGearDrawer(); else villageFocusBuilding("workshop"); };
   return bar;
 }
 window.villageDefenseState=villageDefenseState;
@@ -724,7 +725,7 @@ function buildingInspectorInnerHtml(id){
   // The workshop is where villagers are armed: a built one is the entry to the
   // craft->equip flow (the squad workshop lives in the Army tab).
   const armCta=(id==="workshop"&&lv>0)
-    ? `<button class="btn gold sm" style="width:100%;margin-top:6px" data-testid="workshop-arm-cta" onclick="closeBuildingInspector();switchTab('army')">⚒️ ${escHtml(t("village.armVillagers"))}</button>`
+    ? `<button class="btn gold sm" style="width:100%;margin-top:6px" data-testid="workshop-arm-cta" onclick="closeBuildingInspector();openArmyGearDrawer()">⚒️ ${escHtml(t("village.armVillagers"))}</button>`
     : "";
   return `
     <div class="inspector-head"><span class="inspector-layer">${layer}</span><button type="button" class="inspector-close" data-testid="inspector-close" onclick="closeBuildingInspector()">×</button></div>
