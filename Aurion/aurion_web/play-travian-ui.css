@@ -1,5 +1,38 @@
 /* v706 — Travian shell: edge panel, bottom sheets, scene-first overlays */
 
+/* v713 slice 2 — role-based building tiers (PROPOSAL, sizes are owner-tunable):
+   A = dominant anchors (HQ/warehouse/barracks), B = support, C = fields. */
+body.game-play .village-slot.vslot-tier-a{ z-index:900; }
+body.game-play .village-slot.vslot-tier-a .interior-building-svg,
+body.game-play .village-slot.vslot-tier-a .bld-sprite{ transform:scale(1.18); transform-origin:bottom center; }
+body.game-play .village-slot.vslot-tier-a .parcel-tip b,
+body.game-play .village-slot.vslot-tier-a .field-card-label b{ font-weight:800; }
+body.game-play .village-slot.vslot-tier-a .plinth{ box-shadow:0 0 14px rgba(255,206,92,.28),inset 0 0 10px rgba(255,206,92,.10); }
+body.game-play .village-slot.vslot-tier-b .interior-building-svg,
+body.game-play .village-slot.vslot-tier-b .bld-sprite{ transform:scale(1.0); }
+body.game-play .village-slot.vslot-tier-c .bld-sprite,
+body.game-play .village-slot.vslot-tier-c .field-art-img{ transform:scale(.92); transform-origin:bottom center; }
+/* HQ stays the single biggest anchor: the existing .isoHq scale(1.14) stacks
+   on tier-a art scale — the psychological center of the village (#3). */
+
+/* v718 — ONE merged village screen (fields ring around the center cluster) */
+body.game-play .village-merged-scene .interior-platform{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+}
+body.game-play .village-merged-scene .interior-walls{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:46%;height:34%;max-width:460px;
+}
+/* corner towers stay as scene decor (they frame the whole village now) */
+body.game-play .village-merged-scene .slot-name-tag,
+body.game-play .village-slot .slot-name-tag{
+  position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);
+  font-size:9px;font-weight:700;line-height:1;white-space:nowrap;
+  max-width:86px;overflow:hidden;text-overflow:ellipsis;
+  color:#f4e8cc;text-shadow:0 1px 2px rgba(0,0,0,.75);
+  pointer-events:none;z-index:3;
+}
+
 body.game-play .travian-edge-panel{
   position:fixed;
   right:10px;

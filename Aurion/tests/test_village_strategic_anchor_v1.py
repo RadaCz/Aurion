@@ -49,10 +49,12 @@ def test_recommended_building_click_focuses_it():
 
 
 def test_interior_highlights_recommended_center_building():
+    # v718: the interior renders inside the merged scene; the single
+    # quest-target highlight (center building or one field slot) survives.
     src = _read("js/village.js")
-    ii = src.index("function renderInteriorView")
-    body = src[ii:ii + 2400]
-    assert "recTarget" in body and "slot-quest-target" in body
+    ii = src.index("function renderMergedVillageView")
+    body = src[ii:ii + 4200]
+    assert "questTarget" in body and "slot-quest-target" in body
 
 
 def test_storage_chip_is_gated_no_fake_numbers():

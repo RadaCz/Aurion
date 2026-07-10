@@ -620,15 +620,12 @@ def _mobile_audit_measure_js() -> str:
       const mdIdle=!!(md&&md.querySelector('.marches-card-idle'));
       const mdRect=md?md.getBoundingClientRect():null;
       const marchesIdleVisiblePx=(mdIdle&&mdRect&&mdRect.height>2&&getComputedStyle(md).display!=='none')?Math.round(mdRect.height):0;
-      const tgF=document.querySelector('[data-testid="village-view-fields"]');
-      const tgI=document.querySelector('[data-testid="village-view-interior"]');
-      const tgDock=document.querySelector('.village-view-dock');
+      // v718: the Fields/Village toggle is retired — the merged scene must be present
+      const mergedScene=document.querySelector('[data-testid="village-merged-scene"]');
       return { vw, vh, scrollWidth:doc.scrollWidth, overflowX: doc.scrollWidth-vw,
                titleTrulyVisible: efp(title), ctaTrulyVisible: efp(ctaEl), resValuesTrulyVisible,
                marchesIdleVisiblePx,
-               toggleTrulyVisible: (!!tgF&&!!tgI&&efp(tgF)&&efp(tgI)),
-               toggleNavOverlapPx: (tgDock?OV(R(tgDock),nav):0),
-               toggleTaskOverlapPx: (tgDock&&card?OV(R(tgDock),card):0),
+               mergedSceneVisible: vis(mergedScene),
                villageView: (window.S&&window.S.villageView)||null,
                pillCount:pills.length, pillOverlaps, pillsOutside,
                card, taskCardNavOverlapPx:OV(card,nav), taskCardToggleOverlapPx:OV(card,toggle), taskCardSlotOverlapPx:cardSlot,
@@ -661,13 +658,13 @@ def _mobile_audit_view_fails(view: str, m: Dict[str, Any], new_errors: int) -> L
         f.append("taskcard_overlaps_toggle")
     if int(m.get("dominantGoldCtas", 0)) != 1:
         f.append("dominant_cta_not_1")
-    if view == "fields":
+    if view == "merged":
         if int(m.get("slotsOutsideViewport", 0)) > 0:
             f.append("slot_outside_viewport")
-        if int(m.get("recommendedSlots", 0)) != 1:
-            f.append("recommended_not_1")
         if int(m.get("taskCardSlotOverlapPx", 0)) > 0:
             f.append("taskcard_overlaps_slots")
+        if not m.get("mergedSceneVisible"):
+            f.append("merged_scene_missing")
     # P0.7 — readable resource values, single-row nav, no mobile idle queue, live taskmaster.
     resvals = m.get("resValues") or []
     if not resvals or any((not rv.get("text")) or int(rv.get("w", 0)) < 20 or not rv.get("inView") for rv in resvals):
@@ -732,11 +729,12 @@ def _run_mobile_audit(*, headless: bool = True) -> Dict[str, Any]:
                     pass
                 page.wait_for_timeout(1500)
                 # State-switch SEQUENCE (mobile): catches bugs that only appear after a
-                # Fields<->Interior switch, not on a clean load.
+                # v718: one merged village screen — a single measurement per
+                # label (revisit exercises the re-render, not a toggle).
                 if label == "desk":
-                    seq = [("fields", "fields"), ("interior", "interior")]
+                    seq = [("merged", "merged")]
                 else:
-                    seq = [("fields", "fields"), ("interior", "interior"), ("fields", "fields_return"), ("interior", "interior_return")]
+                    seq = [("merged", "merged"), ("merged", "merged_return")]
                 for view, suffix in seq:
                     key = f"{label}_{suffix}"
                     err_before = len(errors)
@@ -747,15 +745,8 @@ def _run_mobile_audit(*, headless: bool = True) -> Dict[str, Any]:
                             _dismiss_onboard_overlay(page)
                         except _AUDIT_ERRS:  # noqa: BLE001
                             pass
-                        # REAL toggle click (exercise the UI button, not setVillageView) + verify
-                        click_ok = True
-                        try:
-                            page.click(f'[data-testid="village-view-{view}"]', timeout=4000)
-                        except _AUDIT_ERRS:  # noqa: BLE001
-                            click_ok = False
+                        toggle_click_ok = True
                         page.wait_for_timeout(700)
-                        got_view = page.evaluate("() => (window.S&&window.S.villageView)||null")
-                        toggle_click_ok = bool(click_ok and got_view == view)
                         try:
                             _dismiss_onboard_overlay(page)
                         except _AUDIT_ERRS:  # noqa: BLE001

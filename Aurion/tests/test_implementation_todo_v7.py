@@ -28,26 +28,26 @@ def _read(path: Path) -> str:
 
 
 def test_view1_village_subview_toggle():
+    # v718 (owner brief): the Fields/Village toggle is RETIRED — one merged
+    # screen shows both slot sets at once. setVillageView survives as a
+    # back-compat shim; the toggle renderer and its copy are gone for good.
     village = _read(VILLAGE)
     store = _read(STORE)
-    css = _read(CSS)
     en = _read(EN)
     cs = _read(CS)
     assert "villageView" in store
     assert "setVillageView" in village
-    assert "village-view-toggle" in village
-    assert "renderVillageViewToggle" in village
-    assert "village.viewFields" in en and "village.viewInterior" in en
-    assert "village.viewFields" in cs and "village.viewInterior" in cs
-    assert cs.count("Pole") >= 1 and cs.count("Vesnice") >= 1
-    assert ".village-view-toggle" in css
+    assert "renderVillageViewToggle" not in village
+    assert "renderMergedVillageView" in village
+    assert "village.viewFields" not in en and "village.viewInterior" not in en
+    assert "village.viewFields" not in cs and "village.viewInterior" not in cs
 
 
 def test_view2_fields_ring_18_slots():
     village = _read(VILLAGE)
     css = _read(CSS)
     assert "FIELD_RING_SLOTS" in village and "18" in village
-    assert "village-fields-ring" in village
+    assert "village-merged-scene" in village  # v718: fields live on the merged scene
     assert "field-slot-" in village
     assert "polarPos" in village
     assert ".travian-fields-ring" in css or ".field-ring-slot" in css
@@ -56,7 +56,7 @@ def test_view2_fields_ring_18_slots():
 def test_view3_interior_paths_walls():
     village = _read(VILLAGE)
     css = _read(CSS)
-    assert "village-interior-ring" in village
+    assert "village-merged-scene" in village  # v718: interior lives on the merged scene
     assert "interior-paths" in village
     assert "village-interior-walls" in village
     assert ".interior-walls" in css
@@ -119,9 +119,11 @@ def test_res1_lab_cta_interior_slot():
 
 
 def test_res2_research_interior_only():
+    # v718: no view modes — the research chip renders on the ONE village
+    # screen; the lab gate itself (hasResearchLab) is the surviving intent.
     village = _read(VILLAGE)
     assert "hasResearchLab()" in village
-    assert 'viewMode==="interior"' in village or "viewMode===\"interior\"" in village
+    assert "villageResearchChipHtml()" in village
 
 
 def test_map1_fog_v7_no_peek():

@@ -63,14 +63,16 @@ def test_gf3_field_hover_tooltip():
 
 
 def test_gf4_village_gate_enter():
+    # v718 (owner brief): the enter-gate button switched views — with the
+    # merged single screen there is nothing to enter, so it is retired with
+    # its copy. Its intent (the interior is always reachable) is now
+    # trivially true: the interior is always on screen.
     village = _read(VILLAGE)
-    css = _read(CSS)
-    assert "renderVillageGateButton" in village
-    assert "village-gate-enter" in village
-    assert 'setVillageView("interior")' in village
-    assert ".village-gate-btn" in css
-    assert "village.enterVillage" in _read(EN)
-    assert "village.enterVillage" in _read(CS)
+    assert "renderVillageGateButton" not in village
+    assert "village-gate-enter" not in village
+    assert "renderMergedVillageView" in village
+    assert "village.enterVillage" not in _read(EN)
+    assert "village.enterVillage" not in _read(CS)
 
 
 def test_gi1_interior_platform_towers():

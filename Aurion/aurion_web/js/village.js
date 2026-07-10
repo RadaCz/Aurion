@@ -518,24 +518,14 @@ function hasResearchLab(){
   return !!(rs.has_lab||Number(((S.status&&S.status.village)||{}).buildings||{}).workshop>0);
 }
 
-function setVillageView(view){
-  S.villageView=(view==="interior")?"interior":"fields";
+// v718: the village is ONE merged screen — setVillageView stays as a
+// back-compat shim (old callers meant "focus the village scene"), the
+// Fields/Village toggle itself is retired.
+function setVillageView(_view){
+  S.villageView="all";
   if(S.tab==="village") renderVillage();
 }
 window.setVillageView=setVillageView;
-
-function placeVillageViewToggle(toggleEl, fallbackContainer){
-  // On the mobile flex-column layout the Fields/Village toggle must live IN FLOW between the
-  // scene and the taskmaster strip (edge panel), otherwise a fixed/absolute toggle lands on
-  // top of the taskmaster. On desktop it keeps its floating position in the scene.
-  const edge=document.getElementById("travianEdgePanel");
-  const mobile=(window.innerWidth||1280)<=720;
-  // drop any stale toggle (esp. ones relocated into the persistent edge panel)
-  document.querySelectorAll(".village-view-dock").forEach(n=>{ if(n!==toggleEl) n.remove(); });
-  if(mobile&&edge){ edge.insertBefore(toggleEl, edge.firstChild); }
-  else{ fallbackContainer.appendChild(toggleEl); }
-}
-window.placeVillageViewToggle=placeVillageViewToggle;
 
 function polarPos(i,total,radius){
   const angle=(i/total)*Math.PI*2-Math.PI/2;
@@ -640,16 +630,6 @@ function renderLandscapeBackdrop(container){
   container.insertBefore(bd, container.firstChild);
 }
 
-function renderVillageGateButton(scene){
-  const btn=el("button","village-gate-btn");
-  btn.type="button";
-  btn.dataset.testid="village-gate-enter";
-  btn.title=t("village.enterVillage");
-  btn.innerHTML=`<svg class="gate-svg" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><ellipse cx="32" cy="54" rx="20" ry="4" fill="rgba(0,0,0,.35)"/><rect x="18" y="28" width="28" height="24" rx="2" fill="#8a7048" stroke="#3a2810" stroke-width="1.5"/><path d="M32 28 L32 52" stroke="#5a4030" stroke-width="2"/><path d="M22 36 L42 36 M22 44 L42 44" stroke="#5a4030" stroke-width="1"/><polygon points="16,28 48,28 32,14" fill="#c49860" stroke="#3a2810" stroke-width="1.2"/></svg><span class="gate-label">${t("village.enterVillage")}</span>`;
-  btn.onclick=(e)=>{ e.stopPropagation(); setVillageView("interior"); };
-  scene.appendChild(btn);
-}
-
 function fieldTypeIcon(id){
   const meta=BLD[id];
   return meta?meta.e:"➕";
@@ -668,23 +648,6 @@ function questBuildTargetId(){
     return b==="farm"?"crop_field":b;
   }
   return null;
-}
-
-function renderVillageViewToggle(active){
-  const bar=el("div","village-view-dock");
-  bar.dataset.testid="village-view-toggle";
-  ["fields","interior"].forEach(v=>{
-    const btn=el("button","village-view-btn"+(active===v?" on":""));
-    btn.type="button";
-    btn.dataset.view=v;
-    btn.dataset.testid="village-view-"+v;
-    btn.innerHTML=v==="fields"
-      ? `<span class="mode-ic">🌾</span><span>${escHtml(t("village.viewFields"))}</span>`
-      : `<span class="mode-ic">🏰</span><span>${escHtml(t("village.viewInterior"))}</span>`;
-    btn.onclick=()=>setVillageView(v);
-    bar.appendChild(btn);
-  });
-  return bar;
 }
 
 function buildingInspectorInnerHtml(id){
@@ -740,6 +703,15 @@ function buildingInspectorInnerHtml(id){
 }
 window.buildingInspectorInnerHtml=buildingInspectorInnerHtml;
 
+// Role-based visual tiers (v713 slice 2): a village must read as a hierarchy,
+// not a grid of equal tokens. A = dominant anchors (HQ center, warehouse,
+// barracks), B = support interior (workshop, wall), C = resource fields in
+// the ring. Sizes/weights live in CSS (.vslot-tier-*) — feel values are the
+// owner's to tune.
+const VSLOT_TIER={hq:"a",warehouse:"a",barracks:"a",workshop:"b",wall:"b"};
+function villageSlotTier(id){
+  return VSLOT_TIER[id]||(FIELD_SET.has(id)?"c":"b");
+}
 function buildVillageSlot(id,lv,opts){
   const o=opts||{};
   const meta=BLD[id]||{e:"➕",key:id};
@@ -749,7 +721,7 @@ function buildVillageSlot(id,lv,opts){
   const isHq=id==="hq";
   const isField=FIELD_SET.has(id);
   const name=bldName(id);
-  const tok=el("div","village-slot isoBld"+(built?"":" ghost")+(isField?" isoField field-ring-slot":" isoCenter")+(isHq?" isoHq":"")+(S.selectedBuilding===id?" sel":"")+(underConstruction?" under-construction":"")+(" bld-sil-"+id)+(o.extraClass?" "+o.extraClass:""));
+  const tok=el("div","village-slot isoBld"+(built?"":" ghost")+(isField?" isoField field-ring-slot":" isoCenter")+(isHq?" isoHq":"")+(S.selectedBuilding===id?" sel":"")+(underConstruction?" under-construction":"")+(" bld-sil-"+id)+(" vslot-tier-"+villageSlotTier(id))+(o.extraClass?" "+o.extraClass:""));
   tok.dataset.bid=id;
   // Level band drives visual GROWTH (size) by level, not just a border colour.
   tok.dataset.lvlBand = (lv<=0?"0":(lv===1?"1":(lv===2?"2":"3")));
@@ -786,11 +758,13 @@ function buildVillageSlot(id,lv,opts){
     if(costParts.length) tipRows.push(`<span class="parcel-tip-cost">${escHtml(t("village.costLabel"))}: ${costParts.join(", ")}</span>`);
   }
   const tipHtml=`<div class="parcel-tip" data-testid="parcel-tip"><b>${escHtml(slotName)}${lv>0?(" · Lv"+lv):""}</b>${tipRows.join("")}</div>`;
-  // Center buildings keep a small always-on name plate (only 5 of them); field
-  // parcels rely on the badge + tip so the ring reads as land, not a form.
-  // v710d: the corner lvtag ("L1") is the ONE always-on level display — the
-  // name plate repeating " Lv1" gave HQ a double level label (audit hit).
-  const nameHtml=isField?"":`<div class="nm">${escHtml(slotName)}</div>`;
+  // v718 (owner brief): every slot carries an always-readable NAME tag on the
+  // merged screen — fields included. Name only: the corner lvtag stays the
+  // single always-on level display (v710d), and production/cost details stay
+  // in the hover/selection tip.
+  const nameHtml=isField
+    ?`<div class="slot-name-tag">${escHtml(slotName)}</div>`
+    :`<div class="nm">${escHtml(slotName)}</div>`;
   if(state==="buildable"&&isField&&o.buildAction) tok.classList.add("slot-build-hint");
   tok.innerHTML=`${built&&!isField?`<div class="lvtag">L${lv}</div>`:""}
     <div class="slot-ring"></div>
@@ -804,7 +778,7 @@ function buildVillageSlot(id,lv,opts){
 }
 
 function renderLabSlotPreview(container,blds,x,y){
-  const slot=el("div","village-slot lab-slot-preview ghost bld-sil-workshop isoBld");
+  const slot=el("div","village-slot lab-slot-preview ghost bld-sil-workshop isoBld vslot-tier-"+villageSlotTier("workshop"));
   slot.dataset.bid="workshop";
   slot.dataset.testid="village-lab-cta-slot";
   // x,y are ring offsets from the scene centre (interior is centred like Fields).
@@ -1055,11 +1029,17 @@ function renderProductionFieldCards(stage,blds,eff){
   stage.appendChild(wrap);
 }
 
-function renderFieldsRingView(stage,blds,eff){
-  const scene=el("div","travian-fields-scene village-scene-full");
-  scene.dataset.testid="village-fields-ring";
+// v718: ONE merged village screen — HQ dominant in the middle, the interior
+// buildings on an inner radius, the 18 resource fields on the outer ring.
+// Presentation only: slots, build routing and the inspector are the same
+// buildVillageSlot/selectBuildingPlot wiring both old scenes used.
+function renderMergedVillageView(stage,blds,eff){
+  const scene=el("div","travian-fields-scene village-scene-full village-merged-scene");
+  scene.dataset.testid="village-merged-scene";
   renderLandscapeBackdrop(scene);
   const m=villageSceneMetrics();
+  const innerR=Math.round(m.radius*0.45);
+  // outer decorative ring around the fields
   const ring=el("div","isoRing isoRing-fields travian-fields-ring");
   ring.style.width=m.ringPx+"px";
   ring.style.height=m.ringPx+"px";
@@ -1068,18 +1048,64 @@ function renderFieldsRingView(stage,blds,eff){
   ring.style.top="50%";
   ring.style.transform="translate(-50%,-50%)";
   scene.appendChild(ring);
-  renderVillageGateButton(scene);
+  // village identity in the centre: platform + walls + corner towers sized
+  // to the inner cluster (CSS: .village-merged-scene overrides)
+  const platform=el("div","interior-platform");
+  platform.dataset.testid="village-interior-platform";
+  const pw=Math.round(2*innerR+96);
+  platform.style.width=pw+"px"; platform.style.height=Math.round(pw*0.62)+"px";
+  scene.appendChild(platform);
+  ["nw","ne","sw","se"].forEach(corner=>{
+    const tower=el("div","interior-tower interior-tower-"+corner);
+    tower.dataset.testid="village-interior-tower-"+corner;
+    scene.appendChild(tower);
+  });
+  const walls=el("div","interior-walls");
+  walls.dataset.testid="village-interior-walls";
+  scene.appendChild(walls);
   renderConstructionOverlay(scene);
-  const radius=m.radius;
+  // Exactly ONE recommended slot across the WHOLE village: a center target
+  // highlights the center building, otherwise the first matching field slot
+  // (prefer unbuilt) — same sources both old scenes used.
   const questTarget=questBuildTargetId();
-  // Exactly ONE recommended slot. questBuildTargetId returns a building TYPE and several
-  // ring slots share a type, so highlighting by type lit up many slots. Pick a single
-  // index: prefer the first unbuilt slot of the target type, else the first of that type.
+  const isCenterTarget=!!questTarget&&(questTarget==="hq"||INTERIOR_RING.includes(questTarget));
+  // center cluster: HQ + interior ring
+  const hqLv=Number(blds.hq||0);
+  const hq=buildVillageSlot("hq",hqLv,{testid:"interior-slot-hq",useInteriorArt:true,buildAction:flowActionForBuilding("hq")});
+  hq.style.left="50%"; hq.style.top="50%";
+  hq.style.position="absolute"; hq.style.transform="translate(-50%,-62%)";
+  if(questTarget==="hq") hq.classList.add("slot-quest-target");
+  scene.appendChild(hq);
+  const pathPts=[];
+  INTERIOR_RING.forEach((id,idx)=>{
+    // half-step rotation (45°): the four center buildings sit diagonally,
+    // BETWEEN the outer field slots instead of colliding with the top one
+    const pos=polarPos(idx+0.5,INTERIOR_RING.length,innerR);
+    pathPts.push(pos);
+    if(id==="workshop"&&!hasResearchLab()){
+      renderLabSlotPreview(scene,blds,pos.x,pos.y);
+      return;
+    }
+    const lv=Number(blds[id]||0);
+    const slot=buildVillageSlot(id,lv,{testid:"interior-slot-"+id,useInteriorArt:true,buildAction:flowActionForBuilding(id)});
+    slot.style.left="calc(50% + "+Math.round(pos.x)+"px)";
+    slot.style.top="calc(50% + "+Math.round(pos.y)+"px)";
+    slot.style.position="absolute"; slot.style.transform="translate(-50%,-62%)";
+    if(isCenterTarget&&id===questTarget) slot.classList.add("slot-quest-target");
+    scene.appendChild(slot);
+  });
+  // HQ->building connector paths; a fixed 400px box keeps the SVG's 400-unit
+  // viewBox 1:1 so the lines land exactly on the inner-ring buildings.
+  const paths=renderInteriorPathsSvg(200,200,pathPts);
+  paths.style.position="absolute"; paths.style.left="50%"; paths.style.top="50%";
+  paths.style.width="400px"; paths.style.height="400px";
+  paths.style.transform="translate(-50%,-50%)";
+  scene.insertBefore(paths, platform.nextSibling);
+  // field ring: 18 slots on the outer radius
   let recIdx=-1;
-  if(questTarget){
+  if(questTarget&&!isCenterTarget){
     for(let j=0;j<FIELD_RING_SLOTS;j++){
       if(FIELD_RING_PATTERN[j]!==questTarget) continue;
-      // per-slot truth: highlight the first UNBUILT slot of the target type
       if(fieldSlotLevel(j)===0){ recIdx=j; break; }
       if(recIdx===-1) recIdx=j;
     }
@@ -1087,14 +1113,12 @@ function renderFieldsRingView(stage,blds,eff){
   for(let i=0;i<FIELD_RING_SLOTS;i++){
     const fieldId=FIELD_RING_PATTERN[i];
     const lv=fieldSlotLevel(i);
-    const pos=polarPos(i,FIELD_RING_SLOTS,radius);
+    const pos=polarPos(i,FIELD_RING_SLOTS,m.radius);
     const prodRate=fieldProdRate(fieldId, eff);
     const buildAction=flowActionForBuilding(fieldId);
     const slot=buildVillageSlot(fieldId,lv,{slotIndex:i,testid:"field-slot-"+i,showPlinth:false,prodRate:prodRate,buildAction:buildAction});
     if(i===recIdx) slot.classList.add("slot-quest-target");
     if(prodRate>0) slot.dataset.prodRate=String(prodRate);
-    // Center the ring on the scene (was anchored to the top-left corner via a fixed
-    // px offset, which pushed the whole village up-left with empty space bottom-right).
     slot.style.left="calc(50% + "+Math.round(pos.x)+"px)";
     slot.style.top="calc(50% + "+Math.round(pos.y)+"px)";
     slot.style.transform="translate(-50%,-50%)";
@@ -1105,75 +1129,9 @@ function renderFieldsRingView(stage,blds,eff){
   stage.appendChild(scene);
 }
 
-function renderInteriorView(stage,blds){
-  const scene=el("div","travian-interior-scene village-scene-full");
-  scene.dataset.testid="village-interior-ring";
-  renderLandscapeBackdrop(scene);
-  const platform=el("div","interior-platform");
-  platform.dataset.testid="village-interior-platform";
-  scene.appendChild(platform);
-  ["nw","ne","sw","se"].forEach(corner=>{
-    const tower=el("div","interior-tower interior-tower-"+corner);
-    tower.dataset.testid="village-interior-tower-"+corner;
-    scene.appendChild(tower);
-  });
-  const walls=el("div","interior-walls");
-  walls.dataset.testid="village-interior-walls";
-  scene.appendChild(walls);
-  const centerRing=el("div","isoRing isoRing-center interior-center-ring");
-  scene.appendChild(centerRing);
-  renderVillageGateButton(scene);
-  renderConstructionOverlay(scene);
-  const m=villageSceneMetrics();
-  const radius=m.interiorRadius;
-  // Center the interior on the scene (was anchored to a fixed top-left px offset like the
-  // old fields bug). Decorative ring is capped to the cluster size so it can't dominate.
-  const centerRingEl=scene.querySelector(".isoRing-center");
-  if(centerRingEl){
-    const ir=Math.round(2*radius+48);
-    centerRingEl.style.width=ir+"px";
-    centerRingEl.style.height=ir+"px";
-    centerRingEl.style.position="absolute";
-    centerRingEl.style.left="50%";
-    centerRingEl.style.top="50%";
-    centerRingEl.style.transform="translate(-50%,-50%)";
-  }
-  const pathPts=[];
-  // Exactly ONE recommended center building (same source as the fields highlight).
-  const recTarget=(typeof questBuildTargetId==="function")?questBuildTargetId():null;
-  const hqLv=Number(blds.hq||0);
-  const hq=buildVillageSlot("hq",hqLv,{testid:"interior-slot-hq",useInteriorArt:true,buildAction:flowActionForBuilding("hq")});
-  hq.style.left="50%"; hq.style.top="50%";
-  hq.style.position="absolute"; hq.style.transform="translate(-50%,-62%)";
-  if(recTarget==="hq") hq.classList.add("slot-quest-target");
-  scene.appendChild(hq);
-  INTERIOR_RING.forEach((id,idx)=>{
-    const pos=polarPos(idx,INTERIOR_RING.length,radius);
-    if(id==="workshop"&&!hasResearchLab()){
-      renderLabSlotPreview(scene,blds,pos.x,pos.y);
-      pathPts.push(pos);
-      return;
-    }
-    const lv=Number(blds[id]||0);
-    const slot=buildVillageSlot(id,lv,{testid:"interior-slot-"+id,useInteriorArt:true,buildAction:flowActionForBuilding(id)});
-    slot.style.left="calc(50% + "+Math.round(pos.x)+"px)";
-    slot.style.top="calc(50% + "+Math.round(pos.y)+"px)";
-    slot.style.position="absolute"; slot.style.transform="translate(-50%,-62%)";
-    if(recTarget&&id===recTarget) slot.classList.add("slot-quest-target");
-    scene.appendChild(slot);
-    pathPts.push(pos);
-  });
-  // Paths emanate from the viewBox centre (200,200); the SVG itself is centred + sized to
-  // the cluster via CSS, so connectors line up with the centred buildings.
-  scene.insertBefore(renderInteriorPathsSvg(200,200,pathPts),centerRing.nextSibling);
-  attachTravianSceneScale(scene);
-  stage.appendChild(scene);
-}
-
 function renderVillageLayers(stage, blds){
   const eff=((S.status&&S.status.village)||{}).building_effects||{};
-  if(S.villageView==="interior") renderInteriorView(stage,blds);
-  else renderFieldsRingView(stage,blds,eff);
+  renderMergedVillageView(stage,blds,eff);
 }
 
 
@@ -1212,10 +1170,7 @@ function renderVillage(){
 
   const blds=v.buildings||{};
 
-  let viewMode=S.villageView||"fields";
-  // NOTE: the village interior is always accessible (Travian-style — you can always
-  // enter your own village). Previously it was force-locked to "fields" until a farm
-  // was built, which made the "Village" toggle look broken (silent no-op) for new players.
+  // v718: one merged screen — no view mode, no toggle.
   const fullscreen=isTravianShell();
 
   const root=el("div",fullscreen?"village-scene-full":"village-scene");
@@ -1231,12 +1186,11 @@ function renderVillage(){
     if(cmdBar) root.appendChild(cmdBar);
     const buildFocus=renderVillageBuildFocus();
     if(buildFocus) root.appendChild(buildFocus);
-    const stage=el("div","isoStage travian-stage"+(viewMode==="interior"?" view-interior":" view-fields"));
+    const stage=el("div","isoStage travian-stage view-merged");
     stage.dataset.testid="village-stage";
     renderLandscapeBackdrop(stage);
     renderVillageLayers(stage, blds);
     root.appendChild(stage);
-    placeVillageViewToggle(renderVillageViewToggle(viewMode), root);
     if(typeof mountVillageJuice==="function") mountVillageJuice(root);
     applyStageViewportScale(stage);
     if(typeof mountTrainingQueueOverlay==="function") mountTrainingQueueOverlay(root);
@@ -1255,8 +1209,8 @@ function renderVillage(){
   const factionHint=fid&&typeof factionEconomyHint==="function"?factionEconomyHint(fid):"";
   const factionChip=fid?`<span class="chip" data-testid="faction-badge-inline" title="${escHtml(factionHint)}">${escHtml(factionLabel(fid))}</span>`:"";
   const poolChip=renderVillagerPoolChip();
-  const researchChip=viewMode==="interior"?villageResearchChipHtml():"";
-  p.appendChild(el("div","panelhead village-panelhead",`<h2>${t("village.title")}</h2><span class="hint">${viewMode==="fields"?t("village.fieldsHint"):t("village.interiorHint")}${factionChip?(" · "+factionChip):""}${poolChip?(" · "+poolChip):""}${researchChip?(" · "+researchChip):""}</span>`));
+  const researchChip=villageResearchChipHtml();
+  p.appendChild(el("div","panelhead village-panelhead",`<h2>${t("village.title")}</h2><span class="hint">${t("village.fieldsHint")}${factionChip?(" · "+factionChip):""}${poolChip?(" · "+poolChip):""}${researchChip?(" · "+researchChip):""}</span>`));
 
   const econBanner=renderEconomyPressureBanner();
   if(econBanner) p.appendChild(el("div","economy-pressure-wrap",econBanner));
@@ -1265,25 +1219,24 @@ function renderVillage(){
     const rally=renderRallyPointStrip();
     if(rally) p.appendChild(rally);
   }
-  if(viewMode==="fields"&&typeof renderWorkerAllocPanel==="function"){
+  if(typeof renderWorkerAllocPanel==="function"){
     const wa=el("div","worker-alloc-host");
     wa.innerHTML=renderWorkerAllocPanel();
     p.appendChild(wa);
     setTimeout(()=>wireWorkerAllocPanel(p),0);
   }
 
-  if(viewMode==="interior"&&typeof defenseTacticPanelHtml==="function"){
+  if(typeof defenseTacticPanelHtml==="function"){
     const defHost=el("div","defense-tactic-strip");
     defHost.dataset.testid="defense-tactic-panel-host";
     defHost.innerHTML=defenseTacticPanelHtml();
     p.appendChild(defHost);
   }
 
-  const stage=el("div","isoStage travian-stage"+(viewMode==="interior"?" view-interior":" view-fields"));
+  const stage=el("div","isoStage travian-stage view-merged");
   stage.dataset.testid="village-stage";
   renderLandscapeBackdrop(stage);
   renderVillageLayers(stage, blds);
-  placeVillageViewToggle(renderVillageViewToggle(viewMode), stage);
 
   p.appendChild(stage);
 
