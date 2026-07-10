@@ -117,6 +117,14 @@ body.defense-decision-open #onboardBackdrop{display:none!important}
 .defense-choice-cta-secondary:disabled{
   background:#e8e0d0;border-color:rgba(106,80,48,.25);color:#7a6e5a;opacity:.72;
 }
+/* The material `.btn:not(.gold)` shorthand (background:…!important, loaded
+   AFTER this file) resets background-color to transparent: the painted surface
+   stays parchment (its gradient), but the computed base — what the WCAG
+   contrast check in defense_decision.js measures — turned black. Re-assert the
+   parchment base at higher specificity so paint and measurement agree. */
+body.game-play button.defense-choice-cta.defense-choice-cta-secondary{
+  background-color:#e6d6b8 !important;
+}
 .defense-choice-cta:focus-visible{outline:2px solid #c89830;outline-offset:2px}
 
 .defense-outcome{
