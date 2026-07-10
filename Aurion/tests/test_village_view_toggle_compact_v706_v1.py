@@ -9,8 +9,11 @@ CSS = (Path(__file__).resolve().parents[1] / "aurion_web" / "play-travian-ui.css
 
 
 def test_village_toggle_uses_single_authority_class():
-    assert 'el("div","village-view-dock")' in VILLAGE
-    assert "view-toggle-pill village-view-dock" not in VILLAGE
+    # v718 (owner brief): the toggle itself is retired — the compact-dock
+    # decision this file encoded is superseded; the guard now locks the
+    # toggle's absence so it cannot quietly return.
+    assert 'el("div","village-view-dock")' not in VILLAGE
+    assert "renderVillageViewToggle" not in VILLAGE
 
 
 def test_village_toggle_is_compact_not_scene_object():

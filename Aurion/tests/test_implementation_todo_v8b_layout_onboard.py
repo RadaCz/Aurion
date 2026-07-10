@@ -71,10 +71,11 @@ def test_lay5_season_canonical_hud():
 
 
 def test_lay6_floating_view_toggle_pill():
-    css = _read(ROOT / "aurion_web" / "play-travian-ui.css")
+    # v718 (owner brief): the Fields/Village toggle is retired — the merged
+    # single screen replaced it, so the floating pill must stay gone.
     village = _read(ROOT / "aurion_web" / "js" / "village.js")
-    assert ".village-view-dock" in css
-    assert "village-view-dock" in village
+    assert 'el("div","village-view-dock")' not in village
+    assert "renderMergedVillageView" in village
 
 
 def test_onb1_onboard_overlay_hook():

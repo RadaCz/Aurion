@@ -32,7 +32,8 @@ def run_play_ui_audit(*, workdir: Path | None = None) -> Dict[str, Any]:  # noqa
     check("victory_truth_from_feed", 'String(f.combat_outcome.verdict||"")==="Victory"' in shell, "RAID_RESULT Victory only")
     check("no_victory_on_defeat", "phaseTransition" not in shell, "no phaseTransition shortcut")
     check("victory_hides_competing_cta", '"buildQueueDock"' in shell and "prevDisplay" in shell, "dock/chip hidden")
-    check("view_toggle_compact", 'el("div","village-view-dock")' in village and "max-width:320px" in css_ui, "compact dock toggle")
+    # v718: the Fields/Village toggle is retired — the merged scene replaced it.
+    check("view_toggle_compact", 'el("div","village-view-dock")' not in village and "renderMergedVillageView" in village, "toggle retired, merged scene present")
     check("map_skeleton", "renderMapSkeleton" in world, "skeleton grid on load")
     check("single_build_queue_css", css_shell.count("body.game-play #buildQueueDock{") == 1, "one buildQueueDock rule")
     check("overlay_blocks_chip", "hasBlockingOverlay" in next_js and "map-bottom-sheet" in next_js, "chip defers to overlay")
