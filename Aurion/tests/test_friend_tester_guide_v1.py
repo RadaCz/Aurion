@@ -19,7 +19,7 @@ def test_friend_tester_guide_has_journey_sections_v1():
 
 def test_friend_tester_guide_mentions_portal_url_v1():
     text = _DOC.read_text(encoding="utf-8")
-    assert "127.0.0.1:7070" in text
+    assert "127.0.0.1:8080" in text
 
 
 def test_friend_tester_guide_lists_limitations_v1():
