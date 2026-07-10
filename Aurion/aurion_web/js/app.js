@@ -160,6 +160,15 @@ async function doFlowAction(a){
 }
 
 function switchTab(name){
+  // A scene must open at its top — the primary CTA is above the fold, and scroll from the
+  // previous scene must not leak in. Modals (quests/market/...) keep the scroll: they overlay.
+  const prevTab=S.tab;
+  const resetSceneScroll=()=>{
+    if(prevTab===name) return;
+    window.scrollTo(0,0);
+    const sc=document.scrollingElement; if(sc) sc.scrollTop=0;
+    const wrap=document.querySelector(".wrap.game-wrap"); if(wrap) wrap.scrollTop=0;
+  };
   // The Fields/Village toggle is relocated into the persistent edge panel on mobile; it is
   // village-only, so drop it when leaving the village scene (village re-creates it on render).
   if(name==="map"||name==="army"||name==="reports"){
@@ -183,6 +192,7 @@ function switchTab(name){
   }
   if(name==="reports"){
     S.tab=name;
+    resetSceneScroll();
     if(typeof applySceneChrome==="function") applySceneChrome(name);
     if(typeof closeGameModal==="function") closeGameModal();
     if(typeof closeMapBottomSheet==="function") closeMapBottomSheet();
@@ -194,6 +204,7 @@ function switchTab(name){
     return;
   }
   S.tab=name;
+  resetSceneScroll();
   if(typeof applySceneChrome==="function") applySceneChrome(name);
   if(name!=="village") closeBuildingInspector();
   if(typeof closeGameModal==="function") closeGameModal();

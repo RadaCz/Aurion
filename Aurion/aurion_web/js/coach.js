@@ -296,13 +296,21 @@ function renderTop(){
   const bar = $("#resbar"); bar.innerHTML="";
   const primary=primaryFlowAction();
   const actionCost=(primary&&primary.cost)||{};
+  // above-production gain detection (#40): a jump bigger than the ticks-elapsed production is
+  // loot/reward-like and worth a flash; plain production must never flash. State diff only.
+  const prevRes=S._prevTopRes||null; const prevTick=S._prevTopTick;
+  const curTick=(S.status&&S.status.tick!=null)?Number(S.status.tick):null;
   RES.forEach(r=>{
     const val=Math.floor(res[r.k]||0); const pp=prod[r.k]||0;
     const pct = cap>0 ? Math.min(100, Math.round(val/cap*100)) : 0;
+    const nearFull = cap>0 && pct>=90;
     const col = getComputedStyle(document.documentElement).getPropertyValue(r.c);
     const need=Number(actionCost[r.k]||0);
     const needHtml=need?`<div class="res-need${val>=need?" ok":""}" data-testid="res-need-${r.k}">${t("res.need",{n:need})}${val>=need?" ✓":" ✗"}</div>`:"";
-    const e=el("div","res res-compact res-ornate");
+    const ticksElapsed=(curTick!=null&&prevTick!=null)?Math.max(1,curTick-prevTick):1;
+    const delta=prevRes?val-Math.floor(prevRes[r.k]||0):0;
+    const gainFlash=prevRes!=null && delta > pp*ticksElapsed;
+    const e=el("div","res res-compact res-ornate"+(gainFlash?" res-gain-flash":""));
     e.dataset.testid="res-"+r.k;
     // operational HUD (#13): a resource is a door to its production — click jumps to the fields view
     e.title=t("res.goFields");
@@ -311,14 +319,21 @@ function renderTop(){
     e.onclick=()=>{ if(typeof switchTab==="function") switchTab("village"); if(typeof setVillageView==="function") setVillageView("fields"); };
     e.onkeydown=(ev)=>{ if(ev.key==="Enter"||ev.key===" "){ ev.preventDefault(); e.onclick(); } };
     const prodArrow=pp>0?`<span class="res-prod-arrow" aria-hidden="true">▲</span>`:"";
+    // storage accounting (#3): the value alone hides how close the warehouse is to overflow —
+    // show val/cap, and past 90% warn that production is about to be wasted.
+    const capHtml=cap?`<span class="res-cap${nearFull?" res-storage-warn":""}" data-testid="res-cap-${r.k}">/${cap.toLocaleString()}</span>`:"";
+    if(nearFull) e.title=t("res.storageNearFull",{res:resName(r.k)});
     e.innerHTML=`<span class="ic res-ic res-ic-${r.k}" aria-hidden="true"></span><div class="res-body">
-        <div class="v">${val.toLocaleString()}${prodArrow} ${pp?`<span class="pp">+${pp}</span>`:"<span class='pp muted'>+0</span>"}</div>
+        <div class="v">${val.toLocaleString()}${capHtml}${prodArrow} ${pp?`<span class="pp">+${pp}</span>`:"<span class='pp muted'>+0</span>"}</div>
         <div class="sub">${resName(r.k)}</div>
         ${needHtml}
-        ${cap?`<div class="bar res-storage-bar" data-testid="res-storage-bar"><i style="width:${pct}%;background:${col}"></i></div>`:""}
+        ${cap?`<div class="bar res-storage-bar${nearFull?" res-storage-warn":""}" data-testid="res-storage-bar"><i style="width:${pct}%;background:${col}"></i></div>`:""}
       </div>`;
     bar.appendChild(e);
   });
+  const snap={}; RES.forEach(r=>{ snap[r.k]=Math.floor(res[r.k]||0); });
+  S._prevTopRes=snap;
+  S._prevTopTick=curTick;
   renderFactionBadge();
   renderSocialRankHud();
   renderAllianceBadge();

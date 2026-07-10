@@ -592,6 +592,7 @@ window.AURION_I18N_CS = {
   "map.travelTicks": "ticků cesty",
   "res.need": "Potřeba: {n}",
   "res.goFields": "Otevři svá pole — postav produkci",
+  "res.storageNearFull": "Sklad {res}: skoro plný — produkce přijde vniveč",
   "village.identity.population": "Populace: {n}",
   "village.identity.focus": "Cíl: {label}",
   "village.identity.threat": "⚑ Hrozba: {name}",

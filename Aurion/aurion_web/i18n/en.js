@@ -670,6 +670,7 @@ window.AURION_I18N_EN = {
   "map.travelTicks": "travel ticks",
   "res.need": "Need: {n}",
   "res.goFields": "Open your fields — build production",
+  "res.storageNearFull": "{res} storage almost full — production will be wasted",
   "village.identity.population": "Population: {n}",
   "village.identity.focus": "Focus: {label}",
   "village.identity.threat": "⚑ Threat: {name}",
