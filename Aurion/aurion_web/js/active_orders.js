@@ -22,7 +22,7 @@ function activeOrdersTrainRows(){
   return trainQ.slice(0,3).map(it=>{
     const unit=String(it.unit||it.unit_id||"militia");
     const n=Math.floor(Number(it.count||it.n||1));
-    const uname=t(unit==="archer"?"army.archer":"army.militia");
+    const uname=t({militia:"army.militia",archer:"army.archer",scout:"army.scout"}[unit]||"army.militia");
     const eta=Math.floor(Number(it.eta_tick||it.finish_tick||0));
     return {icon:"⚔️", type:t("orders.training"), text:t("orders.trainLine",{n:n,unit:uname}), eta:eta>_aoTick()?eta:null};
   });
