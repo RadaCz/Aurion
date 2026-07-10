@@ -66,3 +66,4 @@ logs/
 
 # Local auth store (contains user records — never commit)
 _auth/
+reports/**/*.png
