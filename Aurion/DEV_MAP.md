@@ -20,7 +20,8 @@ _Last reviewed: 2026-07-10._
 | Threat / defense / retaliation | `game/mvp/threat_retaliation_v1.py` | status projekce (defense pole) | `defense_decision.js`, `shell.js` (warning banner) |
 | Reports / player feed | `game/mvp/player_feed_v1.py` (`build_player_feed`), `clients/game_api/last_action_report.py` | `/api/game/reports`, `status.player_feed` | `reports.js` |
 | Quests / golden path | `game/mvp/quests_v1.py`, `questline_v1.py`, obsah `game/content/quests/` | `status.daily_quest`, quest payloady | `quests.js`, `taskmaster_dock.js` |
-| Active orders (build+train+research+marches) | queue projekce ve statusu | `/api/game/state` queues | `active_orders.js` |
+| Active orders (global spine: threats+marches+scouts+expedice; build/train jen mimo Village) | queue projekce ve statusu | `/api/game/state` queues | `active_orders.js` |
+| Village command center v713 (welcome-back, priority alerts, build focus, research/workshop chipy, tiery) | feed/queues/travels/squad_gear projekce; `status.troop_upkeep` (`status_cli._troop_upkeep_projection`) | `/api/game/state` | `village.js` (renderVillagePriorityAlerts, renderVillageBuildFocus, villageSinceLastTimeHtml), `coach.js` (res ETA), `active_orders.js` (de-dup) |
 | Daily/weekly cíle (HUD) | `game/mvp/daily_quests.py`, `game/mvp/weekly_stats.py` (`WEEKLY_BADGE_THRESHOLDS`) | `/api/game/state` → `daily_quest`, `stats.weekly` | `quests.js`, `taskmaster_dock.js` |
 | Onboarding / first session | `game/mvp/player_flow_v1.py` | `/api/game/beta/start` (vs1) | `entry_flow.js`, `first_session.js`, `onboard_*.js`, `coach.js` |
 
