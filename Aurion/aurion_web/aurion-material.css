@@ -19,6 +19,17 @@
   --mat-stone:#787d87;
   --mat-stone-dk:#565b64;
   --mat-gold:#d9a92f;
+  /* v720 phase 3 — reference palette tokens (owner-approved sprite sample) */
+  --mat-cta:#e0862e;
+  --mat-cta-hi:#f2a659;
+  --mat-cta-dk:#c26d1d;
+  --mat-accent:#cc4433;
+  --mat-grass:#8cb84e;
+  --mat-grass-dk:#7ea840;
+  --mat-outline:#5a4327;
+  --mat-plate:#f0e6cc;
+  --mat-plate-frame:#c9a86b;
+  --mat-plate-ink:#6b4f2a;
   /* ownership */
   --owner-mine:#3f7fc9;
   --owner-mine-glow:rgba(63,127,201,.55);
@@ -212,6 +223,38 @@ body.game-play .btn:not(.gold){
   font-weight:700;
 }
 body.game-play .btn:not(.gold):hover{ filter:brightness(1.05); }
+/* v720 phase 3 — the ONE primary CTA is the reference orange (was yellow-gold);
+   dark ink label keeps AA contrast on the warm fill. */
+body.game-play .btn.gold{
+  background:linear-gradient(180deg,var(--mat-cta-hi),var(--mat-cta) 55%,var(--mat-cta-dk)) !important;
+  color:#241a02 !important;
+  border:1px solid var(--mat-outline) !important;
+  box-shadow:inset 0 1px 0 rgba(255,235,200,.55),0 2px 5px rgba(0,0,0,.4) !important;
+  font-weight:800;
+}
+body.game-play .btn.gold:hover{ filter:brightness(1.06); }
+body.game-play .btn.gold[disabled]{ filter:saturate(.4) brightness(.9); }
+
+/* v720 phase 3 — scene backdrop: the muddy dark greens give way to the
+   reference grass the sprites stand on; softer, warmer vignette. */
+body.game-play .landscape-sky{
+  background:linear-gradient(180deg,#9cc4e0 0%,#b8d4e4 30%,#cfe0b8 72%,transparent 100%) !important;
+}
+body.game-play .landscape-hills{
+  background:
+    radial-gradient(ellipse 38% 100% at 18% 100%,var(--mat-grass-dk) 0%,transparent 72%),
+    radial-gradient(ellipse 42% 100% at 52% 100%,#6f9639 0%,transparent 70%),
+    radial-gradient(ellipse 36% 100% at 82% 100%,var(--mat-grass-dk) 0%,transparent 72%) !important;
+  opacity:.9;
+}
+body.game-play .landscape-grass{
+  background:
+    radial-gradient(ellipse 90% 70% at 50% 88%,var(--mat-grass) 0%,var(--mat-grass-dk) 46%,#65903a 72%,transparent 90%),
+    radial-gradient(ellipse 120% 80% at 50% 100%,rgba(140,184,78,.5),transparent 62%) !important;
+}
+body.game-play .landscape-vignette{
+  background:radial-gradient(ellipse 78% 72% at 50% 48%,transparent 44%,rgba(46,37,23,.38) 100%) !important;
+}
 
 /* ===== nav icon set completion (#38): market/expedition/research join the SVG set ===== */
 .ui-ic-tab-market{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ffae42'%3E%3Cpath d='M12 3 2 8v2h20V8L12 3zM4 12h3v7H4v-7zm6.5 0h3v7h-3v-7zM17 12h3v7h-3v-7zM2 20h20v2H2v-2z'/%3E%3C/svg%3E")}
@@ -264,12 +307,18 @@ body.game-play .aurion-hud{
 body.game-play .res-ornate{
   background:
     var(--tex-parchment),
-    linear-gradient(165deg,var(--mat-parchment-hi),var(--mat-parchment-dk)) !important;
-  border:1px solid var(--mat-wood-dk) !important;
+    linear-gradient(165deg,var(--mat-plate),var(--mat-parchment-dk)) !important;
+  border:1.5px solid var(--mat-plate-frame) !important;
+  outline:1px solid var(--mat-outline);
+  outline-offset:-3px;
   border-radius:9px !important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 2px 5px rgba(0,0,0,.4) !important;
   cursor:pointer;
 }
+body.game-play .res-ornate .v{ color:var(--mat-ink) !important; font-weight:800; }
+body.game-play .res-ornate .sub{ color:var(--mat-plate-ink) !important; }
+body.game-play .res-ornate .res-cap,
+body.game-play .res-ornate .res-eta{ color:var(--mat-ink-soft) !important; }
 body.game-play .res-ornate:hover{ filter:brightness(1.05); }
 body.game-play .res-ornate .v{ color:var(--mat-ink) !important; font-size:15px !important; font-weight:800 !important; }
 body.game-play .res-ornate .sub{ color:var(--mat-ink-soft) !important; }
