@@ -39,6 +39,17 @@ def _should_exclude(rel_posix: str) -> bool:
     # Normalize
     p = rel_posix
 
+    # Exclude any dotfile/dotdir path segment (defense in depth: this is a
+    # distributable meant for external testers, never internal dev notes,
+    # agent-session scratch state, owner stash/backup snapshots, or secrets
+    # like a stray .env). A real build leaked .agents/ (internal WORKLOG/
+    # DECISIONS/STATE notes) and what looked like private stash/backup
+    # artifacts (.c82_owner_stash/, .d131_full_service.py.bak) before this
+    # rule existed — none of that is needed to run the demo.
+    for part in p.split("/"):
+        if part.startswith("."):
+            return True
+
     # Exclude dev-only roots
     excluded_prefixes = (
         "tests/",
@@ -51,6 +62,7 @@ def _should_exclude(rel_posix: str) -> bool:
         "tmp/",
         "sd_runs/",
         "timeout/",
+        "reports/",
     )
     for pref in excluded_prefixes:
         if p.startswith(pref):
@@ -69,6 +81,7 @@ def _should_exclude(rel_posix: str) -> bool:
         ".dll",
         ".exe",
         ".log",
+        ".bak",
     )
     for suf in excluded_suffixes:
         if p.endswith(suf):

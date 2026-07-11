@@ -35,6 +35,15 @@ def test_public_demo_zip_deterministic() -> None:
         (src / "pkg" / "__pycache__" / "a.cpython-310.pyc").write_bytes(b"\x00\x01")
         (src / "logs").mkdir()
         (src / "logs" / "run.log").write_text("noise\n", encoding="utf-8")
+        # Regression: dotfiles/dotdirs anywhere in the tree were NOT excluded —
+        # a real build bundled internal dev notes (.agents/) and what looked
+        # like private stash/backup artifacts (.c82_owner_stash/,
+        # .d131_full_service.py.bak) into a zip meant for external testers.
+        (src / ".agents" / "fable").mkdir(parents=True)
+        (src / ".agents" / "fable" / "WORKLOG.md").write_text("internal notes\n", encoding="utf-8")
+        (src / ".owner_stash").mkdir()
+        (src / ".owner_stash" / "service.py").write_text("stashed\n", encoding="utf-8")
+        (src / ".service.py.bak").write_text("backup\n", encoding="utf-8")
 
         out1 = tdp / "a.zip"
         out2 = tdp / "b.zip"
@@ -55,3 +64,6 @@ def test_public_demo_zip_deterministic() -> None:
         assert not any(n.startswith("logs/") for n in names)
         assert not any("__pycache__" in n for n in names)
         assert not any(n.endswith(".pyc") for n in names)
+        assert not any(".agents" in n for n in names), f"internal dev notes leaked into demo zip: {names}"
+        assert not any(".owner_stash" in n for n in names), f"stash artifacts leaked into demo zip: {names}"
+        assert not any(n.endswith(".bak") for n in names), f"backup file leaked into demo zip: {names}"

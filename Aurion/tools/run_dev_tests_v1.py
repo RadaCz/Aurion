@@ -101,6 +101,7 @@ _DEV_GLOBS = (
     "tests/test_alliance_season_i18n_v1.py",
     "tests/test_midgame_surface_i18n_v1.py",
     "tests/test_combat_headline_target_name_v1.py",
+    "tests/test_public_demo_zip_deterministic.py",
 )
 
 
