@@ -147,7 +147,8 @@ function renderMidgameSurface(){
   const stripChips=chips.filter(c=>c&&!c.pinned);
   if(!stripChips.length){ el.style.display="none"; return; }
   el.innerHTML=stripChips.map(c=>{
-    const hint=c.hint?`<span class="mg-hint"> — ${escHtml(c.hint)}</span>`:"";
+    const hintText=(c.hint_key&&t(c.hint_key)!==c.hint_key)?t(c.hint_key,c.hint_params||{}):c.hint;
+    const hint=hintText?`<span class="mg-hint"> — ${escHtml(hintText)}</span>`:"";
     const act=midgameFlowAction(c.kind);
     const cls="midgame-chip"+(act?" clickable":"");
     const click=act?` onclick='doFlowAction(${JSON.stringify(act).replace(/'/g,"&#39;")})'`:"";

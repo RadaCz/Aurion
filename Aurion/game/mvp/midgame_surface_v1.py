@@ -52,16 +52,23 @@ def build_midgame_surface(
         dt = sm.get("depth_tease") if isinstance(sm.get("depth_tease"), dict) else {}
         dx, dy = dun.get("x"), dun.get("y")
         hint = str(dt.get("hint") or "")
+        hint_key = None
+        hint_params: Dict[str, Any] = {}
         if not hint and dx is not None and dy is not None:
-            hint = f"Ruiny poblíž ({dx},{dy}) — odemkneš po prvním vítězství."
+            hint = f"Ruins nearby ({dx},{dy}) — unlocks after your first win."
+            hint_key = "midgame.dungeonRumorHintWithCoords"
+            hint_params = {"x": dx, "y": dy}
         elif not hint:
-            hint = "Po prvním vítězství odemkneš dungeon výpravu."
+            hint = "Unlocks the dungeon expedition after your first win."
+            hint_key = "midgame.dungeonRumorHint"
         label = str(dt.get("label") or "🏚️ Dungeon rumor")
         chips.append({
             "id": "dungeon_rumor",
             "kind": "dungeon",
             "label": label,
             "hint": hint,
+            "hint_key": hint_key,
+            "hint_params": hint_params,
             "act_min": 1,
             "pinned": True,
         })
@@ -71,11 +78,15 @@ def build_midgame_surface(
     if act >= 2 and ng and nw:
         g_str = ", ".join(f"{int(v)} {k}" for k, v in sorted(ng.items()) if int(v or 0) > 0)
         r_str = ", ".join(f"{int(v)} {k}" for k, v in sorted(nw.items()) if int(v or 0) > 0)
+        has_trade = bool(r_str and g_str)
         chips.append({
             "id": "market_npc",
             "kind": "market",
-            "label": "🛒 NPC obchod",
-            "hint": f"Vyměň {r_str} → {g_str}" if r_str and g_str else "Obchodník má nabídku — jedno kliknutí v Situation panelu.",
+            "label": "🛒 NPC trade",
+            "label_key": "midgame.marketLabel",
+            "hint": f"Trade {r_str} → {g_str}" if has_trade else "A trader has an offer — one click in the Situation panel.",
+            "hint_key": "midgame.marketTradeHint" if has_trade else "midgame.marketGenericHint",
+            "hint_params": {"give": r_str, "get": g_str} if has_trade else {},
             "act_min": 2,
             "pinned": False,
         })
@@ -84,8 +95,10 @@ def build_midgame_surface(
         chips.append({
             "id": "salvage_tease",
             "kind": "salvage",
-            "label": str(sal.get("label") or "🔧 Rozlož loot"),
-            "hint": str(sal.get("hint") or "Loot z dungeonu → střepy pro crafting."),
+            "label": str(sal.get("label") or "🔧 Salvage loot"),
+            "label_key": None if sal.get("label") else "midgame.salvageLabel",
+            "hint": str(sal.get("hint") or "Dungeon loot → shards for crafting."),
+            "hint_key": None if sal.get("hint") else "midgame.salvageHint",
             "act_min": 3,
             "pinned": False,
         })
@@ -94,8 +107,10 @@ def build_midgame_surface(
         chips.append({
             "id": "craft_tease",
             "kind": "craft",
-            "label": str(craft.get("label") or "⚒️ Vykovat ze střepů"),
-            "hint": str(craft.get("hint") or "Použij střepy z rozloženého lootu."),
+            "label": str(craft.get("label") or "⚒️ Craft from shards"),
+            "label_key": None if craft.get("label") else "midgame.craftLabel",
+            "hint": str(craft.get("hint") or "Use shards from salvaged loot."),
+            "hint_key": None if craft.get("hint") else "midgame.craftHint",
             "act_min": 3,
             "pinned": False,
         })
