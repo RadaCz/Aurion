@@ -26,8 +26,14 @@ def test_systemic_surfaces_take_material():
 
 
 def test_secondary_buttons_parchment_gold_stays_primary():
+    # v720 phase 3 (owner brief): the material layer now OWNS the primary CTA
+    # skin — the reference orange rides the --mat-cta token. The intent this
+    # guard protects is unchanged: the primary must stay visually reserved,
+    # distinct from the parchment secondaries, and never parchment itself.
     css = CSS.read_text(encoding="utf-8")
     assert ".btn:not(.gold)" in css, "secondary buttons take parchment/wood"
-    gold_restyle = [ln for ln in css.splitlines()
-                    if ".btn.gold" in ln and "{" in ln and ":not" not in ln]
-    assert not gold_restyle, "never restyle .btn.gold — gold is the reserved primary CTA"
+    import re
+    m = re.search(r"body\.game-play \.btn\.gold\{[^}]+\}", css)
+    assert m, "the primary CTA skin lives in the material layer"
+    assert "--mat-cta" in m.group(0), "primary rides the CTA token"
+    assert "--mat-parchment" not in m.group(0), "primary must never look like a secondary"
