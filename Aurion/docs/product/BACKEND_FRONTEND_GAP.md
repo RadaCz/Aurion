@@ -4,6 +4,8 @@
 > **Method:** Each `status_cli.py` surface grepped in `aurion_web/js/*.js` + manual play-path review.  
 > **Legend:** **wired** = reads `S.status` and renders with action where backend provides payload · **thin** = partial / legacy-only / buried · **missing** = not referenced in JS
 
+> **2026-07-11 staleness note:** this doc is 2 weeks old relative to a lot of shipped UI work (v691 Kingdom Hub, v711–v713 village waves). Verified-stale so far (code-checked, not assumed): `claim_suggestion`/`market_suggestion`/`dungeon_suggestion`/`social_surface` are now all wired via `kingdom_hub.js` (with `test_kingdom_hub_v691_v1.py`); in the Phase 3 checklist below, "Marketplace with live offers" (`market.js` has a real fetch/create/accept offer flow), "Map filters" (`world.js` has 7 live filter types with counts), and "Incoming/outgoing attack timers in village overview" (`test_village_priority_alerts_v1.py` — incoming hostile-travel alert with computed ETA always ranks first) are also done. Other rows below (hero doll, culture points, gold/plus, battle simulator, building queue 2+, alliance forum) were **not** re-checked this pass — treat every row as a hypothesis to verify against code, not a fact, before planning work off it.
+
 ## Summary (honest)
 
 | Metric | Before v9 wiring | After v9 wiring (this session) |
@@ -64,15 +66,15 @@ What Travian Kingdoms shows that Aurion **still lacks or is thinner**:
 | Travian feature | Aurion today | Gap |
 |-----------------|--------------|-----|
 | Per-field worker slider (assign N workers per crop/mine) | Pool total only (`alive`/`wounded`) | Backend has no per-field allocation; UI shows pool chip only |
-| Marketplace with live offers | `market_suggestion` backend | No market tab / order book UI |
+| Marketplace with live offers | ~~`market_suggestion` backend~~ **`market.js` modal: fetch/create/accept offers** | ~~No market tab / order book UI~~ **DONE (verified 2026-07-11)** |
 | Alliance forum + diplomacy + reinforcements | Season strip + join CTA | No alliance management panel |
 | Hero equipment 6-slot paper doll | Gear role counts + craft chips | No visual equip slots on hero |
 | Full troop send dialog (each unit type) | Militia-focused raid presets | Partial unit matrix |
-| Incoming/outgoing attack timers in village overview | Map march banner + rails | No Travian-style rally point list in village center |
+| Incoming/outgoing attack timers in village overview | ~~Map march banner + rails~~ **village priority-alert strip: incoming hostile travel w/ computed ETA ranks first** | ~~No Travian-style rally point list in village center~~ **DONE for incoming timers (verified 2026-07-11); outgoing/rally-point list not re-checked** |
 | Culture points / expansion slots | Territory via map claim | No CP meter |
 | Gold / plus account / trader | Deferred P2E | Intentionally deferred |
 | Battle simulator | None | Not built |
-| Map filters (allies, enemies, oases) | Terrain legend only | No filter toggles |
+| Map filters (allies, enemies, oases) | ~~Terrain legend only~~ **`world.js`: 7 filter toggles (all/enemies/owned/npc/dungeon/oasis/fog) with live counts** | ~~No filter toggles~~ **DONE (verified 2026-07-11)** |
 | Notification center (push-style) | Poll + toasts | No persistent notification drawer |
 | Building queue slot 2+ (plus) | Single build queue in rail | Matches free Travian; premium slots N/A |
 
