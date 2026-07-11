@@ -36,3 +36,11 @@ def test_readme_points_at_doc_map_not_v666_only():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     assert "docs/README.md" in readme or "docs/product/CURRENT_SCOPE.md" in readme
     assert "VERSION.txt" in readme
+
+
+def test_quickstart_version_header_matches_version_txt():
+    # First thing an external tester sees; caught stale ("v666") in a live
+    # playtest-readiness pass — lock it so it can't silently drift again.
+    ver = read_current_version(root=ROOT)
+    quickstart = (ROOT / "README_QUICKSTART.txt").read_text(encoding="utf-8")
+    assert f"Aurion {ver}" in quickstart, f"README_QUICKSTART.txt header doesn't match {ver}"

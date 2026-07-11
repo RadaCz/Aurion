@@ -1,7 +1,7 @@
-Aurion v666 — Quickstart (Windows)
+Aurion v708 — Quickstart (Windows)
 
 1) Double-click:  AURION.cmd
-2) Menu:          9 = PLAY  (opens http://127.0.0.1:8080/play.html)
+2) Menu:          1 = PLAY  (opens http://127.0.0.1:8080/play.html)
 3) Verify:        AURION.cmd verify
 4) Full docs:     docs\START_HERE.md
 

@@ -63,8 +63,8 @@ def build_feedback_template(tester_id: str) -> dict[str, object]:
         "severity": "P2",
         "title": "Replace with one short problem summary",
         "steps": [
-            "Open the portal at http://127.0.0.1:7070/",
-            "Click Play Now and start the game",
+            "Open http://127.0.0.1:8080/play.html",
+            "Start (guest) and play through the first-run setup",
             "Perform the action that exposed the problem",
         ],
         "expected": "Replace with what you expected the game to show or do",

@@ -15,6 +15,18 @@ def test_tester_packet_feedback_template_valid_v1() -> None:
     assert doc["tester"] == "friend_001"
 
 
+def test_tester_packet_feedback_template_points_at_the_real_play_url_v1() -> None:
+    # Regression: the "steps" example hardcoded a stale portal URL
+    # (http://127.0.0.1:7070/, a "Play Now" button) that doesn't match the
+    # real canonical player entry point (FRIEND_TESTER_GUIDE.md,
+    # AURION.cmd, CLAUDE.md all agree on :8080/play.html). A tester
+    # following this exact template would land on a dead port.
+    doc = build_feedback_template("friend_001")
+    steps_text = " ".join(doc["steps"])
+    assert "127.0.0.1:8080" in steps_text or "play.html" in steps_text
+    assert "7070" not in steps_text
+
+
 def test_tester_packet_export_is_deterministic_v1(tmp_path: Path) -> None:
     r1 = export_tester_packet(out_dir=tmp_path / "out1", tester_id="friend_001", tick=10)
     r2 = export_tester_packet(out_dir=tmp_path / "out2", tester_id="friend_001", tick=10)
