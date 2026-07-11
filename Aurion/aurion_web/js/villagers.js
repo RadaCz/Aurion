@@ -97,7 +97,7 @@ function wireWorkerAllocPanel(root){
 function renderRallyPointStrip(){
   const travels=typeof activeTravels==="function"?activeTravels():[];
   const exp=(typeof travelingExpedition==="function")?travelingExpedition():null;
-  if(!travels.length&&!exp.length) return null;
+  if(!travels.length&&!exp) return null;
   const wrap=el("div","village-rally-strip");
   wrap.dataset.testid="village-rally-strip";
   if(exp){
