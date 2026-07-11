@@ -1052,6 +1052,7 @@ window.AURION_I18N_CS = {
   "gear.slot.head": "Hlava",
   "gear.slot.body": "Tělo",
   "gear.slot.weapon": "Zbraň",
+  "gear.slot.trinket": "Amulet",
   "gear.slotEmpty": "Prázdné",
   "gear.equip": "Nasadit",
   "gear.unequip": "Sundat",

@@ -1135,6 +1135,7 @@ window.AURION_I18N_EN = {
   "gear.slot.head": "Head",
   "gear.slot.body": "Body",
   "gear.slot.weapon": "Weapon",
+  "gear.slot.trinket": "Trinket",
   "gear.slotEmpty": "Empty",
   "gear.equip": "Equip",
   "gear.unequip": "Unequip",
