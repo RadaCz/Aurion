@@ -98,6 +98,7 @@ _DEV_GLOBS = (
     "tests/test_social_headline_i18n_v1.py",
     "tests/test_governance_surface_i18n_v1.py",
     "tests/test_tester_packet_export_v1.py",
+    "tests/test_alliance_season_i18n_v1.py",
 )
 
 

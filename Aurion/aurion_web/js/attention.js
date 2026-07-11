@@ -172,9 +172,21 @@ function renderSeasonAllianceSurface(){
   const el=$("#seasonStrip"); if(!el||!S.sess) return;
   const ss=(S.status&&S.status.alliance_season_surface)||null;
   if(!ss||(!ss.headline&&!ss.alliance_join)){ el.style.display="none"; return; }
+  const sid=ss.season_id;
+  const left=Math.floor(Number(ss.ticks_left||0));
+  const rank=Math.floor(Number(ss.rank||0));
+  const delta=Math.floor(Number(ss.rank_delta_today||0));
+  const headParts=[];
+  if(sid) headParts.push(t("season.id",{id:sid}));
+  if(left>0) headParts.push(t("season.ticksLeft",{n:left}));
+  if(rank>0) headParts.push(t("season.rank",{n:rank}));
+  if(delta>0) headParts.push(t("season.rankUp",{n:delta}));
+  else if(delta<0) headParts.push(t("season.rankDown",{n:Math.abs(delta)}));
+  const headline=headParts.length?headParts.join(" · "):(ss.headline||t("season.headline"));
   const join=ss.alliance_join;
+  const joinDetail=join&&(join.detail_key&&t(join.detail_key)!==join.detail_key?t(join.detail_key,join.detail_params||{}):join.detail);
   const joinBtn=join?`<button type="button" class="ss-join" onclick='joinAllianceFromStrip(${JSON.stringify(join).replace(/'/g,"&#39;")})'>▶ ${escHtml(resolveLabel(join)||t("alliance.join"))}</button>`:"";
-  el.innerHTML=`<span class="ss-head">🏆 ${escHtml(ss.headline||t("season.headline"))}</span>${join&&join.detail?`<span class="rs" style="color:var(--ink3);font-size:11px">${escHtml(join.detail)}</span>`:""}${joinBtn}`;
+  el.innerHTML=`<span class="ss-head">🏆 ${escHtml(headline)}</span>${joinDetail?`<span class="rs" style="color:var(--ink3);font-size:11px">${escHtml(joinDetail)}</span>`:""}${joinBtn}`;
   el.style.display="flex";
 }
 async function openGovChip(chip){

@@ -47,8 +47,8 @@ def _rank_delta_from_snapshots(workdir: str, player_id: str) -> Tuple[Optional[i
     if r0 is not None and r1 is not None and r0 != r1:
         delta = int(r0) - int(r1)
         if delta > 0:
-            return delta, f"Dnes jsi v top10 posunul/a +{delta}"
-        return delta, f"Dnes jsi v top10 klesl/a o {abs(delta)}"
+            return delta, f"Moved up +{delta} in top10 today"
+        return delta, f"Dropped {abs(delta)} in top10 today"
     return None, ""
 
 
@@ -92,28 +92,36 @@ def build_alliance_season_surface(
         if cand:
             alliance_join = {
                 "tag": cand["tag"],
-                "label": f"Připoj se k [{cand['tag']}]",
-                "detail": f"{cand['name']} · {cand['members_count']}/{cand['max_members']} členů",
+                "label": f"Join [{cand['tag']}]",
+                "label_key": "alliance.joinCta",
+                "label_params": {"tag": cand["tag"]},
+                "detail": f"{cand['name']} · {cand['members_count']}/{cand['max_members']} members",
+                "detail_key": "alliance.joinCtaDetail",
+                "detail_params": {"name": cand["name"], "n": cand["members_count"], "max": cand["max_members"]},
                 "api": "/api/game/alliances/join",
             }
         else:
             alliance_join = {
                 "tag": None,
-                "label": "Založ první alianci",
-                "detail": "Na mapě zatím není aliance s volným místem — buď první.",
+                "label": "Found the first alliance",
+                "label_key": "alliance.createFirstCta",
+                "label_params": {},
+                "detail": "No alliance with an open slot on the map yet — be first.",
+                "detail_key": "alliance.createFirstDetail",
+                "detail_params": {},
                 "api": "/api/game/alliances/create",
             }
 
     season_headline = ""
     if season_id:
         left = int(ticks_left or 0)
-        season_headline = f"Sezóna {season_id}"
+        season_headline = f"Season {season_id}"
         if left > 0:
-            season_headline += f" · zbývá {left} ticků"
+            season_headline += f" · {left} ticks left"
     if rank > 0:
-        season_headline = (season_headline + " · " if season_headline else "") + f"Pozice #{rank}"
+        season_headline = (season_headline + " · " if season_headline else "") + f"Rank #{rank}"
     if rank_delta and rank_delta > 0:
-        season_headline = (season_headline + " · " if season_headline else "") + f"↑ +{rank_delta} dnes"
+        season_headline = (season_headline + " · " if season_headline else "") + f"↑ +{rank_delta} today"
     elif delta_label:
         season_headline = (season_headline + " · " if season_headline else "") + delta_label
 
