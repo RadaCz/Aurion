@@ -106,6 +106,21 @@ def _chromium_ready() -> bool:
         return False
 
 
+def _gate_tests_detail(returncode: int, stdout: str) -> str:
+    """One-line step detail. On failure, surface which test(s) failed and why —
+    not just the final tally — so a BLOCKED verdict is actionable without a
+    second manual re-run. pytest's own summary lines ("FAILED path::test -
+    reason") appear before the final tally line; pull those in too."""
+    lines = (stdout or "").strip().splitlines()
+    if not lines:
+        return ""
+    if returncode == 0:
+        return lines[-1]
+    failed_lines = [ln for ln in lines if ln.startswith("FAILED ") or ln.startswith("ERROR ")]
+    detail = (" | ".join(failed_lines) + " | " if failed_lines else "") + lines[-1]
+    return detail[:2000]
+
+
 def run_release_candidate(*, base_url: str | None = None, release_candidate: bool = False) -> Dict[str, Any]:
     steps: List[Dict[str, Any]] = []
 
@@ -115,8 +130,7 @@ def run_release_candidate(*, base_url: str | None = None, release_candidate: boo
     # 1) Critical gate tests (one pytest invocation).
     r = subprocess.run([sys.executable, "-m", "pytest", "-n", "auto", "-q", "-p", "no:cacheprovider", *_CRITICAL_GATE_TESTS],
                        cwd=str(ROOT), capture_output=True, text=True)
-    tail = (r.stdout or "").strip().splitlines()[-1:] or [""]
-    step("critical_gate_tests", r.returncode == 0, tail[0])
+    step("critical_gate_tests", r.returncode == 0, _gate_tests_detail(r.returncode, r.stdout))
 
     # 2) Browser DOM-click loop — skipped when golden_loop_browser already in critical pytest batch.
     if "tests/test_golden_loop_browser_v1.py" not in _CRITICAL_GATE_TESTS:
