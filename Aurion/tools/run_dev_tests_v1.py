@@ -88,6 +88,7 @@ _DEV_GLOBS = (
     "tests/test_gear_before_after_surfacing_v1.py",
     "tests/test_expedition_hall_offers_v1.py",
     "tests/test_village_merged_scene_v1.py",
+    "tests/test_village_sprites_v1.py",
 )
 
 

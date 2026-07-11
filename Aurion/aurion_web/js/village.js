@@ -610,6 +610,13 @@ function fieldIllustrationSvg(id, lv){
 
 function interiorBuildingArt(id, lv){
   const built=Number(lv)>0;
+  // v720 phase 1: the stylized isometric sprites (building_sprites.js) take
+  // precedence; buildings not yet redrawn keep the older flat art below.
+  const styled=(typeof stylizedBuildingSpriteSvg==="function")?stylizedBuildingSpriteSvg(id):null;
+  if(styled){
+    const ghostCls=built?"":" interior-art-ghost";
+    return `<div class="interior-building-art${ghostCls} interior-art-${id}">${styled}${built?`<span class="field-lv-badge">L${lv}</span>`:""}</div>`;
+  }
   const svgs={
     hq:`<svg class="interior-building-svg" viewBox="0 0 64 72" xmlns="http://www.w3.org/2000/svg"><polygon points="32,6 58,28 58,62 6,62 6,28" fill="#c49860" stroke="#3a2810" stroke-width="1.5"/><polygon points="32,6 58,28 32,22 6,28" fill="#d4ab63"/><rect x="26" y="38" width="12" height="24" fill="#5a3820" stroke="#2a1808" stroke-width="1"/><rect x="14" y="32" width="8" height="8" fill="#9aa6bf" opacity=".6"/><rect x="42" y="32" width="8" height="8" fill="#9aa6bf" opacity=".6"/></svg>`,
     warehouse:`<svg class="interior-building-svg" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="28" width="44" height="28" fill="#9a8550" stroke="#3a2810" stroke-width="1.2"/><polygon points="8,28 56,28 32,14" fill="#b09860" stroke="#3a2810" stroke-width="1"/><rect x="26" y="38" width="12" height="18" fill="#6a5530" stroke="#2a1808" stroke-width="1"/><line x1="10" y1="36" x2="54" y2="36" stroke="#3a2810" stroke-width="1"/></svg>`,
@@ -732,10 +739,12 @@ function buildVillageSlot(id,lv,opts){
   let sprite;
   if(isField){
     sprite=fieldIllustrationSvg(id, lv);
-  } else if(built){
-    sprite=o.useInteriorArt?interiorBuildingArt(id, lv):buildingSpriteHtml(id,lv,meta.e);
+  } else if(o.useInteriorArt){
+    // v720: built = full-colour stylized sprite; empty slot = the SAME
+    // sprite as a pale ghost ("you can build here"), not an emoji token.
+    sprite=interiorBuildingArt(id, lv);
   } else {
-    sprite=buildingSpriteHtml(id, 0, meta.e);
+    sprite=buildingSpriteHtml(id, built?lv:0, meta.e);
   }
   const share=(isField&&typeof fieldWorkerShareLabel==="function")?fieldWorkerShareLabel(id):"";
   const slotName=(isField&&o.slotIndex!=null)?fieldSlotDisplayName(id,o.slotIndex):name;
@@ -764,7 +773,7 @@ function buildVillageSlot(id,lv,opts){
   // in the hover/selection tip.
   const nameHtml=isField
     ?`<div class="slot-name-tag">${escHtml(slotName)}</div>`
-    :`<div class="nm">${escHtml(slotName)}</div>`;
+    :`<div class="nm building-name-plate">${escHtml(slotName)}</div>`;
   if(state==="buildable"&&isField&&o.buildAction) tok.classList.add("slot-build-hint");
   tok.innerHTML=`${built&&!isField?`<div class="lvtag">L${lv}</div>`:""}
     <div class="slot-ring"></div>
