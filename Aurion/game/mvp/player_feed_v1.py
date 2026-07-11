@@ -52,7 +52,24 @@ def _belongs(payload: Dict[str, Any], player_id: str, owned: set) -> bool:
     return False
 
 
-def _build_combat_outcome(r: Dict[str, Any], *, pid: str, won: bool, lost: bool) -> Dict[str, Any]:
+def _combat_target_display(target: str, *, target_x: Optional[int], target_y: Optional[int]) -> str:
+    """Human name for a raid headline: the same deterministic threat name shown
+    on the map/target deck for this tile, not the raw village id (e.g.
+    "npc_village_0"). target_deck_v1's ids are tile-based ("npc_camp_{x}_{y}"),
+    battle reports carry a village-based id — reconstruct the tile-based id
+    from known coords so the SAME name is computed both places."""
+    if target.startswith("npc_") and target_x is not None and target_y is not None:
+        from game.mvp.target_deck_v1 import threat_name_for
+        tname = threat_name_for(f"npc_camp_{target_x}_{target_y}", "npc_camp")
+        if tname:
+            return tname
+    return target
+
+
+def _build_combat_outcome(
+    r: Dict[str, Any], *, pid: str, won: bool, lost: bool,
+    target_x: Optional[int] = None, target_y: Optional[int] = None,
+) -> Dict[str, Any]:
     """Structured combat outcome card (presentation only — does not change reward truth)."""
     loot = r.get("loot") if isinstance(r.get("loot"), dict) else {}
     loot_parts = [f"{int(v)} {k}" for k, v in sorted(loot.items()) if int(v or 0) > 0]
@@ -74,9 +91,10 @@ def _build_combat_outcome(r: Dict[str, Any], *, pid: str, won: bool, lost: bool)
     )
     net_value = int(loot_value - loss_value)
     target = str(r.get("to") or r.get("target_id") or "target")
+    target_display = _combat_target_display(target, target_x=target_x, target_y=target_y)
     verdict = "Victory" if won else ("Defeat" if lost else "Resolved")
-    headline = f"{verdict}: {target} broken" if won else (
-        f"{verdict}: defenders held at {target}" if lost else f"{verdict} at {target}")
+    headline = f"{verdict}: {target_display} broken" if won else (
+        f"{verdict}: defenders held at {target_display}" if lost else f"{verdict} at {target_display}")
     body_parts: List[str] = []
     if loss_parts:
         body_parts.append("Losses: " + ", ".join(loss_parts))
@@ -407,7 +425,15 @@ def build_player_feed(
             surv_txt = (" · survived " + ", ".join(f"{v} {k}" for k, v in sorted(survivors.items()))) if survivors else ""
             summary = f"⚔️ Raid {verdict}{loot_txt}{loss_txt}.{surv_txt}"
             hint = "Try a stronger target with a bigger army." if won else "Train more units and try again (or a weaker target)."
-            combat_outcome = _build_combat_outcome(r, pid=pid, won=won, lost=lost)
+            _tvid_early = str(r.get("to") or r.get("target_id") or "")
+            _tv_early = villages.get(_tvid_early) if isinstance(villages, dict) else None
+            _tx_early = _tv_early.get("x") if isinstance(_tv_early, dict) else None
+            _ty_early = _tv_early.get("y") if isinstance(_tv_early, dict) else None
+            combat_outcome = _build_combat_outcome(
+                r, pid=pid, won=won, lost=lost,
+                target_x=int(_tx_early) if isinstance(_tx_early, (int, float)) else None,
+                target_y=int(_ty_early) if isinstance(_ty_early, (int, float)) else None,
+            )
         else:
             summary = "🐉 Dungeon room cleared — see Reports."
             hint = "Train more units and try a stronger target."
