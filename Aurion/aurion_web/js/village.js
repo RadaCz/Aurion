@@ -149,7 +149,7 @@ function renderEconomyPressureBanner(){
   const rec=top.recommend?String(top.recommend):"";
   const click=rec?` onclick="selectBuildingPlot('${rec}')"`:"";
   const cls="economy-pressure-banner"+(rec?" clickable":"");
-  return `<div class="${cls}" data-testid="economy-pressure-banner"${click}><span class="ep-icon" aria-hidden="true">💡</span><span><b>${escHtml(t("economy.recommendedNext"))}</b> ${escHtml(top.summary)}${rec?`<span class="ep-build"> → ${escHtml(bldName(rec)||rec)}</span>`:""}</span></div>`;
+  return `<div class="${cls}" data-testid="economy-pressure-banner"${click}><span class="ep-icon" aria-hidden="true">💡</span><span><b>${escHtml(t("economy.recommendedNext"))}</b> ${escHtml(feedSummaryText(top))}${rec?`<span class="ep-build"> → ${escHtml(bldName(rec)||rec)}</span>`:""}</span></div>`;
 }
 
 // Storage pressure from the aggregate resource_cap (building_effects). Only when
@@ -297,7 +297,7 @@ function renderVillageCommandBar(){
   if(ep&&ep.summary){
     const rec=ep.recommend?String(ep.recommend):"";
     const recChip=rec?`<button type="button" class="vcb-rec-chip" data-testid="vcb-recommend" data-bid="${escHtml(rec)}" onclick="villageFocusBuilding('${rec.replace(/'/g,"\\'")}')">→ ${escHtml(bldName(rec)||rec)}</button>`:"";
-    h+=`<div class="vcb-item vcb-bottleneck" data-testid="vcb-bottleneck"><span class="vcb-ic" aria-hidden="true">💡</span><span class="vcb-text">${escHtml(ep.summary)}</span>${recChip}</div>`;
+    h+=`<div class="vcb-item vcb-bottleneck" data-testid="vcb-bottleneck"><span class="vcb-ic" aria-hidden="true">💡</span><span class="vcb-text">${escHtml(feedSummaryText(ep))}</span>${recChip}</div>`;
   }
   if(st){
     const warn=st.pct>=85;
@@ -709,7 +709,7 @@ function buildingInspectorInnerHtml(id){
     ${durHtml}
     ${lockReason?`<div class="inspector-row inspector-lock"><span>${t("village.requires")}</span><b>${escHtml(lockReason)}</b></div>`:""}
     <div class="inspector-cta-row">${ctaHtml}${armCta}</div>
-    ${(ep&&ep.summary)?`<details class="inspector-details" data-testid="inspector-details"><summary>${escHtml(t("village.whyNow"))}</summary><div>${escHtml(ep.summary)}</div></details>`:""}`;
+    ${(ep&&ep.summary)?`<details class="inspector-details" data-testid="inspector-details"><summary>${escHtml(t("village.whyNow"))}</summary><div>${escHtml(feedSummaryText(ep))}</div></details>`:""}`;
 }
 window.buildingInspectorInnerHtml=buildingInspectorInnerHtml;
 

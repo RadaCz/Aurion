@@ -14,7 +14,6 @@ from typing import Any, Dict, List
 
 # Which building fixes a given resource's production.
 _PROD_BUILDING = {"wood": "lumberyard", "clay": "clay_pit", "iron": "iron_mine", "food": "farm"}
-_RES_CZ = {"wood": "dřevo", "clay": "jíl", "iron": "železo", "food": "jídlo"}
 _SEV = {"high": 0, "medium": 1, "low": 2}
 
 
@@ -41,12 +40,13 @@ def compute_economy_pressure(village_view: Dict[str, Any]) -> List[Dict[str, Any
     for r in ("wood", "clay", "iron", "food"):
         amt = _int(res, r)
         cap = _int(caps, r) or cap_default
-        cz = _RES_CZ.get(r, r)
         # 1) storage near cap -> production is wasted; build a warehouse.
         if cap > 0 and amt >= int(cap * 0.9):
             out.append({
                 "kind": "storage_near_cap", "severity": "high" if amt >= cap else "medium",
-                "summary": f"Sklad {cz} je skoro plný ({amt}/{cap}) — produkce se ztrácí.",
+                "summary": f"{r.capitalize()} storage is almost full ({amt}/{cap}) — production is being wasted.",
+                "summary_key": f"economy.storageNearCap.{r}",
+                "summary_params": {"amt": amt, "cap": cap},
                 "recommend": "warehouse",
             })
         # 2) zero/low production -> build the producer for that resource.
@@ -54,7 +54,9 @@ def compute_economy_pressure(village_view: Dict[str, Any]) -> List[Dict[str, Any
         if p <= 0:
             out.append({
                 "kind": "no_production", "severity": "high" if r == "food" else "medium",
-                "summary": f"Žádná produkce {cz} — ekonomika se zastaví.",
+                "summary": f"No {r} production — the economy will stall.",
+                "summary_key": f"economy.noProduction.{r}",
+                "summary_params": {},
                 "recommend": _PROD_BUILDING.get(r, ""),
             })
 
@@ -62,7 +64,9 @@ def compute_economy_pressure(village_view: Dict[str, Any]) -> List[Dict[str, Any
     if _int(prod, "food") <= 1 and _int(buildings, "farm") < 1 and _int(buildings, "crop_field") < 1:
         out.append({
             "kind": "food_limits_army", "severity": "high",
-            "summary": "Jídlo limituje armádu — bez Farmy/Pole nenatrénuješ víc jednotek.",
+            "summary": "Food limits your army — no Crop Field means no more troops trained.",
+            "summary_key": "economy.foodLimitsArmy",
+            "summary_params": {},
             "recommend": "farm",
         })
 
@@ -70,7 +74,9 @@ def compute_economy_pressure(village_view: Dict[str, Any]) -> List[Dict[str, Any
     if _int(buildings, "barracks") < 1:
         out.append({
             "kind": "no_barracks", "severity": "low",
-            "summary": "Bez kasáren trénuješ jen milici — postav Barracks pro archery a scouty.",
+            "summary": "Without a Barracks you can only train militia — build one for archers and scouts.",
+            "summary_key": "economy.noBarracks",
+            "summary_params": {},
             "recommend": "barracks",
         })
 

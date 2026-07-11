@@ -179,6 +179,16 @@ window.AURION_I18N_EN = {
   "villager.fieldShare": "{n}% of villagers work {res}",
 
   "economy.recommendedNext": "Build next:",
+  "economy.storageNearCap.wood": "Wood storage is almost full ({amt}/{cap}) — production is being wasted.",
+  "economy.storageNearCap.clay": "Clay storage is almost full ({amt}/{cap}) — production is being wasted.",
+  "economy.storageNearCap.iron": "Iron storage is almost full ({amt}/{cap}) — production is being wasted.",
+  "economy.storageNearCap.food": "Food storage is almost full ({amt}/{cap}) — production is being wasted.",
+  "economy.noProduction.wood": "No wood production — the economy will stall.",
+  "economy.noProduction.clay": "No clay production — the economy will stall.",
+  "economy.noProduction.iron": "No iron production — the economy will stall.",
+  "economy.noProduction.food": "No food production — the economy will stall.",
+  "economy.foodLimitsArmy": "Food limits your army — no Crop Field means no more troops trained.",
+  "economy.noBarracks": "Without a Barracks you can only train militia — build one for archers and scouts.",
 
   "map.coordsPipe": "({x}|{y})",
   "map.minimap": "Region",

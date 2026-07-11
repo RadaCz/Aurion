@@ -94,6 +94,7 @@ _DEV_GLOBS = (
     "tests/test_i18n_missing_keys_v1.py",
     "tests/test_village_rally_strip_null_guard_v1.py",
     "tests/test_kingdom_social_rival_format_v1.py",
+    "tests/test_economy_pressure_i18n_v1.py",
 )
 
 

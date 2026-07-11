@@ -1,4 +1,7 @@
-"""Economy pressure brain (Smyčka 1): server-decided "why build next" from real numbers."""
+"""Economy pressure brain (Smyčka 1): server-decided "why build next" from real numbers.
+
+`summary` is the English SSOT fallback (see test_economy_pressure_i18n_v1.py for the
+summary_key/summary_params i18n contract added on top, Track B style)."""
 
 from game.mvp.economy_pressure_v1 import compute_economy_pressure
 
@@ -19,7 +22,7 @@ def test_missing_production_recommends_producer():
          "buildings": {"farm": 1, "barracks": 1}}
     items = compute_economy_pressure(v)
     wood = next(it for it in items if it["kind"] == "no_production" and it["recommend"] == "lumberyard")
-    assert "dřevo" in wood["summary"]
+    assert "wood" in wood["summary"]
 
 
 def test_food_limits_army_when_no_farm():
