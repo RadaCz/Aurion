@@ -1230,6 +1230,7 @@ window.AURION_I18N_CS = {
   "rails.social": "Sociální",
   "social.rank": "Tvoje pozice #{n}",
   "social.rivalNear": "Soupeř poblíž na mapě",
+  "social.rivalNearDetail": "{player} · {n} polí daleko",
   "social.rankFallback": "Pozice #{n}",
 
   "combat.chooseTactic": "Zvol útočnou taktiku",

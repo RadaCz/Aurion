@@ -120,7 +120,10 @@ function kingdomHubOpenSocial(){
   if(typeof closeGameModal==="function") closeGameModal();
   const soc=(S.status&&S.status.social_surface)||{};
   const rank=soc.rank!=null?Number(soc.rank):null;
-  const rival=soc.rival_nearby?String(soc.rival_nearby):"";
+  const rivalNearby=soc.rival_nearby&&typeof soc.rival_nearby==="object"?soc.rival_nearby:null;
+  const rival=rivalNearby&&rivalNearby.player_id
+    ? t("social.rivalNearDetail",{player:String(rivalNearby.player_id), n:Math.round(Number(rivalNearby.distance)||0)})
+    : "";
   let body=`<div class="social-leaderboard-panel" data-testid="social-leaderboard-panel">`;
   if(rank!=null) body+=`<div class="k"><span>${escHtml(t("social.yourRank"))}</span><b>#${rank}</b></div>`;
   if(rival) body+=`<div class="hint">${escHtml(t("social.rivalNear"))}: ${escHtml(rival)}</div>`;

@@ -1313,6 +1313,7 @@ window.AURION_I18N_EN = {
   "rails.social": "Social",
   "social.rank": "Your rank #{n}",
   "social.rivalNear": "Rival nearby on the map",
+  "social.rivalNearDetail": "{player} · {n} tiles away",
   "social.rankFallback": "Rank #{n}",
 
   "combat.chooseTactic": "Choose attack tactic",
