@@ -384,7 +384,8 @@ body.game-play .building-name-plate{
   box-shadow:0 2px 4px rgba(40,26,10,.35);
   pointer-events:none;z-index:4;
 }
-body.game-play .interior-art-ghost .sprite-v720{
+body.game-play .interior-art-ghost .sprite-v720,
+body.game-play .field-art-empty .sprite-v720{
   opacity:.42;filter:saturate(.35) brightness(1.08);
 }
 body.game-play .sprite-v720{ width:100%;height:100%;display:block; }

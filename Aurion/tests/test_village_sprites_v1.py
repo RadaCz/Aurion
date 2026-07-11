@@ -69,3 +69,40 @@ def test_parchment_name_plate_styled():
 def test_script_registered_in_play_html():
     html = _read("play.html")
     assert "js/building_sprites.js" in html
+
+
+# --- phase 2: remaining buildings + resource fields -------------------------
+# Brief corrections (verify-first): scout_hut has NO village slot (nothing to
+# draw); research_lab has no separate slot either — the Forge/workshop covers
+# it, so the lab-preview slot renders the workshop ghost sprite.
+
+PHASE2_CENTER = ("workshop", "wall")
+PHASE2_FIELDS = ("lumberyard", "clay_pit", "iron_mine", "crop_field")
+
+
+def test_phase2_sprites_cover_center_and_fields():
+    src = _read("js/building_sprites.js")
+    for bid in PHASE2_CENTER + PHASE2_FIELDS:
+        assert f"{bid}:" in src, f"{bid} needs a stylized sprite"
+    # every sprite must be visually distinct — its own body, not a shared alias
+    for bid in PHASE2_CENTER + PHASE2_FIELDS:
+        chunk = src.split(f"{bid}:", 1)[1][:200]
+        assert "<svg" in chunk, f"{bid} must map to its own SVG"
+    forge = src.split("workshop:", 1)[1].split("wall:", 1)[0]
+    assert "#e0862e" in forge, "the forge mouth glows in the accent orange"
+
+
+def test_fields_render_stylized_sprites_with_ghost():
+    js = _read("js/village.js")
+    fn = js.split("function fieldIllustrationSvg", 1)[1].split("\nfunction ", 1)[0]
+    assert "stylizedBuildingSpriteSvg" in fn, "fields prefer the stylized sprites"
+    assert "field-art-empty" in fn, "empty parcels keep the ghost state"
+    css = _read("aurion-material.css")
+    assert ".field-art-empty .sprite-v720" in css, "ghost dimming covers field sprites"
+
+
+def test_lab_preview_uses_workshop_ghost():
+    js = _read("js/village.js")
+    fn = js.split("function renderLabSlotPreview", 1)[1].split("\nfunction ", 1)[0]
+    assert "stylizedBuildingSpriteSvg" in fn and "lab-cta-icon" not in fn, \
+        "the build-the-Forge slot shows the ghost Forge, not an emoji"
