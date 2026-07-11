@@ -1240,6 +1240,12 @@ window.AURION_I18N_CS = {
   "rails.social": "Sociální",
   "social.rank": "Tvoje pozice #{n}",
   "social.rivalNear": "Soupeř poblíž na mapě",
+  "social.headline.onlyPlayer": "Pozice #1",
+  "social.headline.leading": "Vedeš žebříček sezóny",
+  "social.headline.rank": "Pozice #{rank} · chybí {gap} bodů na lídra",
+  "social.headline.rivalStronger": "Soused {player} je silnější (+{gap})",
+  "social.allianceTease.headline": "Spoj se s aliancí",
+  "social.allianceTease.detail": "Po druhém vítězném nájezdu odemkneš společné války a treasury.",
   "social.rivalNearDetail": "{player} · {n} polí daleko",
   "social.rankFallback": "Pozice #{n}",
 

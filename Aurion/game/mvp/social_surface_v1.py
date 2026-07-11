@@ -145,12 +145,23 @@ def build_social_surface(
     in_alliance = bool(al.get("tag"))
 
     headline = ""
+    headline_key = ""
+    headline_params: Dict[str, Any] = {}
     if rank == 1:
-        headline = "Rank #1" if len(items) <= 1 else "Vedeš žebříček sezóny"
+        if len(items) <= 1:
+            headline = "Rank #1"
+            headline_key = "social.headline.onlyPlayer"
+        else:
+            headline = "Leading the season"
+            headline_key = "social.headline.leading"
     elif rank > 0:
-        headline = f"Pozice #{rank} · chybí {gap_to_leader} bodů na lídra"
+        headline = f"Rank #{rank} · {gap_to_leader} points behind the leader"
+        headline_key = "social.headline.rank"
+        headline_params = {"rank": rank, "gap": gap_to_leader}
     if rival and rival_gap > 0:
-        headline = f"Soused {rival.get('player_id', '?')} je silnější (+{rival_gap})"
+        headline = f"Neighbor {rival.get('player_id', '?')} is stronger (+{rival_gap})"
+        headline_key = "social.headline.rivalStronger"
+        headline_params = {"player": rival.get("player_id", "?"), "gap": rival_gap}
 
     return {
         "schema": "social_surface_v1",
@@ -165,10 +176,14 @@ def build_social_surface(
         "alliance_tag": al.get("tag"),
         "alliance_tease": (
             None if in_alliance else {
-                "headline": "Spoj se s aliancí",
-                "detail": "Po druhém vítězném nájezdu odemkneš společné války a treasury.",
+                "headline": "Join an alliance",
+                "headline_key": "social.allianceTease.headline",
+                "detail": "Unlock joint wars and treasury after your second raid win.",
+                "detail_key": "social.allianceTease.detail",
                 "show_after_raid_wins": 2,
             }
         ),
         "headline": headline,
+        "headline_key": headline_key,
+        "headline_params": headline_params,
     }

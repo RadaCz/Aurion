@@ -107,7 +107,9 @@ function renderSocialSurface(){
   const soc=(S.status&&S.status.social_surface)||null;
   if(!soc){ el.style.display="none"; return; }
   const rank=Math.floor(Number(soc.rank)||0);
-  let headline=String(soc.headline||"").trim();
+  let headline=(soc.headline_key&&t(soc.headline_key)!==soc.headline_key)
+    ?t(soc.headline_key,soc.headline_params||{})
+    :String(soc.headline||"").trim();
   if(!headline&&rank>0) headline=t("social.rankFallback",{n:rank});
   if(!headline){ el.style.display="none"; return; }
   const top=(soc.top_players||[]).slice(0,3).map((p,i)=>{
@@ -116,7 +118,10 @@ function renderSocialSurface(){
   }).join("");
   const rival=soc.rival_nearby;
   const rivalTxt=rival?`<span class="soc-chip">⚔️ ${escHtml(rival.player_id)} @ ${escHtml(rival.distance||"?")} tiles</span>`:"";
-  const alTease=soc.alliance_tease&&!soc.in_alliance?`<span class="soc-chip">🤝 ${escHtml(soc.alliance_tease.headline)}</span>`:"";
+  const teaseHeadline=soc.alliance_tease&&(soc.alliance_tease.headline_key&&t(soc.alliance_tease.headline_key)!==soc.alliance_tease.headline_key
+    ?t(soc.alliance_tease.headline_key)
+    :String(soc.alliance_tease.headline||""));
+  const alTease=soc.alliance_tease&&!soc.in_alliance?`<span class="soc-chip">🤝 ${escHtml(teaseHeadline)}</span>`:"";
   el.innerHTML=`<span class="soc-rank">${escHtml(headline)}</span><span class="soc-top">${top}${rivalTxt}${alTease}</span>`;
   el.style.display="flex";
 }

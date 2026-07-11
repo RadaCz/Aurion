@@ -1323,6 +1323,12 @@ window.AURION_I18N_EN = {
   "rails.social": "Social",
   "social.rank": "Your rank #{n}",
   "social.rivalNear": "Rival nearby on the map",
+  "social.headline.onlyPlayer": "Rank #1",
+  "social.headline.leading": "Leading the season",
+  "social.headline.rank": "Rank #{rank} · {gap} points behind the leader",
+  "social.headline.rivalStronger": "Neighbor {player} is stronger (+{gap})",
+  "social.allianceTease.headline": "Join an alliance",
+  "social.allianceTease.detail": "Unlock joint wars and treasury after your second raid win.",
   "social.rivalNearDetail": "{player} · {n} tiles away",
   "social.rankFallback": "Rank #{n}",
 
