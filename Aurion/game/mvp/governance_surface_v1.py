@@ -40,7 +40,8 @@ def build_governance_surface(
         chips.append({
             "id": "season_buff_vote",
             "kind": "dao_vote",
-            "label": "🗳️ Sezónní buff",
+            "label": "🗳️ Season buff",
+            "label_key": "governance.seasonBuffLabel",
             "hint": str(featured.get("buff_summary") or sbv.get("detail") or ""),
             "open_modal": True,
         })
@@ -48,8 +49,11 @@ def build_governance_surface(
         chips.append({
             "id": "dao_proposals",
             "kind": "dao",
-            "label": "🗳️ DAO hlasování",
-            "hint": f"{int(dao_proposals_count)} aktivní návrh{'y' if dao_proposals_count != 1 else ''}",
+            "label": "🗳️ DAO vote",
+            "label_key": "governance.daoProposalsLabel",
+            "hint": f"{int(dao_proposals_count)} active proposal{'s' if dao_proposals_count != 1 else ''}",
+            "hint_key": "governance.daoProposalsHint",
+            "hint_params": {"n": int(dao_proposals_count)},
             "api": "/api/dao/proposals",
         })
     elif act >= 3:
@@ -57,7 +61,9 @@ def build_governance_surface(
             "id": "dao_tease",
             "kind": "dao",
             "label": "🗳️ DAO",
-            "hint": "Návrhy pravidel se objeví v Act III",
+            "label_key": "governance.daoTeaseLabel",
+            "hint": "Rule proposals appear in Act III",
+            "hint_key": "governance.daoTeaseHint",
             "api": "/api/dao/proposals",
         })
 
@@ -66,19 +72,24 @@ def build_governance_surface(
             "id": "pvp_experiment",
             "kind": "pvp",
             "label": "⚔️ PvP experiment",
-            "hint": "Souboje hráč vs hráč jsou zapnuté (beta)",
+            "label_key": "governance.pvpExperimentLabel",
+            "hint": "Player vs player combat is enabled (beta)",
+            "hint_key": "governance.pvpExperimentHint",
         })
 
     visible = bool((sbv.get("visible") and featured) or (act >= 3 and chips))
     headline = str(sbv.get("headline") or "") if sbv.get("visible") else None
+    headline_key = None
     if not headline and act >= 3 and chips:
-        headline = "Act III — meta systémy"
+        headline = "Act III — meta systems"
+        headline_key = "governance.act3Headline"
 
     return {
         "schema": _SCHEMA,
         "act": act,
         "visible": visible,
         "headline": headline,
+        "headline_key": headline_key,
         "chips": chips,
         "season_buff_vote": sbv if sbv.get("visible") else None,
         "flags": {"pvp_experiment": bool(pvp_enabled)},

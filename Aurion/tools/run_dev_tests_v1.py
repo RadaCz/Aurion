@@ -96,6 +96,7 @@ _DEV_GLOBS = (
     "tests/test_kingdom_social_rival_format_v1.py",
     "tests/test_economy_pressure_i18n_v1.py",
     "tests/test_social_headline_i18n_v1.py",
+    "tests/test_governance_surface_i18n_v1.py",
 )
 
 

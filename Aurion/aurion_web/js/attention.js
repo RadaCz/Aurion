@@ -198,9 +198,11 @@ function renderGovernanceSurface(){
   const gv=(S.status&&S.status.governance_surface)||null;
   const chips=(gv&&Array.isArray(gv.chips))?gv.chips:[];
   if(!gv||!gv.visible||!chips.length){ el.style.display="none"; return; }
-  const head=gv.headline?`<span class="gv-head">${escHtml(gv.headline)}</span>`:"";
+  const headline=(gv.headline_key&&t(gv.headline_key)!==gv.headline_key)?t(gv.headline_key):gv.headline;
+  const head=headline?`<span class="gv-head">${escHtml(headline)}</span>`:"";
   el.innerHTML=head+chips.map(c=>{
-    const hint=c.hint?`<span style="color:var(--ink3);font-size:11px"> — ${escHtml(c.hint)}</span>`:"";
+    const hintText=(c.hint_key&&t(c.hint_key)!==c.hint_key)?t(c.hint_key,c.hint_params||{}):c.hint;
+    const hint=hintText?`<span style="color:var(--ink3);font-size:11px"> — ${escHtml(hintText)}</span>`:"";
     return `<span class="gov-chip" onclick='openGovChip(${JSON.stringify(c).replace(/'/g,"&#39;")})'><b>${escHtml(resolveLabel(c))}</b>${hint}</span>`;
   }).join("");
   el.style.display="flex";
