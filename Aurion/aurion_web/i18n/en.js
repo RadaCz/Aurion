@@ -197,6 +197,7 @@ window.AURION_I18N_EN = {
   "research.openExpeditions": "Expeditions",
   "research.deferredHint": "Research unlocks after building the Forge — industry and logistics bonuses await.",
   "research.progressPct": "{n}% complete",
+  "research.inProgress": "In progress",
   "research.eta": "{n} ticks left",
   "research.needLab": "Build the Forge to start the tech tree.",
   "research.lockedTitle": "Research locked",
@@ -514,6 +515,7 @@ window.AURION_I18N_EN = {
   "combat.replayEffectDamage": "+{pct}% damage",
   "combat.replayEffectDefense": "{pct}% defense",
   "combat.replayEffectMorale": "{pct}% morale",
+  "combat.replayUnavailable": "Replay isn't available for this battle.",
 
   "error.insufficient_resources": "not enough resources",
   "error.insufficient_food": "not enough food — build a Crop Field 🌾",
