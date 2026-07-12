@@ -207,6 +207,7 @@
     color:var(--ink);padding:11px 18px;border-radius:12px;font-size:13px;box-shadow:var(--shadow);z-index:60;
     opacity:0;transition:.25s;pointer-events:none;max-width:90vw}
   .toast.show{opacity:1;transform:translateX(-50%) translateY(-4px)}
+  .toast button{pointer-events:auto}
   .toast.bad{border-color:var(--bad)}
   .toast .toast-retry{margin-left:10px;padding:4px 10px;font-size:11px;vertical-align:middle}
   .boot{display:flex;flex-direction:column;align-items:center;justify-content:center;height:70vh;gap:14px}

@@ -121,6 +121,7 @@ _DEV_GLOBS = (
     "tests/test_raid_win_hero_xp_v1.py",
     "tests/test_combat_outcome_hero_xp_line_v1.py",
     "tests/test_squad_flow_contextual_cta_v1.py",
+    "tests/test_toast_replay_overlap_v1.py",
 )
 
 

@@ -1123,6 +1123,11 @@ function ensureReplayModalShell(){
   return ov;
 }
 async function openReplayViewer(replayId){
+  // A post-combat toast (reports.js showPostCombatReportsNudgeUI) can still
+  // be visible for up to ~6s after a win -- dismiss it now so it never
+  // lingers behind the replay modal.
+  const lingering=document.getElementById("toast");
+  if(lingering){ clearTimeout(lingering._t); lingering.className="toast"; }
   const ov=ensureReplayModalShell();
   ov.style.display="flex";
   ov.innerHTML=`<div class="combat-modal panel replay-modal" data-testid="replay-viewer"><div class="boot" style="height:80px"><div class="spin"></div></div></div>`;
