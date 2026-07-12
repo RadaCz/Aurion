@@ -3,6 +3,12 @@ from __future__ import annotations
 import json
 from typing import Any, Dict, List, Tuple
 
+# Anti-inflation upkeep ratchet bound (owner-approved 2026-07-12): the rate
+# previously grew +1 per spike with no cap and no decrease path, and NPC
+# hoarding kept the spike condition permanently true — every world
+# food-starved within minutes (rate observed at 67 live).
+UPKEEP_RATE_CAP = 5
+
 
 def _default_state(tick: int = 0) -> Dict[str, Any]:
     return {
@@ -244,19 +250,46 @@ def govern(
                     "proof_hash": None,
                 })
 
-    # Anti-inflation: if supply spikes, increase upkeep rate
-    total_supply = sum(int(metrics.get("supply", {}).get(k, 0) or 0) for k in ("wood", "clay", "iron", "food"))
-    village_count = len(vmap) if isinstance(vmap, dict) else 0
-    target = int(base_cap) * max(1, int(village_count)) * 2
-    if target > 0 and total_supply > target:
+    # Anti-inflation: if PLAYER supply spikes, increase upkeep rate — bounded,
+    # symmetric, and player-driven (owner-approved 2026-07-12). NPC villages
+    # hoard at cap by design; counting them made the spike condition
+    # permanently true and the unbounded +1 ratchet starved every world.
+    player_supply = 0
+    player_village_count = 0
+    if isinstance(vmap, dict):
+        for v in vmap.values():
+            if not isinstance(v, dict):
+                continue
+            owner = str(v.get("owner_id") or "")
+            if not owner or owner.startswith("npc_"):
+                continue
+            player_village_count += 1
+            res = v.get("resources") if isinstance(v.get("resources"), dict) else {}
+            for k in ("wood", "clay", "iron", "food"):
+                try:
+                    player_supply += int(res.get(k, 0) or 0)
+                except (ValueError, TypeError):
+                    continue
+    target = int(base_cap) * max(1, int(player_village_count)) * 2
+    cur_rate = int(upkeep.get("food_per_10_troops", 1) or 1)
+    if target > 0 and player_supply > target and cur_rate < UPKEEP_RATE_CAP:
         new_state = dict(state)
         new_upkeep = dict(upkeep)
-        new_upkeep["food_per_10_troops"] = int(new_upkeep.get("food_per_10_troops", 1) or 1) + 1
+        new_upkeep["food_per_10_troops"] = min(int(UPKEEP_RATE_CAP), cur_rate + 1)
         new_state["upkeep_rates"] = new_upkeep
         new_state["last_adjust_tick"] = int(tick)
         new_state["alerts"] = list(state.get("alerts") or []) + [{"tick": int(tick), "type": "supply_spike"}]
         mutations["economy_state"] = new_state
         mutations["alerts"].append({"type": "supply_spike", "tick": int(tick)})
+    elif target > 0 and player_supply <= target and cur_rate > 1:
+        # Symmetric decay: supply normalized -> ease the drain back (floor 1,
+        # the sink itself stays).
+        new_state = dict(state)
+        new_upkeep = dict(upkeep)
+        new_upkeep["food_per_10_troops"] = cur_rate - 1
+        new_state["upkeep_rates"] = new_upkeep
+        new_state["last_adjust_tick"] = int(tick)
+        mutations["economy_state"] = new_state
     # Hoarding -> bump storage tax rate (bounded)
     if hoarding_hits > 0 and locked_storage_tax_milli is None:
         new_state = dict(mutations.get("economy_state") or state)
