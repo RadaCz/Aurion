@@ -201,13 +201,19 @@ def compute_production(
     if add_wood < 0 or add_clay < 0 or add_iron < 0 or add_food < 0:
         raise ProductionContractError("production_negative")
 
-    # Caps.
+    # Caps. wood/clay/iron keep their original fixed formula untouched (out
+    # of scope here; changing the base shifted golden-baseline output).
+    # Food's per-level step is now 500 (Village Depth Wave 1, owner-approved
+    # variant A, 2026-07-12) replacing the old 200/level step, which was
+    # previously gated behind buildings_d_enabled (effectively dead in
+    # practice); decoupled from that flag. The base (900) is unchanged so a
+    # granary=0 village produces byte-identical caps to before.
     warehouse_lvl = max(0, _safe_int(b.get("warehouse"), 0))
     granary_lvl = max(0, _safe_int(b.get("granary"), 0))
     cap_wood = _resource_cap(1200, warehouse_lvl, 250, storage_bonus)
     cap_clay = _resource_cap(1200, warehouse_lvl, 250, storage_bonus)
     cap_iron = _resource_cap(1200, warehouse_lvl, 250, storage_bonus)
-    cap_food = _resource_cap(900, granary_lvl, 200, storage_bonus)
+    cap_food = _resource_cap(900, granary_lvl, 500, storage_bonus)
 
     # Contract: caps non-negative.
     if cap_wood < 0 or cap_clay < 0 or cap_iron < 0 or cap_food < 0:

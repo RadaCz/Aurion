@@ -72,11 +72,13 @@ def test_two_player_playtest_generates_report_and_replay(workdir):
         res = v1.get("resources") or {}
         res["wood"] = 100
         v1["resources"] = res
+        v1.setdefault("buildings", {})["market"] = 1
         villages["villages"][p1_vid] = v1
     if isinstance(v2, dict):
         res = v2.get("resources") or {}
         res["clay"] = 100
         v2["resources"] = res
+        v2.setdefault("buildings", {})["market"] = 1
         villages["villages"][p2_vid] = v2
     (workdir / "villages.json").write_text(json.dumps(villages, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
     

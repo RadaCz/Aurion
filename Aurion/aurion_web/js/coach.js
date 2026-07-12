@@ -293,6 +293,9 @@ function renderTop(){
   const v = (S.status&&S.status.village)||{};
   const res = v.resources||{}; const eff=v.building_effects||{};
   const prod = eff.estimated_base_production_per_tick||{}; const cap=eff.resource_cap||0;
+  // Granary raises the food cap only (Village Depth Wave 1, 2026-07-12) --
+  // food reads its own cap, wood/clay/iron keep the shared warehouse cap.
+  const foodCap=eff.food_cap||cap;
   const bar = $("#resbar"); bar.innerHTML="";
   const primary=primaryFlowAction();
   const actionCost=(primary&&primary.cost)||{};
@@ -306,20 +309,21 @@ function renderTop(){
   const upkeepFood=Math.max(0,Math.floor(Number(upkeep.food_per_tick)||0));
   const RES_BUILDING={wood:"lumberyard",clay:"clay_pit",iron:"iron_mine",food:"crop_field"};
   RES.forEach(r=>{
+    const rcap = r.k==="food" ? foodCap : cap;
     const val=Math.floor(res[r.k]||0); const pp=prod[r.k]||0;
     const rate=r.k==="food"?pp-upkeepFood:pp;
-    const pct = cap>0 ? Math.min(100, Math.round(val/cap*100)) : 0;
-    const nearFull = cap>0 && pct>=90;
+    const pct = rcap>0 ? Math.min(100, Math.round(val/rcap*100)) : 0;
+    const nearFull = rcap>0 && pct>=90;
     const col = getComputedStyle(document.documentElement).getPropertyValue(r.c);
     const need=Number(actionCost[r.k]||0);
     const needHtml=need?`<div class="res-need${val>=need?" ok":""}" data-testid="res-need-${r.k}">${t("res.need",{n:need})}${val>=need?" ✓":" ✗"}</div>`:"";
     const ticksElapsed=(curTick!=null&&prevTick!=null)?Math.max(1,curTick-prevTick):1;
     const delta=prevRes?val-Math.floor(prevRes[r.k]||0):0;
     const gainFlash=prevRes!=null && delta > pp*ticksElapsed;
-    // fill/empty ETA — computed from cap and the net rate, or not shown at all
+    // fill/empty ETA — computed from the resource's own cap and net rate, or not shown at all
     let etaHtml="";
-    if(cap>0&&rate>0&&val<cap){
-      etaHtml=`<div class="res-eta" data-testid="res-eta-${r.k}">⏳ ${escHtml(t("res.fullEta",{n:Math.ceil((cap-val)/rate)}))}</div>`;
+    if(rcap>0&&rate>0&&val<rcap){
+      etaHtml=`<div class="res-eta" data-testid="res-eta-${r.k}">⏳ ${escHtml(t("res.fullEta",{n:Math.ceil((rcap-val)/rate)}))}</div>`;
     } else if(rate<0&&val>0){
       etaHtml=`<div class="res-eta res-eta-empty" data-testid="res-eta-${r.k}">⚠ ${escHtml(t("res.emptyEta",{n:Math.ceil(val/(-rate))}))}</div>`;
     }
@@ -339,13 +343,13 @@ function renderTop(){
     const prodArrow=pp>0?`<span class="res-prod-arrow" aria-hidden="true">▲</span>`:"";
     // storage accounting (#3): the value alone hides how close the warehouse is to overflow —
     // show val/cap, and past 90% warn that production is about to be wasted.
-    const capHtml=cap?`<span class="res-cap${nearFull?" res-storage-warn":""}" data-testid="res-cap-${r.k}">/${cap.toLocaleString()}</span>`:"";
+    const capHtml=rcap?`<span class="res-cap${nearFull?" res-storage-warn":""}" data-testid="res-cap-${r.k}">/${rcap.toLocaleString()}</span>`:"";
     if(nearFull) e.title=t("res.storageNearFull",{res:resName(r.k)});
     e.innerHTML=`<span class="ic res-ic res-ic-${r.k}" aria-hidden="true"></span><div class="res-body">
         <div class="v">${val.toLocaleString()}${capHtml}${prodArrow} ${pp?`<span class="pp">+${pp}</span>`:"<span class='pp muted'>+0</span>"}</div>
         <div class="sub">${resName(r.k)}</div>
         ${needHtml}${etaHtml}
-        ${cap?`<div class="bar res-storage-bar${nearFull?" res-storage-warn":""}" data-testid="res-storage-bar"><i style="width:${pct}%;background:${col}"></i></div>`:""}
+        ${rcap?`<div class="bar res-storage-bar${nearFull?" res-storage-warn":""}" data-testid="res-storage-bar"><i style="width:${pct}%;background:${col}"></i></div>`:""}
       </div>`;
     bar.appendChild(e);
   });

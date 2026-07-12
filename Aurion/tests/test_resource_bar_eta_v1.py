@@ -54,8 +54,10 @@ def test_status_includes_troop_upkeep_key():
 def test_resource_card_shows_fill_eta():
     top = _render_top()
     assert "res-eta" in top, "the card must show time-to-full"
-    assert re.search(r"Math\.ceil\(\s*\(cap\s*-\s*val\)", top), \
-        "ETA must be computed from cap and rate, never invented"
+    # v.Depth Wave 1 (2026-07-12): each resource picks its own cap (rcap) --
+    # food reads the Granary-aware food_cap, others the shared warehouse cap.
+    assert re.search(r"Math\.ceil\(\s*\(rcap\s*-\s*val\)", top), \
+        "ETA must be computed from the resource's own cap and rate, never invented"
 
 
 def test_food_uses_net_rate_and_warns_on_deficit():

@@ -1278,14 +1278,15 @@ def _village_resource_cap(world_params: dict, buildings: dict, storage_bonus: in
 def _village_food_cap(world_params: dict, buildings: dict, storage_bonus: int = 0) -> int:
     """Per-village food cap.
 
-    Sprint D (gated): granary increases only food storage.
-    Controlled by world.params.buildings_d_enabled (default False).
+    Granary raises food storage by 500 per level (Village Depth Wave 1,
+    owner-approved variant A, 2026-07-12) -- deliberately decoupled from
+    world.params.buildings_d_enabled, which stays scoped to the unrelated
+    Sprint-D effects (smelter/tannery production, market_hall fee).
     """
     cap = _village_resource_cap(world_params, buildings, int(storage_bonus or 0))
-    if bool((world_params or {}).get("buildings_d_enabled", False)):
-        gran = int((buildings or {}).get("granary", 0) or 0)
-        if gran > 0:
-            cap = int(cap) + int(gran) * 500
+    gran = int((buildings or {}).get("granary", 0) or 0)
+    if gran > 0:
+        cap = int(cap) + int(gran) * 500
     return int(cap)
 
 def _cap_resources(v: Dict[str, Any], cap: int, food_cap: int | None = None) -> None:

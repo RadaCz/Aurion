@@ -105,32 +105,44 @@ def govern(
                 continue
             b = v.get("buildings") if isinstance(v.get("buildings"), dict) else {}
             wh = int(b.get("warehouse", 0) or 0)
+            gran = int(b.get("granary", 0) or 0)
             bonus = int(v.get("storage_bonus", 0) or 0)
             cap = int((base_cap + wh * 200 + bonus) * int(cap_mult_milli) // 1000)
+            # Granary raises the FOOD cap only, +500/level (Village Depth Wave
+            # 1, owner-approved 2026-07-12; mirrors tick_runner._village_food_cap).
+            # Without this, spoilage would silently erase every tick the food
+            # headroom the granary building is supposed to grant.
+            food_cap = int(cap + gran * 500)
             res = v.get("resources") if isinstance(v.get("resources"), dict) else {}
             total_res = 0
             for rk in ("wood", "clay", "iron", "food"):
+                rk_cap = food_cap if rk == "food" else cap
                 try:
                     val = int(res.get(rk, 0) or 0)
                 except (OSError, ValueError, TypeError, KeyError, json.JSONDecodeError, UnicodeDecodeError, AssertionError):
                     val = 0
                 total_res += max(0, int(val))
-                if val > cap:
-                    mutations["village_resource_set"].append({"village_id": str(vid), "resource": rk, "value": int(cap)})
+                if val > rk_cap:
+                    mutations["village_resource_set"].append({"village_id": str(vid), "resource": rk, "value": int(rk_cap)})
                     mutations["ledger_entries"].append({
                         "tx_id": f"economy|spoilage|{tick}|{vid}|{rk}",
                         "tick": int(tick),
                         "reason": "spoilage",
-                        "amount": {rk: int(val - cap)},
+                        "amount": {rk: int(val - rk_cap)},
                         "from": str(v.get("owner_id") or ""),
                         "to": "sink",
                         "category": "spoilage",
                         "proof_hash": None,
                     })
-            # Hoarding/storage tax (deterministic, integer math)
-            if total_res > int(cap) * 2:
+            # Hoarding/storage tax (deterministic, integer math). Threshold is
+            # half the 4-resource max (wood+clay+iron+food) -- with no granary
+            # this is exactly cap*2 (unchanged); a granary raises the food
+            # share of that max so a granary village isn't falsely flagged as
+            # hoarding for legitimately holding more food.
+            hoarding_threshold = int(3 * cap + food_cap) // 2
+            if total_res > hoarding_threshold:
                 hoarding_hits += 1
-            if storage_tax_milli > 0 and total_res > int(cap) * 2:
+            if storage_tax_milli > 0 and total_res > hoarding_threshold:
                 for rk in ("wood", "clay", "iron", "food"):
                     try:
                         val = int(res.get(rk, 0) or 0)

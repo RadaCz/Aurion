@@ -234,6 +234,23 @@ def _find_village_id_for_player(workdir: str, player_id: str) -> str:
     return ""
 
 
+def _grant_marketplace(workdir: str, player_id: str) -> None:
+    """Resource-market trade requires a built Marketplace (Village Depth Wave
+    1, 2026-07-12). WORLD v1 proves the resource-market step directly, so it
+    must grant the building itself rather than play through the build queue."""
+    vid = _find_village_id_for_player(workdir, player_id)
+    if not vid:
+        return
+    p = Path(workdir) / "villages.json"
+    vdoc = _read_json(p, {"schema": "villages_v0", "villages": {}})
+    vm = vdoc.get("villages") if isinstance(vdoc, dict) else {}
+    v = vm.get(vid) if isinstance(vm, dict) else None
+    if not isinstance(v, dict):
+        return
+    v.setdefault("buildings", {})["market"] = 1
+    _write_json_atomic(p, vdoc)
+
+
 def _world_v1_flow(*, workdir: str, seed: int) -> Dict[str, Any]:
     root = Path(__file__).resolve().parents[1]
     contract = str(root / "game" / "contracts" / "game_contract_v0.json")
@@ -580,6 +597,8 @@ def _world_v1_flow(*, workdir: str, seed: int) -> Dict[str, Any]:
         return {"ok": False, "reason": "item_market_error", "code": e.code, "detail": e.meta}
 
     # 5) Resource market atomic swap (Alice creates offer, Bob accepts).
+    _grant_marketplace(workdir, "alice")
+    _grant_marketplace(workdir, "bob")
     try:
         off = create_offer(workdir, player_id="alice", give={"wood": 1}, get={"clay": 1}, client_tx_id="a_offer_1")
         oid = str(off.get("offer_id") or "")

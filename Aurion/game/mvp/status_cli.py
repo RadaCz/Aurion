@@ -337,7 +337,13 @@ def _calculate_building_effects(
     base_cap = int(params.get("resource_cap", 500) or 500)
     effects["resource_cap"] = base_cap + (warehouse_lvl * 200)
     effects["warehouse_bonus"] = warehouse_lvl * 200
-    
+
+    # Granary: raises the FOOD cap only, +500/level (mirrors tick_runner's
+    # real enforcement in _village_food_cap; decoupled from buildings_d_enabled).
+    granary_lvl = int(buildings.get("granary", 0) or 0)
+    effects["food_cap"] = effects["resource_cap"] + (granary_lvl * 500)
+    effects["granary_bonus"] = granary_lvl * 500
+
     # Barracks: training speed multiplier (MVP: 1.0 + 0.1 per level)
     barracks_lvl = int(buildings.get("barracks", 0) or 0)
     effects["train_speed_mult"] = 1.0 + (barracks_lvl * 0.1)

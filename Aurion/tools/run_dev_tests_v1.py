@@ -130,6 +130,8 @@ _DEV_GLOBS = (
     "tests/test_marketplace_building_v1.py",
     "tests/test_market_building_gate_v1.py",
     "tests/test_market_ui_gate_v1.py",
+    "tests/test_granary_food_cap_v1.py",
+    "tests/test_resource_bar_food_cap_v1.py",
 )
 
 

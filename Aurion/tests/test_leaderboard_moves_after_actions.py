@@ -59,10 +59,12 @@ def test_leaderboard_moves_after_actions(tmp_path: Path):
     p1_v = villages[p1_vid]
     p1_v["troops"] = {"militia": 30, "archer": 10}
     p1_v["resources"] = {"wood": 1000, "clay": 1000, "iron": 1000, "food": 1000}
-    
+    p1_v.setdefault("buildings", {})["market"] = 1
+
     # Give p2 resources for trade
     p2_v = villages[p2_vid]
     p2_v["resources"] = {"wood": 1000, "clay": 1000, "iron": 1000, "food": 1000}
+    p2_v.setdefault("buildings", {})["market"] = 1
     
     villages_doc["villages"] = villages
     (wd / "villages.json").write_text(json.dumps(villages_doc, indent=2, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
