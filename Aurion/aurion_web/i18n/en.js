@@ -440,6 +440,9 @@ window.AURION_I18N_EN = {
   "empty.reportsHint": "Raids and scouts write battle reports here.",
   "empty.armyLockedHint": "Barracks unlocks training — build it in the village interior.",
   "empty.armyLockedCta": "Build Barracks",
+  "army.upgradeBarracksTitle": "Barracks Lv {n} — upgrade it to unlock more units.",
+  "army.upgradeBarracksHint": "Barracks level 2 (or archery research) unlocks archers.",
+  "army.upgradeBarracksCta": "Upgrade Barracks",
   "empty.inspectorHint": "Follow quests or pick a building on the map.",
 
   "spotlight.step1": "Welcome, commander. Your village fills resources over time — watch the bar above. Fields and buildings live under the Village tab.",

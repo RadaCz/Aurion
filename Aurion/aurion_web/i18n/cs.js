@@ -432,6 +432,9 @@ window.AURION_I18N_CS = {
   "empty.reportsHint": "Nájezdy a průzkumy píšou reporty sem.",
   "empty.armyLockedHint": "Kasárna odemknou trénink — postav je ve vesnici.",
   "empty.armyLockedCta": "Postavit kasárna",
+  "army.upgradeBarracksTitle": "Kasárna Lv {n} — vylepši je a odemkni další jednotky.",
+  "army.upgradeBarracksHint": "Kasárna úrovně 2 (nebo výzkum lukostřelby) odemknou lučištníky.",
+  "army.upgradeBarracksCta": "Vylepšit kasárna",
   "empty.inspectorHint": "Sleduj úkoly nebo vyber budovu na mapě.",
 
   "spotlight.step1": "Vítej, veliteli. Vesnice ti plní suroviny — sleduj lištu nahoře. Pole a budovy najdeš na záložce Vesnice.",

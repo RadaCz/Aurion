@@ -425,12 +425,16 @@ function renderArmyLocked(){
   // WITHOUT barracks, so the full-screen lock is retired. This now returns the
   // ONE shared unlock card under the roster — the single barracks CTA for the
   // still-locked units (scout: barracks 1, archer: barracks 2 / research).
+  // Copy branches on the ACTUAL barracks level: with one standing, "build it
+  // first" contradicted the roster header ("Barracks Lv 1") on the same screen.
+  const bLvl=Math.floor(Number((((S.status||{}).village||{}).buildings||{}).barracks)||0);
+  const has=bLvl>=1;
   const lock=el("div","empty-state-illus army-lock-empty");
   lock.dataset.testid="army-locked-empty";
   lock.innerHTML=`<div class="empty-state-art" aria-hidden="true">🏰</div>
-    <div class="empty-state-title">${escHtml(t("army.needBarracksVillage"))}</div>
-    <div class="empty-state-hint">${escHtml(t("empty.armyLockedHint"))}</div>`;
-  const b=el("button","btn gold sm empty-state-cta",t("empty.armyLockedCta"));
+    <div class="empty-state-title">${escHtml(has?t("army.upgradeBarracksTitle",{n:bLvl}):t("army.needBarracksVillage"))}</div>
+    <div class="empty-state-hint">${escHtml(has?t("army.upgradeBarracksHint"):t("empty.armyLockedHint"))}</div>`;
+  const b=el("button","btn gold sm empty-state-cta",has?t("army.upgradeBarracksCta"):t("empty.armyLockedCta"));
   b.dataset.testid="army-locked-cta";
   b.onclick=()=>{ switchTab("village"); setTimeout(()=>selectBuildingPlot("barracks"),120); };
   lock.appendChild(b);
