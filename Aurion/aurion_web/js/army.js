@@ -628,7 +628,25 @@ function renderArmy(){
     wrap.innerHTML=`<div class="legend" style="margin-top:8px"><span class="hint">${t("army.squadGearTitle")}</span></div>${squadGear}`;
     squadPanel.appendChild(wrap);
   }
-  const goBtn=el("button","btn gold army-rally-cta",t("army.goToMap"));
+  // Contextual CTA (P2.2, owner-approved 2026-07-12): reads the SAME
+  // squad_gear projection the gear drawer below already uses -- no new
+  // state. Equipped gear -> one dominant raid CTA. Equippable-but-idle
+  // gear -> the CTA demotes and a nudge toward the drawer appears (reusing
+  // the existing S._openGearDrawer scroll flag). Neither -> unchanged
+  // default (a player who hasn't touched the gear system at all yet).
+  const swProj=(typeof squadWsProjection==="function")?squadWsProjection():null;
+  const swEquipped=!!(swProj&&swProj.squad&&Array.isArray(swProj.squad.gear_items)&&swProj.squad.gear_items.length>0);
+  const swEquippable=!!(swProj&&Array.isArray(swProj.available_gear)&&swProj.available_gear.length>0);
+  if(!swEquipped&&swEquippable){
+    const nudge=el("div","hint army-gear-up-nudge",escHtml(t("army.gearUpNudge")));
+    nudge.dataset.testid="squad-gear-up-nudge";
+    nudge.style.cssText="cursor:pointer;margin-top:10px";
+    nudge.onclick=()=>{ S._openGearDrawer=true; renderArmy(); };
+    squadPanel.appendChild(nudge);
+  }
+  const goBtnCls=swEquipped?"btn gold army-rally-cta":(swEquippable?"btn army-rally-cta":"btn gold army-rally-cta");
+  const goBtnLabel=swEquipped?t("army.raidWithSquadCta"):t("army.goToMap");
+  const goBtn=el("button",goBtnCls,escHtml(goBtnLabel));
   goBtn.dataset.testid="squad-go-to-map";
   goBtn.style.cssText="margin-top:12px;width:100%";
   goBtn.onclick=()=>switchTab("map");

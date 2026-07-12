@@ -267,17 +267,27 @@ function squadWsPreviewBox(proj) {
 }
 
 function squadWsSquadRow(proj) {
+  const outer = document.createElement("div");
+  const heading = document.createElement("div");
+  heading.className = "legend";
+  heading.style.cssText = "margin-top:8px";
+  const hb = document.createElement("b");
+  hb.textContent = t("squad.equippedUnitsHeading");
+  heading.appendChild(hb);
+  outer.appendChild(heading);
+
   const wrap = document.createElement("div");
   wrap.className = "legend";
   wrap.dataset.testid = "squad-ws-squad";
-  wrap.style.cssText = "margin-top:8px;display:flex;flex-wrap:wrap;gap:6px";
+  wrap.style.cssText = "margin-top:4px;display:flex;flex-wrap:wrap;gap:6px";
   const items = (proj.squad && proj.squad.gear_items) || [];
   if (!items.length) {
     const hint = document.createElement("span");
     hint.className = "hint";
     hint.textContent = t("squad.noSquadYet");
     wrap.appendChild(hint);
-    return wrap;
+    outer.appendChild(wrap);
+    return outer;
   }
   items.forEach((g) => {
     wrap.appendChild(squadWsChip(
@@ -285,7 +295,8 @@ function squadWsSquadRow(proj) {
       + " (" + squadRoleLabel(g.role) + ")",
       "squad-ws-unit-" + String(g.unit_id || "")));
   });
-  return wrap;
+  outer.appendChild(wrap);
+  return outer;
 }
 
 function squadWsCraftBox(proj) {
