@@ -201,6 +201,8 @@ def test_market_hall_reduces_listing_fee(tmp_path: Path) -> None:
     vid = _get_player_village_id(vdoc, "p1")
     vdoc["villages"][vid].setdefault("resources", {})
     vdoc["villages"][vid]["resources"].update({"food": 1000, "wood": 0, "clay": 0, "iron": 0})
+    vdoc["villages"][vid].setdefault("buildings", {})
+    vdoc["villages"][vid]["buildings"]["market"] = 1
     _write_json(wd / "villages.json", vdoc)
 
     # no market_hall => fee=100

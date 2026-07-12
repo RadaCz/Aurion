@@ -23,7 +23,7 @@ def test_economy_state_schema_valid(tmp_path: Path) -> None:
 def test_governor_pure_function_no_io(tmp_path: Path) -> None:
     before = sorted([p.name for p in tmp_path.iterdir()])
     world = {"params": {"resource_cap": 100}}
-    villages = {"villages": {"v1": {"owner_id": "p1", "resources": {"wood": 150}, "buildings": {}}}}
+    villages = {"villages": {"v1": {"owner_id": "p1", "resources": {"wood": 150}, "buildings": {"market": 1}}}}
     market = {"offers": {}}
     ledger = {"heroes": []}
     ruleset = {"economy_state": {"caps": {}}}
@@ -34,7 +34,7 @@ def test_governor_pure_function_no_io(tmp_path: Path) -> None:
 
 def test_storage_cap_enforced() -> None:
     world = {"params": {"resource_cap": 100}}
-    villages = {"villages": {"v1": {"owner_id": "p1", "resources": {"wood": 150}, "buildings": {}}}}
+    villages = {"villages": {"v1": {"owner_id": "p1", "resources": {"wood": 150}, "buildings": {"market": 1}}}}
     market = {"offers": {}}
     ledger = {"heroes": []}
     ruleset = {"economy_state": {}}
@@ -69,7 +69,7 @@ def test_market_offer_cap_enforced() -> None:
 
 def test_unit_upkeep_deducts_deterministic() -> None:
     world = {}
-    villages = {"villages": {"v1": {"owner_id": "p1", "resources": {"food": 50}, "troops": {"militia": 11}, "buildings": {}}}}
+    villages = {"villages": {"v1": {"owner_id": "p1", "resources": {"food": 50}, "troops": {"militia": 11}, "buildings": {"market": 1}}}}
     market = {"offers": {}}
     ledger = {"heroes": []}
     ruleset = {"economy_state": {"upkeep_rates": {"food_per_10_troops": 1}}}
@@ -89,8 +89,8 @@ def test_market_fees_sink_conservation(tmp_path: Path) -> None:
         "schema": "villages_v0",
         "schema_version": 1,
         "villages": {
-            "v_s": {"owner_id": "p_seller", "resources": {"wood": 100, "clay": 0, "iron": 0, "food": 0}},
-            "v_b": {"owner_id": "p_buyer", "resources": {"wood": 0, "clay": 100, "iron": 0, "food": 0}},
+            "v_s": {"owner_id": "p_seller", "buildings": {"market": 1}, "resources": {"wood": 100, "clay": 0, "iron": 0, "food": 0}},
+            "v_b": {"owner_id": "p_buyer", "buildings": {"market": 1}, "resources": {"wood": 0, "clay": 100, "iron": 0, "food": 0}},
         },
     }
     (wd / "players.json").write_text(json.dumps(players, indent=2, sort_keys=True) + "\n", encoding="utf-8")
@@ -164,7 +164,7 @@ def test_dungeon_entry_fee_applies_once(tmp_path: Path) -> None:
 
 def test_governor_adjusts_rates_when_supply_spikes() -> None:
     world = {"params": {"resource_cap": 10}}
-    villages = {"villages": {"v1": {"owner_id": "p1", "resources": {"wood": 1000, "clay": 0, "iron": 0, "food": 0}, "buildings": {}}}}
+    villages = {"villages": {"v1": {"owner_id": "p1", "resources": {"wood": 1000, "clay": 0, "iron": 0, "food": 0}, "buildings": {"market": 1}}}}
     market = {"offers": {}}
     ledger = {"heroes": []}
     ruleset = {"economy_state": {"upkeep_rates": {"food_per_10_troops": 1}}}
@@ -175,7 +175,7 @@ def test_governor_adjusts_rates_when_supply_spikes() -> None:
 
 def test_spoilage_applies_after_threshold() -> None:
     world = {"params": {"resource_cap": 100}}
-    villages = {"villages": {"v1": {"owner_id": "p1", "resources": {"wood": 150}, "buildings": {}}}}
+    villages = {"villages": {"v1": {"owner_id": "p1", "resources": {"wood": 150}, "buildings": {"market": 1}}}}
     market = {"offers": {}}
     ledger = {"heroes": []}
     ruleset = {"economy_state": {}}

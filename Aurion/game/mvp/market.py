@@ -61,6 +61,22 @@ def _assert_market_not_disabled(workdir: str) -> None:
     raise MarketError("market_disabled", f'{obj.get("code")}:{obj.get("detail")}')
 
 
+def _assert_player_has_marketplace(workdir: str, player_id: str) -> None:
+    """Per-player trade gate (Village Depth Wave 1, 2026-07-12): a village
+    needs a built Marketplace (level >= 1) to CREATE or ACCEPT trades.
+    Separate from _assert_market_not_disabled (a world-wide ops kill-switch)
+    -- this is a player-progression gate, not an emergency disable."""
+    vid = _find_village_id_for_player(workdir, player_id)
+    if not vid:
+        raise MarketError("missing_village")
+    vdoc = _read_json(_villages_path(workdir), {"schema": "villages_v0", "villages": {}})
+    vmap = vdoc.get("villages") if isinstance(vdoc, dict) else {}
+    vrec = vmap.get(vid) if isinstance(vmap, dict) else None
+    lvl = int((vrec or {}).get("buildings", {}).get("market", 0) or 0) if isinstance(vrec, dict) else 0
+    if lvl < 1:
+        raise MarketError("market_building_required", "Build a Marketplace to trade")
+
+
 def _lock_ttl_ticks(workdir: str) -> int:
     try:
         cfg = load_world_config(workdir)
@@ -620,6 +636,7 @@ def create_offer(
     txid = str(client_tx_id or "").strip() or None
     if not pid:
         raise MarketError("missing_player_id")
+    _assert_player_has_marketplace(workdir, pid)
     give2 = _normalize_resources(give)
     get2 = _normalize_resources(get)
 
@@ -947,6 +964,7 @@ def accept_offer(
     txid = str(client_tx_id or "").strip() or None
     if not pid:
         raise MarketError("missing_player_id")
+    _assert_player_has_marketplace(workdir, pid)
     if not oid:
         raise MarketError("missing_offer_id")
 

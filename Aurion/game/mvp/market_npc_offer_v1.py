@@ -89,7 +89,10 @@ def ensure_npc_trader_offer(workdir: str, *, world_seed: int = 1) -> str:
             "x": 99,
             "y": 99,
             "resources": {"wood": 500, "clay": 500, "iron": 200, "food": 200},
-            "buildings": {"hq": 1},
+            # market:1 -- the NPC trader posts through the same create_offer
+            # gate a real player does (Village Depth Wave 1, 2026-07-12); the
+            # tutorial's whole point is a market interaction that always works.
+            "buildings": {"hq": 1, "market": 1},
         }
     else:
         vrec = vm[NPC_VILLAGE_ID]
@@ -100,6 +103,7 @@ def ensure_npc_trader_offer(workdir: str, *, world_seed: int = 1) -> str:
                 vrec["resources"] = res
             for k, v in give.items():
                 res[k] = max(int(res.get(k) or 0), int(v) + 100)
+            vrec.setdefault("buildings", {})["market"] = 1
 
     ppath = wd / "players.json"
     pdoc = _read_json(ppath, {"schema": "players_v0", "players": {}})

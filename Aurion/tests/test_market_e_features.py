@@ -77,8 +77,8 @@ def _mk_workdir(
     _write(wd / "villages.json", {
         "schema": "villages_v0",
         "villages": {
-            "v_s": {"owner_id": "p_seller", "x": 0, "y": 0, "resources": {"wood": 500, "clay": 0, "iron": 0, "food": 0}},
-            "v_b": {"owner_id": "p_buyer", "x": 11, "y": 0, "resources": {"wood": 0, "clay": 500, "iron": 0, "food": 200}},
+            "v_s": {"owner_id": "p_seller", "x": 0, "y": 0, "buildings": {"market": 1}, "resources": {"wood": 500, "clay": 0, "iron": 0, "food": 0}},
+            "v_b": {"owner_id": "p_buyer", "x": 11, "y": 0, "buildings": {"market": 1}, "resources": {"wood": 0, "clay": 500, "iron": 0, "food": 200}},
         },
     })
 

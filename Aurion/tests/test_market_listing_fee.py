@@ -18,7 +18,7 @@ def _mk_workdir(tmp_path: Path) -> str:
     _write(wd / "villages.json", {
         "schema": "villages_v0",
         "villages": {
-            "v_s": {"owner_id": "p_seller", "resources": {"wood": 50, "clay": 0, "iron": 0, "food": 0}},
+            "v_s": {"owner_id": "p_seller", "buildings": {"market": 1}, "resources": {"wood": 50, "clay": 0, "iron": 0, "food": 0}},
         },
     })
     return str(wd)

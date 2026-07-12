@@ -121,10 +121,24 @@ def test_alliance_leave_idempotency(workdir):
 
 def test_market_create_offer_idempotency(workdir):
     """Test that create_offer is idempotent."""
+    from game.client_writer import write_command
+    from game.mvp.tick_runner import run_tick
+
     init_workdir(str(workdir), seed=42, season_length_ticks=1000)
 
     p1 = "test_player_idemp_1"
     client_request_id = "test_create_offer_001"
+
+    # Register the player for real -- a nonexistent player only "worked"
+    # before because this world_config has no listing fee configured, so
+    # create_offer's (conditional) village lookup was never exercised; the
+    # new unconditional Marketplace gate (Village Depth Wave 1, 2026-07-12)
+    # correctly needs a real village to check.
+    contract_path = Path(__file__).resolve().parents[1] / "game" / "contracts" / "game_contract_v0.json"
+    world = json.loads((workdir / "world.json").read_text(encoding="utf-8"))
+    tick = int(world.get("tick") or 0)
+    write_command(str(workdir), p1, "REGISTER", {"nickname": "P1", "village_name": "V1", "x": 2, "y": 2}, client_request_id=f"reg_{tick}", tick=tick)
+    run_tick(str(workdir), contract_path=str(contract_path))
 
     # Give resources
     villages = json.loads((workdir / "villages.json").read_text(encoding="utf-8"))
@@ -139,6 +153,7 @@ def test_market_create_offer_idempotency(workdir):
             res = v1.get("resources") or {}
             res["wood"] = 100
             v1["resources"] = res
+            v1.setdefault("buildings", {})["market"] = 1
             villages["villages"][v1_id] = v1
             (workdir / "villages.json").write_text(
                 json.dumps(villages, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8"
@@ -200,6 +215,7 @@ def test_market_accept_offer_idempotency(workdir):
             res = v1.get("resources") or {}
             res["wood"] = 100
             v1["resources"] = res
+            v1.setdefault("buildings", {})["market"] = 1
             villages["villages"][v1_id] = v1
     if v2_id:
         v2 = (villages.get("villages") or {}).get(v2_id)
@@ -207,6 +223,7 @@ def test_market_accept_offer_idempotency(workdir):
             res = v2.get("resources") or {}
             res["clay"] = 50
             v2["resources"] = res
+            v2.setdefault("buildings", {})["market"] = 1
             villages["villages"][v2_id] = v2
     (workdir / "villages.json").write_text(
         json.dumps(villages, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8"

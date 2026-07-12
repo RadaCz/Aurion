@@ -31,6 +31,7 @@ def test_market_journal_corruption_blocks_accept_offer_fail_closed() -> None:
                         "owner_id": "p1",
                         "x": 1,
                         "y": 1,
+                        "buildings": {"market": 1},
                         "resources": {"wood": 1000, "clay": 1000, "iron": 1000, "food": 1000},
                     },
                     "v2": {
@@ -38,6 +39,7 @@ def test_market_journal_corruption_blocks_accept_offer_fail_closed() -> None:
                         "owner_id": "p2",
                         "x": 2,
                         "y": 2,
+                        "buildings": {"market": 1},
                         "resources": {"wood": 1000, "clay": 1000, "iron": 1000, "food": 1000},
                     },
                 },

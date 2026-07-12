@@ -27,12 +27,23 @@ async function renderMarketBodyHtml(){
   }
   const offers=await fetchMarketOffers();
   const sug=(S.status&&S.status.market_suggestion)||null;
+  const marketLvl=Number(((S.status&&S.status.village)||{}).buildings?.market||0);
   let h=`<div class="market-modal-body" data-testid="market-modal">`;
   h+=`<p class="hint">${escHtml(t("market.hint"))}</p>`;
-  h+=`<div class="game-modal-actions-row" style="margin-bottom:10px">
+  if(marketLvl<1){
+    // Browsing stays open (matches the backend gate: list_offers is
+    // deliberately ungated) -- only the trade ACTIONS are replaced by one
+    // locked CTA, instead of exposing buttons that would just error.
+    h+=`<div class="market-locked" data-testid="market-locked" style="margin-bottom:10px">
+      <div class="hint">${escHtml(t("market.buildFirstHint"))}</div>
+      <button type="button" class="btn gold sm" data-testid="market-build-first-cta" onclick="villageFocusBuilding('market')">${escHtml(t("market.buildFirst"))}</button>
+    </div>`;
+  } else {
+    h+=`<div class="game-modal-actions-row" style="margin-bottom:10px">
     <button type="button" class="btn gold sm" data-testid="market-create-suggested" onclick="doMarketCreateSuggested()">${escHtml(t("market.createSuggested"))}</button>
     <button type="button" class="btn sm" data-testid="market-accept-npc" onclick="doMarketAcceptNpc()">${escHtml(t("market.acceptNpc"))}</button>
   </div>`;
+  }
   if(sug&&sug.label){
     h+=`<div class="hint market-suggestion-hint" data-testid="market-suggestion">${escHtml(resolveLabel(sug)||sug.label)}</div>`;
   }
@@ -53,7 +64,7 @@ async function renderMarketBodyHtml(){
       h+=`<div class="market-offer" data-testid="market-offer">
         <div><b>${escHtml(oid.slice(0,12))}</b>${mine?` <span class="chip">${escHtml(t("market.yours"))}</span>`:""}</div>
         <div class="hint">${formatOfferResources(give)} → ${formatOfferResources(want)}</div>
-        ${!mine&&oid?`<button type="button" class="btn sm gold" style="margin-top:6px" data-testid="market-accept-${escHtml(oid.slice(0,8))}" onclick="doMarketAccept('${escHtml(oid.replace(/'/g,""))}')">${escHtml(t("market.accept"))}</button>`:""}
+        ${!mine&&oid&&marketLvl>=1?`<button type="button" class="btn sm gold" style="margin-top:6px" data-testid="market-accept-${escHtml(oid.slice(0,8))}" onclick="doMarketAccept('${escHtml(oid.replace(/'/g,""))}')">${escHtml(t("market.accept"))}</button>`:""}
       </div>`;
     });
   }

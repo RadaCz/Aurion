@@ -77,17 +77,23 @@ def test_alliance_and_market_e2e(workdir):
     assert v1_id, "v1 not found"
     assert v2_id, "v2 not found"
 
-    # Give p1 resources for market offer
+    # Give p1 resources for market offer; both villages need a Marketplace
+    # to trade (Village Depth Wave 1, 2026-07-12).
     v1 = (villages.get("villages") or {}).get(v1_id)
     if isinstance(v1, dict):
         res = v1.get("resources") or {}
         res["wood"] = 100
         res["clay"] = 50
         v1["resources"] = res
+        v1.setdefault("buildings", {})["market"] = 1
         villages["villages"][v1_id] = v1
-        (workdir / "villages.json").write_text(
-            json.dumps(villages, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8"
-        )
+    v2 = (villages.get("villages") or {}).get(v2_id)
+    if isinstance(v2, dict):
+        v2.setdefault("buildings", {})["market"] = 1
+        villages["villages"][v2_id] = v2
+    (workdir / "villages.json").write_text(
+        json.dumps(villages, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
 
     # Run ticks to accumulate resources
     for i in range(5):

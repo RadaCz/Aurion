@@ -599,6 +599,8 @@ window.AURION_I18N_EN = {
   "social.openMap": "View on map",
   "market.title": "🏪 Market",
   "market.hint": "Trade with nearby villages",
+  "market.buildFirst": "Build Marketplace",
+  "market.buildFirstHint": "Build a Marketplace to trade with other villages.",
   "market.empty": "No offers yet — check back after the world ticks.",
   "market.starterTitle": "A trader waits for your first exchange",
   "market.starterHint": "Create an offer or accept the NPC trader deal below.",

@@ -520,6 +520,8 @@ window.AURION_I18N_CS = {
   "map.filterNpc": "NPC",
   "market.title": "🏪 Trh",
   "market.hint": "Obchod s okolními vesnicemi",
+  "market.buildFirst": "Postavit tržiště",
+  "market.buildFirstHint": "Postav tržiště, abys mohl obchodovat s ostatními vesnicemi.",
   "market.empty": "Zatím žádné nabídky — obchodník čeká na první výměnu.",
   "market.starterTitle": "Obchodník čeká na první výměnu",
   "market.starterHint": "Vytvoř nabídku nebo přijmi obchod od NPC níže.",
