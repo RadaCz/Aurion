@@ -25,10 +25,10 @@ from game.mvp.unit_economy import unit_train_cost
 
 # Localized reason fallbacks when an event carries no human_hint (mirrors play.html REJECT_REASONS).
 _REJECT_EN = {
-    "food_deficit": "not enough food — build a Farm 🌾",
+    "food_deficit": "not enough food — build a Crop Field 🌾",
     "insufficient_resources": "not enough resources",
     "not_enough_resources": "not enough resources",
-    "insufficient_food": "not enough food — build a Farm 🌾",
+    "insufficient_food": "not enough food — build a Crop Field 🌾",
     "no_troops": "not enough troops",
     "not_enough_troops": "not enough troops",
     "cooldown": "action on cooldown",

@@ -50,7 +50,7 @@ def preflight_train(village: Dict[str, Any], unit: str) -> None:
     upkeep = _count(troops, "militia") * 1 + _count(troops, "archer") * 2 + _count(troops, "scout") * 1
     resources = village.get("resources") if isinstance(village.get("resources"), dict) else {}
     if upkeep > 0 and _count(resources, "food") <= 0:
-        raise WriterError("food_deficit", "village is in food deficit — build a Farm")
+        raise WriterError("food_deficit", "village is in food deficit — build a Crop Field")
 
 
 def preflight_scout(village: Dict[str, Any]) -> None:

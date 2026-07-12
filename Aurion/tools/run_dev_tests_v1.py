@@ -106,6 +106,7 @@ _DEV_GLOBS = (
     "tests/test_alliance_hub_roster_shape_v1.py",
     "tests/test_quest_market_accepted_field_v1.py",
     "tests/test_pending_build_feedback_v1.py",
+    "tests/test_reject_hint_crop_field_naming_v1.py",
 )
 
 
