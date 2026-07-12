@@ -1586,6 +1586,7 @@ window.AURION_I18N_CS = {
   "marches.openMap": "Otevřít mapu",
   "marches.title": "Pochody",
   "orders.title": "Aktivní rozkazy",
+  "orders.pending": "zařazeno — začne příští tik",
   "orders.building": "Staví se",
   "orders.training": "Trénuje se",
   "orders.trainLine": "{n}× {unit}",

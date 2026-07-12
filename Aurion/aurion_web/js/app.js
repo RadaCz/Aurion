@@ -146,6 +146,12 @@ async function doFlowAction(a){
       if(typeof renderNextActionChip==="function") renderNextActionChip();
       refreshQuestBadge();
     } else if(/\/quick\/(build|train)/.test(api)){
+      if(typeof registerPendingOrder==="function"){
+        const kind=/\/quick\/build/.test(api)?"build":"train";
+        const key=String((a.query&&a.query.building)||(a.payload&&a.payload.unit)||"");
+        const label=(kind==="build"&&typeof bldName==="function"&&bldName(key))||resolveLabel(a)||key;
+        registerPendingOrder(kind, key, label);
+      }
       setTimeout(()=>refresh(true),900);
     } else {
       setTimeout(async()=>{

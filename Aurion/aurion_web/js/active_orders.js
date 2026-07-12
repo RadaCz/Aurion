@@ -8,7 +8,13 @@ function _aoTick(){ return Math.floor(Number((S.status&&S.status.tick)||0)); }
 function activeOrdersBuildRow(){
   const buildQ=(((S.status&&S.status.queues)||{}).build)||[];
   const a=buildQ[0];
-  if(!a) return null;
+  if(!a){
+    // Just queued (command lands on the next tick): acknowledge instead of
+    // falling through to the "Nothing running" empty state.
+    const p=((typeof pendingOrders==="function")?pendingOrders("build"):[])[0];
+    if(p) return {icon:"🏗️", type:t("orders.building"), text:p.label+" · "+t("orders.pending"), eta:null};
+    return null;
+  }
   const bid=a.building_id||a.building||"?";
   const lv=Math.floor(Number(a.level||a.target_level||0));
   const eta=Math.floor(Number(a.eta_tick||a.finish_tick||a.done_tick||0));
@@ -19,6 +25,10 @@ function activeOrdersBuildRow(){
 
 function activeOrdersTrainRows(){
   const trainQ=(((S.status&&S.status.queues)||{}).train)||[];
+  if(!trainQ.length){
+    const p=((typeof pendingOrders==="function")?pendingOrders("train"):[])[0];
+    if(p) return [{icon:"⚔️", type:t("orders.training"), text:p.label+" · "+t("orders.pending"), eta:null}];
+  }
   return trainQ.slice(0,3).map(it=>{
     const unit=String(it.unit||it.unit_id||"militia");
     const n=Math.floor(Number(it.count||it.n||1));
@@ -120,13 +130,19 @@ function renderActiveOrders(){
   // panel stays the GLOBAL spine — threats, marches, scouts, expeditions —
   // and repeats build/train only on the other scenes.
   const villageOwnsQueues=(S.tab==="village");
+  let suppressedRunning=false;
   if(!villageOwnsQueues){
     const b=activeOrdersBuildRow(); if(b) rows.push(b);
     activeOrdersTrainRows().forEach(r=>rows.push(r));
+  } else {
+    // The village scene owns build/train display there — but the dock must
+    // not claim "Nothing running" while they ARE running (or just queued).
+    suppressedRunning=!!(activeOrdersBuildRow()||activeOrdersTrainRows().length);
   }
   const rr=activeOrdersResearchRow(); if(rr) rows.push(rr);
   activeOrdersMarchRows().forEach(r=>rows.push(r));
   activeOrdersScoutRows().forEach(r=>rows.push(r));
+  if(!rows.length&&suppressedRunning){ dock.style.display="none"; dock.innerHTML=""; return; }
   const body=rows.length
     ? `<div class="ao-list">${rows.map(activeOrdersRowHtml).join("")}</div>`
     : `<div class="ao-empty">

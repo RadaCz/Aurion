@@ -219,7 +219,8 @@ function renderVillagePriorityAlerts(){
     alerts.push({id:"va-army",cls:"va-info",ic:"⚔",txt:t("village.alert.armyReady",{n:ds.home}),go:()=>switchTab("army")});
   }
   const buildQ=((s.queues||{}).build)||[];
-  if(!buildQ.length){
+  const pendingB=(typeof pendingOrders==="function")?pendingOrders("build"):[];
+  if(!buildQ.length&&!pendingB.length){
     const rec=(((s.economy_pressure||[])[0])||{}).recommend;
     alerts.push({id:"va-build",cls:"va-info",ic:"🏗",txt:t("village.alert.buildersIdle"),
       go:()=>{ if(rec) villageFocusBuilding(String(rec)); else if(typeof setVillageView==="function") setVillageView("interior"); }});
@@ -348,6 +349,15 @@ window.renderVillageCommandBar=renderVillageCommandBar;
 // two surfaces never say the same thing twice).
 function renderVillageBuildFocus(){
   const buildQ=(((S.status&&S.status.queues)||{}).build)||[];
+  const pendingB=(typeof pendingOrders==="function")?pendingOrders("build"):[];
+  if(!buildQ.length&&pendingB.length){
+    // Just queued, not yet on a tick: acknowledge the click right away.
+    const wrapP=el("div","village-build-focus");
+    wrapP.dataset.testid="village-build-focus";
+    wrapP.innerHTML=`<div class="vbf-title">${escHtml(t("village.buildFocus.title"))}</div>`+
+      pendingB.slice(0,3).map(p=>`<div class="vbf-row vbf-current" data-testid="village-build-row-pending">🏗 <b>${escHtml(p.label)}</b> · ${escHtml(t("orders.pending"))}</div>`).join("");
+    return wrapP;
+  }
   if(!buildQ.length) return null;
   const tick=Math.floor(Number((S.status&&S.status.tick)||0));
   const wrap=el("div","village-build-focus");
@@ -1293,7 +1303,13 @@ async function doBuild(id, slotIndex){
     const url="/api/game/quick/build?building="+encodeURIComponent(id)+(slot!=null?("&slot="+encodeURIComponent(slot)):"");
     const r=await apiPostConfirm(url, {});
 
-    if(r.ok) toast(t("village.buildQueued", {name}));
+    if(r.ok){
+      toast(t("village.buildQueued", {name}));
+      // Acknowledge immediately: the command lands in status.queues.build
+      // only on the NEXT tick, so panels would deny the click until then.
+      if(typeof registerPendingOrder==="function") registerPendingOrder("build", id, name);
+      setTimeout(()=>refresh(true),900);
+    }
     if(typeof playSfx==="function") playSfx("build");
 
   }catch(e){ toast(name+": "+e.message, true); }

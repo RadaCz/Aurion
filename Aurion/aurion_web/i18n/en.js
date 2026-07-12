@@ -556,6 +556,7 @@ window.AURION_I18N_EN = {
   "map.tilesOwned": "{n} tiles owned",
   "marches.title": "Marches",
   "orders.title": "Active orders",
+  "orders.pending": "queued — starts next tick",
   "orders.building": "Building",
   "orders.training": "Training",
   "orders.trainLine": "{n}× {unit}",
