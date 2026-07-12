@@ -220,7 +220,16 @@ function renderVillagePriorityAlerts(){
   }
   const buildQ=((s.queues||{}).build)||[];
   const pendingB=(typeof pendingOrders==="function")?pendingOrders("build"):[];
-  if(!buildQ.length&&!pendingB.length){
+  // A fast build can start AND finish between poll cycles, so it never
+  // populates queues.build -- once the optimistic pending entry's grace
+  // window expires, both signals above read empty for one render even
+  // though the build just succeeded. Reuse the existing player_feed (no
+  // new state): a BUILD_FINISHED within the last couple ticks counts too.
+  const curTick=Math.floor(Number(s.tick)||0);
+  const feed=(Array.isArray(s.player_feed)?s.player_feed:[]);
+  const justFinished=feed.length&&String(feed[0].kind||"")==="BUILD_FINISHED"
+    &&curTick-Math.floor(Number(feed[0].tick)||0)<=2;
+  if(!buildQ.length&&!pendingB.length&&!justFinished){
     const rec=(((s.economy_pressure||[])[0])||{}).recommend;
     alerts.push({id:"va-build",cls:"va-info",ic:"🏗",txt:t("village.alert.buildersIdle"),
       go:()=>{ if(rec) villageFocusBuilding(String(rec)); else if(typeof setVillageView==="function") setVillageView("interior"); }});

@@ -123,6 +123,7 @@ _DEV_GLOBS = (
     "tests/test_squad_flow_contextual_cta_v1.py",
     "tests/test_toast_replay_overlap_v1.py",
     "tests/test_dead_empty_spaces_v1.py",
+    "tests/test_builders_idle_no_flicker_v1.py",
 )
 
 
