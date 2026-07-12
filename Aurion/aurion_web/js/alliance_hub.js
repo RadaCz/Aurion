@@ -2,10 +2,24 @@
 /* Open beta — Alliance hub modal */
 
 async function fetchAlliancesList(){
+  // NOTE: there is currently no backend endpoint that lists OTHER
+  // alliances in the world to browse/join — GET /api/game/alliances only
+  // ever returns the calling player's own alliance (or null). This stays
+  // an empty list until such a directory endpoint exists; it is not a bug
+  // to fix on the frontend alone.
   try{
     const d=await apiGet("/api/game/alliances");
     return (d&&d.alliances)||(d&&d.items)||[];
   }catch(_e){ return []; }
+}
+
+async function fetchMyAllianceDoc(){
+  // The only place the full member roster (members + members_map) lives —
+  // status.alliance (S.status.alliance) is a thin summary with no members.
+  try{
+    const d=await apiGet("/api/game/alliances");
+    return (d&&d.alliance)||null;
+  }catch(_e){ return null; }
 }
 
 async function fetchAllianceWars(){
@@ -66,11 +80,18 @@ function allianceHubBodyHtml(alliances, mine, warsDoc){
       <span class="game-modal-terrain-ic">🤝</span>
       <div class="game-modal-hero-text"><b>[${escHtml(tag)}] ${escHtml(name)}</b>
         <span class="hint">${escHtml(t("alliance.hubMember"))}</span></div></div>`;
-    const members=(mine.members||[]).slice(0,12);
+    // Backend shape: mine.members is a flat list of player-id strings;
+    // each member's role lives separately in mine.members_map[pid].
+    const memberIds=Array.isArray(mine.members)?mine.members:[];
+    const membersMap=(mine.members_map&&typeof mine.members_map==="object")?mine.members_map:{};
+    const members=memberIds.slice(0,12).map(pid=>({
+      player_id:pid,
+      role:(membersMap[pid]&&membersMap[pid].role)||""
+    }));
     if(members.length){
       h+=`<div class="game-modal-section"><div class="game-modal-section-title">${t("alliance.members")}</div>`;
       members.forEach(m=>{
-        h+=`<div class="hint">${escHtml(String(m.player_id||m.id||"?").slice(0,20))}${m.role?(" · "+escHtml(m.role)):""}</div>`;
+        h+=`<div class="hint">${escHtml(String(m.player_id||"?").slice(0,20))}${m.role?(" · "+escHtml(m.role)):""}</div>`;
       });
       h+=`</div>`;
     }
@@ -105,10 +126,9 @@ function allianceHubBodyHtml(alliances, mine, warsDoc){
 
 async function openAllianceHubModal(){
   if(typeof openGameModal!=="function") return;
-  const alliances=await fetchAlliancesList();
+  const mine=await fetchMyAllianceDoc();
+  const alliances=mine?[]:await fetchAlliancesList();
   const warsDoc=await fetchAllianceWars();
-  const st=S.status||{};
-  const mine=st.alliance||(st.player&&st.player.alliance)||null;
   openGameModal({
     title:t("alliance.hubTitle"),
     bodyHtml:allianceHubBodyHtml(alliances,mine,warsDoc),
