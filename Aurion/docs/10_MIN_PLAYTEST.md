@@ -4,7 +4,7 @@ Purpose: prove the core alpha loop before adding more systems.
 
 ## Tester path
 
-1. Open `/game` or the local game UI opened by `AURION.cmd play`.
+1. Launch via `AURION.cmd play` — it opens `play.html`, the canonical player UI.
 2. Start or continue a session.
 3. Confirm resources are visible.
 4. Open Village.
@@ -33,7 +33,7 @@ Stop the playtest and write a bug if the player cannot identify the next useful 
 Before giving the build to a friend tester, the operator may run:
 
 ```powershell
-RUN_TESTER_PACKET.cmd friend_001 0
+python -m tools.tester_packet_export_v1 --tester-id friend_001 --tick 0 --out-dir out
 ```
 
 This creates a deterministic ZIP under `out/` with the current tester guide,
