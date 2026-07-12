@@ -33,13 +33,16 @@ function heroExpeditionState(){
   return heroRegisteredForExpedition()?"ready":"dormant";
 }
 
-function promptAwakenHeroForExpedition(){
+async function promptAwakenHeroForExpedition(){
+  // Awaken in place: HERO_CREATE has no building requirement, and routing a
+  // barracks-less player to the Army tab strands them on its locked panel,
+  // which contains no awaken button — the hall's own CTA became a dead end.
+  if(typeof doRecruitHero==="function"){
+    await doRecruitHero();
+    return;
+  }
   toast(t("expedition.needHero"), true);
   switchTab("army");
-  setTimeout(()=>{
-    const btn=document.querySelector('[data-testid="army-awaken-hero"]');
-    if(btn) btn.scrollIntoView({block:"nearest",behavior:"smooth"});
-  }, 200);
 }
 
 function expeditionVillageId(){
@@ -308,6 +311,13 @@ async function openActiveExpeditionModal(){
   const prog=inProgressExpedition();
   if(!prog){ return; }
   const det=await fetchExpeditionDetail(prog.expedition_id);
+  // An expedition IS running here — a missing detail/scene means the load
+  // failed, and saying nothing makes "Start expedition" look broken.
+  const detStatus=String(((det||{}).expedition||{}).status||"");
+  if(!det||(!det.current_scene&&detStatus!=="RESOLVED")){
+    toast(t("expedition.sceneLoadErr"), true);
+    return;
+  }
   await openExpeditionModalFromDetail(det);
 }
 
