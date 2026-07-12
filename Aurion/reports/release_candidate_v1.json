@@ -1,13 +1,13 @@
 {
   "base_url": "",
-  "ok": false,
+  "ok": true,
   "release_candidate_mode": false,
   "schema": "release_candidate_v1",
   "steps": [
     {
-      "detail": "4 failed, 306 passed, 1 skipped in 371.32s (0:06:11)",
+      "detail": "311 passed, 1 skipped in 188.88s (0:03:08)",
       "name": "critical_gate_tests",
-      "ok": false
+      "ok": true
     },
     {
       "detail": "COVERED_BY_critical_gate_tests",
@@ -20,5 +20,5 @@
       "ok": true
     }
   ],
-  "verdict": "AURION_RELEASE_CANDIDATE_BLOCKED_TESTS"
+  "verdict": "AURION_RELEASE_CANDIDATE_PASS"
 }

@@ -1,6 +1,6 @@
 # Open Beta Browser Gate — OPEN_BETA_BROWSER_PASS
 
-- [PASS] **play_html_loads** — GET http://127.0.0.1:57162/play.html
+- [PASS] **play_html_loads** — GET http://127.0.0.1:63581/play.html
 - [PASS] **village_ready** — resource HUD or village board visible
 - [PASS] **attention_primary_cta** — clicked=True
 - [PASS] **village_build_or_train** — primary CTA already exercised

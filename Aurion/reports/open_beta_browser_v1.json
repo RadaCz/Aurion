@@ -10,7 +10,7 @@
   "schema": "open_beta_browser_v1",
   "steps": [
     {
-      "detail": "GET http://127.0.0.1:57162/play.html",
+      "detail": "GET http://127.0.0.1:63581/play.html",
       "name": "play_html_loads",
       "ok": true
     },
