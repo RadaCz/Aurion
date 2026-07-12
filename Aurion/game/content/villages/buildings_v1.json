@@ -34,6 +34,22 @@
       "prereq": {},
       "effects": {"resource_cap_bonus": 0}
     },
+    "granary": {
+      "max_level": 20,
+      "build_time_ticks": 12,
+      "costs_note": "Costs are enforced by economy_costs.build_cost; this catalog gates keys + prereqs.",
+      "costs": {"wood": 1, "clay": 1, "iron": 1, "food": 1},
+      "prereq": {},
+      "effects": {"food_cap_bonus": 0}
+    },
+    "market": {
+      "max_level": 20,
+      "build_time_ticks": 12,
+      "costs_note": "Costs are enforced by economy_costs.build_cost; this catalog gates keys + prereqs.",
+      "costs": {"wood": 1, "clay": 1, "iron": 1, "food": 1},
+      "prereq": {},
+      "effects": {}
+    },
     "wall": {
       "max_level": 20,
       "build_time_ticks": 14,

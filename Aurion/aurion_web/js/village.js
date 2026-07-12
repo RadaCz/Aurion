@@ -530,7 +530,7 @@ const FIELD_RING_PATTERN = [
   "iron_mine","iron_mine","iron_mine","iron_mine",
   "crop_field","crop_field","crop_field","crop_field","crop_field"
 ];
-const INTERIOR_RING = ["warehouse","barracks","wall","workshop"];
+const INTERIOR_RING = ["warehouse","granary","market","barracks","wall","workshop"];
 
 function hasResearchLab(){
   const rs=(S.status&&S.status.research_surface)||{};
@@ -642,6 +642,8 @@ function interiorBuildingArt(id, lv){
   const svgs={
     hq:`<svg class="interior-building-svg" viewBox="0 0 64 72" xmlns="http://www.w3.org/2000/svg"><polygon points="32,6 58,28 58,62 6,62 6,28" fill="#c49860" stroke="#3a2810" stroke-width="1.5"/><polygon points="32,6 58,28 32,22 6,28" fill="#d4ab63"/><rect x="26" y="38" width="12" height="24" fill="#5a3820" stroke="#2a1808" stroke-width="1"/><rect x="14" y="32" width="8" height="8" fill="#9aa6bf" opacity=".6"/><rect x="42" y="32" width="8" height="8" fill="#9aa6bf" opacity=".6"/></svg>`,
     warehouse:`<svg class="interior-building-svg" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="28" width="44" height="28" fill="#9a8550" stroke="#3a2810" stroke-width="1.2"/><polygon points="8,28 56,28 32,14" fill="#b09860" stroke="#3a2810" stroke-width="1"/><rect x="26" y="38" width="12" height="18" fill="#6a5530" stroke="#2a1808" stroke-width="1"/><line x1="10" y1="36" x2="54" y2="36" stroke="#3a2810" stroke-width="1"/></svg>`,
+    granary:`<svg class="interior-building-svg" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect x="16" y="30" width="32" height="26" fill="#c4a050" stroke="#3a2810" stroke-width="1.2"/><ellipse cx="32" cy="30" rx="16" ry="8" fill="#d4b060" stroke="#3a2810" stroke-width="1.2"/><path d="M18 22 Q32 6 46 22 Z" fill="#a88840" stroke="#3a2810" stroke-width="1.2"/><rect x="27" y="40" width="10" height="16" fill="#6a5020" stroke="#2a1808" stroke-width="1"/><line x1="20" y1="36" x2="44" y2="36" stroke="#3a2810" stroke-width="1"/></svg>`,
+    market:`<svg class="interior-building-svg" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect x="12" y="34" width="40" height="8" fill="#8a6a4a" stroke="#3a2810" stroke-width="1.2"/><polygon points="8,34 56,34 48,18 16,18" fill="#c05840" stroke="#3a2810" stroke-width="1.2"/><line x1="16" y1="34" x2="16" y2="58" stroke="#5a4030" stroke-width="2.5"/><line x1="48" y1="34" x2="48" y2="58" stroke="#5a4030" stroke-width="2.5"/><circle cx="24" cy="46" r="4" fill="#c49040" stroke="#3a2810" stroke-width="1"/><circle cx="34" cy="48" r="4" fill="#a8b060" stroke="#3a2810" stroke-width="1"/><circle cx="42" cy="45" r="3.5" fill="#c05840" stroke="#3a2810" stroke-width="1"/></svg>`,
     barracks:`<svg class="interior-building-svg" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect x="12" y="26" width="40" height="30" fill="#8a6a4a" stroke="#3a2810" stroke-width="1.2"/><polygon points="10,26 54,26 32,12" fill="#a08058" stroke="#3a2810" stroke-width="1"/><rect x="28" y="36" width="8" height="20" fill="#5a4030"/><path d="M18 30 L22 22 M46 30 L42 22" stroke="#c04040" stroke-width="2"/></svg>`,
     wall:`<svg class="interior-building-svg" viewBox="0 0 64 48" xmlns="http://www.w3.org/2000/svg"><rect x="6" y="20" width="52" height="22" fill="#6a6a70" stroke="#3a3a40" stroke-width="1.2"/><rect x="6" y="14" width="10" height="12" fill="#7a7a82"/><rect x="24" y="10" width="16" height="16" fill="#7a7a82"/><rect x="48" y="14" width="10" height="12" fill="#7a7a82"/></svg>`,
     workshop:`<svg class="interior-building-svg" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect x="14" y="30" width="36" height="26" fill="#8a7060" stroke="#3a2810" stroke-width="1.2"/><polygon points="12,30 50,30 32,16" fill="#a08870" stroke="#3a2810" stroke-width="1"/><circle cx="32" cy="42" r="8" fill="#5a4838" stroke="#2a1808" stroke-width="1"/><path d="M28 42 L36 42 M32 38 L32 46" stroke="#d4a870" stroke-width="2"/></svg>`
@@ -737,7 +739,7 @@ window.buildingInspectorInnerHtml=buildingInspectorInnerHtml;
 // barracks), B = support interior (workshop, wall), C = resource fields in
 // the ring. Sizes/weights live in CSS (.vslot-tier-*) — feel values are the
 // owner's to tune.
-const VSLOT_TIER={hq:"a",warehouse:"a",barracks:"a",workshop:"b",wall:"b"};
+const VSLOT_TIER={hq:"a",warehouse:"a",barracks:"a",workshop:"b",wall:"b",granary:"b",market:"b"};
 function villageSlotTier(id){
   return VSLOT_TIER[id]||(FIELD_SET.has(id)?"c":"b");
 }

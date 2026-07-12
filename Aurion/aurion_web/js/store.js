@@ -49,6 +49,8 @@ const BLD = {
   crop_field:{key:"building.crop_field", e:"🌾", descKey:"building.crop_field.desc"},
   farm:      {key:"building.farm", e:"🍞", descKey:"building.farm.desc"},
   warehouse: {key:"building.warehouse", e:"📦", descKey:"building.warehouse.desc"},
+  granary:   {key:"building.granary", e:"🌾", descKey:"building.granary.desc"},
+  market:    {key:"building.market", e:"🏪", descKey:"building.market.desc"},
   barracks:  {key:"building.barracks", e:"⚔️", descKey:"building.barracks.desc"},
   wall:      {key:"building.wall", e:"🛡️", descKey:"building.wall.desc"},
   workshop:  {key:"building.workshop", e:"🛠️", descKey:"building.workshop.desc"},

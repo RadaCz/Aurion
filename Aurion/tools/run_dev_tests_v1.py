@@ -126,6 +126,8 @@ _DEV_GLOBS = (
     "tests/test_builders_idle_no_flicker_v1.py",
     "tests/test_dungeon_raid_modal_dismiss_v1.py",
     "tests/test_ops_rate_limiter_v1.py",
+    "tests/test_granary_building_v1.py",
+    "tests/test_marketplace_building_v1.py",
 )
 
 
