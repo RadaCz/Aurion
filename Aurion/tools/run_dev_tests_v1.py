@@ -117,6 +117,7 @@ _DEV_GLOBS = (
     "tests/test_workdir_persistence_winerr5_retry_v1.py",
     "tests/test_target_deck_rival_village_name_v1.py",
     "tests/test_combat_headline_rival_village_name_v1.py",
+    "tests/test_commander_readability_and_tactics_simplify_v1.py",
 )
 
 

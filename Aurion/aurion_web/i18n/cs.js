@@ -313,6 +313,7 @@ window.AURION_I18N_CS = {
   "army.gearRolePhalanx": "Phalanx",
   "army.gearEquipped": "Vybaveno: {n}",
   "army.heroLeads": "Vede {n} družin",
+  "army.commanderLevelLabel": "Úroveň velitele",
   "army.squadGearTitle": "Gear role družiny",
   "army.blueprintTitle": "Blueprinty & crafting",
   "army.blueprintEmpty": "Nájezdy a salvage loot odemknou craft recepty.",
@@ -1276,6 +1277,8 @@ window.AURION_I18N_CS = {
   "social.rankFallback": "Pozice #{n}",
 
   "combat.chooseTactic": "Zvol útočnou taktiku",
+  "combat.showMoreTactics": "Zobrazit dalších {n} taktik",
+  "combat.showFewerTactics": "Zobrazit méně taktik",
   "combat.attackTitle": "Spustit nájezd",
   "combat.attackLead": "Vyber taktiku před pochodem. Výsledek je deterministický a přehratelný.",
   "combat.firstRaidHint": "První krev: pošli celou milici s Hold Line — bezpečné proti startovnímu táboru.",

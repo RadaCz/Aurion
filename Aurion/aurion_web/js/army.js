@@ -487,9 +487,16 @@ function renderArmy(){
   const squadsLed=heroSquadsLedCount(hero);
   const leadsLine=`<div class="rs" style="color:var(--ink2);font-size:12px;margin-top:6px" data-testid="army-hero-leads">${t("army.heroLeads",{n:squadsLed})}</div>`;
   if(!heroIsDormant(hero)){
+    // Readability (P3, presentation only): one headline number first — the
+    // same "big number + label, then breakdown chips" grammar the roster's
+    // own army-total block already uses on this screen — instead of Lv/HP/
+    // ATK/spell competing as same-weight chips.
     h.innerHTML=`<div class="panelhead"><h2 style="font-size:15px">${t("army.commanderBarTitle")}</h2></div>
+      <div class="army-hero-headline">
+        <span class="army-hero-level-num" data-testid="army-hero-level-num">${hero.level||1}</span>
+        <span class="army-hero-level-lbl">${escHtml(t("army.commanderLevelLabel"))}</span>
+      </div>
       <div class="legend">
-        <span class="chip">Lv ${hero.level||1}</span>
         <span class="chip">HP ${hero.hp!=null?hero.hp:"?"}${hero.hp_max?("/"+hero.hp_max):""}</span>
         <span class="chip">ATK ${hero.atk!=null?hero.atk:(hero.attack||"?")}</span>
         ${heroSpellChipHtml(hero)}

@@ -565,6 +565,9 @@
 .army-lock-hint{font-size:11px;color:var(--amber);line-height:1.35}
 .army-hero-card{margin-top:4px;padding:14px 16px;border-radius:14px;border:1px dashed var(--line2);
   background:rgba(255,255,255,.02)}
+.army-hero-headline{display:flex;align-items:baseline;gap:8px;margin-top:6px}
+.army-hero-level-num{font-size:32px;font-weight:800;color:var(--gold);line-height:1;font-variant-numeric:tabular-nums}
+.army-hero-level-lbl{font-size:11px;color:var(--ink3);font-weight:600;text-transform:uppercase;letter-spacing:.8px}
 .army-awaken-cta{font-size:15px;font-weight:800;letter-spacing:.3px;box-shadow:0 0 18px rgba(255,206,92,.35)}
 
 .identity-strip{
@@ -1233,6 +1236,8 @@
   background:rgba(255,255,255,.04);color:var(--ink);cursor:pointer;
 }
 .tactic-opt.on,.tactic-opt.sm.on{border-color:var(--gold);background:rgba(255,206,92,.12);color:var(--gold)}
+.tactic-show-more{margin-top:6px;padding:4px 8px;font-size:10.5px;border:none;background:transparent;
+  color:var(--ink3);text-decoration:underline;cursor:pointer}
 .defense-tactic-panel,.defense-tactic-strip{
   margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;
   background:rgba(255,255,255,.03);

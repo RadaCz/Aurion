@@ -437,16 +437,26 @@ function tacticStanceBadgeHtml(presets, tacticId){
     ${st.summary?`<span class="tactic-stance-effect" data-testid="tactic-stance-effect">${escHtml(st.summary)}</span>`:""}
   </div>`;
 }
+// Default-shown pair (P3, presentation only — no combat-math change): the
+// full selectable set (attackerTacticsFromPresets) is untouched, only how
+// many render as cards before the player asks for more. Keeps the raid
+// modal from opening on a wall of 6 equal-weight cards.
+const TACTIC_DEFAULT_VISIBLE=["AGGRESSIVE_PUSH","STEADY_ADVANCE"];
 function renderTacticPickerOptions(presets, selectedId, previewList){
   const atk=attackerTacticsFromPresets(presets);
   const sel=String(selectedId||"");
   if(!atk.length){
     return `<div class="tactic-picker-fallback" data-testid="tactic-picker"><span class="chip">${escHtml(tacticLabel("AGGRESSIVE_PUSH"))}</span></div>`;
   }
+  const expanded=!!S._tacticsExpanded||atk.length<=2;
+  // The current selection must always stay visible even collapsed — never
+  // make it look like a prior choice vanished.
+  const visible=expanded?atk:atk.filter(p=>TACTIC_DEFAULT_VISIBLE.includes(String(p.tactic_id))||String(p.tactic_id)===sel);
+  const hiddenCount=atk.length-visible.length;
   let h=`<div class="tactic-picker" data-testid="tactic-picker">`;
   h+=`<div class="legend"><span class="hint">${t("combat.chooseTactic")}</span></div>`;
   h+=`<div class="tactic-picker-grid tactic-picker-cards">`;
-  atk.forEach(p=>{
+  visible.forEach(p=>{
     const tid=String(p.tactic_id||"");
     const on=tid===sel;
     const st=tacticStanceInfo(presets, tid);
@@ -457,6 +467,9 @@ function renderTacticPickerOptions(presets, selectedId, previewList){
     </button>`;
   });
   h+=`</div>`;
+  if(hiddenCount>0||expanded&&atk.length>2){
+    h+=`<button type="button" class="tactic-show-more" data-testid="tactic-show-more">${escHtml(expanded?t("combat.showFewerTactics"):t("combat.showMoreTactics",{n:hiddenCount}))}</button>`;
+  }
   h+=`<div id="tacticPreviewSlot">${tacticStanceBadgeHtml(presets,sel)}${tacticPreviewHtml(sel,previewList)}${tacticCounterHint(sel)}</div>`;
   h+=`</div>`;
   return h;
@@ -487,6 +500,19 @@ function wireTacticPicker(root, presets, previewList){
       }
     };
   });
+  const moreBtn=root.querySelector(".tactic-show-more");
+  if(moreBtn){
+    moreBtn.onclick=()=>{
+      S._tacticsExpanded=!S._tacticsExpanded;
+      const picker=root.querySelector('[data-testid="tactic-picker"]');
+      if(!picker) return;
+      const sel=(picker.querySelector(".tactic-opt.on")||{}).dataset?.tacticId||defaultFirstRaidTactic(presets);
+      const tmp=document.createElement("div");
+      tmp.innerHTML=renderTacticPickerOptions(presets,sel,previewList);
+      const nn=tmp.firstElementChild;
+      if(nn){ picker.replaceWith(nn); wireTacticPicker(root,presets,previewList); }
+    };
+  }
 }
 async function openAttackModal(x,y,nMil){
   if(!statusHasVillage()){ toast(t("common.needVillageFirst"),true); return; }

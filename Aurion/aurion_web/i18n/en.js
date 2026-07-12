@@ -321,6 +321,7 @@ window.AURION_I18N_EN = {
   "army.gearRolePhalanx": "Phalanx",
   "army.gearEquipped": "Equipped: {n}",
   "army.heroLeads": "Leads {n} squads",
+  "army.commanderLevelLabel": "Commander level",
   "army.squadGearTitle": "Squad gear roles",
   "army.blueprintTitle": "Blueprints & crafting",
   "army.blueprintEmpty": "Raid dungeons and salvage loot to unlock craft recipes.",
@@ -1360,6 +1361,8 @@ window.AURION_I18N_EN = {
   "social.rankFallback": "Rank #{n}",
 
   "combat.chooseTactic": "Choose attack tactic",
+  "combat.showMoreTactics": "Show {n} more tactics",
+  "combat.showFewerTactics": "Show fewer tactics",
   "combat.attackTitle": "Launch raid",
   "combat.attackLead": "Pick a tactic before your troops march. Outcomes are deterministic and replayable.",
   "combat.firstRaidHint": "First blood: send your whole militia with Hold Line — safe against the starter camp.",
