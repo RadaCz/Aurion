@@ -160,7 +160,7 @@ def main() -> int:
             time.sleep(0.1)
 
     def req(path, method="GET", body=None, token=""):
-        data = json.dumps(body).encode() if body is not None else None
+        data = json.dumps(body, sort_keys=True, ensure_ascii=False).encode() if body is not None else None
         r = urllib.request.Request(base + path, data=data, method=method)
         r.add_header("Content-Type", "application/json")
         if token:

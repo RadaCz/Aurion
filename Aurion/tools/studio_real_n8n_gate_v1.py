@@ -63,7 +63,7 @@ def _docker(*args: str) -> None:
 
 
 def _req_raw(base, path, method="GET", body=None, token=""):
-    data = json.dumps(body).encode() if body is not None else None
+    data = json.dumps(body, sort_keys=True, ensure_ascii=False).encode() if body is not None else None
     r = urllib.request.Request(base + path, data=data, method=method)
     r.add_header("Content-Type", "application/json")
     if token:
@@ -77,7 +77,7 @@ def _req_raw(base, path, method="GET", body=None, token=""):
 
 def _action_id_for(workdir: str, order_id: str) -> str:
     d = os.path.join(workdir, "users", "novum", ".aurion", "status", "agent_actions")
-    for fn in os.listdir(d):
+    for fn in sorted(os.listdir(d)):
         if fn.endswith(".json"):
             rec = json.loads(Path(d, fn).read_text(encoding="utf-8"))
             if rec.get("order_id") == order_id:
@@ -193,7 +193,7 @@ def main() -> int:
         print(("PASS " if ok else "FAIL ") + n)
 
     def req(base, path, method="GET", body=None, token="", origin=None):
-        data = json.dumps(body).encode() if body is not None else None
+        data = json.dumps(body, sort_keys=True, ensure_ascii=False).encode() if body is not None else None
         r = urllib.request.Request(base + path, data=data, method=method)
         r.add_header("Content-Type", "application/json")
         if token: r.add_header("Authorization", "Bearer " + token)
