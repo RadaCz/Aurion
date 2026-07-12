@@ -684,6 +684,8 @@ window.AURION_I18N_CS = {
   "map.retry": "Zkusit znovu",
   "map.hint": "Doporučené cíle · pochody · inspekce dlaždic",
   "map.missionScout": "Další krok: scoutni {coords} a odhal NPC tábor",
+  "map.missionNeedScouts": "Další krok: vycvič zvěda a pak odhal {coords}",
+  "map.missionTrainScoutCta": "Vycvičit zvěda",
   "map.missionRaid": "Další krok: nájezd na {coords} — první loot",
   "map.missionOutmatched": "{name} tě zatím přesiluje — vycvič další milici a pak udeř na {coords}",
   "map.missionOutmatchedNeed": "{name} tě zatím přesiluje — vycvič ~{need} milicionářů a pak udeř na {coords}",

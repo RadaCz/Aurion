@@ -249,11 +249,17 @@ function renderMapMissionBanner(){
   // not another scout ("scout to reveal" on a revealed camp was a lie).
   const outmatched=String((rec.target&&rec.target.action_reason)||"")==="outmatched"&&!!(rec.target&&rec.target.known);
   const needN=Number((rec.target&&rec.target.militia_needed)||0);
+  // Same honesty rule as the outmatched branch: recommending a scout with
+  // zero scouts at home walks the player into a no_scouts rejection.
+  const noScouts=ak!=="raid"&&!outmatched
+    &&Math.floor(Number(((S.status&&S.status.troops)||{}).scout)||0)<=0;
   const lead=outmatched
     ?(needN>0
       ?t("map.missionOutmatchedNeed",{name:threatName||t("map.target"),coords:formatMapCoords(tx,ty),need:needN})
       :t("map.missionOutmatched",{name:threatName||t("map.target"),coords:formatMapCoords(tx,ty)}))
-    :(ak==="raid"?t("map.missionRaid",{coords:formatMapCoords(tx,ty)}):t("map.missionScout",{coords:formatMapCoords(tx,ty)}));
+    :(ak==="raid"?t("map.missionRaid",{coords:formatMapCoords(tx,ty)})
+      :(noScouts?t("map.missionNeedScouts",{coords:formatMapCoords(tx,ty)})
+        :t("map.missionScout",{coords:formatMapCoords(tx,ty)})));
   const act=typeof deckFlowAction==="function"?deckFlowAction(rec.target):null;
   const banner=el("div","map-mission-banner"+(isTravianShell()?" compact-mission":""));
   banner.dataset.testid="map-mission-banner";
@@ -263,6 +269,14 @@ function renderMapMissionBanner(){
     btn.type="button";
     btn.dataset.testid="map-mission-train-cta";
     btn.textContent=t("map.missionTrainCta")+" →";
+    btn.onclick=()=>switchTab("army");
+    banner.appendChild(btn);
+  } else if(noScouts){
+    // Army tab handles both states coherently (barracks locked -> build path).
+    const btn=el("button","btn gold sm");
+    btn.type="button";
+    btn.dataset.testid="map-mission-train-scout-cta";
+    btn.textContent=t("map.missionTrainScoutCta")+" →";
     btn.onclick=()=>switchTab("army");
     banner.appendChild(btn);
   } else if(act){

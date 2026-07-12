@@ -108,6 +108,7 @@ _DEV_GLOBS = (
     "tests/test_pending_build_feedback_v1.py",
     "tests/test_reject_hint_crop_field_naming_v1.py",
     "tests/test_status_production_truth_v1.py",
+    "tests/test_map_mission_no_scouts_honest_v1.py",
 )
 
 

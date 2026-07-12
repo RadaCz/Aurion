@@ -764,6 +764,8 @@ window.AURION_I18N_EN = {
   "map.retry": "Try again",
   "map.hint": "Recommended targets · marches · tile inspection",
   "map.missionScout": "Next: scout {coords} to reveal the NPC camp",
+  "map.missionNeedScouts": "Next: train a scout, then reveal {coords}",
+  "map.missionTrainScoutCta": "Train a scout",
   "map.missionRaid": "Next: raid {coords} for your first loot",
   "map.missionOutmatched": "{name} outmatches you — train more militia, then strike {coords}",
   "map.missionOutmatchedNeed": "{name} outmatches you — train to ~{need} militia, then strike {coords}",
