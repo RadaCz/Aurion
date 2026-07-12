@@ -52,23 +52,30 @@ def _belongs(payload: Dict[str, Any], player_id: str, owned: set) -> bool:
     return False
 
 
-def _combat_target_display(target: str, *, target_x: Optional[int], target_y: Optional[int]) -> str:
+def _combat_target_display(target: str, *, target_x: Optional[int], target_y: Optional[int],
+                            target_name: Optional[str] = None) -> str:
     """Human name for a raid headline: the same deterministic threat name shown
     on the map/target deck for this tile, not the raw village id (e.g.
-    "npc_village_0"). target_deck_v1's ids are tile-based ("npc_camp_{x}_{y}"),
-    battle reports carry a village-based id — reconstruct the tile-based id
-    from known coords so the SAME name is computed both places."""
+    "npc_village_0" or, for a real player, "v_007"). target_deck_v1's NPC ids
+    are tile-based ("npc_camp_{x}_{y}"), battle reports carry a village-based
+    id — reconstruct the tile-based id from known coords so the SAME name is
+    computed both places. A raid against a real player has no threat-name
+    generator (that would misname someone's home) — use their own village
+    name instead, the same identity target_deck_v1 now shows on the map."""
     if target.startswith("npc_") and target_x is not None and target_y is not None:
         from game.mvp.target_deck_v1 import threat_name_for
         tname = threat_name_for(f"npc_camp_{target_x}_{target_y}", "npc_camp")
         if tname:
             return tname
+    elif target_name:
+        return str(target_name)
     return target
 
 
 def _build_combat_outcome(
     r: Dict[str, Any], *, pid: str, won: bool, lost: bool,
     target_x: Optional[int] = None, target_y: Optional[int] = None,
+    target_name: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Structured combat outcome card (presentation only — does not change reward truth)."""
     loot = r.get("loot") if isinstance(r.get("loot"), dict) else {}
@@ -91,7 +98,7 @@ def _build_combat_outcome(
     )
     net_value = int(loot_value - loss_value)
     target = str(r.get("to") or r.get("target_id") or "target")
-    target_display = _combat_target_display(target, target_x=target_x, target_y=target_y)
+    target_display = _combat_target_display(target, target_x=target_x, target_y=target_y, target_name=target_name)
     verdict = "Victory" if won else ("Defeat" if lost else "Resolved")
     headline = f"{verdict}: {target_display} broken" if won else (
         f"{verdict}: defenders held at {target_display}" if lost else f"{verdict} at {target_display}")
@@ -429,10 +436,12 @@ def build_player_feed(
             _tv_early = villages.get(_tvid_early) if isinstance(villages, dict) else None
             _tx_early = _tv_early.get("x") if isinstance(_tv_early, dict) else None
             _ty_early = _tv_early.get("y") if isinstance(_tv_early, dict) else None
+            _tname_early = _tv_early.get("name") if isinstance(_tv_early, dict) else None
             combat_outcome = _build_combat_outcome(
                 r, pid=pid, won=won, lost=lost,
                 target_x=int(_tx_early) if isinstance(_tx_early, (int, float)) else None,
                 target_y=int(_ty_early) if isinstance(_ty_early, (int, float)) else None,
+                target_name=str(_tname_early).strip() if _tname_early else None,
             )
         else:
             summary = "🐉 Dungeon room cleared — see Reports."

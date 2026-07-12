@@ -1311,6 +1311,7 @@ def read_status_summary(workdir: str, player_id: str) -> dict:
                 continue
             _vx = vs.get(str(_z.get("id"))) if isinstance(vs, dict) else None
             _cands.append({"id": _z.get("id"), "owner_id": _z.get("owner_id"), "x": _z.get("x"), "y": _z.get("y"),
+                           "name": _z.get("name"),
                            "troops": (_vx.get("troops") if isinstance(_vx, dict) else None)})
         _myv = vs.get(str(village_id)) if (village_id and isinstance(vs, dict)) else None
         _home = (int(_myv.get("x") or 0), int(_myv.get("y") or 0)) if isinstance(_myv, dict) else None

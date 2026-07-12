@@ -54,9 +54,13 @@ def _reward_preview(intel: Dict[str, Any], *, scouted: bool, kind: str) -> Dict[
     return preview
 
 
-def _fun_metadata(intel: Dict[str, Any], *, kind: str, risk: str, scouted: bool, label: str) -> Dict[str, Any]:
+def _fun_metadata(intel: Dict[str, Any], *, kind: str, risk: str, scouted: bool, label: str,
+                   identity_name: str = "") -> Dict[str, Any]:
     flavor = intel.get("target_flavor") if isinstance(intel.get("target_flavor"), dict) else {}
-    title = str(flavor.get("title") or label)
+    # A real identity (NPC threat name or a player's own village name) always
+    # outranks scout_intel's generic risk-flavor title ("Rival village") —
+    # that title is about the SCOUTING HOOK, not who the target actually is.
+    title = str(identity_name or flavor.get("title") or label)
     decision = "unknown" if not scouted else _DECISION_BY_RISK.get(str(risk), "unknown")
     fun_rank = "first_blood" if (scouted and kind == "npc_camp" and risk == "low") else (
         "risky_loot" if risk in ("medium", "high") else (
@@ -149,11 +153,18 @@ def build_target_deck(
 
         tid = f"{kind}_{int(x)}_{int(y)}"
         tname = threat_name_for(tid, kind)
+        # Real players get their own chosen/generated village name (set at
+        # FOUND_VILLAGE) instead of a generic "Rival village" for everyone —
+        # the same identity-over-category-label principle NPC camps already
+        # got from threat_name_for.
+        rival_name = str(c.get("name") or "").strip() if kind != "npc_camp" else ""
+        default_label = ("Weak NPC camp" if (kind == "npc_camp" and risk == "low") else
+                          ("NPC camp" if kind == "npc_camp" else "Rival village"))
+        label = rival_name or default_label
         out.append({
             "id": tid,
             "kind": kind,
-            "label": ("Weak NPC camp" if (kind == "npc_camp" and risk == "low") else
-                      ("NPC camp" if kind == "npc_camp" else "Rival village")),
+            "label": label,
             "threat_name": tname,
             "tile": {"x": x, "y": y},
             "risk": risk,
@@ -172,8 +183,7 @@ def build_target_deck(
             "defense_estimate": dict(intel.get("defense_estimate") or {}),
             "action": action,
             **_fun_metadata(intel, kind=kind, risk=risk, scouted=scouted,
-                            label=(tname or ("Weak NPC camp" if (kind == "npc_camp" and risk == "low") else
-                                   ("NPC camp" if kind == "npc_camp" else "Rival village")))),
+                            label=(tname or label), identity_name=(tname or rival_name)),
         })
 
     out.sort(key=lambda t: (
