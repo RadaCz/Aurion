@@ -1317,6 +1317,10 @@ function renderVsProgressWidget(){
 }
 async function openDungeonRaidModal(x,y,tier){
   if(!statusHasVillage()){ toast(t("common.needVillageFirst"),true); return; }
+  // Same fix as openAttackModal (2026-07-07): dismiss any open tile/game
+  // panel so the dungeon raid modal does not stack over it.
+  if(typeof closeGameModal==="function") closeGameModal();
+  if(typeof closeMapBottomSheet==="function") closeMapBottomSheet();
   await ensureCombatCatalog();
   const cat=S.combatCatalog||{};
   const presets=cat.tactics_presets||[];
