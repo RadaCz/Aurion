@@ -483,7 +483,6 @@ function expeditionHallBodyHtml(){
   const hero=(S.status&&S.status.hero)||{};
   const stateLabel=t("expedition.state."+st)!==("expedition.state."+st)?t("expedition.state."+st):st;
   let body=`<div class="expedition-hall" data-testid="expedition-hall" data-state="${escHtml(st)}">
-    <div class="expedition-hall-art" aria-hidden="true"></div>
     <div class="expedition-hall-commander" data-testid="expedition-hall-commander">🧙 ${escHtml(t("expedition.commanderStatus",{lv:Math.floor(Number(hero.level)||0),state:stateLabel}))}</div>
     <p class="lead">${escHtml(t("expedition.hallLead"))}</p>
     <div class="expedition-hall-reward" data-testid="expedition-hall-reward">🗝️ ${escHtml(t("expedition.hallReward",{n:keys}))}</div>`;

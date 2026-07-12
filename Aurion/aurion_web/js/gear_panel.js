@@ -293,8 +293,28 @@ function renderHeroGearPanel() {
   panel.appendChild(phead);
 
   const slots = document.createElement("div");
-  slots.className = "army-roster gear-slots";
-  GEAR_SLOTS.forEach((sd) => slots.appendChild(gearSlotCardEl(sd, equippedBySlot)));
+  const anyEquipped = GEAR_SLOTS.some((sd) => equippedBySlot[sd.id]);
+  if (anyEquipped) {
+    slots.className = "army-roster gear-slots";
+    GEAR_SLOTS.forEach((sd) => slots.appendChild(gearSlotCardEl(sd, equippedBySlot)));
+  } else {
+    // All three slots empty (the common fresh-player state): one compact
+    // chip row instead of three full army-card cards, so the workshop
+    // below isn't buried under empty vertical space.
+    slots.className = "gear-slots-compact";
+    slots.dataset.testid = "gear-slots-compact";
+    GEAR_SLOTS.forEach((sd) => {
+      const chip = document.createElement("span");
+      chip.className = "chip gear-slot-chip-empty";
+      chip.dataset.testid = "gear-slot-chip-" + sd.id;
+      chip.textContent = sd.icon + " " + t(sd.key);
+      slots.appendChild(chip);
+    });
+    const hint = document.createElement("span");
+    hint.className = "hint";
+    hint.textContent = t("gear.slotEmpty");
+    slots.appendChild(hint);
+  }
   panel.appendChild(slots);
 
   const stashItems = stash.filter((i) => i && i.type === "equipment" && !i.equipped);
