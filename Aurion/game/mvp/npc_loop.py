@@ -182,6 +182,11 @@ def apply_npc_reward_if_needed(workdir: str, rep: Dict[str, Any]) -> Dict[str, A
                 rep = apply_first_blood_reward_if_needed(workdir, rep)
             except (ImportError, OSError, ValueError, TypeError, KeyError) as e:
                 _ = e
+            try:
+                from game.mvp.raid_win_hero_xp_v1 import apply_raid_win_hero_xp_if_needed
+                rep = apply_raid_win_hero_xp_if_needed(workdir, rep)
+            except (ImportError, OSError, ValueError, TypeError, KeyError) as e:
+                _ = e
             return rep
 
         winner = str(rep.get("winner") or "")
@@ -264,6 +269,11 @@ def apply_npc_reward_if_needed(workdir: str, rep: Dict[str, Any]) -> Dict[str, A
         try:
             from game.mvp.first_blood_reward_v1 import apply_first_blood_reward_if_needed
             rep = apply_first_blood_reward_if_needed(workdir, rep)
+        except (ImportError, OSError, ValueError, TypeError, KeyError) as e:
+            _ = e
+        try:
+            from game.mvp.raid_win_hero_xp_v1 import apply_raid_win_hero_xp_if_needed
+            rep = apply_raid_win_hero_xp_if_needed(workdir, rep)
         except (ImportError, OSError, ValueError, TypeError, KeyError) as e:
             _ = e
 

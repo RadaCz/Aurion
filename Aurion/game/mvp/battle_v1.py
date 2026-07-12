@@ -1006,7 +1006,7 @@ def resolve_battle_v1(
                 return default_bp
         
         params = world.get("params", {})
-        pct_bp = _parse_pct_bp(params.get("loot_percent"), 30)  # Default 0.30% = 30 bp
+        pct_bp = _parse_pct_bp(params.get("loot_percent"), 80)  # Default 0.80% = 80 bp (owner-approved 2026-07-12, was 30bp)
         max_pct_bp = _parse_pct_bp(params.get("max_loot_percent"), 100)  # Default 1.0% = 100 bp
         if max_pct_bp < pct_bp:
             pct_bp = max_pct_bp

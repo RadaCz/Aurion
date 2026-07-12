@@ -83,6 +83,9 @@ def _build_combat_outcome(
     loot_total = r.get("loot_total")
     if not loot_parts and isinstance(loot_total, int) and loot_total > 0:
         loot_parts = [str(loot_total)]
+    hero_xp_gain = int(r.get("hero_xp_gain") or 0)
+    if hero_xp_gain > 0:
+        loot_parts.append(f"+{hero_xp_gain} commander XP")
     losses = r.get("attacker_losses") if isinstance(r.get("attacker_losses"), dict) else {}
     survivors = r.get("survivors") if isinstance(r.get("survivors"), dict) else {}
     loss_parts = [f"{int(v)} {k}" for k, v in sorted(losses.items()) if int(v or 0) > 0]
@@ -143,6 +146,7 @@ def _build_combat_outcome(
         "units_returned": dict(survivors),
         "units_lost": dict(losses),
         "loot_gained": loot if loot else ({"total": int(loot_total)} if isinstance(loot_total, int) else {}),
+        "hero_xp_gain": hero_xp_gain,
         "net_value": net_value,
         "unlocks": unlocks,
         "next_step": next_step,

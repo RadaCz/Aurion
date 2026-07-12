@@ -118,6 +118,8 @@ _DEV_GLOBS = (
     "tests/test_target_deck_rival_village_name_v1.py",
     "tests/test_combat_headline_rival_village_name_v1.py",
     "tests/test_commander_readability_and_tactics_simplify_v1.py",
+    "tests/test_raid_win_hero_xp_v1.py",
+    "tests/test_combat_outcome_hero_xp_line_v1.py",
 )
 
 
