@@ -114,6 +114,7 @@ _DEV_GLOBS = (
     "tests/test_army_unlock_card_honest_v1.py",
     "tests/test_production_villager_floor_v1.py",
     "tests/test_expedition_awaken_in_place_v1.py",
+    "tests/test_workdir_persistence_winerr5_retry_v1.py",
 )
 
 

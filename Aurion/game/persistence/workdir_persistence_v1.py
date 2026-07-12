@@ -61,20 +61,32 @@ def write_json_atomic(
             f.write(json.dumps(data, ensure_ascii=False, sort_keys=True) + "\n")
 
     if is_truth:
-        os.replace(tmp, path)
+        # Truth files stay fail-loud, but Windows transiently denies the
+        # replace while any reader holds the destination open (WinError 5) —
+        # observed live pausing a world tick mid-onboarding. Bounded retry,
+        # then the original loud error.
+        _replace_with_retry(tmp, path)
         return
 
-    last_err: PermissionError | None = None
-    for _attempt in range(30):
+    try:
+        _replace_with_retry(tmp, path)
+    except PermissionError as e:
+        # Recorded contract (test_workdir_persistence_parity_v1): non-truth
+        # exhaustion surfaces as AssertionError carrying the CALLER's code
+        # (tick_runner passes its own). The reraise flag predates that
+        # contract and stays accepted for API compatibility.
+        raise AssertionError(permission_exhausted_error_code) from e
+
+
+def _replace_with_retry(tmp: Path, path: Path, *, attempts: int = 30) -> None:
+    """os.replace with a bounded PermissionError retry (no sleep — the
+    determinism guard bans wall-clock control here; a spin absorbs the
+    common sub-millisecond reader window, and on exhaustion the error
+    propagates to the caller)."""
+    for attempt in range(int(attempts)):
         try:
             os.replace(tmp, path)
             return
-        except PermissionError as e:
-            last_err = e
-            if _attempt == 29:
-                raise AssertionError(permission_exhausted_error_code) from e
-    if last_err is not None:
-        if reraise_final_permission_error:
-            raise last_err
-        raise AssertionError(permission_exhausted_error_code) from last_err
-    os.replace(tmp, path)
+        except PermissionError:
+            if attempt >= int(attempts) - 1:
+                raise
