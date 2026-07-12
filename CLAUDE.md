@@ -55,6 +55,7 @@ For in-session browser verification use Claude Preview server `aurion` (port 809
 - i18n: **English is SSOT** for player copy — keys in `aurion_web/i18n/en.js`, mirrored in `cs.js`. No literals in JS, no Czech asserted in tests.
 - Agent continuity files in `Aurion/.agents/fable/`: `STATE.md` (where things stand), `WORKLOG.md` (what was done + verification), `DECISIONS.md` (authority maps, closed decisions), `PLAN.md`. Read STATE + DECISIONS before starting multi-session work; append to WORKLOG when you finish a slice.
 - Feature gating: unfinished systems hide behind `world_config.json` `vertical_slice.ui_hide` (API returns 403 `disabled_by_vertical_slice`). Tests needing hidden surfaces use `tests/_helpers/vs1.ensure_vs1_contract_surfaces`.
+- Canonical docs (`STATUS.md`, `.agents/fable/{STATE,PLAN,DECISIONS,WORKLOG}.md`, `PRODUCT_TRUTH.md`, …) open with a 1–2 line "what this doc covers" summary, so `grep` across `docs/`/`.agents/` finds the right file without opening each one.
 
 **Added (follow these too):**
 - Prefer economy-side interlocks (production snapshot in `tick_runner`, `production_engine`) over combat-path changes. Combat/raid resolution (`battle_v1.py`, `raids.py`, `dungeon_raid.py`) is a tangled, heavily-tested chokepoint with three distinct paths — map the authority (see `DECISIONS.md` style) before editing it.
@@ -70,11 +71,12 @@ For in-session browser verification use Claude Preview server `aurion` (port 809
 5. **Breaking determinism casually.** `time.time()`, `random.*`, set iteration order, or writing an empty key into an append-only log breaks golden baselines. Rule: after touching engine behavior run golden tests, and run any deterministic gate twice, diffing outputs.
 6. **Building in the wrong UI.** Rule: player features go in `aurion_web/play.html` + `aurion_web/js/` only. `web_ui/` and the Telegram app are legacy twins.
 7. **Trusting docs over code.** Years of agent sessions left aspirational docs. Rule: STATUS.md + PRODUCT_TRUTH.md + passing tests are truth; anything else verify in code before repeating it.
-8. **Screenshot-verifying play.html.** The page is heavy SVG; screenshot tools time out. Rule: verify with DOM snapshots/eval (`preview_snapshot`, `preview_eval`, `preview_inspect`) and console logs, not screenshots.
+8. **Screenshot-verifying play.html.** The page is heavy SVG; a full-page capture can be slow or time out. Rule: DOM snapshots/eval (`preview_snapshot`, `preview_eval`, `preview_inspect`) and console logs stay the *correctness* check — screenshots never replace them. But for any UI/visual change, a **before/after screenshot pair is required before commit**: desktop (1280×800) and mobile (390×844), saved to `reports/ui_review/<slice>/` (already gitignored — `reports/**/*.png` — verify before saving so git never bloats), shown to Radek in the worklog/commit summary. He judges feel from images, not DOM dumps. If a full-page shot times out, use a targeted region `zoom` on the changed area instead.
 9. **Fighting Windows instead of the bug.** Stuck port → `AURION.cmd stop` (zombie `serve_and_smoke` processes race the workdir → `WinError 5`). `git add` can take minutes — run it in background; a stale `.git/index.lock` after an aborted command may need removal (check no git process is alive first).
 10. **Autonomous game-feel changes.** Balance numbers, SFX, juice, and anything "does this feel fun" need the owner's eyes — he cannot playtest what you silently changed. Rule: mechanical correctness you verify alone; *feel* changes get shipped behind the smallest possible diff and flagged for him to playtest.
 11. **Scope invention.** Adding lore, DAO hooks, tokens, marketing copy comparing to Travian by name. Rule: check PRODUCT_TRUTH's "What not to work on now" before starting anything that isn't the direct request.
 12. **Forgetting the manifest.** New/renamed test file → `python -m tools.tests_manifest`, or `test_test_manifest_v1` fails later for someone else.
+13. **False confidence from a green test.** A test can go green while reading the wrong village (dict-iteration order, not filtered by `owner_id`), taking a shortcut that bypasses the real endpoint the UI actually calls (query-string vs. JSON-body params differ across `/quick/*` routes), or asserting against a mock instead of the real code path — this account has hit all three. Rule: when a test turns green, verify it actually reproduces the scenario and reads the correct data before trusting it — green is not proof by itself; re-derive at the boundary a real player would hit (see OPERATOR_MANUAL.md §4).
 
 ## 6. Quality bar per deliverable (checkable)
 
@@ -97,12 +99,14 @@ For in-session browser verification use Claude Preview server `aurion` (port 809
 - [ ] Copy via i18n keys; English SSOT
 - [ ] Respects TCF rules: one primary CTA, no proof/forensic language in player copy, map never a blank spinner
 - [ ] Verified live via preview on port 8099: DOM assertion of the new behavior + console free of new errors; hard-refresh (cache-busted) before judging
+- [ ] Before/after screenshots — desktop 1280×800 + mobile 390×844 — saved to `reports/ui_review/<slice>/` and shown to Radek (named mistake 8)
 - [ ] Dev lane green (UI guard tests run in it)
 
 **Test**
 - [ ] Named `tests/test_<thing>_v1.py`, correct pytest marker from `pytest.ini`
 - [ ] No `time.sleep`, no `urllib`, no duplicated helpers (hygiene guards), deterministic
 - [ ] Registered: `python -m tools.tests_manifest`
+- [ ] Green verdict re-derived, not trusted on sight: confirmed it reads the right data (real owner-filtered player/village) and exercises the real endpoint the UI calls, not a bypassing shortcut (named mistake 13)
 
 **Docs**
 - [ ] No version claims that contradict `VERSION.txt` (guard-tested)

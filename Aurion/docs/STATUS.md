@@ -1,5 +1,7 @@
 # Aurion status (current)
 
+> **Covers:** the current shipped verdict per gate (MVP/golden-loop/Travian-feel/playtest/release), what shipped in the latest wave, and the live P0 focus list. For strategic sequencing see `.agents/fable/PLAN.md`; for product scope see `product/PRODUCT_TRUTH.md`.
+
 > **Current version:** v708 ([../VERSION.txt](../VERSION.txt)) — last reviewed 2026-07-12  
 > **Product truth:** [product/PRODUCT_TRUTH.md](product/PRODUCT_TRUTH.md)  
 > **Scope:** [product/CURRENT_SCOPE.md](product/CURRENT_SCOPE.md)  

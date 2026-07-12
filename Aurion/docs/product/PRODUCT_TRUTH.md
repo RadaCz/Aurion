@@ -1,6 +1,8 @@
 # Aurion Product Truth
 
-> **Current player-product truth.** If older MVP/GDD/archive docs disagree, this file wins for current game UX decisions.
+> **Covers:** the current player-product truth — phase, goal, product hierarchy, canonical
+> client, and what's explicitly in/out of scope right now. If older MVP/GDD/archive docs
+> disagree, this file wins for current game UX decisions.
 
 ## Current phase
 
