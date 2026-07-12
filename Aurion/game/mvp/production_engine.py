@@ -48,7 +48,12 @@ def _finite_float(x: Any, *, default: float) -> float:
 def _mul_int_floor(value: int, factor: float) -> int:
     # Deterministic integer math: floor after multiplication.
     # factor is expected to be finite; tick_runner validates knobs.
-    return int(floor(float(value) * float(factor)))
+    # The epsilon absorbs binary-float artifacts (100 * 1.15 evaluates to
+    # 114.99999999999999) so products that are exact integers in real
+    # arithmetic floor to that integer; genuine fractions (e.g. 4.3125)
+    # still floor down. Domain values are << 1e6, well inside the safe
+    # range for an absolute 1e-9 guard.
+    return int(floor(float(value) * float(factor) + 1e-9))
 
 
 def _clamp(v: int, lo: int, hi: int) -> int:
@@ -175,12 +180,15 @@ def compute_production(
     iron_mul *= world_prod_mul
     food_mul *= world_prod_mul
 
-    # Convert into per-tick ints (flooring). Apply tick rate last.
+    # Convert into per-tick ints: apply the tick rate BEFORE the single final
+    # floor (variant A, owner-approved 2026-07-12) — flooring base*mult first
+    # erased every tile with base <= 3 once villager allocation (25%) entered
+    # the multiplier chain. Whole-number products are unchanged.
     rate = max(0, int(tick_rate))
-    add_wood = _mul_int_floor(base_wood, wood_mul) * rate
-    add_clay = _mul_int_floor(base_clay, clay_mul) * rate
-    add_iron = _mul_int_floor(base_iron, iron_mul) * rate
-    add_food = _mul_int_floor(base_food, food_mul) * rate
+    add_wood = _mul_int_floor(base_wood * rate, wood_mul)
+    add_clay = _mul_int_floor(base_clay * rate, clay_mul)
+    add_iron = _mul_int_floor(base_iron * rate, iron_mul)
+    add_food = _mul_int_floor(base_food * rate, food_mul)
 
     # Region control / owned-tiles bonus (deterministic clamp).
     if owned_tiles > 0 and region_bonus_per_owned_tile > 0:

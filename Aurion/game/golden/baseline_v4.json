@@ -1,6 +1,6 @@
 {
   "baseline_id": "baseline_v4",
-  "combined_hash": "99698771ce2f2baa48b34f05d2fb2ccda7f72f710ba431a1a389ef4f7a165a3b",
+  "combined_hash": "841242145aed974ab522b236c5ca22e6ab70502a895bc472ba277077e257acc5",
   "contract": {
     "hash": "9dffaee88d21ccb5fc1138a05f3c7420e9b411a0205f7a1f8255864e84ca6a11",
     "path": "game/contracts/game_contract_v0.json"
@@ -357,14 +357,14 @@
       "files": []
     },
     "reports": {
-      "combined_hash": "deb417dfa180032fafabf4c68d51cc608e449cc7d5b82f026bd2f52d7a31d5db",
+      "combined_hash": "691c2acd2061f656bb445acad2a1bed355fd9f0c874364283ec134365543f7f1",
       "files": [
         {
-          "hash": "4cf74e8aa57a73fb7009234fff981d56a752031fe4ee1235a21c9e213d506ab9",
+          "hash": "aa4298cd2fa3007ac1a0e7588a01100422b6671fde12f67ce2b82911ec97cca6",
           "path": "epoch_report_S1_E1.json"
         },
         {
-          "hash": "e60425d81e4777ddd12a0ff7c32a72dff36e83a4290557442764e8b3861fef5c",
+          "hash": "9eab6ac8ed4588c5b8db76d7a1c65f57d7baafbcfd9db007f66c02d05e9949b5",
           "path": "epoch_report_S2_E1.json"
         },
         {
@@ -372,235 +372,235 @@
           "path": "production_applied_v1_tick_0_village_npc_village_0.json"
         },
         {
-          "hash": "0e55959c15d8435bea86f1dec4468b97ba0e918f0646b191e9e9a4e454a17d7a",
+          "hash": "cb9bbdec4ad63f9cd5dc1530ed900d0287b775874b7ee890bd06a04f1ac92f10",
           "path": "production_applied_v1_tick_10_village_npc_village_0.json"
         },
         {
-          "hash": "5ef552974d3086a3667f5da869a3b1c53551cfaedeaa5f78eda8a5de80fe619f",
+          "hash": "d5776758130ef18f51910d1473944afe23124799dafdc6402e70d72a29ec7840",
           "path": "production_applied_v1_tick_11_village_npc_village_0.json"
         },
         {
-          "hash": "b61eeb2cef5ba84cc20598720259d710a3404d96113cbe7d9f4c822050e4fb6e",
+          "hash": "77c1086d299e7030f2e1b5694e868753a770f157f8cdd17d4aa850204aefa028",
           "path": "production_applied_v1_tick_12_village_npc_village_0.json"
         },
         {
-          "hash": "a53578f63737cd31c094714e4802846942383d01e573c153336de876c9a26b73",
+          "hash": "24f322951c564570245669a2b5509a58bcd20d54a580861de986a22570368862",
           "path": "production_applied_v1_tick_13_village_npc_village_0.json"
         },
         {
-          "hash": "526bf02437eb857277818ca39fd4759df2b05b77a5a88352460973d3a6146925",
+          "hash": "cb5e5210b5dc56f30a11bce49c7f12634e53b3ca8b5cbd236ae68f302412f41d",
           "path": "production_applied_v1_tick_14_village_npc_village_0.json"
         },
         {
-          "hash": "81029519f69406b7a617cd70fd97f1ebb14810edf9156f1d465f00749df9d45c",
+          "hash": "1c70554fff218b8708d3f2cb1a0c41295ce74a1b72bf29504f6d1e4ddbbfdc10",
           "path": "production_applied_v1_tick_15_village_npc_village_0.json"
         },
         {
-          "hash": "5db219196d3c1b1b93047e3babaaafb7d0a04cbae7fd7e4415e4f8a8923622b8",
+          "hash": "ddf363ac511b47cc33dec2bd4be796d166df8e394f441e8552b58fdd902a3ec7",
           "path": "production_applied_v1_tick_16_village_npc_village_0.json"
         },
         {
-          "hash": "59bd6c2e4d2e9eca265e57c79d54a6c1931ac4fefcc9ba03abab1d6f6fb47348",
+          "hash": "fb57a3625432be35ceacc9e7c36c38ba1fc8259de2a1f65bb8cf80860c8a9a65",
           "path": "production_applied_v1_tick_17_village_npc_village_0.json"
         },
         {
-          "hash": "e591119656f6cc59fa280744b672863a1c5c1522b8fda695da24175241bea5e3",
+          "hash": "6edf73ecdae461481b3244f15eed696f002c59869804ac6c9dffad00c31e3fde",
           "path": "production_applied_v1_tick_18_village_npc_village_0.json"
         },
         {
-          "hash": "daa4d22bc4a84349f1b13fa5512e990615a3851c63ba886e584c0cdaa6ef0b6e",
+          "hash": "c4375c933133aa7acfcaaaf1a991c6dbd71eb28091bd2655f2d52c25c94ad229",
           "path": "production_applied_v1_tick_19_village_npc_village_0.json"
         },
         {
-          "hash": "87cc041895c45cfa2e69a1664af7e3f77c4ca058a8581245b7facbce267a451e",
+          "hash": "289aaf7c27a50fbad485946b2e0d46a02e5ba688a8691f2713fcf0ac6a6f03f4",
           "path": "production_applied_v1_tick_20_village_npc_village_0.json"
         },
         {
-          "hash": "60483f6e7621daaa33766da30d2a7fb7866676f19ecf9206ae480a3202fdc865",
+          "hash": "b0f8b1ad300e6c50492e3bc005a1905f24a8e90d63594d9d76ad06dd179f327b",
           "path": "production_applied_v1_tick_21_village_npc_village_0.json"
         },
         {
-          "hash": "e352910b8cdbc1e7f1a3f9d826919af6504293c91916447c2f5bd7984295d739",
+          "hash": "64c591fff4c7d3d962417867046d3c03b2a58a697b17eca14e75733e22f4f423",
           "path": "production_applied_v1_tick_22_village_npc_village_0.json"
         },
         {
-          "hash": "bb7ba7ce825ceb2869d82b94ee925940e337db4acbd5bf419090c4f8da24dc5c",
+          "hash": "66f2774b6ec7ff9a25e3a1f151b1f3ed152962b5b9c5360a7fdcdf3591e72e46",
           "path": "production_applied_v1_tick_23_village_npc_village_0.json"
         },
         {
-          "hash": "4e474279232685bc7d109a4702c2198dc698b2ddc81cdaa1c0bf213ed905fbc5",
+          "hash": "203c0731f76ba22c14746912ab942cfc21327ed0314b04a9dcf6f9d735c0d4f1",
           "path": "production_applied_v1_tick_24_village_npc_village_0.json"
         },
         {
-          "hash": "41ccbc2854ed956d6fe448a5d50bd3c140c4173756964047ea32b46e45a33c69",
+          "hash": "481e21455d24eddbbee13c3089d770847f0b632fd8615567314f66ca4b13fccf",
           "path": "production_applied_v1_tick_25_village_npc_village_0.json"
         },
         {
-          "hash": "16521ad57173eaf2f0bd3446de497d1922310b79daf04f3a20d608bde4f66163",
+          "hash": "12b1d9dd10bd0d93840038514587b25ac97e477cedc844fbc06bdea70bc928e2",
           "path": "production_applied_v1_tick_26_village_npc_village_0.json"
         },
         {
-          "hash": "9d6a53822b5d2f9b84524d22ca8377085f8db2646705de935c853d186974fb71",
+          "hash": "8ca9e46f08af79b6c4c3715fe9bb4eaabc42915089e35fd0b682bc081d567030",
           "path": "production_applied_v1_tick_27_village_npc_village_0.json"
         },
         {
-          "hash": "7df2cab492eb2b61a5f9fa042a1817a210f133acc56e62ec18995052fb8dc211",
+          "hash": "2e41ea71df942dcd2bf557c9c3a238ca23df1a68c4954db61fbf6588a64dde93",
           "path": "production_applied_v1_tick_28_village_npc_village_0.json"
         },
         {
-          "hash": "24ef39ea08af8eb1e55c44b91c7d08b126041ef802b3d07d0aa300e84494042b",
+          "hash": "461d8d5385fc117c7944481107771d5b92557d5e2cb3c2eda2402833151d332b",
           "path": "production_applied_v1_tick_29_village_npc_village_0.json"
         },
         {
-          "hash": "9a37cb0e3fb9bf1c1742460955fc1aa48047611d2184e500b6c33a4471428f78",
+          "hash": "20c2c10efe262460d712241d9d0eb65212d32283b09c659216845e7d2fc26128",
           "path": "production_applied_v1_tick_2_village_npc_village_0.json"
         },
         {
-          "hash": "898ecb041b2dc374a789a9cd16b9334123871249dc184d1958dd90fe585ce3b1",
+          "hash": "2d2f646391251d6f1c05918866f3d91cbde8f4585b9e8c02621c0a859f744d77",
           "path": "production_applied_v1_tick_30_village_npc_village_0.json"
         },
         {
-          "hash": "40589792805d62f289dda401021408cb51ddc24cf0664a04d8f646dbe8dc4cc9",
+          "hash": "7639fe4bcc6cc1a03c9913a6a9e37d93bd71261c6c0d6bed854da0434adeb499",
           "path": "production_applied_v1_tick_31_village_npc_village_0.json"
         },
         {
-          "hash": "829521cc928f752fb7bb0ae4eb3c9923fd8639d8b28f8f103016a74525ea97e6",
+          "hash": "48ff6ee1177d4be6f4176b5c762dbb26bdaaa31028fe5e8f86e6e0b3c28e694e",
           "path": "production_applied_v1_tick_32_village_npc_village_0.json"
         },
         {
-          "hash": "aba81e6372455c7a897599975ad724ca75011ba60618af6518144415a72af4a3",
+          "hash": "15efc37bc2c901709953970e29c0a979040a7b3eb5129c2ea5e2a05484a7e8e2",
           "path": "production_applied_v1_tick_33_village_npc_village_0.json"
         },
         {
-          "hash": "590216f176a575f9598eb15b7b103b6b5ff698394ecd9df9b43014734e2a7cd3",
+          "hash": "8c83af02cca972a96d9ea4c6335558f029ea9367eff3a7cdacfa9e7ae780fd38",
           "path": "production_applied_v1_tick_34_village_npc_village_0.json"
         },
         {
-          "hash": "48ca716247c7c27d06d07ac1d56f21624646084c59e662a4e2b37e9cc4723150",
+          "hash": "5aedbe3929d95a984b4e509792085012995836c8bb95171768de4785f2b8da1a",
           "path": "production_applied_v1_tick_35_village_npc_village_0.json"
         },
         {
-          "hash": "a3f9ef4920e46542c97d1daa3f4ccc8618b9bdbe0bef155e768bae0775e50055",
+          "hash": "fba3300979ebb53e0c8287e1d5772e370a6e6f7cffb2d060c24852c077f5cf38",
           "path": "production_applied_v1_tick_36_village_npc_village_0.json"
         },
         {
-          "hash": "ef470bd49bc9c43cd4423fd71fa1f09356288fbf53cb7da6f7bcbaad05d9d6d4",
+          "hash": "76cae30f31aca050eec8b169983094c3e363a98ea7139bb77eb0bcfc40cebfec",
           "path": "production_applied_v1_tick_37_village_npc_village_0.json"
         },
         {
-          "hash": "52433bd38ab7402ed7aa76abc1124f4c0afd91100eb1f2a675f5cc0f616b3732",
+          "hash": "bc31c2f705fdc44ad5b451019517af5a5ea037bf3dbb5a3b66adaffddfad3c4b",
           "path": "production_applied_v1_tick_38_village_npc_village_0.json"
         },
         {
-          "hash": "15d8bec3e3a5c65ac46e424a0adfe4a165ff8feecfcd85f2e58b372bb73f12d5",
+          "hash": "38925d511123012a9b098e17ef36a4914ae3879ea9ed5f98fa49370819a847f2",
           "path": "production_applied_v1_tick_39_village_npc_village_0.json"
         },
         {
-          "hash": "19d45a7dffc87bccdca925b1fd303ad707e467a00b4e79d33424960c2fc3873d",
+          "hash": "716ab38913d86317876ccb32dca7ca1b1e3deb1c4eebd16547d3b552998b8961",
           "path": "production_applied_v1_tick_3_village_npc_village_0.json"
         },
         {
-          "hash": "4562169dd11c91b14368f4732533f7c40dccfb675cc22758381e4263b2762b9a",
+          "hash": "a36d85782e5711546538f2861335a37ec26e42c730d6b9f578dc40632d07e801",
           "path": "production_applied_v1_tick_40_village_npc_village_0.json"
         },
         {
-          "hash": "3d691e0edfb5e1e5bf5eab302cc591e0b7010a67885caf46e2ed8761ad933726",
+          "hash": "d4dee212b46a7091acd7bf4526d9ae556ff70ba043c2c60df67c7ca596ee687d",
           "path": "production_applied_v1_tick_41_village_npc_village_0.json"
         },
         {
-          "hash": "2447e1406c64ff8dcdefc8570aeeb7b861ed28f0fd415d0d75d3287b407e8692",
+          "hash": "9d8789797da2420ad653e959732f5a077775ae0606346f97c5669535f5e0e4c8",
           "path": "production_applied_v1_tick_42_village_npc_village_0.json"
         },
         {
-          "hash": "bf98125ce92cc37466c16354b40c8771722aebdcae0d94afba3f53cb8636853e",
+          "hash": "b2732655d969e5154df02248107f140af9958150cb5de0b1be4f55e7502d63ca",
           "path": "production_applied_v1_tick_43_village_npc_village_0.json"
         },
         {
-          "hash": "b6b5e1ae55fc4fc45111b9eddc051411a06f6004423c4dc2ace2cb782d8bad0f",
+          "hash": "f62481ecee3368c052a4784a451d7a8fa961f8e7d44147f3df70e2e7be0d75fd",
           "path": "production_applied_v1_tick_44_village_npc_village_0.json"
         },
         {
-          "hash": "37d27571d81383b726dfba59162b1067d0f9a7d5f3746466b644c621a01889ce",
+          "hash": "94f43cb90f587f03c929c50c47c50fd83a1364089c990f37088d3c04c4d236b3",
           "path": "production_applied_v1_tick_45_village_npc_village_0.json"
         },
         {
-          "hash": "78ee0be0c293b388ea676ae5485e1d57e1328b96de09865dd1955353620c270c",
+          "hash": "978c3efb045fa2fb62b5569177148e62af24c8c895a975c8cc48c7b9a84e5c21",
           "path": "production_applied_v1_tick_46_village_npc_village_0.json"
         },
         {
-          "hash": "ce2610a485ed62b47e24f3be5e7b867cce63c81a4a70cbfd8d96961b78150ed6",
+          "hash": "2176d6926412d00e35959e13561aad7ed40edbc160287caaa096af570fa8a7e6",
           "path": "production_applied_v1_tick_47_village_npc_village_0.json"
         },
         {
-          "hash": "8957fcb4e64273e8069db30c1cc5873bfc8834f6ecf000a42df2c131fa221da3",
+          "hash": "00012c620b2dd5db681746b416ca7c0d84add9da7fa0e806f924b37b4daa23ad",
           "path": "production_applied_v1_tick_48_village_npc_village_0.json"
         },
         {
-          "hash": "22cb04a8ad78ba75325f8b26d9132fa5f2d4f10b918fd2e0463dbeb3493eee79",
+          "hash": "ca658ee521e597fba859b3793fb1c8e5b9f688d5bd0489536bfb64ec8b0e711d",
           "path": "production_applied_v1_tick_49_village_npc_village_0.json"
         },
         {
-          "hash": "03fd6e05ca175df07b62d26b40fd9b5e6a77450746170a58472c761574eb816e",
+          "hash": "db0f0dbf724a2414457a70419eda4225993adb3ea053ff6b8c9867bb0b5ddc9f",
           "path": "production_applied_v1_tick_4_village_npc_village_0.json"
         },
         {
-          "hash": "a8284cef469bd339f58376e287a5fb36fe92d4ea2ab631249236822d1392112e",
+          "hash": "4f97a6ebbc798fdf83a4f1062270b2ec1aec9bf2cd9008b07ba7078cc197f167",
           "path": "production_applied_v1_tick_50_village_npc_village_0.json"
         },
         {
-          "hash": "00003d6f7c87de69c9a71365bac834cf136f7b8942ec3b978f16481f3056a20b",
+          "hash": "857cd848edbfab434de61689d80e9d445ddfe38b798f435361b07de97a1aee2e",
           "path": "production_applied_v1_tick_51_village_npc_village_0.json"
         },
         {
-          "hash": "0d27a3dc1ee71967715014bee6b03d72f244754ed5b0471810371176288890bf",
+          "hash": "48cebdfb3d96832c13342decc32874a2509d7aecdffe68a1e261b6f02054e727",
           "path": "production_applied_v1_tick_52_village_npc_village_0.json"
         },
         {
-          "hash": "04a488fc6687d826a43108384d014c436eaf75eeb56c3631740b86c47ee4425a",
+          "hash": "1638418fff1e83d0a195dbf70fdccff3625b38f3a2c521ad9dfce6f4e6f0f45c",
           "path": "production_applied_v1_tick_53_village_npc_village_0.json"
         },
         {
-          "hash": "1f6161c762189b38598fc0fc149ac414dafedef5f93db2bfc35e1469196f893b",
+          "hash": "ccb360830fddb18398095616207c89b170d29df4c34b4eec388fa3c0bfc39015",
           "path": "production_applied_v1_tick_54_village_npc_village_0.json"
         },
         {
-          "hash": "91c1a7e6d45a16268e43bdf04a70a7788f5f2e771cac93b9b051b1553402dc70",
+          "hash": "b58cf3f7e0a1aebb86ed12c5ed5f0065037a138519b16c09255668f961caf9e4",
           "path": "production_applied_v1_tick_55_village_npc_village_0.json"
         },
         {
-          "hash": "0b306758cb861f48e594561ba7d96b20f86703927a6d443fc6e84bed9879b191",
+          "hash": "18f1abcfaf2b9a6af40e421fc858b79ad6ebd50c0c51ce40b04df61d7d69035a",
           "path": "production_applied_v1_tick_56_village_npc_village_0.json"
         },
         {
-          "hash": "746157bb1d776fbea87ad474d19510b6a0c6f3ba1df6af991711645bccf694d6",
+          "hash": "35d3333b521a2421b8f2a98c4a01596def4d9df63c420ebad5d1994a963a9fda",
           "path": "production_applied_v1_tick_57_village_npc_village_0.json"
         },
         {
-          "hash": "750c9fd0a18bd241fe4a8b751b2c3ccfdea150c1b583959a6e9963d730302b63",
+          "hash": "c60655662c1ce48c5300d40385a60a7e50d732fb3f73530b2ab54ed090ca0121",
           "path": "production_applied_v1_tick_58_village_npc_village_0.json"
         },
         {
-          "hash": "2579dd8d20da9269a28663931d585d5e63be4d3cae9ae17b3afa4a19ac5f8bda",
+          "hash": "8f86687e9a8402f4124e4ec33fad2fbd60da28816eaa194cbece9c2d89cabc08",
           "path": "production_applied_v1_tick_59_village_npc_village_0.json"
         },
         {
-          "hash": "c60c77463bf4c5500dabc2afc390421ad516abbece9fb0ea3901f1a860a34c7e",
+          "hash": "0a67da6d9ea1fbe987ff10b79d820211bbcfd3cdf871b7f8444af029655a0cfb",
           "path": "production_applied_v1_tick_5_village_npc_village_0.json"
         },
         {
-          "hash": "110d3f35ab533e84d4fd2fc68adbc8a77eb4924f2a04613809c872392a443239",
+          "hash": "7f8339a98aa5a75a42f9ee647b9a4dc7ecf45f882162d0cdccab7ae5cdae5b35",
           "path": "production_applied_v1_tick_6_village_npc_village_0.json"
         },
         {
-          "hash": "b7fe205d730d97bd6b60fc6c2036e4725e92fa9178a84570e435cd89b06ebd5c",
+          "hash": "d6785dc070803e42709b9e6b3656f849c2fc76760e3b5d30dc9a34b022bde20f",
           "path": "production_applied_v1_tick_7_village_npc_village_0.json"
         },
         {
-          "hash": "70696a89af80e8fd2dd5d231b0ecc10f05f9fb94c852d1fbee97599590df8dda",
+          "hash": "633a39e953aa90fa61737170c61bff4c6980bf735903b85933c3c5e8d4c63063",
           "path": "production_applied_v1_tick_8_village_npc_village_0.json"
         },
         {
-          "hash": "a5331e162ee585dc4dc471db3ad33e27d44d6add85a1bd513d07623f8f593d7d",
+          "hash": "7c9d5a2c1beb056439a64ce5eeabddfee749202618adc51ff7d48c1c6254156a",
           "path": "production_applied_v1_tick_9_village_npc_village_0.json"
         },
         {
@@ -621,7 +621,7 @@
   "seed": 1,
   "state": {
     "players.json": "19b912ab461c663db87a43f31f9c83eb4ca0e70cfb55822328956704c9b1a5d1",
-    "villages.json": "a549ffbff2650cceae356dfead10338153c4eb8237b5d29321c8f64933eb91cc",
+    "villages.json": "1016c3a9d448ae2f30265619ad806e98342cba350fed9aebfe62d609fc9dd7de",
     "world.json": "5f949a05adca7aaeda2ba8e808c02bba5a15b3a228c97a696f5768265f198b8f"
   },
   "ticks": 60
