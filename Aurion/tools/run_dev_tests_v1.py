@@ -16,6 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 _DEV_GLOBS = (
+    "tests/test_forbidden_patterns.py",
     "tests/test_play*.py",
     "tests/test_player*.py",
     "tests/test_golden_loop*.py",

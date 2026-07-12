@@ -59,13 +59,15 @@ def _troop_upkeep_projection(
             econ = _read_json_safe(Path(wd) / "economy_state.json", {})
             upkeep = econ.get("upkeep_rates") if isinstance(econ, dict) and isinstance(econ.get("upkeep_rates"), dict) else {}
             rate = int(upkeep.get("food_per_10_troops", 1) or 0)
+            season_bonus = 0
             try:
                 from game.mvp.rulesets import get_ruleset
                 rs = get_ruleset(world if isinstance(world, dict) else {})
                 rs_params = rs.get("params") if isinstance(rs, dict) and isinstance(rs.get("params"), dict) else {}
-                rate += int(rs_params.get("upkeep_rate_bonus", 0) or 0)
+                season_bonus = int(rs_params.get("upkeep_rate_bonus", 0) or 0)
             except (ImportError, TypeError, ValueError, KeyError):
-                pass
+                season_bonus = 0  # ruleset unavailable -> no seasonal bonus
+            rate += season_bonus
             total = sum(_n(k) for k in (troops.keys() if isinstance(troops, dict) else []))
             if rate > 0 and total > 0:
                 governor_per_tick = (int(total) * int(rate) + 9) // 10
@@ -404,6 +406,7 @@ def _calculate_building_effects(
     # Production SSOT: with full context, replace the naive estimate with the
     # engine's own snapshot — the exact per-tick the tick runner applies.
     if player_doc is not None and get_tile is not None:
+        snap_est = None
         try:
             from game.mvp.production_engine import (
                 _load_factions_doc,
@@ -425,9 +428,11 @@ def _calculate_building_effects(
             )
             pt = snap.get("per_tick") if isinstance(snap, dict) else None
             if isinstance(pt, dict):
-                est = {k: int(pt.get(k, 0) or 0) for k in ("wood", "clay", "iron", "food")}
+                snap_est = {k: int(pt.get(k, 0) or 0) for k in ("wood", "clay", "iron", "food")}
         except (ImportError, OSError, ValueError, TypeError, KeyError):
-            pass  # keep the naive fallback rather than fail the whole status
+            snap_est = None  # keep the naive fallback rather than fail the whole status
+        if snap_est is not None:
+            est = snap_est
 
     effects["estimated_base_production_per_tick"] = est
 

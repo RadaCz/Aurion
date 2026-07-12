@@ -267,9 +267,10 @@ def govern(
             res = v.get("resources") if isinstance(v.get("resources"), dict) else {}
             for k in ("wood", "clay", "iron", "food"):
                 try:
-                    player_supply += int(res.get(k, 0) or 0)
+                    amount = int(res.get(k, 0) or 0)
                 except (ValueError, TypeError):
-                    continue
+                    amount = 0  # non-numeric resource value counts as zero supply
+                player_supply += amount
     target = int(base_cap) * max(1, int(player_village_count)) * 2
     cur_rate = int(upkeep.get("food_per_10_troops", 1) or 1)
     if target > 0 and player_supply > target and cur_rate < UPKEEP_RATE_CAP:
