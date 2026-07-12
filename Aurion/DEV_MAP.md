@@ -4,7 +4,7 @@
 
 **Kanonický player klient je `aurion_web/play.html` + `aurion_web/js/*.js`.** `clients/game_api/web_ui/` a `clients/telegram_mini_app/` jsou legacy dvojčata (maintenance-only) — staré entry mapované na `telegram_mini_app` UI soubory jsou v git historii tohoto souboru (revize před 2026-07-10); jejich backendová pravda (dungeon_raid, weekly_stats, daily_quests, battle_v1, market) platí dál a je zachycená v tabulkách níže.
 
-_Last reviewed: 2026-07-10._
+_Last reviewed: 2026-07-12._
 
 ---
 
@@ -16,6 +16,7 @@ _Last reviewed: 2026-07-10._
 | Map / world / filtry | `game/world/map_generator.py`, `map_poi_resolver_v1.py`, `game/mvp/fog_of_war_v1.py` | `/api/game/ui/world`, `/api/game/village_at` | `world.js`, `map_interact.js`, `farm_list.js` |
 | Army / training | per-unit gates zrcadlí engine (`game/mvp/unit_economy.py`, `units_v1.json`) | `/api/game/quick/train` | `army.js`, `unit_figurine.js` |
 | Combat / battle replay | `game/mvp/battle_v1.py` (NPC), `game/mvp/raids.py` (PvP), `game/mvp/squad_combat_v1.py` | reports + replay payloady | `combat.js`, `travel.js` |
+| Raid rewards (loot %, per-win commander XP) | `battle_v1.py` (`loot_percent`/`max_loot_percent` params, hardcoded default 80bp/100bp — no ruleset overrides it); `game/mvp/raid_win_hero_xp_v1.py` (flat +5 hero XP, idempotent by report id, always-on, wired via `npc_loop.apply_npc_reward_if_needed`) | `ATTACK` command → `battle_report_v1`; XP surfaces as `hero_xp_gain` on `combat_outcome_v1` | `army.js` (`heroProgressHintHtml` — no new UI, reads existing `hero.xp`), `reports.js`/`player_feed_v1.py` body line |
 | Scout (skutečná jednotka) | `game/mvp/scout_ops_v1.py` (train/consume/risk/return) | `SCOUT_SEND`, `/api/game/quick/scout` | `army.js`, `scout_flavor.js`, `world.js` |
 | Threat / defense / retaliation | `game/mvp/threat_retaliation_v1.py` | status projekce (defense pole) | `defense_decision.js`, `shell.js` (warning banner) |
 | Reports / player feed | `game/mvp/player_feed_v1.py` (`build_player_feed`), `clients/game_api/last_action_report.py` | `/api/game/reports`, `status.player_feed` | `reports.js` |
