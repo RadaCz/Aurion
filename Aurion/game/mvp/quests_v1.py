@@ -154,7 +154,7 @@ def _market_counts(market_doc: Dict[str, Any], *, player_id: str) -> Dict[str, i
             continue
         if str(off.get("creator_id") or "") == pid:
             created += 1
-        if str(off.get("taker_id") or "") == pid and str(off.get("status") or "") == "TAKEN":
+        if str(off.get("taken_by") or "") == pid and str(off.get("status") or "") == "TAKEN":
             accepted += 1
     return {"market_created": int(created), "market_accepted": int(accepted)}
 

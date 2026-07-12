@@ -104,6 +104,7 @@ _DEV_GLOBS = (
     "tests/test_public_demo_zip_deterministic.py",
     "tests/test_claim_reward_exactly_once_v1.py",
     "tests/test_alliance_hub_roster_shape_v1.py",
+    "tests/test_quest_market_accepted_field_v1.py",
 )
 
 
