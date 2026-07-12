@@ -18,26 +18,63 @@ def _unit_economy_projection() -> Dict[str, Any]:
     return out
 
 
-def _troop_upkeep_projection(troops: Dict[str, Any], params: Dict[str, Any]) -> Dict[str, Any]:
-    """Read-time mirror of the tick's P35.1 upkeep sink so the UI can show an
-    honest NET food rate. Same rules as the tick (KROK 46): militia=1,
-    archer=2, scout=1 food per tick, active only when
-    world.params.unit_upkeep_enabled == 1 (legacy-safe default off)."""
-    enabled = 0
+def _troop_upkeep_projection(
+    troops: Dict[str, Any],
+    params: Dict[str, Any],
+    *,
+    wd: Optional[Path] = None,
+    world: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
+    """Read-time mirror of BOTH food-upkeep sinks so the UI can show an
+    honest NET food rate:
+
+    - P35.1 (KROK 46): militia=1, archer=2, scout=1 food per tick, active
+      only when world.params.unit_upkeep_enabled == 1 (legacy default off).
+    - economy governor: ceil(total_troops * rate / 10) food per tick, rate
+      from economy_state.json upkeep_rates.food_per_10_troops (governor
+      default 1) + season ruleset params.upkeep_rate_bonus. This sink runs
+      regardless of unit_upkeep_enabled — the projection previously ignored
+      it and reported {enabled:false, 0} while the ledger drained food
+      every tick (found live: food pinned at 0 under a "+30 ▲" bar)."""
+    def _n(key: str) -> int:
+        try:
+            return max(0, int(troops.get(key, 0) or 0)) if isinstance(troops, dict) else 0
+        except (TypeError, ValueError):
+            return 0
+
+    p35_enabled = 0
     if isinstance(params, dict):
         try:
-            enabled = int(params.get("unit_upkeep_enabled") or 0)
+            p35_enabled = int(params.get("unit_upkeep_enabled") or 0)
         except (TypeError, ValueError):
-            enabled = 0
+            p35_enabled = 0
     per_tick = 0
-    if enabled == 1 and isinstance(troops, dict):
-        def _n(key: str) -> int:
-            try:
-                return max(0, int(troops.get(key, 0) or 0))
-            except (TypeError, ValueError):
-                return 0
+    if p35_enabled == 1:
         per_tick = _n("militia") * 1 + _n("archer") * 2 + _n("scout") * 1
-    return {"enabled": enabled == 1, "food_per_tick": int(per_tick)}
+
+    # Governor sink mirror (same formula as economy_governor.govern).
+    governor_per_tick = 0
+    if wd is not None:
+        try:
+            econ = _read_json_safe(Path(wd) / "economy_state.json", {})
+            upkeep = econ.get("upkeep_rates") if isinstance(econ, dict) and isinstance(econ.get("upkeep_rates"), dict) else {}
+            rate = int(upkeep.get("food_per_10_troops", 1) or 0)
+            try:
+                from game.mvp.rulesets import get_ruleset
+                rs = get_ruleset(world if isinstance(world, dict) else {})
+                rs_params = rs.get("params") if isinstance(rs, dict) and isinstance(rs.get("params"), dict) else {}
+                rate += int(rs_params.get("upkeep_rate_bonus", 0) or 0)
+            except (ImportError, TypeError, ValueError, KeyError):
+                pass
+            total = sum(_n(k) for k in (troops.keys() if isinstance(troops, dict) else []))
+            if rate > 0 and total > 0:
+                governor_per_tick = (int(total) * int(rate) + 9) // 10
+        except (OSError, ValueError, TypeError, KeyError, json.JSONDecodeError, UnicodeDecodeError):
+            governor_per_tick = 0
+
+    total_per_tick = int(per_tick) + int(governor_per_tick)
+    return {"enabled": bool(p35_enabled == 1 or governor_per_tick > 0),
+            "food_per_tick": total_per_tick}
 
 
 def _read_json_safe(p: Path, default: Any) -> Any:
@@ -265,13 +302,30 @@ def _as_int_map(d: Any) -> Dict[str, int]:
     return out
 
 
-def _calculate_building_effects(v: Dict[str, Any], params: Dict[str, Any], *, world_seed: int) -> Dict[str, Any]:
+def _calculate_building_effects(
+    v: Dict[str, Any],
+    params: Dict[str, Any],
+    *,
+    world_seed: int,
+    player_doc: Optional[Dict[str, Any]] = None,
+    world: Optional[Dict[str, Any]] = None,
+    world_config: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
     """KROK 45: Calculate building effects for UI display.
 
     Determinism contract:
     - Read-only: derived only from provided inputs and deterministic tile generation.
     - No mutation of inputs (except local copies).
     - If tile snapshot exists on village (v.tile_resources), prefer it.
+
+    estimated_base_production_per_tick: when the caller provides the richer
+    context (player_doc/world/world_config), the estimate comes from the
+    REAL production engine (compute_village_production_snapshot — the same
+    SSOT the tick applies), so the resource bar shows rates the player
+    actually receives (villagers allocation, faction bonuses, world
+    multiplier included). The legacy naive formula (tile × building-mult ×
+    rate) remains only as a fallback — found live showing 4-6x inflated
+    rates and a "full in Nt" ETA that never happens.
     """
     buildings = v.get("buildings") if isinstance(v.get("buildings"), dict) else {}
     effects = {}
@@ -346,8 +400,37 @@ def _calculate_building_effects(v: Dict[str, Any], params: Dict[str, Any], *, wo
         "iron": _mul_floor(int(base.get("iron", 0) or 0), int(iron_m)) * int(rate),
         "food": _mul_floor(int(base.get("food", 0) or 0), int(food_m)) * int(rate),
     }
+
+    # Production SSOT: with full context, replace the naive estimate with the
+    # engine's own snapshot — the exact per-tick the tick runner applies.
+    if player_doc is not None and get_tile is not None:
+        try:
+            from game.mvp.production_engine import (
+                _load_factions_doc,
+                compute_village_production_snapshot,
+            )
+            try:
+                prod_mult = float((world or {}).get("production_multiplier") or 1.0)
+            except (TypeError, ValueError):
+                prod_mult = 1.0
+            snap = compute_village_production_snapshot(
+                v,
+                player_doc if isinstance(player_doc, dict) else {},
+                world={"seed": int(world_seed), "production_multiplier": prod_mult, "params": params},
+                world_config=world_config if isinstance(world_config, dict) else {},
+                get_tile=lambda xx, yy: get_tile(int(xx), int(yy), str(int(world_seed))),
+                factions_doc=_load_factions_doc(),
+                ruleset_params=params,
+                storage_bonus=float(v.get("storage_bonus") or 0.0),
+            )
+            pt = snap.get("per_tick") if isinstance(snap, dict) else None
+            if isinstance(pt, dict):
+                est = {k: int(pt.get(k, 0) or 0) for k in ("wood", "clay", "iron", "food")}
+        except (ImportError, OSError, ValueError, TypeError, KeyError):
+            pass  # keep the naive fallback rather than fail the whole status
+
     effects["estimated_base_production_per_tick"] = est
-    
+
     return effects
 
 
@@ -599,6 +682,15 @@ def read_status_summary(workdir: str, player_id: str) -> dict:
     if not isinstance(player_doc, dict):
         player_doc = {"id": str(player_id)}
 
+    # Full world config for the production-SSOT estimate (read-only).
+    try:
+        from game.mvp.world_config import load_world_config as _lwc_full
+        _world_cfg_full: Dict[str, Any] = _lwc_full(str(wd))
+        if not isinstance(_world_cfg_full, dict):
+            _world_cfg_full = {}
+    except (ImportError, OSError, ValueError, TypeError, KeyError, json.JSONDecodeError, UnicodeDecodeError):
+        _world_cfg_full = {}
+
     tick = int(world.get("tick", 0) or 0)
     seed_raw = world.get("seed", 1)
     if isinstance(seed_raw, int):
@@ -680,7 +772,7 @@ def read_status_summary(workdir: str, player_id: str) -> dict:
                     temp_buildings[building] = level_to
                     temp_v = dict(v) if isinstance(v, dict) else {}
                     temp_v["buildings"] = temp_buildings
-                    projected_effects = _calculate_building_effects(temp_v, params, world_seed=int(seed))
+                    projected_effects = _calculate_building_effects(temp_v, params, world_seed=int(seed), player_doc=player_doc, world=world, world_config=_world_cfg_full)
                 
                 out.append({
                     "type": "BUILD",
@@ -730,7 +822,7 @@ def read_status_summary(workdir: str, player_id: str) -> dict:
                 "level_from": cur_lvl,
                 "started_tick": started_tick,
                 "ready_tick": ready_tick,
-                "projected_effects": _calculate_building_effects(v_for_effects, params, world_seed=int(seed)),
+                "projected_effects": _calculate_building_effects(v_for_effects, params, world_seed=int(seed), player_doc=player_doc, world=world, world_config=_world_cfg_full),
             })
         build_items.extend(_norm_build(v.get("build_queue") if isinstance(v, dict) else []))
 
@@ -1164,7 +1256,7 @@ def read_status_summary(workdir: str, player_id: str) -> dict:
     economy_pressure: List[dict] = []
     try:
         from game.mvp.economy_pressure_v1 import compute_economy_pressure
-        _ep_eff = _calculate_building_effects(v, params, world_seed=int(seed)) if isinstance(v, dict) else {}
+        _ep_eff = _calculate_building_effects(v, params, world_seed=int(seed), player_doc=player_doc, world=world, world_config=_world_cfg_full) if isinstance(v, dict) else {}
         economy_pressure = compute_economy_pressure({
             "resources": resources, "caps": caps, "production": production,
             "buildings": _as_int_map(v.get("buildings") if isinstance(v, dict) else {}),
@@ -1873,7 +1965,7 @@ def read_status_summary(workdir: str, player_id: str) -> dict:
             "buildings": _as_int_map(v.get("buildings") if isinstance(v, dict) else {}),
             # field_slots_v1: per-ring-slot field levels (derived read-only for legacy villages).
             "field_slots": _project_field_slots(v) if isinstance(v, dict) else {},
-            "building_effects": _calculate_building_effects(v, params, world_seed=int(seed)) if isinstance(v, dict) else {},
+            "building_effects": _calculate_building_effects(v, params, world_seed=int(seed), player_doc=player_doc, world=world, world_config=_world_cfg_full) if isinstance(v, dict) else {},
             # D3: equipped squad state (unitgear unit counts) — army UI truth.
             "militia_gear": _as_int_map(v.get("militia_gear") if isinstance(v, dict) and isinstance(v.get("militia_gear"), dict) else {}),
             "villagers": vill_small,
@@ -1917,7 +2009,7 @@ def read_status_summary(workdir: str, player_id: str) -> dict:
         # buttons can show honest cost/time — projection of unit_economy SSOT.
         "unit_economy": _unit_economy_projection(),
         # Net-food truth for the resource bar: mirrors the tick's P35.1 sink.
-        "troop_upkeep": _troop_upkeep_projection(troops, params),
+        "troop_upkeep": _troop_upkeep_projection(troops, params, wd=wd, world=world),
         # KROK 94: Villager pool backend truth
         "villager_pool": _get_villager_pool(wd, village_id) if village_id else None,
         "reports_recent": reports_recent,
