@@ -878,11 +878,11 @@ window.AURION_I18N_CS = {
   "quest.qB6_season_ready": "Sezóna připravena",
 
   "portal.onboard.title": "Začni hrát",
-  "portal.onboard.lead": "Hraj jako host hned, nebo nech e-mail pro budoucí účet.",
+  "portal.onboard.lead": "Hraj jako host — bez registrace. Chceš vědět, až budou účty? Nech e-mail.",
   "portal.onboard.guest": "Pokračovat jako host",
-  "portal.onboard.createAccount": "Vytvořit účet",
+  "portal.onboard.createAccount": "Dej vědět při spuštění",
   "portal.onboard.email": "E-mail",
-  "portal.onboard.comingSoon": "Registrace účtů brzy — e-mail jsme uložili lokálně.",
+  "portal.onboard.comingSoon": "Díky — dáme vědět, až budou účty. E-mail jsme uložili lokálně.",
   "portal.onboard.back": "Portál",
   "portal.onboard.banner": "Spuštěno jako host — dokonči nastavení na portálu:",
 

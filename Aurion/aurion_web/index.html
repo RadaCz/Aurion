@@ -15,7 +15,6 @@
       <a class="tab" href="/play.html">Game</a>
       <a class="tab" href="/studio/">Studio</a>
       <a class="tab" href="/status/">Status</a>
-      <a class="tab" href="/governance/">Governance</a>
     </nav>
   </header>
 
@@ -36,7 +35,7 @@
 
           <div class="actions portal-actions">
             <a class="btn btnPrimary portal-cta" href="/play.html" data-testid="portal-play">▶ Play Strategy</a>
-            <a class="btn btnPrimary portal-cta portal-onboard-primary" href="/onboard.html" data-testid="portal-onboard-primary">New player? Start onboarding →</a>
+            <a class="btn btnPrimary portal-cta portal-onboard-primary" href="/onboard.html" data-testid="portal-onboard-primary">Play as guest — no signup →</a>
             <a class="btn btnGhost portal-cta" href="/studio/" data-testid="portal-studio-templates">Aurion Studio</a>
             <a class="btn btnGhost portal-cta" href="/studio/" data-testid="portal-studio" style="display:none">Studio</a>
             <a class="btn btnGhost portal-cta" href="/onboard.html" data-testid="portal-onboard" style="display:none">Account</a>
@@ -71,7 +70,7 @@
           </p>
           <div class="actions">
             <a class="btn" href="/play.html">Play Strategy</a>
-            <a class="btn btnGhost" href="/game/?autostart=1">Play Now (alternate view)</a>
+            <a class="btn btnGhost" href="/game/?autostart=1" style="display:none">Play Now (alternate view)</a>
           </div>
         </div>
         <div>
@@ -97,7 +96,7 @@
       </p>
       <div class="actions">
         <a class="btn btnPrimary" href="/studio/?featured=starter_pack_v1" data-testid="portal-studio-starter">Try the Studio</a>
-        <a class="btn btnGhost" href="/status/proofs.html" data-testid="portal-proofs-link">See proofs</a>
+        <a class="btn btnGhost" href="/status/proofs.html" data-testid="portal-proofs-link" style="display:none">See proofs</a>
       </div>
     </section>
 
@@ -113,7 +112,7 @@
       </p>
     </section>
 
-    <section class="card" id="proofsSection">
+    <section class="card" id="proofsSection" style="display:none">
       <h2>Verifiability</h2>
       <p class="muted">Aurion is not a black box — every action leaves a trace you can audit.</p>
       <div class="grid">
@@ -154,7 +153,8 @@
 
     <footer class="footer">
       <span class="muted">Aurion — early access. <a href="/play.html">Play Strategy</a> ·
-        <a href="/studio/">Studio</a> · <a href="/status/">Status &amp; proofs</a></span>
+        <a href="/studio/">Studio</a> · <a href="/status/">Status &amp; proofs</a> ·
+        <a href="/governance/" class="muted" style="font-size:12px">Ops</a></span>
     </footer>
   </main>
 </body>

@@ -958,11 +958,11 @@ window.AURION_I18N_EN = {
   "quest.qB6_season_ready": "Season ready",
 
   "portal.onboard.title": "Start playing",
-  "portal.onboard.lead": "Play as guest now, or leave your email for a future account.",
+  "portal.onboard.lead": "Play as guest — no signup needed. Want a note when accounts open? Drop your email.",
   "portal.onboard.guest": "Continue as guest",
-  "portal.onboard.createAccount": "Create account",
+  "portal.onboard.createAccount": "Notify me at launch",
   "portal.onboard.email": "Email",
-  "portal.onboard.comingSoon": "Account registration is coming soon — your email was saved locally.",
+  "portal.onboard.comingSoon": "Thanks — we'll email you when accounts open. Your address is saved locally for now.",
   "portal.onboard.back": "Portal",
   "portal.onboard.banner": "Started as guest — finish setup on the portal:",
 
