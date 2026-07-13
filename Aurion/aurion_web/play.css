@@ -617,6 +617,15 @@
   margin-right:8px;vertical-align:middle}
 .report-verdict-badge-victory{background:rgba(96,168,96,.18);color:#9edc9e;border-color:rgba(96,168,96,.55)}
 .report-verdict-badge-defeat{background:rgba(210,74,74,.18);color:#ff9c8d;border-color:rgba(210,74,74,.55)}
+/* Research node tier badge — T1 base / T2 mid / T3 deep, mirrors squad
+   workshop grammar. Owner directive 2026-07-13. Depth 0→T1, 1→T2, 2+→T3. */
+.research-tier-badge{display:inline-block;padding:2px 7px;border-radius:6px;
+  font-size:10px;font-weight:800;letter-spacing:.06em;line-height:1.2;
+  border:1px solid transparent;text-transform:uppercase;
+  font-variant:small-caps;font-family:Georgia,"Times New Roman",serif}
+.research-tier-badge-t1{background:rgba(96,168,96,.18);color:#9edc9e;border-color:rgba(96,168,96,.5)}
+.research-tier-badge-t2{background:rgba(78,150,220,.18);color:#8dc9ff;border-color:rgba(78,150,220,.5)}
+.research-tier-badge-t3{background:rgba(255,206,92,.18);color:#ffce5c;border-color:rgba(255,206,92,.55)}
 .army-count{margin-left:auto;font-size:28px;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums;line-height:1}
 .army-actions{display:flex;gap:8px}
 .army-actions .btn{flex:1}

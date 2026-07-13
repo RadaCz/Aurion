@@ -52,6 +52,17 @@ function researchProgressBarHtml(pct,label){
     ${label?`<span class="hint research-progress-label">${escHtml(label)}</span>`:""}
   </div>`;
 }
+/* Owner directive 2026-07-13 visibility-of-depth arc: research nodes carry
+   `depth` from the prereq graph (see research_surface_v1._tech_depth) but the
+   list/graph never surfaced it as a visible tier. Small colour-typed chip
+   (T1 green base, T2 blue mid, T3 gold deep) — same grammar as squad workshop
+   gear tiers. Depth 0 -> T1, 1 -> T2, 2+ -> T3. */
+function researchTierBadgeHtml(entry){
+  const d=Math.max(0, Math.floor(Number((entry||{}).depth)||0));
+  const tier=Math.min(3, d+1);
+  const label=(typeof t==="function")?t("squad.tierLabel",{t:tier}):("tier "+tier);
+  return `<span class="research-tier-badge research-tier-badge-t${tier}" data-testid="research-tier-badge-t${tier}">${escHtml(label)}</span>`;
+}
 function renderResearchTreeRows(nodes){
   const list=(Array.isArray(nodes)?nodes:[]).slice();
   if(!list.length) return "";
@@ -72,6 +83,7 @@ function renderResearchTreeRows(nodes){
     const unlockNames=unlockKeys.map(uk=>researchTechLabel({label_key:"research."+uk,research_key:uk,name:uk})).join(", ");
     return `<div class="research-tree-row ${cls}" data-testid="research-tree-row" data-key="${escHtml(key)}">
       <span class="research-tree-icon">${researchTechIcon(key)}</span>
+      ${researchTierBadgeHtml(entry)}
       <span class="${chipCls} research-tree-status">${escHtml(researchStatusLabel(st))}</span>
       <span class="research-tree-label">${escHtml(researchTechLabel(entry))}</span>
       ${entry.duration_ticks?`<span class="hint research-tree-dur"> · ${t("common.ticks",{n:entry.duration_ticks})}</span>`:""}
@@ -98,6 +110,7 @@ function renderResearchGraph(nodes){
       const prereqHtml=(st==="locked_prereq"||st.startsWith("locked"))?researchPrereqChips(entry):"";
       return `<div class="research-graph-node ${cls}" data-testid="research-graph-node" data-key="${escHtml(key)}" data-depth="${Number(entry.depth)||0}">
         <span class="research-tree-icon">${researchTechIcon(key)}</span>
+        ${researchTierBadgeHtml(entry)}
         <span class="${chipCls}">${escHtml(researchStatusLabel(st))}</span>
         <span class="research-graph-label">${escHtml(researchTechLabel(entry))}</span>
         ${entry.duration_ticks?`<span class="hint"> · ${t("common.ticks",{n:entry.duration_ticks})}</span>`:""}
