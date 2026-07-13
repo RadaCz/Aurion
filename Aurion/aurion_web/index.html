@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Aurion — deterministic strategy command post</title>
+  <title>Aurion — persistent strategy game</title>
   <link rel="icon" href="data:," />
   <link rel="stylesheet" href="/style.css" />
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">AURION<small>command post</small></div>
+    <div class="brand">AURION<small>strategy</small></div>
     <nav class="tabs">
-      <a class="tab active" href="/">Portal</a>
+      <a class="tab active" href="/">Home</a>
       <a class="tab" href="/play.html">Game</a>
       <a class="tab" href="/studio/">Studio</a>
       <a class="tab" href="/status/">Status</a>
@@ -23,23 +23,23 @@
     <section class="card hero portal-hero">
       <div class="heroGrid">
         <div>
-          <div class="heroKicker">Autonomous Unified Runtime Intelligence &amp; Orchestration Network</div>
-          <h1 class="heroTitle">Deterministic strategy — not a Travian clone</h1>
+          <div class="heroKicker">Persistent strategy game</div>
+          <h1 class="heroTitle">Build. Scout. Raid. Rule.</h1>
           <p class="heroLead">
-            Same familiar village → map → raid loop as an on-ramp, but Aurion runs on a
-            <b>deterministic core</b>: every action leaves a verifiable trace, season pressure
-            shapes risk, and hero gear / dungeon loops differentiate the expedition.
+            Grow your village, train an army, scout the fog, and raid your neighbours.
+            Every outcome is replayable — no hidden dice, no black-box combat.
+            Hero gear, dungeon expeditions, and season pressure keep the mid-game alive.
           </p>
           <p class="heroGdd muted" data-testid="portal-gdd-vision" style="margin-top:12px;font-size:14px">
-            Gear squads · Heroes · Deterministic tick
+            Village · Map · Army · Expedition
           </p>
 
           <div class="actions portal-actions">
             <a class="btn btnPrimary portal-cta" href="/play.html" data-testid="portal-play">▶ Play Strategy</a>
             <a class="btn btnPrimary portal-cta portal-onboard-primary" href="/onboard.html" data-testid="portal-onboard-primary">New player? Start onboarding →</a>
-            <a class="btn btnGhost portal-cta" href="/studio/" data-testid="portal-studio-templates">Browse Studio templates</a>
-            <a class="btn btnGhost portal-cta" href="/studio/" data-testid="portal-studio">Aurion Studio</a>
-            <a class="btn btnGhost portal-cta" href="/onboard.html" data-testid="portal-onboard">Guest / account</a>
+            <a class="btn btnGhost portal-cta" href="/studio/" data-testid="portal-studio-templates">Aurion Studio</a>
+            <a class="btn btnGhost portal-cta" href="/studio/" data-testid="portal-studio" style="display:none">Studio</a>
+            <a class="btn btnGhost portal-cta" href="/onboard.html" data-testid="portal-onboard" style="display:none">Account</a>
           </div>
 
           <div class="heroFoot muted">
@@ -71,7 +71,7 @@
           </p>
           <div class="actions">
             <a class="btn" href="/play.html">Play Strategy</a>
-            <a class="btn btnGhost" href="/game/?autostart=1">Play Now (Classic UI)</a>
+            <a class="btn btnGhost" href="/game/?autostart=1">Play Now (alternate view)</a>
           </div>
         </div>
         <div>
@@ -91,12 +91,12 @@
     <section class="card" id="builtOnEngineSection" data-testid="portal-built-on-engine">
       <h2>Built on the same engine</h2>
       <p class="muted">
-        The strategy game and Aurion Studio share one deterministic core: replayable state,
-        canonical manifests, and verifiable delivery. Play the game for free — order a custom
-        tool when you need the same quality as software.
+        The strategy game and Aurion Studio share the same engine: replayable state
+        and verifiable delivery. Play the game for free — try the Studio when
+        you want the same reliability as software.
       </p>
       <div class="actions">
-        <a class="btn btnPrimary" href="/studio/?featured=starter_pack_v1" data-testid="portal-studio-starter">Starter Pack — demo free, full $29</a>
+        <a class="btn btnPrimary" href="/studio/?featured=starter_pack_v1" data-testid="portal-studio-starter">Try the Studio</a>
         <a class="btn btnGhost" href="/status/proofs.html" data-testid="portal-proofs-link">See proofs</a>
       </div>
     </section>
@@ -119,7 +119,7 @@
       <div class="grid">
         <div>
           <h3>Game Export Proof</h3>
-          <p class="muted">Deterministic bundle: map, battle replay, economic ledger — all SHA256 verifiable.</p>
+          <p class="muted">Export your map, battle replays, and economic ledger — every outcome is verifiable.</p>
           <div class="actions">
             <a class="btn" href="/status/proofs.html">Proof Hub</a>
           </div>
@@ -137,19 +137,17 @@
     <section class="card" id="limitationsSection">
       <h2>Early access — what works and what does not yet</h2>
       <ul class="muted" style="line-height:1.8">
-        <li><b>PvP:</b> basic only — battle resolver exists, full matchmaking not yet</li>
-        <li><b>DAO:</b> basic param vote only — no full governance UI yet</li>
-        <li><b>Studio:</b> demo mode only — no production payments, no real delivery</li>
-        <li><b>Telegram:</b> MVP parity in progress — Game UI is primary</li>
-        <li><b>Mafia:</b> visibility &amp; extort wired — counterplay (defend/counter) not yet implemented</li>
-        <li><b>Hero:</b> HERO_CREATE wired — hero class abilities and equipment slots in progress</li>
-        <li><b>Research:</b> RESEARCH_START wired — tech tree UI not yet fully rendered</li>
+        <li><b>PvP:</b> you can raid and defend — full matchmaking coming later</li>
+        <li><b>DAO:</b> governance voting is basic — full UI planned for a future release</li>
+        <li><b>Studio:</b> demo mode only — no real payments yet</li>
+        <li><b>Telegram:</b> the web game is primary — mobile app coming later</li>
+        <li><b>Hero:</b> hero creation works — class abilities and gear slots in progress</li>
+        <li><b>Research:</b> tech upgrades work — full tech tree view in progress</li>
         <li><b>No public launch</b> — this is an early-access alpha, not a finished product</li>
       </ul>
       <p class="muted" style="margin-top:8px;font-size:13px">
-        Everything above is intentionally limited. Systems are <i>wired</i> (structurally responsive) but not
-        <i>finished</i>. Alpha validates determinism and the golden loop — not a complete product.
-        No financial promises, no real payments.
+        Everything above is intentionally limited. This alpha tests the core game loop —
+        not a complete product. No real payments, no financial promises.
       </p>
     </section>
 
