@@ -992,7 +992,6 @@ window.AURION_I18N_EN = {
   "preview.hint.capacity_delta": "After completion: storage +{n}",
   "preview.hint.unlock_militia": "After completion you can train militia",
   "preview.hint.unlock_market": "After completion market trade unlocks",
-  "preview.hint.unlock_rally": "After completion you can dispatch troops",
   "preview.hint.train_delta": "After completion: +{n} {unit}",
   "preview.hint.build_generic": "After completion continue from the taskmaster",
   "reports.hint": "battle, scout and build results",

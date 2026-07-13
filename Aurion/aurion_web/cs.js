@@ -643,7 +643,6 @@ window.AURION_I18N_CS = {
   "preview.hint.capacity_delta": "Po dokončení se zvýší kapacita skladu (+{n})",
   "preview.hint.unlock_militia": "Po dokončení můžeš cvičit milici",
   "preview.hint.unlock_market": "Po dokončení odemkneš obchod na trhu",
-  "preview.hint.unlock_rally": "Po dokončení pošleš vojsko z rally pointu",
   "preview.hint.train_delta": "Po dokončení +{n} {unit}",
   "preview.hint.build_generic": "Po dokončení pokračuj další stavbou z úkolníku",
   "reports.hint": "bitvy, průzkumy a stavby",

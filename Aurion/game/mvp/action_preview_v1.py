@@ -140,6 +140,27 @@ def preview_build(
             out["effect"] = {"capacity_delta": {"storage": delta}}
             out["next_hint_key"] = "preview.hint.capacity_delta"
             out["next_hint_params"] = {"n": delta}
+    elif bkey == "granary":
+        # 2026-07-13 CEO delegation: granary has a real engine effect
+        # (production_engine.compute_production caps food at 900 + granary_lvl x 500)
+        # but the projection layer had no branch — the UI showed no
+        # "next upgrade + why" for granary. Mirror the warehouse pattern:
+        # cap snapshot before/after → food delta.
+        before = _cap_snapshot(
+            v, p, world=w, world_config=world_config, ruleset_params=ruleset_params, get_tile=get_tile,
+        )
+        after_v = deepcopy(v)
+        blds = dict(after_v.get("buildings") or {})
+        blds["granary"] = lv
+        after_v["buildings"] = blds
+        after = _cap_snapshot(
+            after_v, p, world=w, world_config=world_config, ruleset_params=ruleset_params, get_tile=get_tile,
+        )
+        delta = int(after.get("food", 0) - before.get("food", 0))
+        if delta > 0:
+            out["effect"] = {"capacity_delta": {"food": delta}}
+            out["next_hint_key"] = "preview.hint.capacity_delta"
+            out["next_hint_params"] = {"n": delta, "res": "food"}
     elif bkey == "barracks":
         out["effect"] = {"unlock": "militia_training"}
         out["next_hint_key"] = "preview.hint.unlock_militia"
@@ -147,10 +168,6 @@ def preview_build(
     elif bkey in ("market", "market_hall"):
         out["effect"] = {"unlock": "market_trade"}
         out["next_hint_key"] = "preview.hint.unlock_market"
-        out["next_hint_params"] = {}
-    elif bkey == "rally_point":
-        out["effect"] = {"unlock": "army_dispatch"}
-        out["next_hint_key"] = "preview.hint.unlock_rally"
         out["next_hint_params"] = {}
     else:
         out["next_hint_key"] = "preview.hint.build_generic"
