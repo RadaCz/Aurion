@@ -630,6 +630,19 @@ def _load_hero_for_player(wd: Path, *, player_id: str, tick: int) -> Dict[str, A
                 k = f"{et}:{ek}"
                 inv_counts[k] = int(inv_counts.get(k, 0)) + int(q)
 
+        # 2026-07-13 D2 close (CEO delegation): surface the hero's combat-scope
+        # modifiers so the Army panel can show a visible "gear makes gear
+        # matter in battle" chip. Values are per-mod deltas in milli (0 = no
+        # bonus). Same aggregation battle_v1._hero_combat_modifiers uses at
+        # resolve time — this is the client's read-only mirror.
+        combat_mods_raw = hero.get("modifiers_milli") if isinstance(hero.get("modifiers_milli"), dict) else {}
+        combat_modifiers = {}
+        for _ck in ("hp_mult_milli", "damage_mult_milli", "losses_mult_milli", "loot_mult_milli"):
+            try:
+                combat_modifiers[_ck] = int(combat_mods_raw.get(_ck, 0) or 0)
+            except (TypeError, ValueError):
+                combat_modifiers[_ck] = 0
+
         return {
             "id": hid,
             "hero_id": hid,
@@ -644,6 +657,7 @@ def _load_hero_for_player(wd: Path, *, player_id: str, tick: int) -> Dict[str, A
             "hp_max": int(50 + lvl * 10 + st_str * 3),
             "fatigue": int(fat),
             "combat_power": int(combat_power),
+            "combat_modifiers": combat_modifiers,
             "spell_cooldowns": {str(k): int(cds.get(k) or 0) for k in sorted(cds.keys(), key=lambda x: str(x))},
             "spell_cooldowns_remaining": remaining,
             "spellbook": sb_out,

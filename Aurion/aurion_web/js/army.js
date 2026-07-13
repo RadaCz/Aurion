@@ -86,6 +86,31 @@ function renderTrainQueueStrip(){
   strip.appendChild(row);
   return strip;
 }
+/* Owner directive 2026-07-13 D2 close: status ships hero.combat_modifiers
+   (deltas in milli — 0 = no bonus). Render only the non-zero mods so an
+   awakened commander without combat gear shows nothing (identity keeps the
+   card lean); a hero with equipped combat gear shows one chip per non-zero
+   mod. Keys mirror battle_v1._hero_combat_modifiers. */
+function heroCombatModChipsHtml(hero){
+  const cm=(hero&&typeof hero==="object"&&hero.combat_modifiers)||{};
+  if(!cm||typeof cm!=="object") return "";
+  const rows=[
+    {k:"damage_mult_milli",labelKey:"army.gearMod.damage"},
+    {k:"hp_mult_milli",labelKey:"army.gearMod.hp"},
+    {k:"losses_mult_milli",labelKey:"army.gearMod.losses"},
+    {k:"loot_mult_milli",labelKey:"army.gearMod.loot"},
+  ];
+  let out="";
+  rows.forEach(r=>{
+    const delta=Math.floor(Number(cm[r.k])||0);
+    if(delta===0) return;
+    const pct=(delta*10)/100; // milli delta -> percent (100 milli = 10%)
+    const sign=delta>0?"+":"";
+    const label=t(r.labelKey);
+    out+=`<span class="chip hero-gear-mod-chip" data-testid="hero-gear-mod-${r.k}">${escHtml(label)} ${sign}${pct}%</span>`;
+  });
+  return out;
+}
 function heroClassBadgeHtml(hero){
   if(!hero||typeof hero!=="object") return "";
   const cls=String(hero.class||"").toLowerCase();
@@ -529,6 +554,7 @@ function renderArmy(){
         <span class="chip">HP ${hero.hp!=null?hero.hp:"?"}${hero.hp_max?("/"+hero.hp_max):""}</span>
         <span class="chip">ATK ${hero.atk!=null?hero.atk:(hero.attack||"?")}</span>
         ${heroSpellChipHtml(hero)}
+        ${heroCombatModChipsHtml(hero)}
       </div>
       ${heroXpBarHtml(hero)}
       ${heroSpellProgressHtml(hero)}

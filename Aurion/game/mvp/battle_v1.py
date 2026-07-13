@@ -29,6 +29,63 @@ def _read_json(path: Path) -> Dict[str, Any]:
         return json.load(f)
 
 
+"""2026-07-13 D2 close (CEO delegation): hero-gear combat effect.
+
+Prior to this slice, `equipment_modifiers_milli` on line ~296 was hardcoded
+identity (1000). D1 authority map noted the gap: "gear rng_stats feed no
+combat formula". These two helpers close the loop:
+
+  * `_hero_combat_modifiers_from_hero(hero)` — pure function, exercised by
+    tests without touching the filesystem. Given a hero dict, returns
+    {hp_mult_milli, damage_mult_milli, losses_mult_milli, loot_mult_milli},
+    each `1000 + delta` where delta comes from `hero.modifiers_milli`. An
+    empty / missing hero yields identity 1000, so existing golden battles
+    (no hero equipped) stay byte-identical.
+  * `_hero_combat_modifiers(workdir, owner_id)` — thin I/O wrapper that
+    loads the hero via `game.alpha.heroes.get_hero` and delegates to the
+    pure helper.
+
+Combat-scope keys in `hero.modifiers_milli` come from gear affixes typed
+`hero_combat_modifier_milli` (see `game/alpha/heroes.py` recompute).
+Village-scope keys (production_wood_milli etc.) are ignored here — combat
+is combat.
+"""
+
+_HERO_COMBAT_KEYS = (
+    "hp_mult_milli",
+    "damage_mult_milli",
+    "losses_mult_milli",
+    "loot_mult_milli",
+)
+
+
+def _hero_combat_modifiers_from_hero(hero: Optional[Dict[str, Any]]) -> Dict[str, int]:
+    out = {k: 1000 for k in _HERO_COMBAT_KEYS}
+    if not isinstance(hero, dict):
+        return out
+    mods = hero.get("modifiers_milli")
+    if not isinstance(mods, dict):
+        return out
+    for k in _HERO_COMBAT_KEYS:
+        try:
+            delta = int(mods.get(k, 0) or 0)
+        except (TypeError, ValueError):
+            delta = 0
+        out[k] = 1000 + delta
+    return out
+
+
+def _hero_combat_modifiers(workdir: str, owner_id: str) -> Dict[str, int]:
+    if not owner_id:
+        return _hero_combat_modifiers_from_hero(None)
+    try:
+        from game.alpha.heroes import get_hero
+        hero = get_hero(str(workdir), str(owner_id))
+    except (ImportError, OSError, ValueError, TypeError, KeyError):
+        hero = None
+    return _hero_combat_modifiers_from_hero(hero)
+
+
 def _load_config(repo_root: Path, config_name: str) -> Dict[str, Any]:
     """Load a battle config file from game/content/battle/."""
     config_path = repo_root / "game" / "content" / "battle" / config_name
@@ -293,12 +350,10 @@ def resolve_battle_v1(
     
     # KROK 102: equipment modifiers are optional; default to identity (fixed-point, milli-based from start)
     # Store as milli integers (1000 = 1.0x) to avoid runtime float conversions
-    equipment_modifiers_milli = {
-        "hp_mult_milli": 1000,  # 1.0x default
-        "damage_mult_milli": 1000,  # 1.0x default
-        "losses_mult_milli": 1000,  # 1.0x default
-        "loot_mult_milli": 1000,  # 1.0x default
-    }
+    # 2026-07-13 D2 close (CEO delegation): seed from attacker's equipped gear
+    # via _hero_combat_modifiers. Heroes with no combat-scope affixes return
+    # identity 1000, so goldens without equipped combat gear stay byte-identical.
+    equipment_modifiers_milli = _hero_combat_modifiers(workdir, attacker_id)
     
     # Initial stats
     atk_hp_max = _tot_hp(atk_start)

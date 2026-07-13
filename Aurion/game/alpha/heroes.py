@@ -369,7 +369,13 @@ def _recompute_modifiers_milli(hero: Dict[str, Any]) -> Dict[str, int]:
         for a in affixes:
             if not isinstance(a, dict):
                 continue
-            if str(a.get("type") or "") != "village_modifier_milli":
+            # 2026-07-13 D2 close (CEO delegation): accept both village-scope and
+            # combat-scope affix types. Village keys (production_wood_milli etc.)
+            # already fed the tile/village projection; combat keys (damage_mult_milli,
+            # hp_mult_milli, losses_mult_milli, loot_mult_milli) now feed battle_v1
+            # via _hero_combat_modifiers_from_hero(). Same aggregation rule for both.
+            atype = str(a.get("type") or "")
+            if atype not in ("village_modifier_milli", "hero_combat_modifier_milli"):
                 continue
             mk = str(a.get("key") or "").strip()
             if not mk:
