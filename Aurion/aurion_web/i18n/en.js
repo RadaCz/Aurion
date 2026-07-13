@@ -1185,7 +1185,7 @@ window.AURION_I18N_EN = {
   "reject.army_power_cap_exceeded": "Your barracks cannot support a bigger squad yet.",
   "reject.equip_villagers_invalid_count": "Choose how many villagers to equip first.",
 
-  "gear.dungeonBonus": "+{n}% damage in dungeons",
+  "gear.dungeonBonus": "+{n}% damage in raids",
   "gear.noBonus": "No combat bonus equipped",
   "gear.slotHead": "Head",
   "gear.slotBody": "Body",

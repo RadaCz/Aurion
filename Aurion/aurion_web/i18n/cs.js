@@ -1101,7 +1101,7 @@ window.AURION_I18N_CS = {
   "reject.army_power_cap_exceeded": "Kasárna zatím větší četu neutáhnou.",
   "reject.equip_villagers_invalid_count": "Nejdřív vyber, kolik vesničanů vybavit.",
 
-  "gear.dungeonBonus": "+{n} % poškození v kobkách",
+  "gear.dungeonBonus": "+{n} % poškození v nájezdech",
   "gear.noBonus": "Žádný bojový bonus",
   "gear.slotHead": "Hlava",
   "gear.slotBody": "Tělo",
@@ -1367,7 +1367,7 @@ window.AURION_I18N_CS = {
   "combat.commanderTitle": "Velitel",
   "combat.commanderDormant": "Zatím neprobuzen — tvé jednotky pochodují bez velitele.",
   "combat.commanderDungeonOnly": "Vede výpravy do kobek; nájezdy na vesnice jdou bez něj.",
-  "combat.commanderGearBoost": "+{pct} % poškození v kobkách z výbavy",
+  "combat.commanderGearBoost": "+{pct} % poškození v nájezdech z výbavy",
   "combat.enemyUnknown": "Nepřátelská síla neznámá",
   "combat.enemyUnknownHint": "Scoutni cíl a odhadni obránce.",
   "combat.enemyEstimate": "Nepřátelská síla: {tier} (prozkoumáno)",
