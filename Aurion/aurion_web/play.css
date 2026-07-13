@@ -476,8 +476,19 @@
 }
 .inspector-drawer.open{display:block}
 .inspector-card{padding:14px 16px}
-.inspector-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.inspector-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
 .inspector-layer{font-size:10px;font-weight:800;color:var(--ink3);text-transform:uppercase;letter-spacing:1px}
+/* Building functional-role badge — same colour-typed grammar as .army-role-badge
+   and .expedition-tier-badge; owner directive 2026-07-13. */
+.village-role-badge{display:inline-block;padding:2px 7px;border-radius:6px;
+  font-size:10px;font-weight:800;letter-spacing:.08em;line-height:1.2;
+  border:1px solid transparent;text-transform:uppercase;
+  font-variant:small-caps;font-family:Georgia,"Times New Roman",serif;
+  margin-left:auto}
+.village-role-badge-civil{background:rgba(78,150,220,.18);color:#8dc9ff;border-color:rgba(78,150,220,.5)}
+.village-role-badge-production{background:rgba(96,168,96,.18);color:#9edc9e;border-color:rgba(96,168,96,.5)}
+.village-role-badge-military{background:rgba(210,74,74,.18);color:#ff9c8d;border-color:rgba(210,74,74,.5)}
+.village-role-badge-crafting{background:rgba(160,120,220,.18);color:#c9a9ff;border-color:rgba(160,120,220,.5)}
 .inspector-close{background:none;border:none;color:var(--ink3);font-size:20px;cursor:pointer;line-height:1}
 .inspector-title{display:flex;align-items:center;gap:12px;margin-bottom:8px}
 .inspector-desc{font-size:12px;color:var(--ink2);margin-bottom:10px;line-height:1.4}

@@ -710,6 +710,25 @@ function questBuildTargetId(){
   return null;
 }
 
+/* Owner directive 2026-07-13: village inspector already leads with slot layer
+   (Fields / Village center) but a Lumberyard vs. a Warehouse read as the same
+   card. Show a functional-role badge (Civil / Production / Military / Crafting)
+   with the same colour-typed grammar the army roster and expedition offers
+   already use, so the strategic type reads at first glance. */
+const BUILDING_ROLE={
+  hq:"civil", warehouse:"civil", granary:"civil", market:"civil",
+  barracks:"military", wall:"military", forge:"military",
+  workshop:"crafting",
+  lumberyard:"production", clay_pit:"production", iron_mine:"production", crop_field:"production",
+};
+function buildingRoleBadgeHtml(id){
+  const role=BUILDING_ROLE[String(id||"")];
+  if(!role) return "";
+  const key="village.role"+role.charAt(0).toUpperCase()+role.slice(1);
+  const label=t(key);
+  if(!label||label===key) return "";
+  return `<span class="village-role-badge village-role-badge-${escHtml(role)}" data-testid="village-role-badge-${escHtml(role)}">${escHtml(label)}</span>`;
+}
 function buildingInspectorInnerHtml(id){
   const meta=BLD[id]; if(!meta) return "";
   const v=(S.status&&S.status.village)||{};
@@ -753,7 +772,7 @@ function buildingInspectorInnerHtml(id){
     ? `<button class="btn gold sm" style="width:100%;margin-top:6px" data-testid="workshop-arm-cta" onclick="closeBuildingInspector();openArmyGearDrawer()">⚒️ ${escHtml(t("village.armVillagers"))}</button>`
     : "";
   return `
-    <div class="inspector-head"><span class="inspector-layer">${layer}</span><button type="button" class="inspector-close" data-testid="inspector-close" onclick="closeBuildingInspector()">×</button></div>
+    <div class="inspector-head"><span class="inspector-layer">${layer}</span>${buildingRoleBadgeHtml(id)}<button type="button" class="inspector-close" data-testid="inspector-close" onclick="closeBuildingInspector()">×</button></div>
     <div class="inspector-title">${buildingSpriteHtml(id, lv, meta.e)} <div><b data-testid="inspector-slot-name">${escHtml(name)}</b><div class="hint">Lv ${lv} → Lv ${nextLv}</div></div></div>
     <div class="inspector-desc">${escHtml(bldDesc(id))}</div>
     ${hint?`<div class="inspector-row"><span>${t("village.impact")}</span><b>${escHtml(hint)}</b></div>`:""}
