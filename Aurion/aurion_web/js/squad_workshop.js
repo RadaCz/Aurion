@@ -153,6 +153,19 @@ function squadWsVillagersRow(proj) {
   return row;
 }
 
+/* Owner directive 2026-07-13: server ships `available_gear[].tier` (server
+   truth from squad_gear_projection_v1.py). The workshop row rendered gear as
+   uniform chips — no sense of T1 basic vs. T2 mid vs. T3 elite. This helper
+   returns a colour-typed tier chip; same colour-typed grammar as the army
+   roster / expedition tiers / village role badges. */
+function squadWsTierChip(gear) {
+  const tier = Math.max(1, Math.min(3, Math.floor(Number((gear || {}).tier) || 1)));
+  const chip = document.createElement("span");
+  chip.className = "chip squad-ws-tier-chip squad-ws-tier-chip-t" + tier;
+  chip.dataset.testid = "squad-ws-tier-chip-t" + tier;
+  chip.textContent = (typeof t === "function") ? t("squad.tierLabel", { t: tier }) : ("tier " + tier);
+  return chip;
+}
 function squadWsGearRow(gear, selected) {
   const row = document.createElement("div");
   row.className = "gear-stash-row" + (selected ? " squad-ws-selected" : "");
@@ -163,6 +176,7 @@ function squadWsGearRow(gear, selected) {
   const name = document.createElement("b");
   name.textContent = squadUnitLabel(gear.unit_type);
   row.appendChild(name);
+  row.appendChild(squadWsTierChip(gear));
   row.appendChild(squadWsChip(squadRoleLabel(gear.role)));
   row.appendChild(squadWsChip("×" + Math.floor(Number(gear.quantity) || 0)));
   row.appendChild(squadWsChip(t("squad.atkPerUnit", { n: Math.floor(Number(gear.attack_per_unit) || 0) })));
