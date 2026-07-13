@@ -7,7 +7,7 @@ const API = (()=>{
 })();
 const SKEY = "aurion.play.session.v1";
 const SQUAD_UNITS = ["militia", "archer"];
-const S = { sess:null, status:null, tab:"village", villageView:"fields", map:null, mapCenter:{x:0,y:0}, sel:null, quests:null, busy:false, onb:null, onbHidden:false, useLegacyStrips:false, selectedBuilding:null, selectedSquad:{militia:0, archer:0} };
+const S = { sess:null, status:null, tab:"village", villageView:"fields", map:null, mapCenter:{x:0,y:0}, sel:null, quests:null, busy:false, onb:null, onbHidden:false, useLegacyStrips:false, selectedBuilding:null, selectedSquad:{militia:0, archer:0}, activeVillageId:null };
 function buildingLevel(blds, name){
   const b=blds||{};
   const n=String(name||"");

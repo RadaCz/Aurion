@@ -296,6 +296,25 @@ body.game-play .village-identity .res-ic{ width:16px;height:16px;background-size
   body.game-play .village-identity{ padding:5px 10px;margin:4px 6px 2px; }
 }
 
+/* Multi-Village Phase 1 (2026-07-13): switcher only appears with 2+ owned villages. */
+body.game-play .village-switcher{
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+  margin:6px 8px 0;
+}
+body.game-play .village-switcher-item{
+  font-size:12px;font-weight:700;
+  color:var(--mat-ink);
+  background:rgba(255,255,255,.35);
+  border:1px solid rgba(74,49,24,.35);
+  border-radius:7px;padding:3px 10px;
+  cursor:pointer;
+}
+body.game-play .village-switcher-item.active{
+  background:var(--mat-wood);
+  color:#fff;
+  border-color:var(--mat-wood-dk);
+}
+
 /* ===== operational HUD (#44/#12): wood bar, parchment chips, ink numbers ===== */
 body.game-play .aurion-hud{
   background:

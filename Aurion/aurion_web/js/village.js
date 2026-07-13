@@ -296,6 +296,26 @@ function renderVillageIdentityStrip(){
   return strip;
 }
 
+// Multi-Village Phase 1 (2026-07-13): lets the player pick which owned
+// village status/village describe. Nothing to switch to with 0-1 villages,
+// so it renders nothing rather than an empty/single-item control.
+function renderVillageSwitcher(){
+  const villages=(S.status&&S.status.villages)||[];
+  if(villages.length<2) return null;
+  const wrap=el("div","village-switcher");
+  wrap.dataset.testid="village-switcher";
+  villages.forEach(vv=>{
+    const btn=el("button","village-switcher-item"+(vv.active?" active":""));
+    btn.type="button";
+    btn.dataset.testid="village-switcher-item";
+    btn.textContent=vv.name||vv.id;
+    if(vv.active) btn.setAttribute("aria-current","true");
+    btn.onclick=()=>{ if(!vv.active&&typeof switchActiveVillage==="function") switchActiveVillage(vv.id); };
+    wrap.appendChild(btn);
+  });
+  return wrap;
+}
+
 function renderVillageCommandBar(){
   const ep=((S.status&&S.status.economy_pressure)||[])[0];
   const st=villageStoragePct();
@@ -1214,6 +1234,8 @@ function renderVillage(){
   const root=el("div",fullscreen?"village-scene-full":"village-scene");
 
   if(fullscreen){
+    const switcher=renderVillageSwitcher();
+    if(switcher) root.appendChild(switcher);
     const idStrip=renderVillageIdentityStrip();
     if(idStrip) root.appendChild(idStrip);
     const alerts=renderVillagePriorityAlerts();

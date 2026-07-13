@@ -26,7 +26,10 @@ function updateStudioCtaVisibility(){
 
 async function refresh(silent){
   try{
-    S.status = await apiGet("/api/game/status");
+    // Multi-Village Phase 1 (2026-07-13): forward the selected village so
+    // status/village/etc. describe it instead of always the default-first.
+    const _vSel=S.activeVillageId?("?village_id="+encodeURIComponent(S.activeVillageId)):"";
+    S.status = await apiGet("/api/game/status"+_vSel);
     if(statusHasVillage()){
       try{ S.uiHome = await apiGet("/api/game/ui/home"); }catch(_e){ S.uiHome=null; }
     } else {
@@ -107,6 +110,18 @@ async function refresh(silent){
     refreshReportsBadge();
     loadOnboarding();
   }catch(e){ if(!silent) toast(t("common.refreshFailed",{msg:e.message}), true); }
+}
+
+// Multi-Village Phase 1 (2026-07-13): switch which owned village is active.
+async function switchActiveVillage(villageId){
+  const current=(S.status&&S.status.village_id)||null;
+  if(S.busy||!villageId||villageId===current) return;
+  S.busy=true;
+  try{
+    S.activeVillageId=villageId;
+    await refresh(true);
+  }catch(e){ toast(t("common.refreshFailed",{msg:e.message}), true); }
+  finally{ S.busy=false; }
 }
 
 async function doFlowAction(a){
