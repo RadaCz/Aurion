@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AURION — Direction A: Dark Fantasy Parchment</title>
+<style>
+  :root {
+    --bg: #14100a;
+    --bg2: #1c1810;
+    --panel: #2a2015;
+    --panel2: #322613;
+    --parchment: #f0e0b8;
+    --ink: #f5e9c8;
+    --ink2: #cbb98a;
+    --ink3: #a0906b;
+    --gold: #d4a94a;
+    --gold-glow: #f0c060;
+    --blood: #b03030;
+    --iron: #6e5030;
+    --good: #7cd062;
+    --bad: #d95050;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"Georgia","Times New Roman",serif;
+    color:var(--ink);
+    background:
+      radial-gradient(1000px 500px at 50% -10%, #2a1808 0%, transparent 60%),
+      linear-gradient(180deg, var(--bg) 0%, #08050a 100%);
+    min-height:100vh;
+    padding:24px;
+  }
+  h1{font-size:28px;color:var(--gold);text-shadow:0 2px 6px rgba(0,0,0,.7);margin-bottom:16px;letter-spacing:.05em}
+  h2{font-size:20px;color:var(--gold-glow);letter-spacing:.03em;margin-bottom:12px}
+  .container{max-width:1280px;margin:0 auto}
+  .screen{
+    background:linear-gradient(180deg, var(--panel) 0%, var(--panel2) 100%);
+    border:2px solid var(--iron);
+    border-radius:12px;
+    padding:24px;
+    margin-bottom:32px;
+    box-shadow:inset 0 0 40px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.5);
+    position:relative;
+  }
+  .screen::before{
+    content:"";position:absolute;top:8px;left:8px;right:8px;bottom:8px;
+    border:1px solid rgba(212,169,74,.2);border-radius:8px;pointer-events:none;
+  }
+  .screen-label{
+    position:absolute;top:-14px;left:24px;
+    background:var(--bg);padding:2px 14px;
+    color:var(--gold);font-size:12px;letter-spacing:.2em;text-transform:uppercase;
+    border:1px solid var(--iron);border-radius:4px;
+  }
+  .row{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+  .col{flex:1 1 240px}
+  .card{
+    background:linear-gradient(180deg, rgba(240,224,184,.06) 0%, rgba(240,224,184,.02) 100%);
+    border:1px solid rgba(212,169,74,.35);
+    border-radius:8px;padding:14px;position:relative;
+  }
+  .card::before{
+    content:"";position:absolute;top:0;left:0;right:0;height:2px;
+    background:linear-gradient(90deg,transparent,var(--gold),transparent);
+  }
+  .card-title{color:var(--gold);font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px;font-weight:700}
+  .stat{font-size:24px;font-weight:700;color:var(--ink)}
+  .stat-lbl{font-size:11px;color:var(--ink3);text-transform:uppercase;letter-spacing:.1em;margin-top:2px}
+  .chip{
+    display:inline-block;padding:3px 10px;font-size:11px;
+    background:rgba(0,0,0,.4);border:1px solid var(--iron);border-radius:3px;
+    color:var(--ink2);margin:2px 4px 2px 0;
+  }
+  .chip.gold{color:var(--gold);border-color:var(--gold)}
+  .chip.blood{color:#f0a090;border-color:#7a3030;background:rgba(80,20,20,.3)}
+  .badge{
+    display:inline-block;padding:2px 8px;font-size:10px;font-weight:700;
+    letter-spacing:.15em;text-transform:uppercase;font-family:"Georgia",serif;
+    border-radius:2px;border:1px solid;font-variant:small-caps;
+  }
+  .badge.frontline{background:rgba(176,48,48,.2);color:#f0a090;border-color:#7a3030}
+  .badge.ranged{background:rgba(48,96,176,.2);color:#90c0f0;border-color:#305090}
+  .badge.scout{background:rgba(96,48,176,.2);color:#c090f0;border-color:#5030a0}
+  .btn{
+    background:linear-gradient(180deg,#4a3818,#2a2010);color:var(--gold-glow);
+    border:1px solid var(--gold);padding:8px 16px;border-radius:4px;
+    font-family:inherit;font-size:12px;letter-spacing:.1em;text-transform:uppercase;
+    cursor:pointer;transition:all .12s;box-shadow:inset 0 1px 0 rgba(255,220,120,.3);
+  }
+  .btn:hover{background:linear-gradient(180deg,#5a4820,#3a3018);box-shadow:0 0 12px rgba(240,192,96,.4)}
+  .tile-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:12px}
+  .tile{aspect-ratio:1;background:linear-gradient(135deg,#4a3820,#2a2015);border:1px solid var(--iron);border-radius:6px;position:relative;display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--ink2)}
+  .tile.home{background:linear-gradient(135deg,#8a6820,#5a4818);border-color:var(--gold);color:var(--gold-glow);box-shadow:0 0 12px rgba(240,192,96,.5)}
+  .tile.enemy{background:linear-gradient(135deg,#5a2020,#3a1010);border-color:#a03030}
+  .map-tile-lbl{font-size:9px;position:absolute;top:2px;left:4px;color:var(--ink3)}
+  .nav{
+    background:linear-gradient(180deg,#2a1e10,#180f08);border-top:2px solid var(--iron);
+    padding:10px 0;position:sticky;bottom:0;display:flex;justify-content:space-around;
+    margin:24px -24px -24px;
+  }
+  .nav-tab{color:var(--ink2);font-size:11px;padding:8px 20px;letter-spacing:.15em;text-transform:uppercase;cursor:pointer}
+  .nav-tab.active{color:var(--gold);border-bottom:2px solid var(--gold)}
+  .report-headline{font-size:20px;color:var(--ink);margin-bottom:4px}
+  .report-body{color:var(--ink2);font-size:13px;line-height:1.5;margin-bottom:8px}
+  .report-item{padding:12px 0;border-bottom:1px solid rgba(212,169,74,.15)}
+  .brand{color:var(--gold);font-size:14px;letter-spacing:.4em;text-align:center;margin-bottom:24px;font-variant:small-caps}
+</style>
+</head>
+<body>
+  <div class="container">
+    <h1>AURION · Direction A: Dark Fantasy Parchment</h1>
+    <div class="brand">Old iron. Gold-inked script. Weight.</div>
+
+    <div class="screen">
+      <span class="screen-label">Village</span>
+      <div class="row" style="align-items:stretch">
+        <div class="col" style="flex:0 1 260px">
+          <div class="card">
+            <div class="card-title">Coffers</div>
+            <div class="stat">1 428</div>
+            <div class="stat-lbl">Wood <span style="color:var(--good)">+7/t</span></div>
+            <div style="margin-top:10px" class="stat">982</div>
+            <div class="stat-lbl">Clay <span style="color:var(--good)">+5/t</span></div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card">
+            <div class="card-title">Current Deed</div>
+            <div style="font-size:16px;color:var(--gold-glow);margin-bottom:6px">⚔ Build the Barracks</div>
+            <div style="color:var(--ink2);font-size:13px;line-height:1.5">You cannot muster militia without a mustering ground. The lord commands the mason.</div>
+            <div style="margin-top:10px">
+              <span class="chip gold">120 Wood</span>
+              <span class="chip gold">80 Clay</span>
+              <span class="chip">3 min</span>
+            </div>
+            <button class="btn" style="margin-top:12px">▲ Raise Barracks</button>
+          </div>
+        </div>
+        <div class="col" style="flex:0 1 240px">
+          <div class="card">
+            <div class="card-title">Village</div>
+            <div class="tile-grid">
+              <div class="tile home">🏰</div>
+              <div class="tile">🌲</div>
+              <div class="tile">🌲</div>
+              <div class="tile">⛏</div>
+              <div class="tile">🌾</div>
+              <div class="tile">🌾</div>
+              <div class="tile">🌲</div>
+              <div class="tile">🌾</div>
+              <div class="tile">⛏</div>
+              <div class="tile">🌾</div>
+              <div class="tile">🌾</div>
+              <div class="tile">🌾</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <span class="screen-label">Map</span>
+      <div style="text-align:center;color:var(--ink3);margin-bottom:12px;font-style:italic">You stand at (0, 0). Fog to the east.</div>
+      <div class="tile-grid" style="grid-template-columns:repeat(9,1fr)">
+        <div class="tile">-</div><div class="tile">🌲</div><div class="tile">🌲</div>
+        <div class="tile">🌾</div><div class="tile">🏔</div><div class="tile">🌲</div>
+        <div class="tile enemy">⚔</div><div class="tile">🌊</div><div class="tile">-</div>
+        <div class="tile">🌾</div><div class="tile">🌲</div><div class="tile">🌾</div>
+        <div class="tile">🏰</div><div class="tile home">👑</div><div class="tile">🏰</div>
+        <div class="tile">🌾</div><div class="tile">🌾</div><div class="tile">-</div>
+        <div class="tile">-</div><div class="tile">🏔</div><div class="tile">🌾</div>
+        <div class="tile">🌲</div><div class="tile">🌾</div><div class="tile enemy">⚔</div>
+        <div class="tile">-</div><div class="tile">-</div><div class="tile">-</div>
+      </div>
+      <div style="margin-top:16px" class="row">
+        <div class="col" class="card">
+          <div class="card-title">Ironfang Marauders</div>
+          <div style="color:var(--ink2);font-size:13px">(5, 0) · Two nights east. Their fire burns bright — scout before you strike.</div>
+          <div style="margin-top:8px">
+            <span class="chip blood">Risk: high</span>
+            <span class="chip gold">🎁 Iron + gold</span>
+            <span class="chip">🔭 needs scout</span>
+          </div>
+          <button class="btn" style="margin-top:10px">🔭 Send Scout</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <span class="screen-label">Army</span>
+      <div class="row">
+        <div class="col" style="flex:0 1 300px">
+          <div class="card" style="text-align:center">
+            <div class="card-title">Battle Power</div>
+            <div style="font-size:42px;color:var(--gold);font-weight:700;line-height:1">124</div>
+            <div class="stat-lbl">Rating · <span style="color:var(--good)">+18 from gear</span></div>
+            <div style="margin-top:12px">
+              <span class="chip">🗡 8 militia</span>
+              <span class="chip">🏹 3 archers</span>
+              <span class="chip">🔭 1 scout</span>
+            </div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+              <div style="font-size:16px;color:var(--ink);font-weight:700">Militia</div>
+              <span class="badge frontline">Frontline</span>
+              <div style="margin-left:auto;font-size:28px;color:var(--gold);font-weight:700">8</div>
+            </div>
+            <div style="color:var(--ink3);font-size:12px">Townsfolk with iron and bad tempers.</div>
+            <div style="margin-top:10px">
+              <button class="btn">Train +1</button>
+              <button class="btn" style="margin-left:6px">Train +5</button>
+            </div>
+            <div style="color:var(--ink3);font-size:11px;margin-top:8px">Cost: 2 Wood · 2 Clay · 1 Iron · 1 Food · 2 ticks</div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+              <div style="font-size:16px;color:var(--ink);font-weight:700">Archer</div>
+              <span class="badge ranged">Ranged</span>
+              <div style="margin-left:auto;font-size:28px;color:var(--gold);font-weight:700">3</div>
+            </div>
+            <div style="color:var(--ink3);font-size:12px">Longbow at forty paces.</div>
+            <div style="margin-top:10px">
+              <button class="btn">Train +1</button>
+              <button class="btn" style="margin-left:6px">Train +5</button>
+            </div>
+            <div style="color:var(--ink3);font-size:11px;margin-top:8px">Cost: 4 Wood · 2 Clay · 3 Iron · 1 Food · 3 ticks</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <span class="screen-label">Reports</span>
+      <div class="report-item">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="badge frontline">Defeat</span>
+          <div class="report-headline">Ironfang cut you down at (5, 0)</div>
+        </div>
+        <div class="report-body">Your militia broke and fled. Six fell to the axe. The camp still stands.</div>
+        <div>
+          <span class="chip blood">-6 militia</span>
+          <span class="chip">Wood +12</span>
+          <span class="chip">Net: <span style="color:var(--bad)">-45 wood value</span></span>
+        </div>
+        <button class="btn" style="margin-top:8px">Retaliate ⚔</button>
+      </div>
+      <div class="report-item">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="badge scout">Victory</span>
+          <div class="report-headline">Broken caravan yields to your scouts</div>
+        </div>
+        <div class="report-body">A merchant's tale, some coin, a bandage.</div>
+        <div>
+          <span class="chip gold">+80 Wood</span>
+          <span class="chip gold">+30 Clay</span>
+          <span class="chip">Net: <span style="color:var(--good)">+95 wood value</span></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav">
+      <div class="nav-tab active">Village</div>
+      <div class="nav-tab">Map</div>
+      <div class="nav-tab">Army</div>
+      <div class="nav-tab">Reports</div>
+      <div class="nav-tab">More</div>
+    </div>
+  </div>
+</body>
+</html>

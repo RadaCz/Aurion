@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AURION — Direction C: Illustrated Warm</title>
+<style>
+  :root {
+    --bg: #f4ecd8;
+    --bg2: #ecdec0;
+    --panel: #fef8ea;
+    --panel2: #f0e2b8;
+    --line: #d0b78a;
+    --ink: #3a2a10;
+    --ink2: #6a5230;
+    --ink3: #997d48;
+    --primary: #c25c1c;
+    --primary-dark: #9a4614;
+    --accent: #4a8a2c;
+    --gold: #dea030;
+    --good: #4a8a2c;
+    --bad: #b03828;
+    --sky: #6fa8d6;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"Georgia","Palatino","Book Antiqua",serif;
+    color:var(--ink);
+    background:
+      radial-gradient(1200px 800px at 20% -20%, #ffdfa8 0%, transparent 60%),
+      radial-gradient(800px 500px at 100% 0%, #f0c090 0%, transparent 60%),
+      var(--bg);
+    min-height:100vh;
+    padding:24px;
+  }
+  h1{font-size:30px;color:var(--primary);margin-bottom:6px;font-weight:800;letter-spacing:-.01em}
+  .subtitle{color:var(--ink2);font-size:15px;margin-bottom:24px;font-style:italic}
+  .container{max-width:1280px;margin:0 auto}
+  .screen{
+    background:var(--panel);
+    border:2px solid var(--line);
+    border-radius:20px;
+    padding:20px 24px;
+    margin-bottom:28px;
+    position:relative;
+    box-shadow:0 4px 12px rgba(58,42,16,.08);
+  }
+  .screen::before{
+    content:"";position:absolute;top:8px;left:8px;right:8px;height:8px;
+    background:linear-gradient(90deg,transparent, rgba(222,160,48,.4), transparent);
+    border-radius:20px 20px 0 0;
+  }
+  .screen-header{
+    display:flex;align-items:baseline;gap:12px;
+    padding-bottom:14px;margin-bottom:16px;border-bottom:2px dashed var(--line);
+  }
+  .screen-label{
+    font-size:11px;font-weight:700;color:var(--ink3);
+    letter-spacing:.15em;text-transform:uppercase;
+  }
+  .screen-title{
+    font-size:22px;color:var(--primary);font-weight:800;
+    font-family:"Georgia",serif;
+  }
+  .row{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+  .col{flex:1 1 220px}
+  .card{
+    background:linear-gradient(180deg, #fefaef 0%, #f7ecd2 100%);
+    border:2px solid var(--line);
+    border-radius:14px;
+    padding:16px 18px;
+    position:relative;
+  }
+  .card::after{
+    content:"";position:absolute;bottom:-4px;left:12px;right:12px;height:4px;
+    background:rgba(0,0,0,.06);border-radius:0 0 12px 12px;filter:blur(2px);
+  }
+  .card.emphasis{background:linear-gradient(180deg, #fff5d8 0%, #ffe6a8 100%);border-color:var(--gold)}
+  .card-title{color:var(--ink3);font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;margin-bottom:8px}
+  .stat{font-size:28px;font-weight:800;color:var(--ink);line-height:1;font-family:"Georgia",serif}
+  .stat-lbl{font-size:12px;color:var(--ink2);margin-top:4px;font-style:italic}
+  .chip{
+    display:inline-flex;align-items:center;gap:4px;padding:4px 12px;font-size:12px;font-weight:600;
+    background:var(--panel2);color:var(--ink2);border-radius:20px;margin:2px 3px 2px 0;
+    border:1px solid var(--line);font-family:"Georgia",serif;
+  }
+  .chip.primary{background:#fce6cc;color:var(--primary);border-color:var(--primary)}
+  .chip.good{background:#e0f0d0;color:var(--good);border-color:var(--good)}
+  .chip.bad{background:#f5d8cc;color:var(--bad);border-color:var(--bad)}
+  .chip.gold{background:#fdefd0;color:var(--gold);border-color:var(--gold)}
+  .badge{
+    display:inline-block;padding:3px 10px;font-size:10px;font-weight:800;
+    letter-spacing:.12em;text-transform:uppercase;border-radius:14px;
+    font-family:"Georgia",serif;font-variant:small-caps;
+  }
+  .badge.frontline{background:#e07050;color:#fff}
+  .badge.ranged{background:#4a8ac0;color:#fff}
+  .badge.scout{background:#8a5ca0;color:#fff}
+  .badge.victory{background:#4a8a2c;color:#fff}
+  .badge.defeat{background:#a03020;color:#fff}
+  .btn{
+    background:linear-gradient(180deg, #e07030, var(--primary));
+    color:#fff;border:2px solid var(--primary-dark);padding:9px 18px;border-radius:22px;
+    font-family:"Georgia",serif;font-size:13px;font-weight:700;cursor:pointer;transition:all .12s;
+    box-shadow:0 3px 0 var(--primary-dark), 0 4px 8px rgba(58,42,16,.15);
+  }
+  .btn:hover{transform:translateY(-1px);box-shadow:0 4px 0 var(--primary-dark), 0 6px 12px rgba(58,42,16,.2)}
+  .btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--primary-dark)}
+  .btn.ghost{background:var(--panel);color:var(--primary);box-shadow:0 3px 0 var(--line)}
+  .btn.sm{padding:6px 14px;font-size:12px}
+  .tile-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:12px}
+  .tile{
+    aspect-ratio:1;
+    background:linear-gradient(135deg,#f0dcb0,#e0c890);
+    border:2px solid var(--line);border-radius:10px;
+    display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--ink2);
+    transition:transform .1s;
+  }
+  .tile:hover{transform:scale(1.05)}
+  .tile.home{background:linear-gradient(135deg,#ffe08a,var(--gold));border-color:var(--primary);color:#fff;font-weight:800;box-shadow:0 0 12px rgba(222,160,48,.5)}
+  .tile.enemy{background:linear-gradient(135deg,#f0a090,#e05040);border-color:var(--bad);color:#fff}
+  .nav{
+    background:linear-gradient(180deg,var(--panel),#e8d4a8);
+    border-top:2px solid var(--line);
+    padding:14px 24px;position:sticky;bottom:0;display:flex;justify-content:space-around;
+    margin:24px -24px -24px;border-radius:0 0 18px 18px;
+  }
+  .nav-tab{
+    color:var(--ink2);font-size:12px;font-weight:700;padding:8px 18px;cursor:pointer;
+    border-radius:20px;font-family:"Georgia",serif;font-variant:small-caps;letter-spacing:.05em;
+  }
+  .nav-tab.active{color:#fff;background:var(--primary);box-shadow:0 2px 6px rgba(194,92,28,.4)}
+  .report-row{padding:16px 0;border-bottom:2px dashed var(--line);display:flex;gap:14px;align-items:flex-start}
+  .report-row:last-child{border-bottom:none}
+  .report-icon{font-size:32px;flex-shrink:0}
+  .report-headline{font-size:16px;font-weight:800;color:var(--ink);margin-bottom:4px}
+  .report-body{color:var(--ink2);font-size:13px;line-height:1.6;margin-bottom:8px;font-style:italic}
+  .kpi-row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+  .kpi{
+    flex:1 1 140px;background:linear-gradient(135deg, #fff5d8 0%, #f7e2a8 100%);
+    border-radius:14px;padding:14px 16px;border:2px solid var(--gold);
+    box-shadow:0 3px 6px rgba(222,160,48,.2);
+  }
+  .kpi-num{font-size:24px;font-weight:800;color:var(--ink);font-family:"Georgia",serif}
+  .kpi-lbl{font-size:12px;color:var(--ink2);font-weight:700;font-style:italic;margin-top:2px}
+  .delta{color:var(--good);font-size:13px;font-weight:700}
+</style>
+</head>
+<body>
+  <div class="container">
+    <h1>AURION · Direction C: Illustrated Warm</h1>
+    <div class="subtitle">Storybook warmth, hand-tuned charm. Approachable, playful, unmistakably a game — not a dashboard.</div>
+
+    <div class="screen">
+      <div class="screen-header">
+        <div class="screen-label">Scene</div>
+        <div class="screen-title">Village</div>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi">
+          <div class="kpi-num">1 428 <span class="delta">+7</span></div>
+          <div class="kpi-lbl">Wood</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-num">982 <span class="delta">+5</span></div>
+          <div class="kpi-lbl">Clay</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-num">650 <span class="delta">+4</span></div>
+          <div class="kpi-lbl">Iron</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-num">2 100 <span class="delta">+9</span></div>
+          <div class="kpi-lbl">Food</div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col" style="flex:2 1 400px">
+          <div class="card emphasis">
+            <div class="card-title">What next</div>
+            <div style="font-size:18px;font-weight:800;color:var(--ink);margin-bottom:6px">🏰 Raise the Barracks</div>
+            <div style="color:var(--ink2);font-size:14px;line-height:1.6;margin-bottom:12px;font-style:italic">
+              You cannot muster a militia without a mustering ground.
+            </div>
+            <div>
+              <span class="chip primary">120 Wood</span>
+              <span class="chip primary">80 Clay</span>
+              <span class="chip">⏱ 3 min</span>
+            </div>
+            <div style="margin-top:14px">
+              <button class="btn">▲ Build now</button>
+              <button class="btn ghost" style="margin-left:8px">Queue later</button>
+            </div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card">
+            <div class="card-title">Your village</div>
+            <div class="tile-grid">
+              <div class="tile home">🏰</div>
+              <div class="tile">🌲</div>
+              <div class="tile">🌲</div>
+              <div class="tile">⛏</div>
+              <div class="tile">🌾</div>
+              <div class="tile">🌾</div>
+              <div class="tile">🌲</div>
+              <div class="tile">🌾</div>
+              <div class="tile">⛏</div>
+              <div class="tile">🌾</div>
+              <div class="tile">🌾</div>
+              <div class="tile">🌾</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <div class="screen-header">
+        <div class="screen-label">Scene</div>
+        <div class="screen-title">Map</div>
+      </div>
+      <div class="row">
+        <div class="col" style="flex:1 1 500px">
+          <div class="card">
+            <div class="card-title">You stand at (0, 0)</div>
+            <div class="tile-grid" style="grid-template-columns:repeat(9,1fr)">
+              <div class="tile">-</div><div class="tile">🌲</div><div class="tile">🌲</div>
+              <div class="tile">🌾</div><div class="tile">🏔</div><div class="tile">🌲</div>
+              <div class="tile enemy">⚔</div><div class="tile">🌊</div><div class="tile">-</div>
+              <div class="tile">🌾</div><div class="tile">🌲</div><div class="tile">🌾</div>
+              <div class="tile">🏰</div><div class="tile home">🏰</div><div class="tile">🏰</div>
+              <div class="tile">🌾</div><div class="tile">🌾</div><div class="tile">-</div>
+              <div class="tile">-</div><div class="tile">🏔</div><div class="tile">🌾</div>
+              <div class="tile">🌲</div><div class="tile">🌾</div><div class="tile enemy">⚔</div>
+              <div class="tile">-</div><div class="tile">-</div><div class="tile">-</div>
+            </div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+              <div style="font-size:15px;font-weight:800;color:var(--ink)">Ironfang Marauders</div>
+              <span class="badge frontline">Threat</span>
+            </div>
+            <div style="color:var(--ink2);font-size:13px;line-height:1.6;font-style:italic;margin-bottom:10px">
+              Their fires blaze east. Two nights out — but no man knows their number until the scouts return.
+            </div>
+            <div>
+              <span class="chip bad">Risk high</span>
+              <span class="chip gold">🎁 Iron + gold</span>
+              <span class="chip">🔭 needs scout</span>
+            </div>
+            <button class="btn" style="margin-top:12px">🔭 Send scout</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <div class="screen-header">
+        <div class="screen-label">Scene</div>
+        <div class="screen-title">Army</div>
+      </div>
+      <div class="row">
+        <div class="col" style="flex:0 1 260px">
+          <div class="card emphasis" style="text-align:center">
+            <div class="card-title">Battle Might</div>
+            <div class="stat" style="font-size:44px;color:var(--primary)">124</div>
+            <div class="stat-lbl">Rating · <span class="delta">+18 from gear</span></div>
+            <div style="margin-top:14px">
+              <span class="chip">🗡 8 militia</span>
+              <span class="chip">🏹 3 archers</span>
+              <span class="chip">🔭 1 scout</span>
+            </div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+              <div style="font-size:16px;font-weight:800;color:var(--ink)">Militia</div>
+              <span class="badge frontline">Frontline</span>
+              <div style="margin-left:auto;font-size:26px;font-weight:800;color:var(--primary)">8</div>
+            </div>
+            <div style="color:var(--ink2);font-size:13px;font-style:italic">Townsfolk with pitchforks. Not much, but yours.</div>
+            <div style="margin-top:12px">
+              <button class="btn sm">Train +1</button>
+              <button class="btn sm ghost" style="margin-left:6px">Train +5</button>
+            </div>
+            <div style="color:var(--ink3);font-size:12px;margin-top:10px;font-style:italic">2 wood · 2 clay · 1 iron · 1 food · 2 ticks</div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+              <div style="font-size:16px;font-weight:800;color:var(--ink)">Archer</div>
+              <span class="badge ranged">Ranged</span>
+              <div style="margin-left:auto;font-size:26px;font-weight:800;color:var(--primary)">3</div>
+            </div>
+            <div style="color:var(--ink2);font-size:13px;font-style:italic">Longbow at forty paces.</div>
+            <div style="margin-top:12px">
+              <button class="btn sm">Train +1</button>
+              <button class="btn sm ghost" style="margin-left:6px">Train +5</button>
+            </div>
+            <div style="color:var(--ink3);font-size:12px;margin-top:10px;font-style:italic">4 wood · 2 clay · 3 iron · 1 food · 3 ticks</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <div class="screen-header">
+        <div class="screen-label">Scene</div>
+        <div class="screen-title">Reports</div>
+      </div>
+      <div class="report-row">
+        <div class="report-icon">💀</div>
+        <div style="flex:1">
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="badge defeat">Defeat</span>
+            <div class="report-headline">Ironfang cut your line at (5, 0)</div>
+          </div>
+          <div class="report-body">Your militia broke and fled. Six fell to the axe. The camp still stands — smoke rising above the pines.</div>
+          <div>
+            <span class="chip bad">−6 militia</span>
+            <span class="chip good">+12 Wood</span>
+            <span class="chip bad">Net −45 wood value</span>
+          </div>
+        </div>
+        <button class="btn sm">Retaliate</button>
+      </div>
+      <div class="report-row">
+        <div class="report-icon">🏆</div>
+        <div style="flex:1">
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="badge victory">Victory</span>
+            <div class="report-headline">A broken caravan yielded to your scouts</div>
+          </div>
+          <div class="report-body">No losses. Wood, clay, a merchant's tale, some coin. A good day's work.</div>
+          <div>
+            <span class="chip good">+80 Wood</span>
+            <span class="chip good">+30 Clay</span>
+            <span class="chip good">Net +95 wood value</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav">
+      <div class="nav-tab active">Village</div>
+      <div class="nav-tab">Map</div>
+      <div class="nav-tab">Army</div>
+      <div class="nav-tab">Reports</div>
+      <div class="nav-tab">More</div>
+    </div>
+  </div>
+</body>
+</html>

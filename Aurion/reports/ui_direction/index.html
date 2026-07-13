@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AURION UI Directions — pick one</title>
+<style>
+  body{
+    font-family:-apple-system,"Inter","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    color:#1a2438;background:#f5f7fa;margin:0;padding:24px;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1{font-size:32px;font-weight:800;letter-spacing:-.02em;margin-bottom:8px}
+  .lead{color:#4a5e78;font-size:16px;line-height:1.6;max-width:900px;margin-bottom:32px}
+  .grid{display:grid;grid-template-columns:1fr;gap:24px}
+  @media (min-width: 900px){.grid{grid-template-columns:repeat(3, 1fr)}}
+  .card{
+    background:#fff;border:1px solid #d5dde6;border-radius:14px;
+    overflow:hidden;box-shadow:0 2px 6px rgba(14,26,46,.06);
+    display:flex;flex-direction:column;
+  }
+  .card iframe{
+    width:100%;height:600px;border:0;border-bottom:1px solid #d5dde6;
+    background:#f0f0f0;
+  }
+  .card-body{padding:18px 22px}
+  .card-tag{font-size:11px;font-weight:800;letter-spacing:.15em;text-transform:uppercase;color:#8598ae;margin-bottom:4px}
+  .card-title{font-size:22px;font-weight:700;margin-bottom:8px}
+  .card-lead{color:#4a5e78;font-size:14px;line-height:1.55;margin-bottom:14px}
+  .card-check{color:#0a7a4d;font-size:13px;margin-bottom:4px}
+  .card-cross{color:#8598ae;font-size:13px}
+  .btn{
+    display:inline-block;padding:10px 18px;background:#2966dc;color:#fff;
+    border-radius:8px;text-decoration:none;font-weight:600;font-size:14px;
+  }
+  .btn:hover{background:#1c4bb0}
+  .instruction{
+    background:#fff;border:1px solid #d5dde6;border-radius:12px;
+    padding:20px 24px;margin-top:32px;
+  }
+  .instruction h2{font-size:20px;margin-bottom:10px}
+  .instruction ol{margin-left:20px;color:#4a5e78;line-height:1.7}
+  .instruction code{background:#eef2f7;padding:2px 6px;border-radius:4px;font-size:13px}
+</style>
+</head>
+<body>
+  <h1>AURION · UI redesign — three directions</h1>
+  <p class="lead">
+    Round-3 Track C: pick one visual direction for the polish pass. Each mockup shows the same four screens
+    (village → map → army → reports) so you can compare like-for-like. The mockups are static HTML —
+    open each iframe below (or the raw file) to inspect. No implementation starts until you pick.
+  </p>
+
+  <div class="grid">
+    <div class="card">
+      <iframe src="a/index.html" title="Direction A"></iframe>
+      <div class="card-body">
+        <div class="card-tag">Direction A</div>
+        <div class="card-title">Dark Fantasy Parchment</div>
+        <div class="card-lead">
+          Iron on parchment, gold-inked script, Georgia serif, deep panels with candle-lit rims.
+          Reads like a lord's ledger. Heavy, deliberate, medieval.
+        </div>
+        <div class="card-check">✓ Strong genre commitment</div>
+        <div class="card-check">✓ Best for immersion + narrative reports</div>
+        <div class="card-cross">— Least "modern strategy" reading</div>
+        <div style="margin-top:14px"><a class="btn" href="a/index.html" target="_blank">Open A ↗</a></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <iframe src="b/index.html" title="Direction B"></iframe>
+      <div class="card-body">
+        <div class="card-tag">Direction B</div>
+        <div class="card-title">Modern Command Strategy</div>
+        <div class="card-lead">
+          Clean, dense, decisive. Flat panels, Inter/Roboto sans-serif, KPIs up top. Reads like a
+          strategist's dashboard — nothing distracts from the numbers you're deciding on.
+        </div>
+        <div class="card-check">✓ Fastest scan, highest info density</div>
+        <div class="card-check">✓ Best for competitive / analytical players</div>
+        <div class="card-cross">— Least fantasy atmosphere</div>
+        <div style="margin-top:14px"><a class="btn" href="b/index.html" target="_blank">Open B ↗</a></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <iframe src="c/index.html" title="Direction C"></iframe>
+      <div class="card-body">
+        <div class="card-tag">Direction C</div>
+        <div class="card-title">Illustrated Warm</div>
+        <div class="card-lead">
+          Storybook warmth, hand-tuned charm. Warm palette, rounded chunky buttons, playful.
+          Middle path between A and B — cozy, approachable, unmistakably a game.
+        </div>
+        <div class="card-check">✓ Broadest appeal, most inviting first-look</div>
+        <div class="card-check">✓ Middle ground — genre feel + readability</div>
+        <div class="card-cross">— Least serious / "hardcore strategy" reading</div>
+        <div style="margin-top:14px"><a class="btn" href="c/index.html" target="_blank">Open C ↗</a></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="instruction">
+    <h2>How to pick</h2>
+    <ol>
+      <li>Open each direction full-screen (buttons above) and use it in a real-window size (1280×800). The iframe thumbnails are only a hint.</li>
+      <li>Ask: <em>which reads like your game — the one you'd install and keep in a tab?</em> Not "which is prettiest" — which one you'd play.</li>
+      <li>When decided, tell me: <code>go with direction &lt;A / B / C&gt;</code>. Implementation ships as a token skin over <code>--ds-*</code> variables in <code>aurion_web/aurion-design-system.css</code>; no play.html rewrite.</li>
+      <li>Direction C can be picked with the tweak "add A's parchment texture to the reports card" or similar — mockups are the starting palette, not a straitjacket.</li>
+    </ol>
+    <p style="color:#4a5e78;margin-top:10px">Until you pick, nothing changes in <code>play.html</code>. Track A (economy/balance) and Track B (perf measurement) are already done and shipped — this is the only remaining gate.</p>
+  </div>
+</body>
+</html>
