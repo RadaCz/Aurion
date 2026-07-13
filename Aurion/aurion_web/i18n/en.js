@@ -1009,6 +1009,8 @@ window.AURION_I18N_EN = {
   "reports.viewBattleReport": "View battle report",
   "reports.postCombatNudge": "Battle resolved —",
   "reports.postCombatChipHint": "Review battle and loot",
+  "reports.verdictBadge.victory": "VICTORY",
+  "reports.verdictBadge.defeat": "DEFEAT",
   "reports.victory": "🏆 Victory",
   "reports.defeat": "💀 Defeat",
   "reports.unlocked": "Unlocked: {list}",

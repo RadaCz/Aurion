@@ -227,10 +227,34 @@ function isRejectedFeedItem(it){
   return k==="COMMAND_REJECTED"||String(it.status||"")==="failed";
 }
 if(typeof window!=="undefined") window.isRejectedFeedItem=isRejectedFeedItem;
+/* Owner directive 2026-07-13 visibility-of-depth arc: battle reports carried
+   the win/loss verdict only in border colour and a stripped headline prefix.
+   Add a colour-typed VICTORY / DEFEAT badge next to the headline, same
+   grammar the roster / expeditions / village / hero / gear tiers use.
+   Returns "" when the item is not a combat report (rejected commands, notes). */
+function reportVerdictBadgeHtml(it){
+  if(!it||typeof it!=="object") return "";
+  const co=it.combat_outcome;
+  if(!co||typeof co!=="object") return "";
+  // Prefer explicit verdict flags/fields; fall back to headline prefix or
+  // item.status. Any non-defeat combat outcome is a victory (the engine only
+  // emits combat_outcome for resolved battles).
+  const hd=String(co.headline||"");
+  const summ=String(it.summary||"").toLowerCase();
+  const failed=(String(it.status||"")==="failed");
+  let kind="victory";
+  if(co.verdict==="defeat"||/^Defeat: /.test(hd)||summ.includes("defeat")||failed) kind="defeat";
+  else if(co.verdict==="victory"||/^Victory: /.test(hd)||summ.includes("victory")) kind="victory";
+  const key=kind==="defeat"?"reports.verdictBadge.defeat":"reports.verdictBadge.victory";
+  const label=t(key);
+  if(!label||label===key) return "";
+  return `<span class="report-verdict-badge report-verdict-badge-${kind}" data-testid="report-verdict-badge-${kind}">${escHtml(label)}</span>`;
+}
 function reportFeedCardHtml(it){
   const bad=(it.status==="failed");
   const co=it.combat_outcome;
   const headline=co&&co.headline?humanizeEntityText(String(co.headline).replace(/^Victory: |^Defeat: /,"")):reportItemTitle(it);
+  const verdict=reportVerdictBadgeHtml(it);
   const detail=co&&co.body?humanizeEntityText(co.body):feedHintText(it);
   let chips="";
   if(co&&co.loot_gained) chips=formatLootChipsInline(co.loot_gained);
@@ -260,7 +284,7 @@ function reportFeedCardHtml(it){
   }
   const proof=(forensicDevMode()&&it.tick!=null)?`<details class="report-meta"><summary>${escHtml(t("reports.proof"))}</summary><div>tick ${it.tick} · ${escHtml(String(it.status||""))} · ${escHtml(String(it.kind||""))}</div></details>`:"";
   return `<div class="report-feed-card" style="border-color:${bad?"var(--bad)":"var(--good)"}">
-    <div class="report-headline">${escHtml(headline)}</div>
+    <div class="report-headline">${verdict}${escHtml(headline)}</div>
     ${detail?`<div class="report-detail">${escHtml(detail)}</div>`:""}
     ${chips?`<div class="loot-chips">${chips}</div>`:""}
     ${netValueHtml}

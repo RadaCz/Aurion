@@ -927,6 +927,8 @@ window.AURION_I18N_CS = {
   "reports.viewBattleReport": "Zobrazit report z bitvy",
   "reports.postCombatNudge": "Bitva vyřešena —",
   "reports.postCombatChipHint": "Zkontroluj důkaz a kořist",
+  "reports.verdictBadge.victory": "VÍTĚZSTVÍ",
+  "reports.verdictBadge.defeat": "PORÁŽKA",
   "reports.victory": "🏆 Vítězství",
   "reports.defeat": "💀 Prohra",
   "reports.unlocked": "Odemčeno: {list}",
