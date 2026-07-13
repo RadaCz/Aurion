@@ -481,8 +481,21 @@ function renderArmy(){
   p.appendChild(el("div","lead",t("army.lead")));
 
   const summary=el("div","army-summary");
-  summary.innerHTML=`<div class="army-total" data-testid="army-total-count"><span class="army-total-num">${mil+arch}</span><span class="army-total-lbl">${t("army.unitsInVillage")}</span></div>
-    <div class="army-total-breakdown"><span class="chip">🗡️ ${mil} ${t("army.militia").toLowerCase()}</span><span class="chip">🏹 ${arch} ${t("army.archer").toLowerCase()}</span></div>`;
+  // Owner directive 2026-07-13: server ships squad_gear.preview.power as the
+  // battle-rating truth (same formula the raid engine sums). It was projected
+  // but never surfaced, so a roster full of gear read as counts alone. Show
+  // the rating as the summary headline; unit counts stay as the breakdown.
+  const sg=(S.status&&S.status.squad_gear)||{};
+  const preview=(sg&&sg.preview)||{};
+  const rating=Math.max(0, Math.floor(Number(preview.power)||0));
+  const gearAtk=Math.floor(Number((preview.gear_delta||{}).attack)||0);
+  const gearDef=Math.floor(Number((preview.gear_delta||{}).defense)||0);
+  const gearDelta=gearAtk+gearDef;
+  const ratingHtml=rating>0
+    ? `<div class="army-total" data-testid="army-battle-rating"><span class="army-total-num">${rating}</span><span class="army-total-lbl">${escHtml(t("army.battleRatingLbl"))}</span>${gearDelta>0?` <span class="army-rating-gear-chip" data-testid="army-battle-rating-gear">${escHtml(t("army.battleRatingGear",{n:gearDelta}))}</span>`:""}</div>`
+    : `<div class="army-total" data-testid="army-total-count"><span class="army-total-num">${mil+arch}</span><span class="army-total-lbl">${t("army.unitsInVillage")}</span></div>`;
+  summary.innerHTML=`${ratingHtml}
+    <div class="army-total-breakdown"><span class="chip">🗡️ ${mil} ${t("army.militia").toLowerCase()}</span><span class="chip">🏹 ${arch} ${t("army.archer").toLowerCase()}</span>${rating>0?` <span class="chip">👥 ${mil+arch} ${escHtml(t("army.unitsInVillage").toLowerCase())}</span>`:""}</div>`;
   p.appendChild(summary);
 
   // Commit C — war-room hierarchy: COMMANDER BAR first (who leads), then ROSTER

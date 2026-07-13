@@ -258,6 +258,8 @@ window.AURION_I18N_CS = {
   "army.hintBarracks": "Kasárna Lv {n}",
   "army.lead": "Vycvič jednotky v Kasárně, pak je pošli na nájezdy z mapy.",
   "army.unitsInVillage": "jednotek ve vesnici",
+  "army.battleRatingLbl": "bojová síla",
+  "army.battleRatingGear": "+{n} z vybavení",
   "army.militia": "Milice",
   "army.militiaRole": "Základní útočníci pro nájezdy",
   "army.archer": "Lučištník",

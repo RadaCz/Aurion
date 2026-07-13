@@ -552,6 +552,13 @@
 .army-total-num{font-size:32px;font-weight:800;color:var(--gold);line-height:1;font-variant-numeric:tabular-nums}
 .army-total-lbl{font-size:11px;color:var(--ink3);font-weight:600;text-transform:uppercase;letter-spacing:.8px}
 .army-total-breakdown{display:flex;gap:8px;flex-wrap:wrap}
+/* Gear delta chip on the battle-rating summary — a small inline testament
+   that equipping units changed the number. Sits next to the label so the
+   contribution reads at a glance instead of hiding in the drawer below. */
+.army-rating-gear-chip{display:inline-block;margin-left:8px;padding:2px 8px;
+  border-radius:8px;font-size:10.5px;font-weight:700;letter-spacing:.02em;
+  background:rgba(78,150,220,.14);color:#8dc9ff;border:1px solid rgba(78,150,220,.4);
+  vertical-align:middle;line-height:1.4}
 .army-roster{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-bottom:14px}
 .army-card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);
   border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;position:relative;overflow:hidden}

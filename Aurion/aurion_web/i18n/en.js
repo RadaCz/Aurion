@@ -259,6 +259,8 @@ window.AURION_I18N_EN = {
   "army.hintBarracks": "Barracks Lv {n}",
   "army.lead": "Train units in the Barracks, then send them on raids from the map.",
   "army.unitsInVillage": "units in village",
+  "army.battleRatingLbl": "battle rating",
+  "army.battleRatingGear": "+{n} from gear",
   "army.militia": "Militia",
   "army.militiaRole": "Basic attackers for raids",
   "army.archer": "Archer",
