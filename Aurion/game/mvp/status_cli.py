@@ -644,8 +644,15 @@ def _load_hero_for_player(wd: Path, *, player_id: str, tick: int) -> Dict[str, A
                 "awakened": False, "registered": False, "spell_cooldowns": {}}
 
 
-def read_status_summary(workdir: str, player_id: str) -> dict:
-    """Return a stable UI-oriented status envelope (SSOT for MiniApp cockpit)."""
+def read_status_summary(workdir: str, player_id: str, active_village_id: str | None = None) -> dict:
+    """Return a stable UI-oriented status envelope (SSOT for MiniApp cockpit).
+
+    active_village_id (Multi-Village Phase 1, 2026-07-13): selects which of
+    the player's owned villages the single `village`/`village_id` fields (and
+    everything derived from them) describe. Must be one of the player's own
+    village ids -- an unset or invalid selector falls back to the previous
+    default-first behavior, so a single-village player's output is unchanged.
+    """
     from game.mvp.reports_cli import list_reports_for_player, read_report
     from game.mvp.map_guidance import compute_map_guidance_v1
 
@@ -735,10 +742,30 @@ def read_status_summary(workdir: str, player_id: str) -> dict:
     except (OSError, ValueError, TypeError, KeyError, json.JSONDecodeError, UnicodeDecodeError, AssertionError):
         map_guidance = {"schema": "map_guidance_v1", "recommended_target": None}
 
-    # pick player's primary village deterministically
+    # pick player's active village deterministically -- default first owned
+    # (unchanged legacy behavior), or the requested selector if it's actually
+    # one of the player's own villages (Multi-Village Phase 1, 2026-07-13).
     owned_ids = sorted([vid for vid, v in vs.items() if isinstance(v, dict) and v.get("owner_id") == player_id])
-    village_id = owned_ids[0] if owned_ids else ""
+    if active_village_id and active_village_id in owned_ids:
+        village_id = active_village_id
+    else:
+        village_id = owned_ids[0] if owned_ids else ""
     v = vs.get(village_id) if village_id else {}
+
+    # Lightweight summary of every owned village, for a village switcher UI.
+    owned_villages_summary: List[dict] = []
+    for _oid in owned_ids:
+        _ov = vs.get(_oid)
+        if not isinstance(_ov, dict):
+            continue
+        owned_villages_summary.append({
+            "id": _oid,
+            "name": str(_ov.get("name") or ""),
+            "x": int(_ov.get("x") or 0),
+            "y": int(_ov.get("y") or 0),
+            "hq_level": int((_ov.get("buildings") or {}).get("hq") or 0),
+            "active": _oid == village_id,
+        })
 
     resources = _as_int_map(v.get("resources") if isinstance(v, dict) else {})
     caps = _as_int_map(v.get("caps") if isinstance(v, dict) else {})
@@ -1950,6 +1977,10 @@ def read_status_summary(workdir: str, player_id: str) -> dict:
         "player_id": str(player_id),
         "village_id": (village_id or None),
         "has_village": bool(village_id),
+        # Multi-Village Phase 1 (2026-07-13): every village this player owns,
+        # for a village switcher. "village"/"village_id" above describe only
+        # the active one (default first, or the requested active_village_id).
+        "villages": owned_villages_summary,
         "faction_id": faction_id,
         "weekly_quest": weekly_quest,
         "world": {

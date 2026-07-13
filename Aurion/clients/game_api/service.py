@@ -6418,8 +6418,13 @@ class _GameAPIHandler(http.server.BaseHTTPRequestHandler):
             # Write endpoints (e.g. POST /api/game/command) are the correct place
             # for attack/hour caps. Keeping this endpoint pure avoids crashes and
             # preserves backward-compatible semantics for status/state reads.
+            # Multi-Village Phase 1 (2026-07-13): optional switcher selector.
+            # read_status_summary itself falls back to default-first if this
+            # isn't one of the player's own villages, so no ownership check
+            # is needed here -- an invalid/foreign id is simply ignored.
+            active_village_id = (q.get("village_id") or [""])[0] or None
             try:
-                s = read_status_summary(self._get_workdir(), player_id=player_id)
+                s = read_status_summary(self._get_workdir(), player_id=player_id, active_village_id=active_village_id)
             except (OSError, ValueError, TypeError, KeyError, RuntimeError, AssertionError) as e:
                 self._send_json(500, {"error": "status_failed", "detail": str(e)})
                 print("[OPS_WARN] game_api service swallowed exception", str(e))
