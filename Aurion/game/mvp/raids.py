@@ -444,6 +444,17 @@ def resolve_raid(*, world: Dict[str, Any], players: Dict[str, Any], villages: Di
         rep2["war_id"] = str(war_id)
     if war_goal:
         rep2["war_goal"] = str(war_goal)
+    # First winning loop closure (owner-approved 2026-07-13): grant +5
+    # commander XP to the attacker on a successful player-initiated raid.
+    # Mirror of npc_loop's grant for NPC-initiated combat; idempotent by
+    # event_id so the same event_id in RAID_RESOLVED never double-grants.
+    try:
+        from game.mvp.raid_win_hero_xp_v1 import apply_raid_win_hero_xp_from_raid_report
+        rep2 = apply_raid_win_hero_xp_from_raid_report(str(wd), rep2)
+    except (OSError, ValueError, TypeError, KeyError, ImportError, json.JSONDecodeError, UnicodeDecodeError, AssertionError) as _e:
+        # XP grant is cosmetic on top of the raid report; corruption here must
+        # not fail the raid resolution itself. Log so the drop is auditable.
+        print("[OPS_WARN] raid_win_hero_xp_grant_failed:", str(_e))
     _write_json(reports_dir / fname, rep2)
     # World stats (create keys only when used)
     st = world.get("stats") if isinstance(world.get("stats"), dict) else {}

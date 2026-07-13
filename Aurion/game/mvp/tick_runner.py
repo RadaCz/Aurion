@@ -11824,6 +11824,24 @@ def _resolve_battle(world, players, villages, ev: Dict[str, Any], reports_dir: P
             st3["alliance_objective_progress_failed_total"] = int(st3.get("alliance_objective_progress_failed_total") or 0) + 1
             world["stats"] = st3
 
+    # First winning loop closure (owner-approved 2026-07-13): grant +5
+    # commander XP on a successful player-initiated attack (BATTLE_RESOLVE
+    # path is what /api/game/quick/raid actually uses for a tactic-picked
+    # raid; RAID_RESOLVE via raids.py is the shadow-audit path). Mirror of
+    # npc_loop.apply_npc_reward_if_needed's grant for NPC-initiated combat,
+    # idempotent by report event_id so a replay never double-grants.
+    # Skip when the attacker is NPC-initiated (retaliation) -- the defender
+    # (a real player) must not read "+5 commander XP" for a battle they LOST.
+    _attacker_pid = str(rep.get("attacker_id") or "")
+    if _attacker_pid and not _attacker_pid.startswith("npc"):
+        try:
+            from game.mvp.raid_win_hero_xp_v1 import apply_raid_win_hero_xp_if_needed
+            rep = apply_raid_win_hero_xp_if_needed(str(reports_dir.parent), rep)
+        except (OSError, ValueError, TypeError, KeyError, ImportError, json.JSONDecodeError, UnicodeDecodeError, AssertionError) as _e:
+            # XP grant is cosmetic on top of the battle report; corruption
+            # here must not fail battle resolution. Log for audit.
+            print("[OPS_WARN] raid_win_hero_xp_grant_failed:", str(_e))
+
     # Persist report and return it (caller expects a dict).
     reports_dir.mkdir(parents=True, exist_ok=True)
     fname = f"battle_{ev['id']}.json"

@@ -92,3 +92,33 @@ def apply_raid_win_hero_xp_if_needed(workdir: str, rep: Dict[str, Any]) -> Dict[
 
     rep["hero_xp_gain"] = RAID_WIN_HERO_XP
     return rep
+
+
+def apply_raid_win_hero_xp_from_raid_report(workdir: str, rep: Dict[str, Any]) -> Dict[str, Any]:
+    """Sibling of apply_raid_win_hero_xp_if_needed that speaks raid_report_v0
+    (game/mvp/raids.py's schema, used by player-initiated /quick/raid), not
+    battle_report_v1 (npc_loop's schema). Same idempotent-by-report-id
+    pattern, same +5 XP grant.
+
+    Wired from raids.resolve_raid so a player raid win produces the same
+    hero_xp_gain surface a NPC-initiated combat already does.
+    """
+    if not isinstance(rep, dict) or rep.get("schema") != "raid_report_v0":
+        return rep
+    if not bool(rep.get("success")):
+        return rep
+    pid = str(rep.get("attacker_id") or "").strip()
+    if not pid:
+        return rep
+
+    # Adapt to the battle_report_v1-shaped helper's inputs. "to" and
+    # "winner" are the only two fields that shape differs on -- everything
+    # else (event_id, tick, attacker_id) already matches.
+    shim = dict(rep)
+    shim["schema"] = "battle_report_v1"
+    shim["winner"] = "ATTACKER"
+    shim["to"] = str(rep.get("defender_village_id") or "")
+    shim = apply_raid_win_hero_xp_if_needed(workdir, shim)
+    if "hero_xp_gain" in shim:
+        rep["hero_xp_gain"] = int(shim["hero_xp_gain"])
+    return rep
