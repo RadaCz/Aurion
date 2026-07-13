@@ -169,6 +169,34 @@
   }
 }
 
+/* Expedition hall unification (2026-07-13): the hall's offer list was
+   "long near-identical" -- owner named it. Cards now use .ds-card, chips
+   use .ds-chip (both above), and the container becomes a tight 2-column
+   grid on desktop so the list reads compact instead of a long ladder.
+   Mobile stays single-column so touch targets remain full width. */
+body.game-play .expedition-offers{
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--ds-sp-3);
+}
+@media (min-width: 720px){
+  body.game-play .expedition-offers{
+    grid-template-columns: 1fr 1fr;
+  }
+}
+body.game-play .expedition-offer-card.ds-card{
+  /* .ds-card provides the surface -- keep interactive cursor + focus ring. */
+  cursor: pointer;
+  transition: transform .08s ease-out, box-shadow .08s ease-out;
+}
+body.game-play .expedition-offer-card.ds-card.selected{
+  border-color: var(--ds-cta);
+  box-shadow: 0 0 0 2px rgba(224,134,46,.35), var(--ds-elev-2);
+}
+body.game-play .expedition-offer-card.ds-card:hover{
+  transform: translateY(-1px);
+}
+
 /* Group-count marker for the reports duplicate-collapse -- small counter
    badge inline with a repeated report row. */
 .ds-count-badge{

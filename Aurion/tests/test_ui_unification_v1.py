@@ -116,6 +116,38 @@ def test_reports_grouped_count_i18n_both_locales():
         assert f'"{key}"' in cs, f"cs.js missing {key}"
 
 
+def test_expedition_hall_uses_design_system_classes():
+    """Owner named the expedition hall as an offender ("long near-identical
+    list -> tighter, curated"). Its offer cards must inherit the shared
+    visual language via .ds-card and .ds-chip -- so the hall reads with
+    the same vocabulary as village / reports / raid card."""
+    src = _read("js/expedition.js")
+    fn = _fn_body(src, "function expeditionOfferCardHtml(")
+    assert "ds-card" in fn, (
+        "expedition offer card must apply .ds-card so it inherits the "
+        "shared surface -- otherwise the hall stays visually separate"
+    )
+    assert "ds-chip" in fn, (
+        "chips inside the offer card must apply .ds-chip so meta reads "
+        "with the same vocabulary as the rest of the game"
+    )
+
+
+def test_expedition_hall_uses_tight_grid_on_desktop():
+    """Tighter presentation: 2-column grid on desktop instead of a long
+    vertical ladder. Mobile stays 1-column."""
+    src = (WEB / "aurion-design-system.css").read_text(encoding="utf-8")
+    assert ".expedition-offers" in src, (
+        "design system must define the expedition offer grid"
+    )
+    assert re.search(r"\.expedition-offers\s*\{[^}]*grid-template-columns:\s*1fr\s*;", src, re.DOTALL), (
+        "mobile default must be single-column grid"
+    )
+    assert re.search(r"@media\s*\(min-width:\s*720px\).*?expedition-offers.*?grid-template-columns:\s*1fr\s+1fr", src, re.DOTALL), (
+        "desktop breakpoint must switch to 2-column grid"
+    )
+
+
 def test_design_system_does_not_fork_existing_tokens():
     """Anti-regression: the design system must ALIAS the existing three
     palettes (--mat-*, --aurion-*, play.css's --gold/panel) via var()

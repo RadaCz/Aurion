@@ -462,17 +462,20 @@ function expeditionRiskLabel(difficulty){
 }
 function expeditionOfferCardHtml(o,selected){
   const risk=expeditionRiskLabel(o.difficulty);
+  // UI unification (2026-07-13): chips use the shared .ds-chip visual so the
+  // hall reads with the same vocabulary as village / reports / raid card.
   const chips=[];
-  if(o.travel_ticks!=null) chips.push(`<span class="chip">⏱ ${escHtml(t("expedition.offerDuration",{n:Math.floor(Number(o.travel_ticks)||0)}))}</span>`);
-  chips.push(`<span class="chip expedition-risk ${risk.cls}">${escHtml(risk.label)}</span>`);
+  if(o.travel_ticks!=null) chips.push(`<span class="chip ds-chip">⏱ ${escHtml(t("expedition.offerDuration",{n:Math.floor(Number(o.travel_ticks)||0)}))}</span>`);
+  chips.push(`<span class="chip ds-chip expedition-risk ${risk.cls}">${escHtml(risk.label)}</span>`);
   const rw=o.reward||{};
   Object.keys(rw.loot||{}).forEach(k=>{
     const n=Math.floor(Number(rw.loot[k])||0);
-    if(n>0) chips.push(`<span class="chip">+${n} ${escHtml((typeof resName==="function"&&resName(k))||k)}</span>`);
+    if(n>0) chips.push(`<span class="chip ds-chip">+${n} ${escHtml((typeof resName==="function"&&resName(k))||k)}</span>`);
   });
-  if(Number(rw.xp)>0) chips.push(`<span class="chip">${escHtml(t("expedition.rewardXp",{n:Math.floor(Number(rw.xp))}))}</span>`);
-  if(rw.key===true) chips.push(`<span class="chip expedition-reward-key">🗝 ${escHtml(t("expedition.rewardKey"))}</span>`);
-  return `<div class="expedition-offer-card${selected?" selected":""}" data-testid="expedition-offer-card" data-offer="${escHtml(String(o.key))}" role="button" tabindex="0">
+  if(Number(rw.xp)>0) chips.push(`<span class="chip ds-chip">${escHtml(t("expedition.rewardXp",{n:Math.floor(Number(rw.xp))}))}</span>`);
+  if(rw.key===true) chips.push(`<span class="chip ds-chip expedition-reward-key">🗝 ${escHtml(t("expedition.rewardKey"))}</span>`);
+  // ds-card so the offer surface matches every other card in the game.
+  return `<div class="expedition-offer-card ds-card${selected?" selected":""}" data-testid="expedition-offer-card" data-offer="${escHtml(String(o.key))}" role="button" tabindex="0">
       <div class="expedition-offer-head"><b>${escHtml(String(o.title||o.key))}</b>${selected?`<span class="tag now">${escHtml(t("expedition.offerSelected"))}</span>`:""}</div>
       <div class="expedition-offer-chips">${chips.join("")}</div>
     </div>`;
