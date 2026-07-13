@@ -51,17 +51,25 @@ def build_cost(building: str, level_to: int) -> Dict[str, int]:
     }
     base = BASE.get(b) or {"wood": 3, "clay": 3, "iron": 3, "food": 2}
     exp = max(0, lvl - 1)
-    # ~1.6x per level using integer ratio 160/100.
+    # 2026-07-13 Round 3 friction rebase: 1.6x → 1.75x per level. Owner's
+    # Round-3 finding said the L1→L8 curve existed but was trivial — 175/100
+    # gives farm wood L10 = 2 * 1.75^9 = ~171 (was ~53 at 1.6^9). See
+    # DECISIONS.md 'Build cost + duration curve rebase' and
+    # test_build_curve_friction_v1 for the guard.
     out: Dict[str, int] = {}
     for k in ("wood", "clay", "iron", "food"):
-        out[k] = max(0, _pow_ratio_int(int(base.get(k, 0) or 0), 160, 100, exp))
+        out[k] = max(0, _pow_ratio_int(int(base.get(k, 0) or 0), 175, 100, exp))
     return out
 
 
 def build_duration_ticks(level_to: int, *, build_speed_mult: float = 1.0) -> int:
     """Return deterministic build duration in ticks."""
     lvl = max(1, int(level_to))
-    dur = int(3 + lvl)
+    # 2026-07-13 Round 3 friction rebase: `3 + lvl` was ~4-13 ticks (12-40s
+    # real time) — too flat. `3 + lvl*2` gives Lv1=5 (kept short for
+    # fresh-guest tempo), Lv5=13, Lv10=23. See DECISIONS.md 'Build cost +
+    # duration curve rebase' and test_build_curve_friction_v1.
+    dur = int(3 + lvl * 2)
     # Scale by ruleset build speed using integer math to avoid float nondeterminism.
     mult = float(build_speed_mult or 1.0)
     if mult <= 0:
