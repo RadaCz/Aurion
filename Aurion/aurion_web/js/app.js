@@ -216,6 +216,7 @@ function switchTab(name){
     resetSceneScroll();
     if(typeof applySceneChrome==="function") applySceneChrome(name);
     if(typeof closeGameModal==="function") closeGameModal();
+    if(typeof closeCombatModal==="function") closeCombatModal();
     if(typeof closeMapBottomSheet==="function") closeMapBottomSheet();
     clearReportsNew();
     document.querySelectorAll("#tabs .tab[data-tab]").forEach(t=>t.classList.toggle("on", t.dataset.tab===name));
@@ -229,6 +230,10 @@ function switchTab(name){
   if(typeof applySceneChrome==="function") applySceneChrome(name);
   if(name!=="village") closeBuildingInspector();
   if(typeof closeGameModal==="function") closeGameModal();
+  // A "Raid" CTA opens the combat modal over the whole UI; if the player
+  // navigates away without confirming, the modal must not sit there
+  // blocking the rest of the CTAs. Symmetric to closeGameModal above.
+  if(typeof closeCombatModal==="function") closeCombatModal();
   if(name==="reports") clearReportsNew();
   document.querySelectorAll("#tabs .tab[data-tab]").forEach(t=>t.classList.toggle("on", t.dataset.tab===name));
   if(name==="village") renderVillage();
