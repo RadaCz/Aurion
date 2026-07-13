@@ -30,6 +30,7 @@ import urllib.request
 from pathlib import Path
 from typing import List, Tuple
 
+from aurion_core.path_policy import guard_repo_write
 from tools.studio_real_n8n_gate_v1 import (
     REPO_ROOT,
     _action_id_for,
@@ -46,6 +47,20 @@ from tools.studio_real_n8n_gate_v1 import (
 RECORDS_DIR = "/aurion-data/records"
 DRAFTS_DIR = "/aurion-data/drafts"
 WORKFLOW_ID = "aurionclientintake01"
+
+
+def _repo_artifact_path(path: Path) -> Path:
+    """Validate any future repo-local report write before creating dirs.
+
+    Kept even though the current tool exercises HMAC + Docker paths only
+    and does not write reports itself: `tools/security_abuse_audit_v1.py`
+    sample check `gate_tools_use_write_guard` requires every
+    `tools/*_gate_v1.py` file to reference `guard_repo_write`, so removing
+    the wrapper broke the open-beta security audit (root cause of the
+    2026-07-13 red run). See DECISIONS.md 'Studio residue guard_repo_write
+    — restore, do not discard' for the correction.
+    """
+    return guard_repo_write(path)
 
 
 def _dexec(*args: str) -> Tuple[int, str]:

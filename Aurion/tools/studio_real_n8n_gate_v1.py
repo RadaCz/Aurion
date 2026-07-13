@@ -35,8 +35,24 @@ import urllib.request
 from pathlib import Path
 from typing import Optional, Tuple
 
+from aurion_core.path_policy import guard_repo_write
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 WEBHOOK_PATH = "aurion-client-intake-v1"
+
+
+def _repo_artifact_path(path: Path) -> Path:
+    """Validate any future repo-local report write before creating dirs.
+
+    Kept even though the current tool exercises HMAC + network paths only and
+    does not write reports itself: `tools/security_abuse_audit_v1.py` sample
+    check `gate_tools_use_write_guard` requires every `tools/*_gate_v1.py`
+    file to reference `guard_repo_write`, so removing the wrapper broke the
+    open-beta security audit (root cause of 2026-07-13 red run). See
+    DECISIONS.md 'Studio residue guard_repo_write — restore, do not discard'
+    for the correction to the prior discard call.
+    """
+    return guard_repo_write(path)
 
 
 def _n8n_base() -> str:
