@@ -445,6 +445,17 @@ def _calculate_building_effects(
     return effects
 
 
+def _building_projections(v, player_doc, world, world_config, params, get_tile):
+    try:
+        from game.mvp.building_projection_v1 import compute_building_projections
+        return compute_building_projections(
+            v, player_doc, world=world, world_config=world_config,
+            ruleset_params=params, get_tile=get_tile,
+        )
+    except (ImportError, OSError, ValueError, TypeError, KeyError):
+        return {}
+
+
 def _tail_jsonl(p: Path, n: int) -> List[dict]:
     if n <= 0 or not p.exists():
         return []
@@ -2021,6 +2032,7 @@ def read_status_summary(workdir: str, player_id: str, active_village_id: str | N
             # field_slots_v1: per-ring-slot field levels (derived read-only for legacy villages).
             "field_slots": _project_field_slots(v) if isinstance(v, dict) else {},
             "building_effects": _calculate_building_effects(v, params, world_seed=int(seed), player_doc=player_doc, world=world, world_config=_world_cfg_full) if isinstance(v, dict) else {},
+            "building_projections": _building_projections(v, player_doc, world, _world_cfg_full, params, _tile_for_guidance) if isinstance(v, dict) else {},
             # D3: equipped squad state (unitgear unit counts) — army UI truth.
             "militia_gear": _as_int_map(v.get("militia_gear") if isinstance(v, dict) and isinstance(v.get("militia_gear"), dict) else {}),
             "villagers": vill_small,

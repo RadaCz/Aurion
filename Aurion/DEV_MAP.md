@@ -31,6 +31,7 @@ _Last reviewed: 2026-07-12._
 
 | Feature | Backend truth | API | UI |
 |---|---|---|---|
+| Building projections ("next upgrade + why") | `game/mvp/building_projection_v1.py` wraps `action_preview_v1.preview_build()` for every projectable building; `status_cli._building_projections()` | `status.village.building_projections` via `/api/game/state` | `village.js` (`projectionHint()`, consumed in `buildingInspectorInnerHtml`) |
 | Hero gear (drop→equip→salvage→craft) | `game/gear/hero_gear_state_v1.py`, `hero_gear_combat_v1.py`, `hero_gear_economy_v1.py`, `hero_gear_projection_v1.py`; law: `game/contracts/game_gear_law_contract_v1.json` | `EQUIP_GEAR`/`UNEQUIP_GEAR`, `SALVAGE_ITEM`, `CRAFT_HERO_GEAR_FROM_SHARDS`, `/api/game/inventory` | `gear_panel.js` |
 | Squad gear (blueprint→craft→arm villagers) | `game/gear/squad_gear_projection_v1.py`; `CRAFT_UNIT_GEAR`/`EQUIP_VILLAGERS` v tick_runner | quick craft routes | `squad_workshop.js` (fáze 2 UI otevřená) |
 | Dungeons (klíče, choice breach/hold/gamble, net_gain, pain messages) | `game/mvp/dungeon_raid.py` (kanonický zdroj HERO_GEAR; key check tier≥3), `battle_v1.py` (`pain_messages`, `lost_villager_names` z `game/content/*_v1.json`) | `DUNGEON_RAID`, `/api/game/reports` | `dungeon_hub.js`, `combat.js`, `reports.js` |

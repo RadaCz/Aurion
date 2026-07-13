@@ -82,6 +82,15 @@ function inspectorEffectHint(id, lv, eff){
 
 }
 
+function projectionHint(proj){
+  if(!proj||typeof proj!=="object") return "";
+  const key=proj.hint_key;
+  if(!key) return "";
+  const params=Object.assign({}, proj.hint_params||{});
+  if(params.res) params.res=resName(params.res)||params.res;
+  return t(key, params);
+}
+
 
 
 function villageResearchChipHtml(){
@@ -712,7 +721,9 @@ function buildingInspectorInnerHtml(id){
   const nextLv=lv+1;
   const ep=((S.status&&S.status.economy_pressure)||[]).find(it=>it.recommend===id);
   const res=v.resources||{};
-  const hint=inspectorEffectHint(id, Number(blds[id]||0), eff);
+  const projAll=v.building_projections||{};
+  const proj=projAll[id]||{};
+  const hint=projectionHint(proj)||inspectorEffectHint(id, Number(blds[id]||0), eff);
   const layer=FIELD_SET.has(id)?t("village.layerFields"):t("village.layerCenter");
   const name=fieldSlotDisplayName(id, slotIdx);
   const slotArg=(slotIdx!=null)?(",'"+slotIdx+"'"):"";
