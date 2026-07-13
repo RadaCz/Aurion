@@ -137,14 +137,6 @@
       "costs": {"wood": 1, "clay": 1, "iron": 1, "food": 1},
       "prereq": {"barracks": 1},
       "effects": {}
-    },
-    "armory": {
-      "max_level": 20,
-      "build_time_ticks": 18,
-      "costs_note": "Costs are enforced by economy_costs.build_cost; this catalog gates keys + prereqs.",
-      "costs": {"wood": 1, "clay": 1, "iron": 1, "food": 1},
-      "prereq": {"barracks": 1},
-      "effects": {}
     }
   }
 }
