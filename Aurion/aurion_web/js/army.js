@@ -86,6 +86,15 @@ function renderTrainQueueStrip(){
   strip.appendChild(row);
   return strip;
 }
+function heroClassBadgeHtml(hero){
+  if(!hero||typeof hero!=="object") return "";
+  const cls=String(hero.class||"").toLowerCase();
+  const key=cls==="warrior"?"army.heroClassWarrior":cls==="rogue"?"army.heroClassRogue":cls==="mage"?"army.heroClassMage":null;
+  if(!key) return "";
+  const label=t(key);
+  if(!label||label===key) return "";
+  return `<span class="hero-class-badge hero-class-badge-${escHtml(cls)}" data-testid="hero-class-badge-${escHtml(cls)}">${escHtml(label)}</span>`;
+}
 function unitRoleBadgeHtml(unitKey){
   const k=String(unitKey||"").toLowerCase();
   const key=k==="militia"?"army.roleBadgeMilitia":k==="archer"?"army.roleBadgeArcher":k==="scout"?"army.roleBadgeScout":null;
@@ -511,7 +520,7 @@ function renderArmy(){
     // same "big number + label, then breakdown chips" grammar the roster's
     // own army-total block already uses on this screen — instead of Lv/HP/
     // ATK/spell competing as same-weight chips.
-    h.innerHTML=`<div class="panelhead"><h2 style="font-size:15px">${t("army.commanderBarTitle")}</h2></div>
+    h.innerHTML=`<div class="panelhead"><h2 style="font-size:15px">${t("army.commanderBarTitle")} ${heroClassBadgeHtml(hero)}</h2></div>
       <div class="army-hero-headline">
         <span class="army-hero-level-num" data-testid="army-hero-level-num">${hero.level||1}</span>
         <span class="army-hero-level-lbl">${escHtml(t("army.commanderLevelLabel"))}</span>

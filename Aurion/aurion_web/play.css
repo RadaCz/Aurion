@@ -588,6 +588,15 @@
 .army-role-badge-militia{background:rgba(210,74,74,.18);color:#ff9c8d;border-color:rgba(210,74,74,.5)}
 .army-role-badge-archer{background:rgba(78,150,220,.18);color:#8dc9ff;border-color:rgba(78,150,220,.5)}
 .army-role-badge-scout{background:rgba(160,120,220,.18);color:#c9a9ff;border-color:rgba(160,120,220,.5)}
+/* Hero class badge — same colour-typed grammar. Owner directive 2026-07-13. */
+.hero-class-badge{display:inline-block;padding:2px 7px;border-radius:6px;
+  font-size:10px;font-weight:800;letter-spacing:.08em;line-height:1.2;
+  border:1px solid transparent;text-transform:uppercase;
+  font-variant:small-caps;font-family:Georgia,"Times New Roman",serif;
+  vertical-align:middle;margin-left:6px}
+.hero-class-badge-warrior{background:rgba(210,74,74,.18);color:#ff9c8d;border-color:rgba(210,74,74,.5)}
+.hero-class-badge-rogue{background:rgba(160,120,220,.18);color:#c9a9ff;border-color:rgba(160,120,220,.5)}
+.hero-class-badge-mage{background:rgba(78,150,220,.18);color:#8dc9ff;border-color:rgba(78,150,220,.5)}
 .army-count{margin-left:auto;font-size:28px;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums;line-height:1}
 .army-actions{display:flex;gap:8px}
 .army-actions .btn{flex:1}
