@@ -42,13 +42,17 @@ def test_net_value_costly_defeat():
     assert co["net_value"] < 0
 
 
-def test_net_value_free_units_cost_nothing():
-    # militia is a genuinely free unit in this economy (unit_train_cost == 0) —
-    # losing militia must not fabricate a cost.
+def test_net_value_militia_losses_charge_cost():
+    # 2026-07-13 Round 3 friction rebase: militia is no longer free (was
+    # 0/0/0/0 → now 2/2/1/1 = 6 total per unit). See DECISIONS.md
+    # 'Unit-cost friction'. Net value must now debit militia losses at the
+    # SSOT unit_train_cost rate — the "free unit" carve-out is gone.
     r = {"to": "t", "loot": {"wood": 5, "clay": 0, "iron": 0, "food": 0},
          "attacker_losses": {"militia": 10}, "survivors": {}}
     co = _build_combat_outcome(r, pid="p1", won=True, lost=False)
-    assert co["net_value"] == 5
+    militia_cost_10 = sum(unit_train_cost("militia", amount=10).values())
+    assert co["net_value"] == 5 - militia_cost_10, co
+    assert co["net_value"] < 0
 
 
 def test_net_value_present_with_zero_loot_and_no_losses():

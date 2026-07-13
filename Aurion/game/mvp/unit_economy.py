@@ -6,9 +6,13 @@ import math
 from typing import Dict
 
 _UNIT_COST_PER: Dict[str, Dict[str, int]] = {
-    "militia": {"wood": 0, "clay": 0, "iron": 0, "food": 0},
-    "archer": {"wood": 2, "clay": 1, "iron": 1, "food": 1},
-    # A scout is a real unit you pay for and risk on the map (owner-approved).
+    # 2026-07-13 Round 3 friction rebase (DECISIONS.md 'Unit-cost friction'):
+    # militia was 0/0/0/0 → next to +3/tick production it was effectively
+    # free and killed choice. Bumped to cheap-but-non-zero (~1 tick of
+    # production). Archer 2/1/1/1 → 4/2/3/1 keeps wood-dominant Travian
+    # analog with meaningful step from militia. Scout unchanged.
+    "militia": {"wood": 2, "clay": 2, "iron": 1, "food": 1},
+    "archer": {"wood": 4, "clay": 2, "iron": 3, "food": 1},
     "scout": {"wood": 30, "clay": 0, "iron": 0, "food": 20},
 }
 

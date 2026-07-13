@@ -29,6 +29,8 @@ def test_scout_trains_in_two_ticks():
 
 
 def test_other_units_unchanged():
-    # slice 1 touches scout only — militia stays free, archer keeps its recipe.
-    assert unit_train_cost("militia") == {"wood": 0, "clay": 0, "iron": 0, "food": 0}
-    assert unit_train_cost("archer") == {"wood": 2, "clay": 1, "iron": 1, "food": 1}
+    # 2026-07-13 friction rebase: militia + archer costs bumped (owner
+    # played Round 3, said militia was effectively free next to +3/tick).
+    # See DECISIONS.md 'Unit-cost friction' + test_unit_cost_friction_v1.
+    assert unit_train_cost("militia") == {"wood": 2, "clay": 2, "iron": 1, "food": 1}
+    assert unit_train_cost("archer") == {"wood": 4, "clay": 2, "iron": 3, "food": 1}
