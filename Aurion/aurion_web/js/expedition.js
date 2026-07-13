@@ -460,24 +460,61 @@ function expeditionRiskLabel(difficulty){
   if(d<=3) return {cls:"risk-medium",label:t("expedition.riskMedium")};
   return {cls:"risk-high",label:t("expedition.riskHigh")};
 }
+/* Owner directive 2026-07-13: expedition list read as sameness. Give each
+   offer a strategic type badge (Training/Adventure/Peril, same colour-typed
+   grammar the army roster uses) so a player can size up the row at a glance
+   instead of reading five equal chips. */
+function expeditionTierBadge(difficulty){
+  const d=Math.floor(Number(difficulty)||0);
+  if(d<=1) return {cls:"expedition-tier-training",key:"expedition.tierTraining"};
+  if(d<=3) return {cls:"expedition-tier-adventure",key:"expedition.tierAdventure"};
+  return {cls:"expedition-tier-peril",key:"expedition.tierPeril"};
+}
+/* Primary reward = the single most valuable thing on offer. Key > best loot
+   (highest resource count) > xp. Everything else demotes to meta chips. */
+function expeditionPrimaryReward(rw){
+  if(!rw||typeof rw!=="object") return null;
+  if(rw.key===true) return {kind:"key",html:`🗝 ${escHtml(t("expedition.primaryKey"))}`};
+  const loot=rw.loot||{};
+  let bestKey=null, bestN=0;
+  Object.keys(loot).forEach(k=>{
+    const n=Math.floor(Number(loot[k])||0);
+    if(n>bestN){ bestN=n; bestKey=k; }
+  });
+  if(bestKey){
+    const res=(typeof resName==="function"&&resName(bestKey))||bestKey;
+    return {kind:"loot",html:escHtml(t("expedition.primaryLoot",{n:bestN,res:res})),bestKey:bestKey};
+  }
+  if(Number(rw.xp)>0) return {kind:"xp",html:escHtml(t("expedition.primaryXp",{n:Math.floor(Number(rw.xp))}))};
+  return null;
+}
 function expeditionOfferCardHtml(o,selected){
   const risk=expeditionRiskLabel(o.difficulty);
-  // UI unification (2026-07-13): chips use the shared .ds-chip visual so the
-  // hall reads with the same vocabulary as village / reports / raid card.
-  const chips=[];
-  if(o.travel_ticks!=null) chips.push(`<span class="chip ds-chip">⏱ ${escHtml(t("expedition.offerDuration",{n:Math.floor(Number(o.travel_ticks)||0)}))}</span>`);
-  chips.push(`<span class="chip ds-chip expedition-risk ${risk.cls}">${escHtml(risk.label)}</span>`);
+  const tier=expeditionTierBadge(o.difficulty);
   const rw=o.reward||{};
+  const primary=expeditionPrimaryReward(rw);
+  // Meta chips = everything except the primary reward. Duration first,
+  // then risk, then leftover loot/xp — same .ds-chip visual as the rest
+  // of the game, just muted next to the headline.
+  const meta=[];
+  if(o.travel_ticks!=null) meta.push(`<span class="chip ds-chip">⏱ ${escHtml(t("expedition.offerDuration",{n:Math.floor(Number(o.travel_ticks)||0)}))}</span>`);
+  meta.push(`<span class="chip ds-chip expedition-risk ${risk.cls}">${escHtml(risk.label)}</span>`);
   Object.keys(rw.loot||{}).forEach(k=>{
+    if(primary&&primary.kind==="loot"&&primary.bestKey===k) return; // headline already shows it
     const n=Math.floor(Number(rw.loot[k])||0);
-    if(n>0) chips.push(`<span class="chip ds-chip">+${n} ${escHtml((typeof resName==="function"&&resName(k))||k)}</span>`);
+    if(n>0) meta.push(`<span class="chip ds-chip">+${n} ${escHtml((typeof resName==="function"&&resName(k))||k)}</span>`);
   });
-  if(Number(rw.xp)>0) chips.push(`<span class="chip ds-chip">${escHtml(t("expedition.rewardXp",{n:Math.floor(Number(rw.xp))}))}</span>`);
-  if(rw.key===true) chips.push(`<span class="chip ds-chip expedition-reward-key">🗝 ${escHtml(t("expedition.rewardKey"))}</span>`);
-  // ds-card so the offer surface matches every other card in the game.
+  if(Number(rw.xp)>0 && !(primary&&primary.kind==="xp")){
+    meta.push(`<span class="chip ds-chip">${escHtml(t("expedition.rewardXp",{n:Math.floor(Number(rw.xp))}))}</span>`);
+  }
+  if(rw.key===true && !(primary&&primary.kind==="key")){
+    meta.push(`<span class="chip ds-chip expedition-reward-key">🗝 ${escHtml(t("expedition.rewardKey"))}</span>`);
+  }
+  const tierBadge=`<span class="expedition-tier-badge ${tier.cls}" data-testid="expedition-tier-badge">${escHtml(t(tier.key))}</span>`;
+  const primaryHtml=primary?`<div class="expedition-offer-primary expedition-primary-${primary.kind}" data-testid="expedition-offer-primary">${primary.html}</div>`:"";
   return `<div class="expedition-offer-card ds-card${selected?" selected":""}" data-testid="expedition-offer-card" data-offer="${escHtml(String(o.key))}" role="button" tabindex="0">
-      <div class="expedition-offer-head"><b>${escHtml(String(o.title||o.key))}</b>${selected?`<span class="tag now">${escHtml(t("expedition.offerSelected"))}</span>`:""}</div>
-      <div class="expedition-offer-chips">${chips.join("")}</div>
+      <div class="expedition-offer-head">${tierBadge}<b>${escHtml(String(o.title||o.key))}</b>${selected?`<span class="tag now">${escHtml(t("expedition.offerSelected"))}</span>`:""}${primaryHtml}</div>
+      <div class="expedition-offer-chips">${meta.join("")}</div>
     </div>`;
 }
 function expeditionHallBodyHtml(){

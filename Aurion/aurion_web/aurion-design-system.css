@@ -197,6 +197,67 @@ body.game-play .expedition-offer-card.ds-card:hover{
   transform: translateY(-1px);
 }
 
+/* Owner directive 2026-07-13: the offer list read as sameness -- title
+   plus five equal chips per card. Give each card a strategic type badge
+   (Training/Adventure/Peril, same colour-typed grammar the army roster
+   uses) and a primary reward line so a player can size up the row at a
+   glance instead of reading every chip. */
+body.game-play .expedition-offer-head{
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+body.game-play .expedition-offer-head b{
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.expedition-tier-badge{
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  line-height: 1.2;
+  border: 1px solid transparent;
+  text-transform: uppercase;
+  font-variant: small-caps;
+  font-family: Georgia, "Times New Roman", serif;
+}
+.expedition-tier-training{
+  background: rgba(96,168,96,.18);
+  color: #9edc9e;
+  border-color: rgba(96,168,96,.5);
+}
+.expedition-tier-adventure{
+  background: rgba(224,168,74,.18);
+  color: #ffcf8d;
+  border-color: rgba(224,168,74,.5);
+}
+.expedition-tier-peril{
+  background: rgba(210,74,74,.18);
+  color: #ff9c8d;
+  border-color: rgba(210,74,74,.5);
+}
+.expedition-offer-primary{
+  flex-basis: 100%;
+  font-weight: 800;
+  font-size: 15px;
+  color: var(--gold, #ffce5c);
+  letter-spacing: .01em;
+  margin-top: 2px;
+}
+.expedition-primary-key{
+  color: #ffd76a;
+}
+.expedition-primary-loot{
+  color: #ffcf8d;
+}
+.expedition-primary-xp{
+  color: #8dc9ff;
+}
+
 /* Group-count marker for the reports duplicate-collapse -- small counter
    badge inline with a repeated report row. */
 .ds-count-badge{
