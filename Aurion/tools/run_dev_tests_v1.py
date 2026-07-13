@@ -134,6 +134,7 @@ _DEV_GLOBS = (
     "tests/test_resource_bar_food_cap_v1.py",
     "tests/test_status_multi_village_v1.py",
     "tests/test_village_switcher_ui_v1.py",
+    "tests/test_scout_recommendation_not_clamped_to_current_army_v1.py",
 )
 
 

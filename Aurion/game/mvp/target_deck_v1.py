@@ -135,14 +135,19 @@ def build_target_deck(
             action = {"api": "/api/game/quick/scout", "payload": {"x": x, "y": y}}
             action_kind = "scout"
             action_reason = "no_troops" if pm <= 0 else "unscouted"
-        elif risk == "high" and def_strength > pm + 1:
-            # Genuinely outmatched — re-scout after training, don't send a doomed raid.
+        elif def_strength > 0 and pm < rec_mil:
+            # Below the intel's OWN recommended force -- re-scout/train, don't
+            # send a raid the system's own math doesn't actually endorse.
+            # First-30-min friction fix (owner-approved 2026-07-13): the old
+            # gate only checked risk=="high" (a coarser, separate threshold),
+            # so a "medium risk" matchup (attacker force ~= raw defender
+            # strength) could read "ready" here while recommended_troops
+            # already knew it wasn't enough -- a live playtest hit exactly
+            # this and lost. Gate must agree with the number it recommends.
             action = {"api": "/api/game/quick/scout", "payload": {"x": x, "y": y}}
             action_kind = "scout"
             action_reason = "outmatched"
-            # The number that actually reopens the raid gate (pm >= strength - 1),
-            # NOT the has-clamped intel recommendation — so "train more" has a target.
-            militia_needed = max(1, int(def_strength) - 1)
+            militia_needed = max(1, int(rec_mil))
         else:
             action = {"api": "/api/game/quick/raid", "payload": {"x": x, "y": y, "militia": max(1, min(rec_mil or 1, pm))}}
             action_kind = "raid"

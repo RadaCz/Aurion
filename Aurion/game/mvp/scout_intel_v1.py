@@ -234,9 +234,13 @@ def build_scout_intel(*, tile: Dict[str, Any], scouted: bool, defender: Optional
     troops = eff_def.get("troops") if isinstance(eff_def.get("troops"), dict) else {}
     strength = _defender_strength(troops)
     tier = "weak" if strength < 6 else ("medium" if strength < 15 else "strong")
-    # Recommend ~1.5x defender strength in militia, clamped to what the player has (min 1).
+    # Recommend ~1.5x defender strength in militia (min 1). First-30-min
+    # friction fix (owner-approved 2026-07-13): this used to be clamped to
+    # `pm` (the player's CURRENT militia), so it could never honestly say
+    # "you need more than you have" -- a live playtest followed the game's
+    # own scripted first-raid target at exactly this (clamped) recommended
+    # count and lost. The number shown must be the true requirement.
     rec = max(1, int(strength * 1.5)) if strength > 0 else 1
-    rec = min(rec, pm) if pm > 0 else rec
     if pm <= 0:
         risk = "high"
     elif strength <= pm * 0.5:
@@ -254,7 +258,11 @@ def build_scout_intel(*, tile: Dict[str, Any], scouted: bool, defender: Optional
         "possible_loot": loot,
         "loot_estimate": dict(loot),
         "travel_ticks": max(1, abs(int(x or 0)) + abs(int(y or 0))) if x is not None and y is not None else 1,
-        "recommended_action": "raid" if (pm > 0 and risk in ("low", "medium")) else "train_more",
+        # Action must agree with recommended_troops, not a separate risk-tier
+        # read -- otherwise the two can (and did) disagree: risk says
+        # "medium, go ahead" while the recommendation itself says "not
+        # enough yet". Ties the CTA to the number actually shown.
+        "recommended_action": "raid" if (pm > 0 and pm >= rec) else "train_more",
         "target_flavor": _build_target_flavor(
             target_type=target_type, terrain=terrain, scouted=True, risk=risk,
             tier=tier, possible_loot=loot, occupied=True),
