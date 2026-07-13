@@ -17,7 +17,7 @@ window.AURION_I18N_CS = {
   "rail.now.empty": "Hlavní akce a hrozby.",
   "rail.inspector": "Inspektor budovy",
   "boot.founding": "Zakládám vesnici…",
-  "footer.tagline": "Aurion — deterministický strategický organismus",
+  "footer.tagline": "Aurion — persistentní strategická hra",
   "locale.en": "EN",
   "locale.cs": "CS",
 

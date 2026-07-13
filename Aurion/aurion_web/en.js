@@ -13,7 +13,7 @@ window.AURION_I18N_EN = {
   "rail.now.empty": "Main actions and threats.",
   "rail.inspector": "Building inspector",
   "boot.founding": "Founding village…",
-  "footer.tagline": "Aurion — deterministic strategy organism",
+  "footer.tagline": "Aurion — persistent strategy game",
   "locale.en": "EN",
   "locale.cs": "CS",
 
