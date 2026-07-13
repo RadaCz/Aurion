@@ -923,6 +923,7 @@ window.AURION_I18N_CS = {
   "reports.loot": "kořist ~{loot}",
   "reports.actionLabel": "Akce:",
   "reports.firstBlood": "První krev",
+  "reports.firstRaidBounty": "Kořist z prvního raidu",
   "reports.heroXp": "XP velitele",
   "reports.midgame": "Mid-game",
   "reports.battleRecap": "Poslední bitva: {summary}",

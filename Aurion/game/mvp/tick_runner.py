@@ -11841,6 +11841,15 @@ def _resolve_battle(world, players, villages, ev: Dict[str, Any], reports_dir: P
             # XP grant is cosmetic on top of the battle report; corruption
             # here must not fail battle resolution. Log for audit.
             print("[OPS_WARN] raid_win_hero_xp_grant_failed:", str(_e))
+        # First-win loot floor (owner-approved 2026-07-13): mints resources
+        # exactly-once per player. Same NPC-attacker guard as the XP grant
+        # above (retaliation defender must not read a bounty). Module owns
+        # idempotency by event_id AND per-player applied flag.
+        try:
+            from game.mvp.first_win_loot_floor_v1 import apply_first_win_loot_floor_if_needed
+            rep = apply_first_win_loot_floor_if_needed(str(reports_dir.parent), rep, villages=villages)
+        except (OSError, ValueError, TypeError, KeyError, ImportError, json.JSONDecodeError, UnicodeDecodeError, AssertionError) as _e:
+            print("[OPS_WARN] first_win_loot_floor_grant_failed:", str(_e))
 
     # Persist report and return it (caller expects a dict).
     reports_dir.mkdir(parents=True, exist_ok=True)

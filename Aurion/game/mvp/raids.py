@@ -455,6 +455,21 @@ def resolve_raid(*, world: Dict[str, Any], players: Dict[str, Any], villages: Di
         # XP grant is cosmetic on top of the raid report; corruption here must
         # not fail the raid resolution itself. Log so the drop is auditable.
         print("[OPS_WARN] raid_win_hero_xp_grant_failed:", str(_e))
+    # First-win loot floor (owner-approved 2026-07-13): mints resources
+    # exactly-once per player. Module owns idempotency by event_id AND per-
+    # player applied flag; shared with the BATTLE_RESOLVE path via
+    # player_stats.first_win_bounty.
+    try:
+        from game.mvp.first_win_loot_floor_v1 import apply_first_win_loot_floor_from_raid_report
+        rep2 = apply_first_win_loot_floor_from_raid_report(str(wd), rep2, villages=villages)
+        # raids.py's outer flow is disk-driven (_resolve_raid_io wrote
+        # villages.json; we synced it back into memory at line ~397). My
+        # applier mutated the in-memory dict -- persist to disk now so the
+        # topup survives regardless of the outer tick's write policy.
+        if isinstance(rep2.get("first_win_bounty"), dict) and rep2["first_win_bounty"].get("topup"):
+            _write_json(villages_path, villages)
+    except (OSError, ValueError, TypeError, KeyError, ImportError, json.JSONDecodeError, UnicodeDecodeError, AssertionError) as _e:
+        print("[OPS_WARN] first_win_loot_floor_grant_failed:", str(_e))
     _write_json(reports_dir / fname, rep2)
     # World stats (create keys only when used)
     st = world.get("stats") if isinstance(world.get("stats"), dict) else {}

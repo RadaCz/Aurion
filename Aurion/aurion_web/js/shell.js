@@ -213,10 +213,16 @@ function renderFlowBoard(){
     if(co&&co.headline){
       const fb=co.first_blood||{};
       const fbLine=(fb.resources||fb.hero_xp)?`<div class="rs" style="color:var(--gold);font-size:11px;margin-top:4px">🩸 ${t("reports.firstBlood")}: ${formatLootChips(fb.resources||{})}${fb.hero_xp?(" · +"+fb.hero_xp+" "+t("reports.heroXp")):""}</div>`:"";
+      // First-win loot floor (2026-07-13): the topup on a player's first-ever raid win.
+      const fwb=co.first_win_bounty||{};
+      const fwbTop=fwb.topup||{};
+      const fwbHas=Object.keys(fwbTop).length>0;
+      const fwbLine=fwbHas?`<div class="rs" style="color:var(--gold);font-size:11px;margin-top:4px">🎁 ${t("reports.firstRaidBounty")}: ${formatLootChips(fwbTop)}</div>`:"";
       h+=`<div class="card" style="margin-top:10px;border-color:${co.verdict==="Victory"?"var(--good)":"var(--bad)"}">
         <div class="rt">${co.verdict==="Victory"?"🏆":"💀"} ${escHtml(co.headline)}</div>
         ${co.body?`<div class="rs">${escHtml(co.body)}</div>`:""}
         ${fbLine}
+        ${fwbLine}
         ${co.next_step?`<div class="rs" style="color:var(--gold);font-size:11px">▸ ${escHtml(co.next_step)}</div>`:""}
       </div>`;
     } else {

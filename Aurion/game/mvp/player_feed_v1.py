@@ -153,6 +153,15 @@ def _build_combat_outcome(
     }
     if first_blood_card:
         out["first_blood"] = first_blood_card
+    # First-win loot floor (2026-07-13): forward the bounty marker so the
+    # combat outcome UI can surface a "🎁 First raid bounty" chip line.
+    fwb = r.get("first_win_bounty") if isinstance(r.get("first_win_bounty"), dict) else None
+    if fwb:
+        topup = fwb.get("topup") if isinstance(fwb.get("topup"), dict) else {}
+        out["first_win_bounty"] = {
+            "topup": {str(k): int(v or 0) for k, v in (topup or {}).items() if int(v or 0) > 0},
+            "floor": int(fwb.get("floor") or 0),
+        }
     return out
 
 

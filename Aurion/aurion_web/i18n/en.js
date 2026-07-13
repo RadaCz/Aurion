@@ -1005,6 +1005,7 @@ window.AURION_I18N_EN = {
   "reports.loot": "loot ~{loot}",
   "reports.actionLabel": "Action:",
   "reports.firstBlood": "First blood",
+  "reports.firstRaidBounty": "First raid bounty",
   "reports.heroXp": "commander XP",
   "reports.midgame": "Mid-game",
   "reports.battleRecap": "Last battle: {summary}",

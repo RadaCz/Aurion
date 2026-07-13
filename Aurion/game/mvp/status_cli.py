@@ -1146,6 +1146,18 @@ def read_status_summary(workdir: str, player_id: str, active_village_id: str | N
                     fb = r.get("first_blood")
                     if isinstance(fb, dict) and fb.get("schema") == "first_blood_reward_v1":
                         meta["first_blood"] = fb
+                    # Forward the raid-win reward markers to the feed (they
+                    # were being silently dropped by this projection).
+                    if "hero_xp_gain" in r:
+                        try:
+                            meta["hero_xp_gain"] = int(r.get("hero_xp_gain") or 0)
+                        except (OSError, ValueError, TypeError) as _e:
+                            # Cosmetic surface; a bad int here must not fail
+                            # the whole status read. Log for audit.
+                            print("[OPS_WARN] status_cli_hero_xp_gain_parse_failed:", str(_e))
+                    fwb = r.get("first_win_bounty")
+                    if isinstance(fwb, dict):
+                        meta["first_win_bounty"] = fwb
                 elif meta["schema"] == "dungeon_report_v0":
                     meta["kind"] = "dungeon"
                 elif meta["schema"] == "expedition_report_v0":
