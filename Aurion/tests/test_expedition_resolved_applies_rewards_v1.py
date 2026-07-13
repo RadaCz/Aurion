@@ -234,8 +234,26 @@ def test_first_expedition_grants_t1_key_exactly_once_v1(tmp_path: Path) -> None:
         _tick(wd)
     write_command(str(wd), PID, "VILLAGE_BUILD_START",
                   {"village_id": vid, "building": "farm"}, client_request_id="farm")
-    _tick(wd, 5)
+    # 2026-07-13 Round 3 friction rebase: build_duration_ticks(1) = 5 (was 4).
+    # Bump the wait window so finalize lands inside the tick range.
+    _tick(wd, 7)
     assert int((_rj(wd / "villages.json")["villages"][vid]["buildings"] or {}).get("farm") or 0) >= 1
+    # 2026-07-13 Round 3: militia now costs 2/2/1/1 per unit. Top up before TRAIN
+    # so the onboarding chain doesn't stall at zero militia.
+    import json as _json
+    _vmap = _json.loads((wd / "villages.json").read_text(encoding="utf-8"))
+    _v = (_vmap.get("villages") or {}).get(vid) or {}
+    _res = _v.get("resources") or {}
+    _res["wood"] = max(int(_res.get("wood") or 0), 100)
+    _res["clay"] = max(int(_res.get("clay") or 0), 100)
+    _res["iron"] = max(int(_res.get("iron") or 0), 50)
+    _res["food"] = max(int(_res.get("food") or 0), 50)
+    _v["resources"] = _res
+    _vmap["villages"][vid] = _v
+    (wd / "villages.json").write_text(
+        _json.dumps(_vmap, sort_keys=True, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
     write_command(str(wd), PID, "TRAIN",
                   {"village_id": vid, "unit": "militia", "count": 5}, client_request_id="train5")
     _tick(wd, 3)

@@ -34,6 +34,22 @@ def test_aggressive_push_vs_fortify_delay_damage_difference(tmp_path: Path) -> N
     v1 = next(vid for vid, v in vmap.items() if isinstance(v, dict) and v.get("owner_id") == "p1")
     v2 = next(vid for vid, v in vmap.items() if isinstance(v, dict) and v.get("owner_id") == "p2")
 
+    # 2026-07-13 Round 3 friction rebase: top up resources for TRAIN.
+    for _vid in (v1, v2):
+        _v = vmap.get(_vid) or {}
+        _res = _v.get("resources") or {}
+        _res["wood"] = max(int(_res.get("wood") or 0), 200)
+        _res["clay"] = max(int(_res.get("clay") or 0), 200)
+        _res["iron"] = max(int(_res.get("iron") or 0), 100)
+        _res["food"] = max(int(_res.get("food") or 0), 100)
+        _v["resources"] = _res
+        vmap[_vid] = _v
+    villages["villages"] = vmap
+    (base / "villages.json").write_text(
+        json.dumps(villages, sort_keys=True, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+
     # Train equal troops
     write_command(str(base), "p1", "TRAIN", {"village_id": v1, "unit": "militia", "count": 10}, client_request_id="t_train1")
     write_command(str(base), "p2", "TRAIN", {"village_id": v2, "unit": "militia", "count": 10}, client_request_id="t_train2")

@@ -17,24 +17,33 @@ def test_build_action_cost_farm():
 
 
 def test_train_action_cost_scales():
+    # 2026-07-13 Round 3 friction rebase: archer 2/1/1/1 → 4/2/3/1 per unit.
+    # For n=3: 12 wood, 6 clay, 9 iron, 3 food. See DECISIONS.md
+    # 'Unit-cost friction rebase' and test_unit_cost_friction_v1.
     action = {
         "id": "train_archer_3",
         "api": "/api/game/quick/train",
         "query": {"unit": "archer", "n": 3},
     }
     cost = build_action_cost(action, buildings={"barracks": 1})
-    assert cost.get("wood", 0) == 6
-    assert cost.get("clay", 0) == 3
+    assert cost.get("wood", 0) == 12
+    assert cost.get("clay", 0) == 6
+    assert cost.get("iron", 0) == 9
+    assert cost.get("food", 0) == 3
 
 
-def test_militia_train_is_free():
+def test_militia_train_has_cost():
+    # 2026-07-13 Round 3 friction rebase: militia 0/0/0/0 → 2/2/1/1 per unit.
+    # Test name updated from *_free to *_has_cost; the "free militia" era is
+    # over. See DECISIONS.md 'Unit-cost friction rebase'.
     action = {
         "id": "train_militia_3",
         "api": "/api/game/quick/train",
         "query": {"unit": "militia", "n": 3},
     }
     cost = build_action_cost(action, buildings={"barracks": 1})
-    assert cost == {}
+    # For n=3: 6 wood, 6 clay, 3 iron, 3 food.
+    assert cost == {"wood": 6, "clay": 6, "iron": 3, "food": 3}
 
 
 def test_enrich_action_economy_disabled_when_poor():

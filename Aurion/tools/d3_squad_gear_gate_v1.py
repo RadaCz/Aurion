@@ -119,7 +119,26 @@ def run_gate(base_dir: Path, seed: int = 1) -> Dict[str, Any]:
            {"kit": gear_before, "bp": w.fungible(BP)})
     ok("register_grants_starter_squad_gear")
 
-    # --- villager bodies via TRAIN (free militia) -------------------------------
+    # --- villager bodies via TRAIN --------------------------------------------
+    # 2026-07-13 Round 3: militia is no longer free (was 0/0/0/0 → now 2/2/1/1
+    # per unit). Top up resources before TRAIN so this gate does not depend on
+    # tick-1 production levels. See DECISIONS.md 'Unit-cost friction rebase'.
+    import json as _json
+    _vmap_path = wd / "villages.json"
+    _vmap = _json.loads(_vmap_path.read_text(encoding="utf-8"))
+    _v = (_vmap.get("villages") or {}).get(vid) or {}
+    _res = _v.get("resources") or {}
+    _res["wood"] = max(int(_res.get("wood") or 0), 300)
+    _res["clay"] = max(int(_res.get("clay") or 0), 300)
+    _res["iron"] = max(int(_res.get("iron") or 0), 200)
+    _res["food"] = max(int(_res.get("food") or 0), 200)
+    _v["resources"] = _res
+    _vmap["villages"][vid] = _v
+    _vmap_path.write_text(
+        _json.dumps(_vmap, sort_keys=True, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+
     for i in range(2):
         w.cmd("TRAIN", {"village_id": vid, "unit": "militia", "count": 10}, f"train_{i}")
     w.tick(4)

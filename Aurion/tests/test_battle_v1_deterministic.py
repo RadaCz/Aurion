@@ -39,7 +39,26 @@ def test_battle_v1_same_state_same_cmd_produces_identical_replay(tmp_path: Path)
     vmap = villages.get("villages") or {}
     v1 = next(vid for vid, v in vmap.items() if isinstance(v, dict) and v.get("owner_id") == "p1")
     v2 = next(vid for vid, v in vmap.items() if isinstance(v, dict) and v.get("owner_id") == "p2")
-    
+
+    # 2026-07-13 Round 3 friction rebase: militia now costs 2/2/1/1 per unit
+    # (was 0/0/0/0). Top up resources before TRAIN so the test's flow works
+    # regardless of what init tick 1 produced. See DECISIONS.md 'Unit-cost
+    # friction rebase'.
+    for _vid in (v1, v2):
+        _v = vmap.get(_vid) or {}
+        _res = _v.get("resources") or {}
+        _res["wood"] = max(int(_res.get("wood") or 0), 200)
+        _res["clay"] = max(int(_res.get("clay") or 0), 200)
+        _res["iron"] = max(int(_res.get("iron") or 0), 100)
+        _res["food"] = max(int(_res.get("food") or 0), 100)
+        _v["resources"] = _res
+        vmap[_vid] = _v
+    villages["villages"] = vmap
+    (baseline / "villages.json").write_text(
+        json.dumps(villages, sort_keys=True, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+
     # Train troops
     write_command(str(baseline), "p1", "TRAIN", {"village_id": v1, "unit": "militia", "count": 10}, client_request_id="t_train1")
     write_command(str(baseline), "p2", "TRAIN", {"village_id": v2, "unit": "militia", "count": 5}, client_request_id="t_train2")
@@ -130,7 +149,24 @@ def test_battle_v1_different_tactic_produces_different_outcome(tmp_path: Path) -
     vmap = villages.get("villages") or {}
     v1 = next(vid for vid, v in vmap.items() if isinstance(v, dict) and v.get("owner_id") == "p1")
     v2 = next(vid for vid, v in vmap.items() if isinstance(v, dict) and v.get("owner_id") == "p2")
-    
+
+    # 2026-07-13 Round 3 friction rebase: top up resources before TRAIN so
+    # the deterministic test does not depend on tick-1 production levels.
+    for _vid in (v1, v2):
+        _v = vmap.get(_vid) or {}
+        _res = _v.get("resources") or {}
+        _res["wood"] = max(int(_res.get("wood") or 0), 200)
+        _res["clay"] = max(int(_res.get("clay") or 0), 200)
+        _res["iron"] = max(int(_res.get("iron") or 0), 100)
+        _res["food"] = max(int(_res.get("food") or 0), 100)
+        _v["resources"] = _res
+        vmap[_vid] = _v
+    villages["villages"] = vmap
+    (wd / "villages.json").write_text(
+        json.dumps(villages, sort_keys=True, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+
     # Train troops
     write_command(str(wd), "p1", "TRAIN", {"village_id": v1, "unit": "militia", "count": 10}, client_request_id="t_train1")
     write_command(str(wd), "p2", "TRAIN", {"village_id": v2, "unit": "militia", "count": 5}, client_request_id="t_train2")

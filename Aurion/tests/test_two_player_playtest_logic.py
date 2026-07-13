@@ -92,11 +92,17 @@ def test_two_player_playtest_generates_report_and_replay(workdir):
     assert accept_result.get("ok"), "accept_offer failed"
     
     # Step 7: Train troops for p1 (give resources first)
+    # 2026-07-13 Round 3 friction rebase: militia now costs 2/2/1/1 per unit
+    # (was 0/0/0/0). For 5 militia: 10 wood, 10 clay, 5 iron, 5 food. Top up
+    # all four instead of just food. See DECISIONS.md 'Unit-cost friction'.
     villages = json.loads((workdir / "villages.json").read_text(encoding="utf-8"))
     v1 = (villages.get("villages") or {}).get(p1_vid)
     if isinstance(v1, dict):
         res = v1.get("resources") or {}
-        res["food"] = 50  # Need food for training
+        res["wood"] = max(int(res.get("wood") or 0), 100)
+        res["clay"] = max(int(res.get("clay") or 0), 100)
+        res["iron"] = max(int(res.get("iron") or 0), 50)
+        res["food"] = max(int(res.get("food") or 0), 100)
         v1["resources"] = res
         villages["villages"][p1_vid] = v1
         (workdir / "villages.json").write_text(json.dumps(villages, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")

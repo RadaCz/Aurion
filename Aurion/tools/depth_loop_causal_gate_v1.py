@@ -387,10 +387,33 @@ def run_causal_gate(base_dir: Path, seed: int = SEED) -> Dict[str, Any]:
             break
         w.tick(1)
     w.cmd("VILLAGE_BUILD_START", {"village_id": vid, "building": "farm"}, "causal_farm")
-    w.tick(5)
+    # 2026-07-13 Round 3 friction rebase: build_duration_ticks(1) = 5 (was 4).
+    # Poll for completion instead of fixed tick to keep the downstream state
+    # count-invariant (extra ticks re-triggered onboarding rewards).
+    for _ in range(10):
+        w.tick(1)
+        _, vv = w.village()
+        if int((vv.get("buildings") or {}).get("farm") or 0) >= 1:
+            break
     _, vv = w.village()
     _check(int((vv.get("buildings") or {}).get("farm") or 0) >= 1,
            "no_production_squad_path", "farm build failed")
+    # 2026-07-13 Round 3: militia now costs 2/2/1/1 per unit. Top up before TRAIN.
+    import json as _json
+    _vmap_path = w.wd / "villages.json"
+    _vmap = _json.loads(_vmap_path.read_text(encoding="utf-8"))
+    _v = (_vmap.get("villages") or {}).get(vid) or {}
+    _res = _v.get("resources") or {}
+    _res["wood"] = max(int(_res.get("wood") or 0), 100)
+    _res["clay"] = max(int(_res.get("clay") or 0), 100)
+    _res["iron"] = max(int(_res.get("iron") or 0), 50)
+    _res["food"] = max(int(_res.get("food") or 0), 50)
+    _v["resources"] = _res
+    _vmap["villages"][vid] = _v
+    _vmap_path.write_text(
+        _json.dumps(_vmap, sort_keys=True, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
     w.cmd("TRAIN", {"village_id": vid, "unit": "militia", "count": 5}, "causal_train_onb")
     w.tick(3)
 
