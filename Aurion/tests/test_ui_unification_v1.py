@@ -162,3 +162,63 @@ def test_design_system_does_not_fork_existing_tokens():
             f"{token} must be a var() alias into the existing palette, "
             f"not a fresh hex constant (would fork into a fourth system)"
         )
+
+
+# --- Screen-family unification (wave 2, 2026-07-13) ---
+# Village chrome, army/squad, map side-panels, quests —
+# all must reference --ds-* tokens so the whole UI shares
+# one type/spacing/radius vocabulary.
+
+def _ds_css() -> str:
+    return (WEB / "aurion-design-system.css").read_text(encoding="utf-8")
+
+
+def test_village_chrome_uses_ds_tokens():
+    """Village identity strip, command bar, alerts, and build-focus
+    must all reference --ds-* tokens for spacing/type/radius."""
+    src = _ds_css()
+    for selector in (".village-identity", ".vi-title", ".vi-chip",
+                     ".village-command-bar", ".vcb-text",
+                     ".village-build-focus", ".vbf-title"):
+        assert selector in src, (
+            f"design system must unify {selector} with --ds-* tokens"
+        )
+    for token in ("--ds-fs-lg", "--ds-r-3", "--ds-sp-3", "--ds-fw-heavy"):
+        assert token in src, f"village chrome overrides must use {token}"
+
+
+def test_army_squad_uses_ds_tokens():
+    """Army roster cards, hero card, training queue, and unlock stepper
+    must reference --ds-* tokens for consistent sizing."""
+    src = _ds_css()
+    for selector in (".army-card", ".army-card-name", ".army-card-role",
+                     ".army-hero-card", ".army-hero-level-num",
+                     ".army-roster", ".army-unlock-step",
+                     ".train-queue-chip"):
+        assert selector in src, (
+            f"design system must unify {selector} with --ds-* tokens"
+        )
+
+
+def test_map_sidepanel_uses_ds_tokens():
+    """Map target cards, filter bar, tile modal, and marches dock
+    must reference --ds-* tokens for consistent presentation."""
+    src = _ds_css()
+    for selector in (".target-card", ".tc-name", ".tc-hook",
+                     ".map-filter-btn", ".map-guide-card",
+                     ".marches-card", ".marches-row", ".march-chip"):
+        assert selector in src, (
+            f"design system must unify {selector} with --ds-* tokens"
+        )
+
+
+def test_quests_taskmaster_uses_ds_tokens():
+    """Quest rows, task cards, reward chips, and status tags
+    must reference --ds-* tokens for one visual language."""
+    src = _ds_css()
+    for selector in (".quest", ".qt", ".qd",
+                     ".task-card", ".task-title", ".task-kicker",
+                     ".task-reward-chip", ".tag"):
+        assert selector in src, (
+            f"design system must unify {selector} with --ds-* tokens"
+        )

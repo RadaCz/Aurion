@@ -213,3 +213,263 @@ body.game-play .expedition-offer-card.ds-card:hover{
   background: var(--ds-surface-wood);
   color: #fff;
 }
+
+
+/* ============================================================
+   Screen family unification — redirect existing class hardcoded
+   values to --ds-* tokens so every panel reads with one language.
+   Pure overrides: no new markup, no new mechanics.
+   ============================================================ */
+
+/* --- 1. Village chrome ----------------------------------------
+   Identity strip, command bar, priority alerts, build-focus. */
+
+body.game-play .village-identity{
+  gap: var(--ds-sp-3);
+  margin: var(--ds-sp-2) var(--ds-sp-3) var(--ds-sp-1);
+  padding: var(--ds-sp-2) var(--ds-sp-4);
+  border-radius: var(--ds-r-3);
+  box-shadow: var(--ds-elev-2);
+}
+body.game-play .village-identity .vi-title{
+  font-weight: var(--ds-fw-heavy);
+  font-size: var(--ds-fs-lg);
+  color: var(--ds-surface-wood-dk);
+}
+body.game-play .village-identity .vi-chip{
+  font-size: var(--ds-fs-sm);
+  font-weight: var(--ds-fw-bold);
+  color: var(--ds-ink);
+  border-radius: var(--ds-r-2);
+  padding: 2px var(--ds-sp-2);
+  gap: var(--ds-sp-1);
+}
+
+body.game-play .village-command-bar{
+  gap: var(--ds-sp-3);
+  padding: var(--ds-sp-3) var(--ds-sp-4);
+  margin: var(--ds-sp-3) var(--ds-sp-3) var(--ds-sp-1);
+  border-radius: var(--ds-r-3);
+}
+body.game-play .vcb-text{
+  font-size: var(--ds-fs-sm);
+  color: var(--ds-ink);
+  line-height: var(--ds-lh);
+}
+body.game-play .vcb-rec-chip{
+  font-size: var(--ds-fs-sm);
+  border-radius: var(--ds-r-2);
+  padding: var(--ds-sp-1) var(--ds-sp-4);
+}
+
+body.game-play .village-alert-strip{
+  gap: var(--ds-sp-2);
+  margin: var(--ds-sp-2) var(--ds-sp-3);
+}
+body.game-play .va-item{
+  font-size: var(--ds-fs-sm);
+  border-radius: var(--ds-r-2);
+  padding: var(--ds-sp-1) var(--ds-sp-3);
+  gap: var(--ds-sp-2);
+}
+
+body.game-play .village-build-focus{
+  border-radius: var(--ds-r-3);
+  padding: var(--ds-sp-3) var(--ds-sp-4);
+}
+body.game-play .vbf-title{
+  font-size: var(--ds-fs-lg);
+  font-weight: var(--ds-fw-bold);
+}
+body.game-play .vbf-row{
+  font-size: var(--ds-fs-sm);
+  padding: var(--ds-sp-2) var(--ds-sp-3);
+  border-radius: var(--ds-r-1);
+}
+
+@media (max-width: 520px){
+  body.game-play .village-command-bar{
+    margin: var(--ds-sp-2) var(--ds-sp-2) var(--ds-sp-1);
+    padding: var(--ds-sp-2) var(--ds-sp-3);
+  }
+  body.game-play .vcb-text{ font-size: var(--ds-fs-xs); }
+}
+
+/* --- 2. Army / squad / commander ------------------------------
+   Unit cards, hero card, training queue, unlock stepper. */
+
+body.game-play .army-panel-full{
+  border-radius: var(--ds-r-4);
+}
+body.game-play .army-roster{
+  gap: var(--ds-sp-4);
+}
+body.game-play .army-card{
+  border-radius: var(--ds-r-3);
+  padding: var(--ds-sp-4);
+  box-shadow: var(--ds-elev-1);
+}
+body.game-play .army-card-name{
+  font-weight: var(--ds-fw-heavy);
+  font-size: var(--ds-fs-lg);
+}
+body.game-play .army-card-role{
+  font-size: var(--ds-fs-xs);
+  line-height: var(--ds-lh);
+  color: var(--ds-ink-muted);
+}
+body.game-play .army-total-num{
+  font-weight: var(--ds-fw-heavy);
+  color: var(--ds-gold);
+}
+body.game-play .army-total-lbl{
+  font-size: var(--ds-fs-xs);
+  font-weight: var(--ds-fw-bold);
+  color: var(--ds-ink-muted);
+}
+body.game-play .army-hero-card{
+  border-radius: var(--ds-r-4);
+  padding: var(--ds-sp-4) var(--ds-sp-5);
+}
+body.game-play .army-hero-level-num{
+  font-weight: var(--ds-fw-heavy);
+  color: var(--ds-gold);
+}
+body.game-play .army-hero-level-lbl{
+  font-size: var(--ds-fs-xs);
+  font-weight: var(--ds-fw-bold);
+  color: var(--ds-ink-muted);
+}
+body.game-play .train-queue-strip{
+  gap: var(--ds-sp-2);
+}
+body.game-play .train-queue-chip{
+  font-size: var(--ds-fs-sm);
+  border-radius: var(--ds-r-1);
+  padding: var(--ds-sp-1) var(--ds-sp-2);
+}
+body.game-play .army-unlock-path{
+  margin: var(--ds-sp-5) 0 var(--ds-sp-6);
+}
+body.game-play .army-unlock-kicker{
+  font-size: var(--ds-fs-sm);
+  font-weight: var(--ds-fw-bold);
+}
+body.game-play .army-unlock-steps{
+  gap: var(--ds-sp-2);
+}
+body.game-play .army-unlock-step{
+  font-size: var(--ds-fs-sm);
+  border-radius: var(--ds-r-2);
+  padding: var(--ds-sp-3);
+}
+
+/* --- 3. Map side-panels / target deck -------------------------
+   Target cards, tile detail, filter bar, legend, marches dock. */
+
+body.game-play .target-card{
+  border-radius: var(--ds-r-3);
+  padding: var(--ds-sp-3) var(--ds-sp-4);
+  margin-bottom: var(--ds-sp-2);
+  box-shadow: var(--ds-elev-1);
+}
+body.game-play .tc-name{
+  font-size: var(--ds-fs-lg);
+  font-weight: var(--ds-fw-bold);
+}
+body.game-play .tc-hook{
+  font-size: var(--ds-fs-sm);
+  color: var(--ds-ink-soft);
+  line-height: var(--ds-lh);
+}
+body.game-play .tc-row{
+  font-size: var(--ds-fs-sm);
+  gap: var(--ds-sp-3);
+}
+body.game-play .map-filter-bar{
+  gap: var(--ds-sp-2);
+}
+body.game-play .map-filter-btn{
+  font-size: var(--ds-fs-xs);
+  padding: var(--ds-sp-1) var(--ds-sp-2);
+}
+body.game-play .map-guide-card{
+  border-radius: var(--ds-r-3);
+  padding: var(--ds-sp-3) var(--ds-sp-4);
+  box-shadow: var(--ds-elev-1);
+}
+body.game-play .map-tile-modal{
+  border-radius: var(--ds-r-4);
+}
+body.game-play .game-modal-section{
+  padding: var(--ds-sp-3) var(--ds-sp-4);
+}
+body.game-play .game-modal-section-title{
+  font-size: var(--ds-fs-lg);
+  font-weight: var(--ds-fw-bold);
+}
+body.game-play .marches-card{
+  border-radius: var(--ds-r-3);
+  padding: var(--ds-sp-3) var(--ds-sp-4);
+}
+body.game-play .marches-title{
+  font-size: var(--ds-fs-lg);
+  font-weight: var(--ds-fw-bold);
+}
+body.game-play .marches-row{
+  font-size: var(--ds-fs-sm);
+  padding: var(--ds-sp-2) 0;
+  gap: var(--ds-sp-3);
+}
+body.game-play .march-chip{
+  font-size: var(--ds-fs-xs);
+  border-radius: var(--ds-r-1);
+  padding: var(--ds-sp-1) var(--ds-sp-2);
+}
+
+/* --- 4. Quests / taskmaster -----------------------------------
+   Quest rows, progress bars, reward chips, taskmaster card. */
+
+body.game-play .quest{
+  border-radius: var(--ds-r-2);
+  padding: var(--ds-sp-3) var(--ds-sp-4);
+  gap: var(--ds-sp-3);
+}
+body.game-play .qt{
+  font-size: var(--ds-fs-lg);
+  font-weight: var(--ds-fw-bold);
+}
+body.game-play .qd{
+  font-size: var(--ds-fs-sm);
+  color: var(--ds-ink-soft);
+  line-height: var(--ds-lh);
+}
+body.game-play .task-card{
+  border-radius: var(--ds-r-3);
+  padding: var(--ds-sp-3) var(--ds-sp-4);
+  box-shadow: var(--ds-elev-1);
+}
+body.game-play .task-title{
+  font-size: var(--ds-fs-lg);
+  font-weight: var(--ds-fw-bold);
+}
+body.game-play .task-kicker{
+  font-size: var(--ds-fs-xs);
+  font-weight: var(--ds-fw-bold);
+  color: var(--ds-ink-muted);
+}
+body.game-play .task-reward-chip{
+  font-size: var(--ds-fs-sm);
+  font-weight: var(--ds-fw-bold);
+  border-radius: var(--ds-r-1);
+  padding: var(--ds-sp-1) var(--ds-sp-2);
+}
+body.game-play .task-reward-row{
+  gap: var(--ds-sp-2);
+}
+body.game-play .tag{
+  font-size: var(--ds-fs-xs);
+  font-weight: var(--ds-fw-bold);
+  border-radius: var(--ds-r-1);
+  padding: 1px var(--ds-sp-2);
+}
