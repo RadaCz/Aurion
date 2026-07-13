@@ -86,6 +86,13 @@ function renderTrainQueueStrip(){
   strip.appendChild(row);
   return strip;
 }
+function unitRoleBadgeHtml(unitKey){
+  const k=String(unitKey||"").toLowerCase();
+  const key=k==="militia"?"army.roleBadgeMilitia":k==="archer"?"army.roleBadgeArcher":k==="scout"?"army.roleBadgeScout":null;
+  if(!key) return "";
+  const label=t(key);
+  return `<span class="army-role-badge army-role-badge-${escHtml(k)}" data-testid="army-role-badge-${escHtml(k)}">${escHtml(label)}</span>`;
+}
 function unitGearBadgesHtml(unitKey){
   const roleCounts=gearRoleCountsFromStatus();
   if(!roleCounts) return "";
@@ -543,9 +550,10 @@ function renderArmy(){
     const fig=typeof unitFigurineHtml==="function"?unitFigurineHtml(u.k,{size:40}):`<span class="unit-sil unit-sil-${u.k} army-card-sil" aria-hidden="true"></span>`;
     const wchip=typeof unitWeaponChipHtml==="function"?unitWeaponChipHtml(u.k):"";
     const awayBadge=awayN>0?`<span class="army-away" data-testid="army-away-${u.k}">${escHtml(t("army.awayCount",{n:awayN}))}</span>`:"";
+    const roleBadge=unitRoleBadgeHtml(u.k);
     card.innerHTML=`<div class="army-card-head">
         ${fig}
-        <div><div class="army-card-name">${uname}</div><div class="army-card-role">${t(u.roleKey)} ${wchip}</div></div>
+        <div><div class="army-card-name">${uname} ${roleBadge}</div><div class="army-card-role">${t(u.roleKey)} ${wchip}</div></div>
         <div><div class="army-count" data-testid="army-count-${u.k}">${count}</div>${awayBadge}</div>
       </div>`;
     const gearBadges=unitGearBadgesHtml(u.k);
@@ -604,9 +612,10 @@ function renderArmy(){
     const row=el("div","army-card army-card-parchment");
     row.dataset.testid="squad-select-"+k;
     const sfig=typeof unitFigurineHtml==="function"?unitFigurineHtml(k,{size:36}):`<span class="unit-sil unit-sil-${k} army-card-sil" aria-hidden="true"></span>`;
+    const sqRoleBadge=unitRoleBadgeHtml(k);
     row.innerHTML=`<div class="army-card-head">
       ${sfig}
-      <span class="army-card-name">${uname}</span>
+      <span class="army-card-name">${uname} ${sqRoleBadge}</span>
       <div class="army-count" data-testid="squad-selected-${k}">${sel}</div></div>
       <div class="legend" style="margin-top:6px">
         <span class="chip">${t("army.atHome")}: ${home}</span>
