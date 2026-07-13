@@ -940,6 +940,7 @@ window.AURION_I18N_CS = {
   "reports.proofTitle": "Technický důkaz",
   "reports.showOlder": "Zobrazit starší",
   "reports.olderHeading": "Dříve",
+  "reports.groupedCount": "Stalo se to {n}× po sobě.",
   "reports.emptyTitle": "Zatím žádné reporty",
   "reports.enemyLosses": "Nepřítel ztratil: {units}",
   "reports.filter.all": "Vše",

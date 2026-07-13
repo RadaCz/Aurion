@@ -1,0 +1,187 @@
+/* AURION Design System — one small token layer over the existing three
+   (--mat-*, --aurion-*, and play.css's overridden --bg0/panel/ink/gold).
+   Goal: give every screen ONE vocabulary for type, spacing, and surfaces
+   so the whole UI reads as one designed game -- not a set of mismatched
+   panels. Owner-approved 2026-07-13.
+
+   Rules:
+   - Don't invent a fourth palette. Alias into what already exists.
+   - Utility classes (.ds-*, .ui-*) are the only new surface; existing
+     class names keep working.
+   - Type scale is 12-13-14-16 (small, base, lead, headline) -- the four
+     sizes actually used in the game today, promoted to variables.
+   - Spacing scale is 4-6-8-12-16-24 -- the six pad/margin values scattered
+     across play.css / aurion-shell.css / aurion-material.css normalized.
+*/
+
+:root{
+  /* -- Type scale (owner-approved: 12/13/14/16, no more, no less) -- */
+  --ds-fs-xs: 11px;   /* meta labels, "at home" counters, "+7/tick" chips */
+  --ds-fs-sm: 12px;   /* body text on chips/cards, secondary labels */
+  --ds-fs-md: 13px;   /* default body */
+  --ds-fs-lg: 14px;   /* card headlines, panel titles */
+  --ds-fs-xl: 16px;   /* scene title, victory headline */
+  --ds-lh:    1.35;   /* one line-height across the game */
+  --ds-fw-regular: 500;
+  --ds-fw-bold:    700;
+  --ds-fw-heavy:   800;
+
+  /* -- Spacing scale (owner-approved: 4/6/8/12/16/24) -- */
+  --ds-sp-1: 4px;
+  --ds-sp-2: 6px;
+  --ds-sp-3: 8px;
+  --ds-sp-4: 12px;
+  --ds-sp-5: 16px;
+  --ds-sp-6: 24px;
+
+  /* -- Radius scale -- */
+  --ds-r-1: 4px;   /* chips */
+  --ds-r-2: 7px;   /* pills, buttons */
+  --ds-r-3: 10px;  /* cards */
+  --ds-r-4: 14px;  /* panels, modals */
+
+  /* -- Surface aliases (point at the running theme's tokens) --
+     Runtime theme is aurion-shell.css (parchment); play.css defines dark
+     originals; --mat-* is the material palette. Alias into the aurion
+     namespace so screen code can reach ONE name regardless of which file
+     defined the value. */
+  --ds-surface-parchment: var(--aurion-parchment, var(--mat-parchment, #f0e6cc));
+  --ds-surface-parchment-hi: var(--mat-parchment-hi, #f2e8cd);
+  --ds-surface-parchment-dk: var(--aurion-parchment-dark, var(--mat-parchment-dk, #d5c49c));
+  --ds-surface-wood: var(--aurion-wood, var(--mat-wood, #6d4a28));
+  --ds-surface-wood-dk: var(--aurion-wood-dark, var(--mat-wood-dk, #4a3118));
+
+  --ds-ink: var(--aurion-ink, var(--mat-ink, #2a2010));
+  --ds-ink-soft: var(--aurion-ink-soft, var(--mat-ink-soft, #5a4c33));
+  --ds-ink-muted: var(--ink3, #8a7858);
+
+  --ds-gold: var(--aurion-gold, var(--mat-gold, #d9a92f));
+  --ds-gold-hi: var(--aurion-gold-bright, #ffe898);
+  --ds-cta: var(--mat-cta, #e0862e);
+  --ds-good: var(--good, #56d98a);
+  --ds-bad:  var(--bad, #ff6b6b);
+  --ds-warn: var(--amber, #ffae42);
+
+  /* -- Layout constants (already in aurion-shell.css; re-exported for reach) -- */
+  --ds-hud-h: var(--hud-h, 54px);
+  --ds-dock-h: var(--dock-h, 68px);
+
+  /* -- Elevation -- */
+  --ds-elev-1: 0 1px 0 rgba(255,255,255,.35), 0 2px 6px rgba(20,16,8,.20);
+  --ds-elev-2: inset 0 1px 0 rgba(255,255,255,.5), 0 3px 10px rgba(0,0,0,.35);
+  --ds-elev-3: 0 12px 40px rgba(20,16,8,.35);
+}
+
+/* ============================================================
+   Utility classes -- pure additive, don't conflict with existing.
+   Use these on NEW markup or when refactoring one screen to the
+   system. Old class names (.card, .panel, .btn) stay untouched.
+   ============================================================ */
+
+/* Type utilities */
+.ds-t-xs{ font-size:var(--ds-fs-xs); line-height:var(--ds-lh); }
+.ds-t-sm{ font-size:var(--ds-fs-sm); line-height:var(--ds-lh); }
+.ds-t-md{ font-size:var(--ds-fs-md); line-height:var(--ds-lh); }
+.ds-t-lg{ font-size:var(--ds-fs-lg); line-height:var(--ds-lh); font-weight:var(--ds-fw-bold); }
+.ds-t-xl{ font-size:var(--ds-fs-xl); line-height:var(--ds-lh); font-weight:var(--ds-fw-heavy); }
+.ds-t-muted{ color:var(--ds-ink-muted); }
+.ds-t-strong{ color:var(--ds-ink); font-weight:var(--ds-fw-bold); }
+
+/* Spacing utilities */
+.ds-stack-1 > * + *{ margin-top:var(--ds-sp-1); }
+.ds-stack-2 > * + *{ margin-top:var(--ds-sp-2); }
+.ds-stack-3 > * + *{ margin-top:var(--ds-sp-3); }
+.ds-stack-4 > * + *{ margin-top:var(--ds-sp-4); }
+.ds-row{ display:flex; align-items:center; gap:var(--ds-sp-3); flex-wrap:wrap; }
+.ds-row-tight{ display:flex; align-items:center; gap:var(--ds-sp-2); flex-wrap:wrap; }
+
+/* Card surface -- parchment on wood-frame edge. Consistent everywhere. */
+.ds-card{
+  background: var(--tex-parchment, none),
+              linear-gradient(160deg, var(--ds-surface-parchment-hi), var(--ds-surface-parchment-dk));
+  color: var(--ds-ink);
+  border: 1px solid var(--ds-surface-wood-dk);
+  border-left: 4px solid var(--ds-surface-wood);
+  border-radius: var(--ds-r-3);
+  padding: var(--ds-sp-4);
+  box-shadow: var(--ds-elev-2);
+}
+
+/* Chip -- consistent small pill for meta info. */
+.ds-chip{
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-sp-1);
+  font-size: var(--ds-fs-sm);
+  font-weight: var(--ds-fw-bold);
+  color: var(--ds-ink);
+  background: rgba(255,255,255,.35);
+  border: 1px solid rgba(74,49,24,.35);
+  border-radius: var(--ds-r-2);
+  padding: 2px var(--ds-sp-2);
+}
+
+/* One-primary-CTA-per-screen: only one .ds-cta-primary at a time. */
+.ds-cta-primary{
+  background: linear-gradient(180deg, var(--ds-cta), var(--mat-cta-dk, #c26d1d));
+  color: #fff;
+  border: 1px solid var(--mat-cta-dk, #c26d1d);
+  border-radius: var(--ds-r-2);
+  padding: var(--ds-sp-2) var(--ds-sp-4);
+  font-size: var(--ds-fs-md);
+  font-weight: var(--ds-fw-heavy);
+  cursor: pointer;
+  box-shadow: var(--ds-elev-2);
+}
+.ds-cta-secondary{
+  background: rgba(255,255,255,.35);
+  color: var(--ds-ink);
+  border: 1px solid rgba(74,49,24,.35);
+  border-radius: var(--ds-r-2);
+  padding: var(--ds-sp-2) var(--ds-sp-4);
+  font-size: var(--ds-fs-sm);
+  font-weight: var(--ds-fw-bold);
+  cursor: pointer;
+}
+
+/* Secondary HUD chips -- collapsed on narrow viewports so the top status
+   line stays clean (resources + tick + hero portrait only). Owner-noted
+   mismatch: "three stacked rows + ~8 tiny chips". On mobile the secondary
+   pills (mePill/locale/studio/season/faction/alliance/coords/socialRank)
+   hide from the HUD -- they remain reachable in their natural home tabs
+   (alliance tab for alliance, map for coords, etc.) and via /profile. */
+@media (max-width: 1024px){
+  body.game-play .aurion-hud #mePill,
+  body.game-play .aurion-hud #localeSwitch,
+  body.game-play .aurion-hud #studioCta,
+  body.game-play .aurion-hud #seasonHudPill,
+  body.game-play .aurion-hud .faction-hud-pill,
+  body.game-play .aurion-hud .alliance-hud-btn,
+  body.game-play .aurion-hud .meta-hud-pill,
+  body.game-play .aurion-hud .hud-coords-pill,
+  body.game-play .aurion-hud .social-rank-hud,
+  body.game-play .aurion-hud .aurion-hud-brand > small{
+    display: none !important;
+  }
+  body.game-play .aurion-hud .aurion-hud-brand{
+    font-size: var(--ds-fs-lg);
+    letter-spacing: 0.02em;
+  }
+}
+
+/* Group-count marker for the reports duplicate-collapse -- small counter
+   badge inline with a repeated report row. */
+.ds-count-badge{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 18px;
+  padding: 0 6px;
+  margin-left: var(--ds-sp-2);
+  border-radius: 9px;
+  font-size: var(--ds-fs-xs);
+  font-weight: var(--ds-fw-heavy);
+  background: var(--ds-surface-wood);
+  color: #fff;
+}

@@ -138,6 +138,7 @@ _DEV_GLOBS = (
     "tests/test_combat_modal_tab_switch_dismiss_v1.py",
     "tests/test_player_raid_win_hero_xp_wiring_v1.py",
     "tests/test_first_win_loot_floor_v1.py",
+    "tests/test_ui_unification_v1.py",
 )
 
 

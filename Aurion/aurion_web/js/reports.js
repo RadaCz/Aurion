@@ -595,7 +595,7 @@ function reportResultCardEl(vm, combat){
   wireReportTargetActions(card);
   return card;
 }
-function reportTimelineItemEl(vm){
+function reportTimelineItemEl(vm, groupCount){
   const meta=reportOutcomeMeta(vm.outcome);
   const row=el("div","report-timeline-item "+meta.cls);
   row.dataset.testid="reports-timeline-item";
@@ -603,6 +603,12 @@ function reportTimelineItemEl(vm){
   row.dataset.reportKind=String(vm.kind||"");
   if(vm.proof&&vm.proof.id) row.dataset.reportId=String(vm.proof.id);
   const coords=vm.coordinates?` <span class="report-timeline-coords">(${escHtml(vm.coordinates)})</span>`:"";
+  // Consecutive-duplicate collapse (owner-approved 2026-07-13): when the
+  // same kind hits the same coords back-to-back, show ONE row with a count
+  // badge instead of N identical lines. Reads like history, not a firehose.
+  const countBadge=(groupCount&&groupCount>1)
+    ? ` <span class="ds-count-badge" data-testid="reports-timeline-count" title="${escHtml(t("reports.groupedCount",{n:groupCount}))}">×${groupCount}</span>`
+    : "";
   const mini=[];
   if(vm.loot) mini.push(Object.keys(vm.loot).map(k=>`+${vm.loot[k]} ${escHtml(resName(k)||k)}`).join(" "));
   if(vm.ownLosses) mini.push(`<span class="report-chip-loss">−${Object.values(vm.ownLosses).reduce((a,b)=>a+b,0)}</span>`);
@@ -612,8 +618,28 @@ function reportTimelineItemEl(vm){
   const summaryLine=vm.summary?`<span class="report-timeline-summary">${escHtml(String(vm.summary).slice(0,90))}</span>`:"";
   row.innerHTML=`
     <span class="report-timeline-icon" aria-hidden="true">${meta.icon}</span>
-    <span class="report-timeline-text"><b>${escHtml(vm.title)}</b>${coords} ${miniHtml}${summaryLine}</span>`;
+    <span class="report-timeline-text"><b>${escHtml(vm.title)}</b>${countBadge}${coords} ${miniHtml}${summaryLine}</span>`;
+  if(groupCount&&groupCount>1) row.dataset.reportGroupCount=String(groupCount);
   return row;
+}
+
+// Group consecutive items whose viewModel matches on (kind, target,
+// coordinates). The head keeps its own vm; the tail is folded into the
+// head's count. Non-matching items reset the run.
+function groupConsecutiveDuplicateReports(items){
+  const out=[];
+  let run=null;
+  (items||[]).forEach(it=>{
+    const vm=reportViewModel(it);
+    const key=[String(vm.kind||""), String(vm.target||""), String(vm.coordinates||"")].join("|");
+    if(run&&run.key===key){
+      run.count+=1;
+    } else {
+      run={key:key, vm:vm, count:1};
+      out.push(run);
+    }
+  });
+  return out;
 }
 
 // Type filters (#5/#47): client-side UI state (S._reportsFilter, same tier as
@@ -697,16 +723,19 @@ async function buildReportsPanelEl(){
   p.appendChild(reportResultCardEl(mainVm, mainCombat));
 
   // R6: compact timeline of older items (3–5 shown, rest behind "Show older").
+  // Consecutive duplicates (same kind + target + coords) collapse into one
+  // row with an ×N count badge -- owner-approved 2026-07-13 unification.
   const rest=filteredFeed.slice(1);
   if(rest.length){
     p.appendChild(el("div","report-timeline-head",`<span>${escHtml(t("reports.olderHeading"))}</span>`));
     const list=el("div","report-timeline"); list.dataset.testid="reports-timeline";
     const SHOWN=4;
-    rest.slice(0,SHOWN).forEach(it=>list.appendChild(reportTimelineItemEl(reportViewModel(it))));
-    if(rest.length>SHOWN){
+    const groups=groupConsecutiveDuplicateReports(rest);
+    groups.slice(0,SHOWN).forEach(g=>list.appendChild(reportTimelineItemEl(g.vm, g.count)));
+    if(groups.length>SHOWN){
       const more=el("div","report-timeline report-timeline-older"); more.style.display="none";
       more.dataset.testid="reports-timeline-older";
-      rest.slice(SHOWN).forEach(it=>more.appendChild(reportTimelineItemEl(reportViewModel(it))));
+      groups.slice(SHOWN).forEach(g=>more.appendChild(reportTimelineItemEl(g.vm, g.count)));
       const btn=el("button","btn ghost sm report-show-older",t("reports.showOlder"));
       btn.type="button"; btn.dataset.testid="reports-show-older";
       btn.onclick=()=>{ more.style.display=""; btn.style.display="none"; };

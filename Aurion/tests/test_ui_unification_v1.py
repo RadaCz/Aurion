@@ -1,0 +1,132 @@
+"""UI unification (owner-approved 2026-07-13): one coherent visual language
+across the whole player UI. Pure CSS + layout + copy. No new mechanics.
+
+Tests here lock the STRUCTURAL guarantees of the unification. Feel checks
+are the owner's screenshot pass -- these tests just make sure the
+structural pieces exist and stay in place.
+"""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+import pytest
+
+pytestmark = [pytest.mark.product]
+
+ROOT = Path(__file__).resolve().parents[1]
+WEB = ROOT / "aurion_web"
+
+
+def _read(rel: str) -> str:
+    return (WEB / rel).read_text(encoding="utf-8")
+
+
+def _fn_body(src: str, header: str) -> str:
+    i = src.index(header)
+    start = src.index("{", i)
+    depth = 0
+    for j in range(start, len(src)):
+        if src[j] == "{":
+            depth += 1
+        elif src[j] == "}":
+            depth -= 1
+            if depth == 0:
+                return src[start : j + 1]
+    raise AssertionError(f"unbalanced braces after {header!r}")
+
+
+def test_design_system_css_exists():
+    p = WEB / "aurion-design-system.css"
+    assert p.exists(), "aurion-design-system.css must exist"
+    src = p.read_text(encoding="utf-8")
+    # Type scale, spacing scale, color aliases -- the whole point of the file.
+    for token in ("--ds-fs-md", "--ds-sp-3", "--ds-r-3",
+                  "--ds-surface-parchment", "--ds-ink", "--ds-gold"):
+        assert token in src, f"missing token {token} in design system"
+
+
+def test_design_system_css_wired_into_play_html():
+    html = _read("play.html")
+    assert "aurion-design-system.css" in html, (
+        "play.html must load aurion-design-system.css so every screen sees "
+        "the one token vocabulary"
+    )
+
+
+def test_design_system_defines_shared_utility_classes():
+    src = (WEB / "aurion-design-system.css").read_text(encoding="utf-8")
+    for cls in (".ds-card", ".ds-chip", ".ds-cta-primary", ".ds-cta-secondary",
+                ".ds-count-badge", ".ds-row"):
+        assert cls in src, f"design system must define shared utility class {cls}"
+
+
+def test_hud_secondary_chips_hidden_on_narrow_viewport():
+    """Owner-noted mismatch: "three stacked rows + ~8 tiny chips". On
+    narrow viewports the secondary meta chips must collapse so the top
+    status line reads as one clean line (resources + tick), not three."""
+    src = (WEB / "aurion-design-system.css").read_text(encoding="utf-8")
+    assert "@media (max-width: 1024px)" in src, (
+        "design system must define narrow-viewport HUD behavior"
+    )
+    # Must specifically target the known secondary chips.
+    for chip_id in ("#mePill", "#localeSwitch", "#studioCta", "#seasonHudPill"):
+        assert chip_id in src, (
+            f"secondary chip {chip_id} must be listed in the narrow-viewport "
+            f"collapse block"
+        )
+
+
+def test_reports_timeline_collapses_consecutive_duplicates():
+    """Owner-approved: consecutive same-kind/target reports fold into one
+    row with an ×N count badge -- reads like history, not a firehose."""
+    src = _read("js/reports.js")
+    assert "function groupConsecutiveDuplicateReports" in src, (
+        "reports.js must define the group helper"
+    )
+    body = _fn_body(src, "function groupConsecutiveDuplicateReports(")
+    # Must key on (kind, target, coordinates) -- three-field composite so a
+    # different tile or different action breaks the run.
+    for field in ("kind", "target", "coordinates"):
+        assert field in body, f"group key must include {field}"
+    # Must be wired into the build path (buildReportsPanelEl uses it).
+    build = _fn_body(src, "async function buildReportsPanelEl(")
+    assert "groupConsecutiveDuplicateReports" in build, (
+        "buildReportsPanelEl must consume the grouped list, not the raw rest[]"
+    )
+    # The renderer must accept a count so >1 groups can show the badge.
+    assert re.search(r"function reportTimelineItemEl\(vm,\s*groupCount\)", src), (
+        "reportTimelineItemEl must accept groupCount"
+    )
+
+
+def test_reports_count_badge_uses_design_system_class():
+    """Count badge must use the shared .ds-count-badge class so it inherits
+    the one visual language, not a bespoke report-only style."""
+    src = _read("js/reports.js")
+    assert "ds-count-badge" in src
+
+
+def test_reports_grouped_count_i18n_both_locales():
+    en = _read("i18n/en.js")
+    cs = _read("i18n/cs.js")
+    for key in ("reports.groupedCount",):
+        assert f'"{key}"' in en, f"en.js missing {key}"
+        assert f'"{key}"' in cs, f"cs.js missing {key}"
+
+
+def test_design_system_does_not_fork_existing_tokens():
+    """Anti-regression: the design system must ALIAS the existing three
+    palettes (--mat-*, --aurion-*, play.css's --gold/panel) via var()
+    fallbacks, not redefine their hex values. Otherwise the "one system"
+    becomes a fourth system fighting the other three."""
+    src = (WEB / "aurion-design-system.css").read_text(encoding="utf-8")
+    # Every surface token must reach into --aurion-* or --mat-* via var()
+    # -- pick a spot-check that catches a naive hex reintroduction.
+    for token in ("--ds-surface-parchment", "--ds-ink", "--ds-gold", "--ds-surface-wood"):
+        line_pattern = re.compile(rf"{re.escape(token)}\s*:\s*var\(--")
+        assert line_pattern.search(src), (
+            f"{token} must be a var() alias into the existing palette, "
+            f"not a fresh hex constant (would fork into a fourth system)"
+        )

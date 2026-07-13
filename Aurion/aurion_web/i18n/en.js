@@ -1022,6 +1022,7 @@ window.AURION_I18N_EN = {
   "reports.proofTitle": "Technical proof",
   "reports.showOlder": "Show older",
   "reports.olderHeading": "Earlier",
+  "reports.groupedCount": "This happened {n} times in a row.",
   "reports.emptyTitle": "No reports yet",
   "reports.enemyLosses": "Enemy lost: {units}",
   "reports.filter.all": "All",
