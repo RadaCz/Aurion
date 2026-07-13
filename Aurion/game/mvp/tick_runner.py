@@ -11192,7 +11192,23 @@ def _resolve_battle(world, players, villages, ev: Dict[str, Any], reports_dir: P
         "player_id": attacker_id,
         "payload": payload,
     }
-    
+
+    # 2026-07-13 D2 close: fold equipped hero gear into the modifiers dict
+    # before resolve_battle_v1 reads it. dungeon_raid.py already composes
+    # its own bonus + sentinel earlier; the bridge is idempotent so a
+    # dungeon-generated attack_cmd re-entering here would no-op.
+    try:
+        from game.gear.hero_gear_battle_bridge_v1 import apply_hero_gear_to_modifiers
+        _mods = payload.get("modifiers")
+        if not isinstance(_mods, dict):
+            _mods = {}
+            payload["modifiers"] = _mods
+        apply_hero_gear_to_modifiers(
+            workdir=str(workdir), attacker_id=str(attacker_id), modifiers=_mods,
+        )
+    except (OSError, ValueError, TypeError, KeyError, ImportError, AssertionError) as _bridge_err:
+        _ = _bridge_err
+
     # Call resolve_battle_v1
     state = {"world": world, "players": players, "villages": villages}
     battle_result, battle_replay = resolve_battle_v1(state, attack_cmd, {}, workdir=workdir)

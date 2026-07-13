@@ -931,6 +931,9 @@ def apply_dungeon_raid(
             modifiers.get("player_damage_multiplier", 1000),
             int(gear_bonus.get("mult_milli") or 1000),
         )
+    # 2026-07-13 D2 close: mark the sentinel so the tick_runner ATTACK bridge
+    # cannot double-apply if this attack_cmd is ever re-routed through it.
+    modifiers["_hero_gear_applied"] = True
     battle_payload["modifiers"] = modifiers
 
     # Create temporary defender village data
