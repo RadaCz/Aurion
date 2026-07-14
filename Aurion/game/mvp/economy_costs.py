@@ -47,7 +47,9 @@ def build_cost(building: str, level_to: int) -> Dict[str, int]:
         "research_lab": {"wood": 6, "clay": 4, "iron": 6, "food": 2},
         "library": {"wood": 5, "clay": 3, "iron": 5, "food": 2},
         "forge": {"wood": 4, "clay": 4, "iron": 6, "food": 2},
-        "armory": {"wood": 4, "clay": 6, "iron": 4, "food": 2},
+        # armory removed 2026-07-14: catalog-CUT in commit a886b82; leaving
+        # a dead BASE entry would let build_cost("armory") silently return a
+        # cost for a building that no code path can construct.
     }
     base = BASE.get(b) or {"wood": 3, "clay": 3, "iron": 3, "food": 2}
     exp = max(0, lvl - 1)
