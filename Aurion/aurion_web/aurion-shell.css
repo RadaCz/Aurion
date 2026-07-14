@@ -615,9 +615,14 @@ body.game-play .next-action-chip:hover{
 .report-timeline-summary{display:block;font-size:11px;opacity:.75;margin-top:1px}
 
 /* GFA P6 — tick liveness chip */
+/* Round 5 P1-10 (owner repro 2026-07-14): #localeSwitch is position:fixed at
+   right:12px and floats over whatever is beneath it. The tick chip is inline
+   in #topRow; without reserving space on the right it flows into the switcher
+   zone and gets visually hidden. margin-right below keeps the chip left of
+   the switcher. Guarded by test_tick_pulse_no_locale_overlap_v1. */
 .tick-pulse{
   display:inline-flex;align-items:center;gap:6px;font-size:11px;white-space:nowrap;
-  padding:3px 9px;border-radius:10px;margin-left:6px;
+  padding:3px 9px;border-radius:10px;margin-left:6px;margin-right:108px;
   background:rgba(20,16,10,.5);border:1px solid rgba(106,80,48,.5);color:#c8cede;
 }
 .tick-dot{width:8px;height:8px;border-radius:50%;background:#56d98a;flex:0 0 auto}
