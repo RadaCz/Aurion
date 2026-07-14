@@ -201,6 +201,7 @@ window.AURION_I18N_EN = {
   "map.coordsPipe": "({x}|{y})",
   "map.minimap": "Region",
   "map.oasis": "Oasis",
+  "map.railsToggle": "Toggle map rails",
 
   "army.trainQueue": "Training queue",
   "army.awayCount": "+{n} away",

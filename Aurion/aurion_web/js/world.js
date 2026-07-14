@@ -484,6 +484,35 @@ function paintMapFromData(d, uiWorld, opts){
     host.appendChild(banner);
   }
   const detailZone=fullscreen?el("div","map-grid-host-full"):el("div","map-detail-zone");
+  // Round 6 P1-2 (owner: "mapa není fullscreen — dej jí celou plochu, ne panel"):
+  // On desktop, rails collapse by default so map fills the width. Floating
+  // toggle button restores them. Persist choice in localStorage.
+  if(fullscreen){
+    const shellEl=$("#gameShell");
+    let collapsed=true;
+    try {
+      const stored=localStorage.getItem("aurion.map.railsCollapsed.v1");
+      if(stored==="false") collapsed=false;
+    } catch(_e){}
+    if(shellEl){
+      shellEl.classList.toggle("map-rails-collapsed", collapsed);
+    }
+    const toggleBtn=el("button","btn sm map-rails-toggle");
+    toggleBtn.id="mapRailsToggle";
+    toggleBtn.type="button";
+    toggleBtn.dataset.testid="map-rails-toggle";
+    toggleBtn.setAttribute("aria-label", t("map.railsToggle") || "Toggle map rails");
+    toggleBtn.title=t("map.railsToggle") || "Toggle rails";
+    toggleBtn.textContent=collapsed ? "☰" : "⊞";
+    toggleBtn.onclick=()=>{
+      if(!shellEl) return;
+      const wasCollapsed=shellEl.classList.contains("map-rails-collapsed");
+      shellEl.classList.toggle("map-rails-collapsed", !wasCollapsed);
+      try { localStorage.setItem("aurion.map.railsCollapsed.v1", String(!wasCollapsed)); } catch(_e){}
+      toggleBtn.textContent=!wasCollapsed ? "☰" : "⊞";
+    };
+    detailZone.appendChild(toggleBtn);
+  }
   if(!fullscreen){
     const fid=(S.status&&S.status.faction_id)||"";
     const factionHint=fid&&typeof factionEconomyHint==="function"?factionEconomyHint(fid):"";

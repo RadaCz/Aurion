@@ -394,6 +394,39 @@ body.game-play .map-scene-full .map-grid-host-full > .map-type-legend{ order:99;
     height:100%;
     min-height:0;
   }
+
+  /* Round 6 P1-2 (owner-decided via consultant, reversible): rails collapse
+     by default on the Map tab so the map fills the width. Floating toggle
+     (world.js renderMap -> #mapRailsToggle) restores them. Persist choice in
+     localStorage aurion.map.railsCollapsed.v1.
+     Collapse rows too — without this, the 3 auto rows (filters/season/mission)
+     still reserve vertical space even when the rail elements are display:none. */
+  body.game-play .game-shell.map-rails-collapsed .map-scene-full .map-grid-host-full{
+    grid-template-columns:1fr !important;
+    grid-template-rows:1fr !important;
+    grid-template-areas:"map" !important;
+  }
+  body.game-play .game-shell.map-rails-collapsed .map-scene-full .maplayout{
+    grid-area:map;
+  }
+  body.game-play .game-shell.map-rails-collapsed .map-scene-full .map-season-pressure,
+  body.game-play .game-shell.map-rails-collapsed .map-scene-full .map-mission-banner,
+  body.game-play .game-shell.map-rails-collapsed .map-scene-full .map-threat-banner,
+  body.game-play .game-shell.map-rails-collapsed .map-scene-full .map-grid-host-full > .map-type-legend,
+  body.game-play .game-shell.map-rails-collapsed .map-scene-full .map-filter-bar{
+    display:none !important;
+  }
+}
+body.game-play .map-scene-full #mapRailsToggle{
+  position:absolute; top:10px; right:10px; z-index:60;
+  width:32px; height:32px; padding:0;
+  display:inline-flex; align-items:center; justify-content:center;
+  border-radius:8px; border:1px solid rgba(200,168,96,.35);
+  background:rgba(20,16,10,.7); color:#e8d8b0; cursor:pointer;
+  font-size:16px; line-height:1;
+}
+body.game-play .map-scene-full #mapRailsToggle:hover{
+  background:rgba(30,24,14,.85); border-color:rgba(232,192,96,.55);
 }
 body.game-play .map-minimap{
   border:2px solid var(--mat-wood-dk) !important;

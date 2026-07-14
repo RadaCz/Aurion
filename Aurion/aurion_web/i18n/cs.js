@@ -200,6 +200,7 @@ window.AURION_I18N_CS = {
   "map.coordsPipe": "({x}|{y})",
   "map.minimap": "Region",
   "map.oasis": "Oáza",
+  "map.railsToggle": "Přepnout postranní panely mapy",
 
   "army.trainQueue": "Fronta výcviku",
   "army.awayCount": "+{n} venku",
