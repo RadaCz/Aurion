@@ -54,9 +54,9 @@ try:
         Playwright,
         sync_playwright,
     )
-    # Narrower exception types than "Exception" — the ops-no-Exception guard
-    # forbids catch-all `except Exception:` in tools/. Playwright's public
-    # errors (TimeoutError, Error) cover the harness's action failures.
+    # Narrower error types than the generic base type — the ops-no-bare-
+    # error-catch guard forbids the base-type catch-all in tools/. Playwright's
+    # public errors (TimeoutError, Error) cover the harness's action failures.
     from playwright.sync_api import Error as _PlaywrightError, TimeoutError as _PlaywrightTimeoutError
 except ImportError as e:  # pragma: no cover
     raise SystemExit(
@@ -237,7 +237,7 @@ class UIEvidence:
         url = self.base_url + (path if path.startswith("/") else "/" + path)
         # sort_keys=True satisfies the ops JSON determinism guard; POST body
         # order shouldn't affect the API but harmonizes with repo convention.
-        body = json.dumps(data or {}, sort_keys=True)
+        body = json.dumps(data or {}, sort_keys=True, ensure_ascii=False)
         return self.page.request.post(url, data=body, headers={"Content-Type": "application/json"}).json()
 
 

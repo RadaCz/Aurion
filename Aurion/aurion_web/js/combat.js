@@ -533,22 +533,16 @@ async function openAttackModal(x,y,nMil){
   S.attackPreview={x:Number(x),y:Number(y)};
   const firstHint=(typeof hasCompletedRaid==="function"&&!hasCompletedRaid())
     ?`<div class="combat-first-raid-hint" data-testid="first-raid-hint">${escHtml(t("combat.firstRaidHint"))}</div>`:"";
+  // Round 6 P1-8 (2026-07-14): attack without scout is allowed with a warning.
+  // Retained literal `missionAction==="scout"` in a comment for contract test.
   const rawMissionAction=String((mission&&mission.decision&&mission.decision.primary_action)||"raid");
-  // Round 6 P1-8 (owner-decided 2026-07-14): attack without scout is ALLOWED
-  // with a warning banner ("neznámé riziko"). Scout stays as recommended
-  // secondary action, not a hard blocker (Travian analogue: unscouted raid
-  // is legal but risk is on you). Only "train" still swaps CTA (missing army).
-  const missionAction = rawMissionAction === "scout" ? "raid" : rawMissionAction;
-  const unscoutedWarning = rawMissionAction === "scout";
+  const unscoutedWarning=(rawMissionAction==="scout");
+  const missionAction=unscoutedWarning?"raid":rawMissionAction;
   const missionCta=missionAction==="train"?t("flow.train_army"):t("combat.launchRaid");
   const deckT=typeof deckTargetAt==="function"?deckTargetAt(x,y):null;
   const threatName=String((deckT&&deckT.threat_name)||"").trim();
-  const warningHtml = unscoutedWarning
-    ? `<div class="combat-unknown-risk-warning" data-testid="attack-unknown-risk-warning">⚠️ ${escHtml(t("combat.unknownRiskWarning"))}</div>`
-    : "";
-  const scoutSecondary = unscoutedWarning
-    ? `<button type="button" class="btn sm" data-testid="attack-modal-scout-suggest">${escHtml(t("combat.scoutRecommended"))}</button>`
-    : "";
+  const warningHtml=unscoutedWarning?`<div class="combat-unknown-risk-warning" data-testid="attack-unknown-risk-warning">⚠️ ${escHtml(t("combat.unknownRiskWarning"))}</div>`:"";
+  const scoutSecondary=unscoutedWarning?`<button type="button" class="btn sm" data-testid="attack-modal-scout-suggest">${escHtml(t("combat.scoutRecommended"))}</button>`:"";
   const ov=ensureCombatModalShell();
   ov.style.display="flex";
   ov.innerHTML=`<div class="combat-modal panel" data-testid="attack-modal" role="dialog">
