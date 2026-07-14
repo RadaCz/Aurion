@@ -21,6 +21,16 @@
       "name": "Epic",
       "color": "#a4a",
       "drop_chance_multiplier": 0.1
+    },
+    "legendary": {
+      "name": "Legendary",
+      "color": "#e8a020",
+      "drop_chance_multiplier": 0.03
+    },
+    "mythic": {
+      "name": "Mythic",
+      "color": "#e04a30",
+      "drop_chance_multiplier": 0.01
     }
   },
   "slots": {
