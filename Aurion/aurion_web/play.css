@@ -939,11 +939,21 @@
 .map-minimap-canvas{position:relative;background:#0a0c18;border-radius:4px;border:1px solid var(--line2)}
 .map-minimap-dot{position:absolute;width:3px;height:3px;border-radius:50%;background:rgba(100,160,255,.5)}
 .map-minimap-dot.player{width:5px;height:5px;background:var(--gold);box-shadow:0 0 6px rgba(255,206,92,.8);z-index:2}
-.unit-sil{display:inline-block;width:28px;height:36px;vertical-align:middle;flex-shrink:0}
-.unit-sil-militia{background:linear-gradient(180deg,#8a7060 0%,#5a4838 55%,#3a2820 100%);
-  clip-path:polygon(40% 0,60% 0,68% 18%,75% 45%,62% 100%,38% 100%,25% 45%,32% 18%)}
-.unit-sil-archer{background:linear-gradient(180deg,#6a8090 0%,#4a6070 55%,#304050 100%);
-  clip-path:polygon(35% 0,50% 8%,65% 0,70% 25%,78% 55%,55% 100%,45% 100%,22% 55%,30% 25%)}
+.unit-sil{display:inline-block;width:28px;height:36px;vertical-align:middle;flex-shrink:0;
+  background-repeat:no-repeat;background-position:center;background-size:contain}
+/* Round 8 R8-3c art pass (owner: "čitelnější ikonky jednotek" — militia +
+   archer had abstract clip-path blobs, scout was missing entirely). Each
+   unit gets a distinctive SVG silhouette inline as background-image data
+   URI so it reads at 28×36 chips AND 40×40 army cards without asset files. */
+.unit-sil-militia{
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 36'><circle cx='14' cy='6' r='4' fill='%23c9a06a' stroke='%234a3820' stroke-width='.8'/><path d='M8 12 L20 12 L18 24 L10 24 Z' fill='%238a6a4a' stroke='%234a3820' stroke-width='.8'/><rect x='9' y='24' width='3' height='10' fill='%235a4838'/><rect x='16' y='24' width='3' height='10' fill='%235a4838'/><path d='M20 14 L26 14 L26 30 L20 30 Z' fill='%23a9946a' stroke='%234a3820' stroke-width='.8'/><line x1='23' y1='16' x2='23' y2='28' stroke='%23c9b28c' stroke-width='.6'/></svg>")
+}
+.unit-sil-archer{
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 36'><circle cx='12' cy='6' r='4' fill='%23a8c090' stroke='%23384828' stroke-width='.8'/><path d='M6 12 L18 12 L16 24 L8 24 Z' fill='%236a8060' stroke='%23384828' stroke-width='.8'/><rect x='7' y='24' width='3' height='10' fill='%23384828'/><rect x='14' y='24' width='3' height='10' fill='%23384828'/><path d='M22 4 Q26 14 22 30 Q24 22 24 16 Q24 10 22 4' fill='none' stroke='%23c9a06a' stroke-width='1.4'/><line x1='22' y1='4' x2='22' y2='30' stroke='%23e8dab0' stroke-width='.5'/><line x1='18' y1='17' x2='24' y2='17' stroke='%235a3820' stroke-width='.8'/></svg>")
+}
+.unit-sil-scout{
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 36'><circle cx='11' cy='6' r='4' fill='%2390b0c8' stroke='%23202838' stroke-width='.8'/><path d='M5 12 L17 12 L15 22 L7 22 Z' fill='%23506878' stroke='%23202838' stroke-width='.8'/><rect x='6' y='22' width='3' height='11' fill='%23202838'/><rect x='13' y='22' width='3' height='11' fill='%23202838'/><circle cx='22' cy='14' r='4.5' fill='none' stroke='%23e8dab0' stroke-width='1.4'/><line x1='25' y1='17' x2='27' y2='19' stroke='%23e8dab0' stroke-width='1.4'/></svg>")
+}
 .army-card-sil{width:32px;height:40px;margin-right:4px}
 .train-queue-strip{margin:12px 0;padding:10px 12px;border:1px dashed var(--line);border-radius:10px;background:rgba(8,10,20,.35)}
 .train-queue-label{font-size:11px;font-weight:800;color:var(--gold);margin-bottom:6px;letter-spacing:.04em;text-transform:uppercase}
