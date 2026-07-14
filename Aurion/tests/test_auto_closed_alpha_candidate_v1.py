@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+
 from tools.auto_closed_alpha_candidate_v1 import Step, build_doc, check_protected_files_not_larger, phase_names, protected_file_baseline, run_phase, verdict_from_steps
 
 
@@ -62,6 +64,13 @@ def test_auto_closed_alpha_confused_player_phase_is_bounded_v1() -> None:
     assert step.ok is True
 
 
+# Round 10 R10-4: this phase spawns a subprocess-driven bot that hits the
+# game HTTP loop hard; under -n auto with 8+ workers concurrently spawning
+# their own dev servers the bot's internal round-trip hits its TimeoutError.
+# Solo it passes reliably (proven in Round 9 R9-5 investigation). Serializing
+# with the same heavy_io group curl_smoke uses removes the parallel-load
+# contention without touching bot internals.
+@pytest.mark.xdist_group(name="heavy_io")
 def test_auto_closed_alpha_boredom_proxy_phase_is_bounded_v1() -> None:
     step = run_phase("boredom_proxy", timeout=180)
     assert step.name == "boredom_proxy_bot"
