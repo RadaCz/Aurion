@@ -339,6 +339,32 @@ body.game-play .map-poi-dungeon .map-poi-glyph{border-color:#a987d8;color:#dcc8f
 body.game-play .map-poi-camp .map-poi-glyph{border-color:#d47763;color:#ffd0c7;background:linear-gradient(180deg,#63362f,#2f1a17)}
 body.game-play .map-poi-mine .map-poi-glyph{border-color:#7bb8cf;color:#c9f2ff;background:linear-gradient(180deg,#315666,#172c35)}
 body.game-play .map-poi-oasis .map-poi-glyph{border-color:#78bd72;color:#d6ffd0;background:linear-gradient(180deg,#355f35,#19321b)}
+
+/* Round 8 R8-3a art pass (owner-approved: "NPC tábory a kobky ať vypadají
+   jako hrozba/příležitost, ne fialové kolečko"). Additive glow rings:
+   - NPC camp: pulsing red halo (danger — draws eye as a threat)
+   - Dungeon:  pulsing gold halo (treasure — reads as opportunity)
+   Both pulses ~2.4s, high-contrast against terrain background. */
+@keyframes poi-threat-pulse {
+  0%,100% { box-shadow: 0 5px 12px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.18), 0 0 0 2px rgba(220,60,40,.35), 0 0 8px 2px rgba(220,60,40,.30); }
+  50%     { box-shadow: 0 5px 12px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.18), 0 0 0 4px rgba(255,80,50,.55), 0 0 14px 4px rgba(255,80,50,.50); }
+}
+@keyframes poi-opportunity-pulse {
+  0%,100% { box-shadow: 0 5px 12px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.18), 0 0 0 2px rgba(232,192,96,.35), 0 0 8px 2px rgba(232,192,96,.30); }
+  50%     { box-shadow: 0 5px 12px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.18), 0 0 0 4px rgba(255,220,120,.55), 0 0 14px 4px rgba(255,220,120,.50); }
+}
+body.game-play .map-poi-camp .map-poi-glyph{
+  animation: poi-threat-pulse 2.4s ease-in-out infinite;
+}
+body.game-play .map-poi-dungeon .map-poi-glyph{
+  animation: poi-opportunity-pulse 2.4s ease-in-out infinite;
+}
+/* Respect users who prefer reduced motion — keep the color coding but stop
+   the animation so it isn't distracting. */
+@media (prefers-reduced-motion: reduce) {
+  body.game-play .map-poi-camp .map-poi-glyph,
+  body.game-play .map-poi-dungeon .map-poi-glyph { animation: none; }
+}
 body.game-play .map-scene-full .map-tile-iso{transform:none}
 body.game-play .map-scene-full .map-cell-void{
   visibility:hidden;
