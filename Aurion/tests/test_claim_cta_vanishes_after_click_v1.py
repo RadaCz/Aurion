@@ -42,6 +42,7 @@ def _preview_up() -> bool:
         return False
 
 
+@pytest.mark.xdist_group(name="ui_harness")
 @pytest.mark.skipif(not _preview_up(), reason="preview :8099 not running")
 def test_claim_cta_vanishes_across_all_surfaces_v1() -> None:
     from tools.ui_evidence_v1 import UIEvidence

@@ -32,6 +32,7 @@ def _preview_up() -> bool:
 TABS_TO_VISIT = ["Village", "Map", "Army", "Reports", "More"]
 
 
+@pytest.mark.xdist_group(name="ui_harness")
 @pytest.mark.skipif(not _preview_up(), reason="preview :8099 not running")
 def test_p2_no_page_errors_across_every_tab_v1() -> None:
     from tools.ui_evidence_v1 import UIEvidence
@@ -90,6 +91,7 @@ def test_p2_no_page_errors_across_every_tab_v1() -> None:
         )
 
 
+@pytest.mark.xdist_group(name="ui_harness")
 @pytest.mark.skipif(not _preview_up(), reason="preview :8099 not running")
 def test_p2_mobile_390_no_horizontal_overflow_v1() -> None:
     """Mobile 390×844: scrolling body.scrollWidth must not exceed viewport

@@ -34,6 +34,7 @@ def _preview_up() -> bool:
         return False
 
 
+@pytest.mark.xdist_group(name="ui_harness")
 @pytest.mark.skipif(not _preview_up(), reason="preview :8099 not running")
 def test_attack_modal_shows_unknown_risk_warning_when_unscouted_v1() -> None:
     from tools.ui_evidence_v1 import UIEvidence

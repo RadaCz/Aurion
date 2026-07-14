@@ -671,7 +671,10 @@ function paintMapFromData(d, uiWorld, opts){
   }
   $("#view").innerHTML=""; $("#view").appendChild(root);
   if(typeof mountTrainingQueueOverlay==="function") mountTrainingQueueOverlay(root);
-  if(fullscreen&&S.sel&&typeof openMapBottomSheet==="function"){
+  // Round 7 P1-4: only auto-reopen the modal if the user hasn't dismissed
+  // it (S._selClosed set by closeMapBottomSheet). Otherwise re-renders keep
+  // yanking the modal back after every 6s refresh.
+  if(fullscreen&&S.sel&&!S._selClosed&&typeof openMapBottomSheet==="function"){
     const selTile=S.sel;
     const sx=Number(selTile.x), sy=Number(selTile.y);
     const selEl=grid.querySelector('[data-testid="map-tile-'+sx+"-"+sy+'"]');
@@ -680,6 +683,13 @@ function paintMapFromData(d, uiWorld, opts){
       mapTileModalHtml(selTile, guide),
       t("map.selectedTile")+" · "+formatMapCoords(sx,sy)
     );
+  } else if(fullscreen&&S.sel){
+    // Even when we don't reopen, still highlight the previously-selected
+    // tile so the map remembers the last selection visually.
+    const selTile=S.sel;
+    const sx=Number(selTile.x), sy=Number(selTile.y);
+    const selEl=grid.querySelector('[data-testid="map-tile-'+sx+"-"+sy+'"]');
+    if(selEl) selEl.classList.add("sel");
   }
 }
 function poiKind(poi){
@@ -1012,6 +1022,7 @@ function reopenMapTileModal(x,y){
 window.reopenMapTileModal=reopenMapTileModal;
 function selectTile(tile,tileEl,grid){
   S.sel=tile;
+  S._selClosed=false;  // Round 7 P1-4: user re-selected → allow auto-reopen chain again
   S.selectedBuilding=null;
   if(grid) grid.querySelectorAll(".tile.sel").forEach(e=>e.classList.remove("sel"));
   if(tileEl) tileEl.classList.add("sel");

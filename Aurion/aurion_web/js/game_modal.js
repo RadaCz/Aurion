@@ -88,6 +88,16 @@ function closeMapBottomSheet(){
     s.classList.remove("open");
   });
   document.body.classList.remove("map-detail-open");
+  // Round 7 P1-4 (owner: "klik na tile skáče zpět na předchozí výběr"):
+  // world.js renderMap auto-reopens the modal for S.sel on every re-render
+  // (background refresh every ~6s). Without a "user closed" signal it fires
+  // forever. Setting S._selClosed and clearing S.sel breaks the auto-loop;
+  // user re-clicking a tile resets both via selectTile().
+  if(typeof S!=="undefined"){
+    S._selClosed=true;
+    // Keep S.sel around so any active view that still reads it doesn't
+    // crash mid-render, but the flag gates the auto-open.
+  }
 }
 
 function renderTrainingQueueOverlay(){
