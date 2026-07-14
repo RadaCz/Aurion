@@ -190,11 +190,23 @@ async function doExpeditionSend(expeditionKey){
 }
 
 async function doExpeditionStart(expeditionId){
+  // Round 5 P1-11 (2026-07-14, owner: "Expedici nejde spustit z expedičního
+  // okna — stejná třída jako 46d4e94"). Two silent-failure paths lived here:
+  // (1) `expeditionId` falsy → server rejected the empty ID with no toast,
+  //     button looked dead; (2) `r.ok=false` fell through without any user
+  //     feedback (same silence pattern that 46d4e94 fixed in
+  //     openActiveExpeditionModal). Both now surface expedition.startErr with
+  //     an explicit reason. Guarded by test_expedition_start_no_silent_fail_v1.
+  const expId=String(expeditionId||"").trim();
+  if(!expId){
+    toast(t("expedition.startErr",{msg:rejectReasonLabel({reason:"missing_expedition_id"})}),true);
+    return;
+  }
   if(S.busy) return; S.busy=true;
   try{
     const r=await apiPostConfirm("/api/game/command",{
       type:"EXPEDITION_START",
-      payload:{expedition_id:String(expeditionId||"")}
+      payload:{expedition_id:expId}
     });
     if(r&&r.ok){
       toast(t("expedition.startedToast"));
@@ -204,6 +216,9 @@ async function doExpeditionStart(expeditionId){
         await refresh(true);
         await openActiveExpeditionModal();
       },1600);
+    } else {
+      const reason=(r&&(r.error||r.reason))||"unknown";
+      toast(t("expedition.startErr",{msg:rejectReasonLabel({reason})}),true);
     }
   }catch(e){ toast(t("expedition.startErr",{msg:rejectReasonLabel({reason:e.message})}),true); }
   finally{ S.busy=false; }
