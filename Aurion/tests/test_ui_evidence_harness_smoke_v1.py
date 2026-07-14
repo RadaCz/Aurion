@@ -37,11 +37,12 @@ def _preview_up() -> bool:
 
 
 @pytest.mark.xdist_group(name="ui_harness")
-@pytest.mark.skipif(not _preview_up(), reason="preview :8099 not running — start via `AURION.cmd play` or `python -m tools.serve_and_smoke`")
-def test_ui_evidence_smoke_v1() -> None:
+def test_ui_evidence_smoke_v1(ui_harness_base_url) -> None:
+    """Round-7 KROK 0: uses per-test ephemeral server (no dependency on
+    shared preview at :8099). Fixture defined in tests/conftest.py."""
     from tools.ui_evidence_v1 import UIEvidence
 
-    with UIEvidence(slice="_smoke_pytest", headless=True) as ev:
+    with UIEvidence(slice="_smoke_pytest", base_url=ui_harness_base_url, headless=True) as ev:
         ev.goto("/play.html")
         ev.wait_load(extra_wait_ms=1200)
         path = ev.screenshot("hud", clip={"x": 0, "y": 0, "width": 1280, "height": 60})

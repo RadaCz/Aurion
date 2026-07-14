@@ -82,6 +82,11 @@ VIEWPORT_PRESETS: Dict[str, Tuple[int, int]] = {
 
 
 class UIEvidence:
+    """Round-7 KROK 0 refactor: `base_url` param defaults to the shared preview
+    but every harness test SHOULD now pass its own ephemeral-server URL via a
+    `run_game_api_server` pytest fixture (`tests/_helpers/game_api_server.py`).
+    Shared-preview :8099 saturates under full-suite load — see FINAL_REPORT_7."""
+
     def __init__(
         self,
         slice: str,

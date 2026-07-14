@@ -29,11 +29,10 @@ def _preview_up() -> bool:
 
 
 @pytest.mark.xdist_group(name="ui_harness")
-@pytest.mark.skipif(not _preview_up(), reason="preview :8099 not running")
-def test_own_tile_shows_open_village_cta_no_scout_v1() -> None:
+def test_own_tile_shows_open_village_cta_no_scout_v1(ui_harness_base_url) -> None:
     from tools.ui_evidence_v1 import UIEvidence
 
-    with UIEvidence(slice="p1_6_tile_modal_own_village", headless=True) as ev:
+    with UIEvidence(slice="p1_6_tile_modal_own_village", base_url=ui_harness_base_url, headless=True) as ev:
         boot = ev.api_post_json("/api/game/beta/start", {})
         pid = boot.get("player_id")
         tok = boot.get("session_token")

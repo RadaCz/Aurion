@@ -25,11 +25,10 @@ def _preview_up() -> bool:
 
 
 @pytest.mark.xdist_group(name="ui_harness")
-@pytest.mark.skipif(not _preview_up(), reason="preview :8099 not running")
-def test_pointer_drag_on_tile_pans_the_map_v1() -> None:
+def test_pointer_drag_on_tile_pans_the_map_v1(ui_harness_base_url) -> None:
     from tools.ui_evidence_v1 import UIEvidence
 
-    with UIEvidence(slice="p1_3_map_pan_from_tile", headless=True) as ev:
+    with UIEvidence(slice="p1_3_map_pan_from_tile", base_url=ui_harness_base_url, headless=True) as ev:
         boot = ev.api_post_json("/api/game/beta/start", {})
         pid = boot.get("player_id")
         session_token = boot.get("session_token")

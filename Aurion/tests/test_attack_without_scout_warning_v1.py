@@ -35,11 +35,10 @@ def _preview_up() -> bool:
 
 
 @pytest.mark.xdist_group(name="ui_harness")
-@pytest.mark.skipif(not _preview_up(), reason="preview :8099 not running")
-def test_attack_modal_shows_unknown_risk_warning_when_unscouted_v1() -> None:
+def test_attack_modal_shows_unknown_risk_warning_when_unscouted_v1(ui_harness_base_url) -> None:
     from tools.ui_evidence_v1 import UIEvidence
 
-    with UIEvidence(slice="p1_8_attack_no_scout_warning", headless=True) as ev:
+    with UIEvidence(slice="p1_8_attack_no_scout_warning", base_url=ui_harness_base_url, headless=True) as ev:
         boot = ev.api_post_json("/api/game/beta/start", {})
         pid = boot.get("player_id")
         session_token = boot.get("session_token")

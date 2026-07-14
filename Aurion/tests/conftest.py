@@ -1,4 +1,5 @@
 import os
+import shutil
 import sys
 from typing import Callable, Tuple
 
@@ -8,6 +9,43 @@ import pytest
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
+
+
+# --- Round 7 KROK 0 stability fixture: per-harness-test ephemeral server -----
+# Shared preview :8099 saturates under full-suite parallel load — each fresh
+# guest via /api/game/beta/start compounds server state. This fixture gives
+# each harness test its own isolated game_api_server on a random port with
+# its own fresh workdir under pytest's tmp_path. Combined with the
+# @pytest.mark.xdist_group(name="ui_harness") marker on each test, this
+# eliminates the cross-test contention that broke Round-7 stability run #2.
+@pytest.fixture
+def ui_harness_base_url(tmp_path, monkeypatch):
+    """Yields a base URL for an ephemeral Aurion Game API server.
+
+    Usage:
+        with UIEvidence(slice="…", base_url=ui_harness_base_url) as ev:
+            ev.goto("/play.html")
+
+    Isolation:
+      - Fresh tmp_path per test → no shared world state
+      - Random OS-assigned port → no port collisions
+      - Server torn down on fixture exit
+      - AURION_DEV_ALLOW_NO_AUTH + AURION_DEV_MODE set for the fixture's scope
+    """
+    monkeypatch.setenv("AURION_DEV_ALLOW_NO_AUTH", "1")
+    monkeypatch.setenv("AURION_DEV_MODE", "1")
+
+    from tests._helpers.game_api_server import run_game_api_server
+    from game.mvp.tick_runner import init_workdir
+
+    wd = tmp_path / "gw"
+    if wd.exists():
+        shutil.rmtree(wd)
+    wd.mkdir()
+    init_workdir(str(wd), seed=1, season_length_ticks=1000)
+
+    with run_game_api_server(work_root=str(wd)) as srv:
+        yield srv.base_url
 
 # --- Test suite v2: filename-based lanes (legacy twin UI, longrun autoplayers, ops meta) ---
 
