@@ -795,6 +795,16 @@ function mapTileModalHtml(tile, guide){
     primary=`<button class="btn gold" style="width:100%" data-testid="map-modal-open-village" onclick="closeGameModal();switchTab('village')">${escHtml(t("map.openVillageBtn"))}</button>`;
   } else if(isClaimTile){
     primary=`<button class="btn gold" style="width:100%" data-testid="map-modal-claim" onclick="closeGameModal();doClaimTile(${tile.x},${tile.y})">${escHtml(t("map.claimBtn"))}</button>`;
+  } else if(dt&&dt.known&&String(dt.action_kind||"").toLowerCase()==="scout"&&(occ||npcPoi)){
+    // Round 9 P1-7 last mile (owner P1-8 principle applied here too): a
+    // scouted foreign tile whose deck action recommends "scout again"
+    // (typically because outmatched vs recommended_troops) must still expose
+    // a Raid primary CTA. Player-decides — don't let the deck's balance
+    // hint hide the action. Kept as raid attempt with a small "under-force"
+    // hint via the outmatched banner shown further down in this modal.
+    primary=mil>0
+      ?`<button class="btn gold" style="width:100%" data-testid="map-modal-primary" onclick="closeGameModal();doAttackNpc(${tile.x},${tile.y})">${t("map.raidWith",{n:mil})}</button>`
+      :`<button class="btn gold" style="width:100%" data-testid="map-modal-primary" disabled>${escHtml(t("army.needMilitiaTab"))}</button>`;
   } else if(dt&&typeof deckActionButtonHtml==="function"){
     primary=deckActionButtonHtml(dt,{cls:"btn gold",style:"width:100%",testid:"map-modal-primary"});
   } else if(isDungeon){
