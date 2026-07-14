@@ -17,6 +17,12 @@ def test_balance_config_has_thresholds():
         assert k in cfg
 
 
+# Round 10 R10-8: this probe spawns a subprocess bot that walks the economy
+# chain deep; under -n auto CPU saturation the same TimeoutError class as
+# boredom_proxy (R10-4) and curl_smoke can trigger. Solo runs pass reliably.
+# Serialize with heavy_io so it takes turns with the other subprocess-bot
+# tests instead of racing them for host resources.
+@pytest.mark.xdist_group(name="heavy_io")
 def test_first_hour_pacing_passes_and_reports_combat_gap():
     doc = run_probe(steps=55)  # the chain goes economy->territory->combat deep; needs room to progress
     assert doc["verdict"] == "FIRST_HOUR_BALANCE_PASS", [c for c in doc["checks"] if not c["ok"]]
