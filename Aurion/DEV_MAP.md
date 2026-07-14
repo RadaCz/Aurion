@@ -4,7 +4,7 @@
 
 **Kanonický player klient je `aurion_web/play.html` + `aurion_web/js/*.js`.** `clients/game_api/web_ui/` a `clients/telegram_mini_app/` jsou legacy dvojčata (maintenance-only) — staré entry mapované na `telegram_mini_app` UI soubory jsou v git historii tohoto souboru (revize před 2026-07-10); jejich backendová pravda (dungeon_raid, weekly_stats, daily_quests, battle_v1, market) platí dál a je zachycená v tabulkách níže.
 
-_Last reviewed: 2026-07-12._
+_Last reviewed: 2026-07-14._
 
 ---
 
@@ -33,6 +33,8 @@ _Last reviewed: 2026-07-12._
 |---|---|---|---|
 | Building projections ("next upgrade + why") | `game/mvp/building_projection_v1.py` wraps `action_preview_v1.preview_build()` for every projectable building; `status_cli._building_projections()` | `status.village.building_projections` via `/api/game/state` | `village.js` (`projectionHint()`, consumed in `buildingInspectorInnerHtml`) |
 | Hero gear (drop→equip→salvage→craft) | `game/gear/hero_gear_state_v1.py`, `hero_gear_combat_v1.py`, `hero_gear_economy_v1.py`, `hero_gear_projection_v1.py`; law: `game/contracts/game_gear_law_contract_v1.json` | `EQUIP_GEAR`/`UNEQUIP_GEAR`, `SALVAGE_ITEM`, `CRAFT_HERO_GEAR_FROM_SHARDS`, `/api/game/inventory` | `gear_panel.js` |
+| Hero gear → combat effect (regular ATTACK path) | `game/gear/hero_gear_battle_bridge_v1.py` reads inventory equipped items → composes into `modifiers.player_damage_multiplier` (sentinel-guarded); `tick_runner.py` ATTACK handler calls the bridge before `resolve_battle_v1`. Dungeon path uses the same modifiers hook via `dungeon_raid.py`. | (in-engine wire — no dedicated API) | headline chip via `gear_combat.damage_bonus_pct` in `gear_panel.js`, `combat.js`, `village.js` |
+| Visibility-of-depth badges (Round-2 arc) | JS-only helpers over server projections | (in-UI wire — no dedicated API) | `army.js` (`unitRoleBadgeHtml`, `heroClassBadgeHtml`), `expedition.js` (`expeditionTierBadge`, `expeditionPrimaryReward`), `village.js` (`buildingRoleBadgeHtml`), `squad_workshop.js` (`squadWsTierChip`), `reports.js` (`reportVerdictBadgeHtml`), `research.js` (`researchTierBadgeHtml`) — shared `.army-role-badge` / `.village-role-badge` / etc. CSS classes in `play.css` |
 | Squad gear (blueprint→craft→arm villagers) | `game/gear/squad_gear_projection_v1.py`; `CRAFT_UNIT_GEAR`/`EQUIP_VILLAGERS` v tick_runner | quick craft routes | `squad_workshop.js` (fáze 2 UI otevřená) |
 | Dungeons (klíče, choice breach/hold/gamble, net_gain, pain messages) | `game/mvp/dungeon_raid.py` (kanonický zdroj HERO_GEAR; key check tier≥3), `battle_v1.py` (`pain_messages`, `lost_villager_names` z `game/content/*_v1.json`) | `DUNGEON_RAID`, `/api/game/reports` | `dungeon_hub.js`, `combat.js`, `reports.js` |
 | Expedice (D&D textovka) | `game/alpha/expeditions.py` + advance v tick_runner | `EXPEDITION_SEND/START/CHOOSE/CLAIM` | `expedition.js`, `expedition_arc.js` |
