@@ -95,11 +95,34 @@ def main(argv=None) -> int:
     a_v = a_vids[0]
     b_v = b_vids[0]
 
-    # 2) BUILD farm lvl1 (duration ~4 ticks)
+    # 2) BUILD farm lvl1 — 2026-07-13 Round 3 friction rebase raised
+    # build_duration_ticks(1) from 4 → 5, so poll to completion instead of a
+    # fixed 5-tick wait (edge-case at exactly the completion boundary).
     write_command(str(wd), args.player_a, "BUILD", {"village_id": a_v, "building": "farm"}, client_request_id="hp_a_build_farm")
-    run(str(wd), contract_path=contract, ticks=5)
+    for _ in range(10):
+        run(str(wd), contract_path=contract, ticks=1)
+        v_now = _read_json(wd / "villages.json").get("villages", {}).get(a_v) or {}
+        if int((v_now.get("buildings") or {}).get("farm") or 0) >= 1:
+            break
 
-    # 3) TRAIN militia 5 (duration ~2 ticks)
+    # 3) TRAIN militia 5 — 2026-07-13 Round 3 friction rebase: militia now
+    # costs 2/2/1/1 per unit (was 0/0/0/0). Top up resources so tool works
+    # regardless of production levels at whatever tick we're at. See
+    # DECISIONS.md 'Unit-cost friction rebase'.
+    import json as _json
+    _vdoc = _read_json(wd / "villages.json")
+    _v = (_vdoc.get("villages") or {}).get(a_v) or {}
+    _res = _v.get("resources") or {}
+    _res["wood"] = max(int(_res.get("wood") or 0), 100)
+    _res["clay"] = max(int(_res.get("clay") or 0), 100)
+    _res["iron"] = max(int(_res.get("iron") or 0), 50)
+    _res["food"] = max(int(_res.get("food") or 0), 50)
+    _v["resources"] = _res
+    _vdoc["villages"][a_v] = _v
+    (wd / "villages.json").write_text(
+        _json.dumps(_vdoc, sort_keys=True, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
     write_command(str(wd), args.player_a, "TRAIN", {"village_id": a_v, "unit": "militia", "count": 5}, client_request_id="hp_a_train_5")
     run(str(wd), contract_path=contract, ticks=3)
 
