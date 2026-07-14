@@ -809,6 +809,52 @@
 .bld-sil-crop_field .bld-fallback{background:linear-gradient(180deg,#8ec96b,#5a9a40)!important;border-radius:50%}
 .bld-sil-wall .bld-fallback{background:linear-gradient(180deg,#6a6a70,#4a4a50)!important;height:28px!important}
 .bld-sil-workshop .bld-fallback{background:linear-gradient(180deg,#8a7060,#5a4838)!important}
+
+/* Round 9 R9-3 art pass (owner: "vesnická scéna — ikony budov výraznější,
+   level badge čitelný, prázdné sloty zvou ke stavbě"). Additive:
+   - ::after signature glyph per building (unicode pictogram, high-contrast
+     text-shadow — reads at slot size where the fallback blob is a blur)
+   - ::before "+" invite on ghost/empty buildable slots
+   Also polishes existing level badges by scaling text-shadow. */
+body.game-play .village-slot[class*="bld-sil-"]::after{
+  content:"🏠";
+  position:absolute; right:4px; top:4px;
+  font-size:14px; line-height:1;
+  text-shadow:0 1px 2px rgba(0,0,0,.85), 0 0 3px rgba(0,0,0,.6);
+  pointer-events:none; opacity:.95; z-index:5;
+}
+body.game-play .village-slot.bld-sil-hq::after{ content:"🏰"; font-size:16px; }
+body.game-play .village-slot.bld-sil-barracks::after{ content:"⚔️"; }
+body.game-play .village-slot.bld-sil-warehouse::after{ content:"📦"; }
+body.game-play .village-slot.bld-sil-farm::after,
+body.game-play .village-slot.bld-sil-crop_field::after{ content:"🌾"; }
+body.game-play .village-slot.bld-sil-lumberyard::after{ content:"🪓"; }
+body.game-play .village-slot.bld-sil-clay_pit::after{ content:"🧱"; }
+body.game-play .village-slot.bld-sil-iron_mine::after{ content:"⛏️"; }
+body.game-play .village-slot.bld-sil-wall::after{ content:"🛡️"; }
+body.game-play .village-slot.bld-sil-workshop::after{ content:"⚒️"; }
+body.game-play .village-slot.bld-sil-granary::after{ content:"🌽"; }
+body.game-play .village-slot.bld-sil-market::after{ content:"⚖️"; }
+
+/* Empty-slot "+" invite — ghost class already flags unbuilt slots. Owner:
+   "prázdné sloty zvou ke stavbě ('+ Postavit' afordance)". */
+body.game-play .village-slot.ghost::before{
+  content:"＋";
+  position:absolute; left:50%; top:50%; transform:translate(-50%, -50%);
+  font-size:26px; font-weight:900; line-height:1;
+  color:rgba(232,192,96,.85);
+  text-shadow:0 2px 4px rgba(0,0,0,.9), 0 0 6px rgba(0,0,0,.55);
+  pointer-events:none; z-index:6; opacity:.9;
+}
+body.game-play .village-slot.ghost:hover::before{
+  color:rgba(255,220,120,1);
+  transform:translate(-50%, -50%) scale(1.15);
+  transition: transform .15s ease, color .15s ease;
+}
+/* Existing level-band data attribute already scales the slot. Add a subtle
+   inner glow on higher levels to reinforce "this one is upgraded". */
+body.game-play .village-slot[data-lvl-band="2"]{ box-shadow: 0 0 0 1px rgba(232,192,96,.25) inset, 0 2px 6px rgba(0,0,0,.35); }
+body.game-play .village-slot[data-lvl-band="3"]{ box-shadow: 0 0 0 2px rgba(255,206,92,.4) inset, 0 3px 10px rgba(255,180,60,.25); }
 .res-compact{min-width:88px;padding:5px 9px;gap:6px;border-radius:10px}
 .res-compact .res-body{flex:1;min-width:0}
 .res-compact .v{font-size:13px;display:flex;align-items:center;gap:4px}
