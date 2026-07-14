@@ -550,6 +550,7 @@ window.AURION_I18N_CS = {
   "market.yours": "Tvoje",
   "market.err": "Trh: {msg}",
   "map.claimBtn": "Obsadit území",
+  "map.openVillageBtn": "🏰 Otevřít vesnici",
   "map.claimOk": "Dlaždice ({x},{y}) obsazena",
   "map.claimErr": "Obsazení selhalo: {msg}",
   "rally.title": "Shromaždiště",

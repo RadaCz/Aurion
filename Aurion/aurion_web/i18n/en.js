@@ -629,6 +629,7 @@ window.AURION_I18N_EN = {
   "market.yours": "Yours",
   "market.err": "Market: {msg}",
   "map.claimBtn": "Claim territory",
+  "map.openVillageBtn": "🏰 Open village",
   "map.claimOk": "Tile ({x},{y}) claimed",
   "map.claimErr": "Claim failed: {msg}",
   "rally.title": "Rally point",

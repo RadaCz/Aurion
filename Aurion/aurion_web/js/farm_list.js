@@ -85,7 +85,9 @@ function farmListChipsHtml(e){
   const lastLootTxt=_farmListUnitDictText(e.lastLoot);
   const lastLossesTxt=_farmListUnitDictText(e.lastLosses);
   const chips=[];
-  if(e.risk) chips.push(`<span class="farm-list-chip">${escHtml(t("combat.targetRisk"))}: ${escHtml(e.risk)}</span>`);
+  // Round 7 P1-6: skip the "Riziko: unknown" placeholder — either show a
+  // real risk band or hide the row entirely.
+  if(e.risk && String(e.risk).toLowerCase() !== "unknown") chips.push(`<span class="farm-list-chip">${escHtml(t("combat.targetRisk"))}: ${escHtml(e.risk)}</span>`);
   if(e.recommendedTroops) chips.push(`<span class="farm-list-chip">${escHtml(t("combat.recommendedTroops"))}: ${e.recommendedTroops}</span>`);
   if(lootTxt) chips.push(`<span class="farm-list-chip">${escHtml(lootTxt)}</span>`);
   if(defendersTxt) chips.push(`<span class="farm-list-chip" data-testid="farm-list-known-defenders">${escHtml(t("farmList.knownDefenders",{units:defendersTxt}))}</span>`);

@@ -788,7 +788,12 @@ function mapTileModalHtml(tile, guide){
   const isDungeon=tile.poi&&String(tile.poi.type||tile.poi.kind||"").toLowerCase().includes("dungeon");
   const mil=expeditionMilitia();
   let primary="";
-  if(isClaimTile){
+  // Round 7 P1-6 (owner: "vlastní tile→Vesnice, žádný Průzkum na vlastní vesnici"):
+  // when the tile is the player's own village, the primary CTA opens the
+  // Village screen — never Scout, never Raid.
+  if(mine){
+    primary=`<button class="btn gold" style="width:100%" data-testid="map-modal-open-village" onclick="closeGameModal();switchTab('village')">${escHtml(t("map.openVillageBtn"))}</button>`;
+  } else if(isClaimTile){
     primary=`<button class="btn gold" style="width:100%" data-testid="map-modal-claim" onclick="closeGameModal();doClaimTile(${tile.x},${tile.y})">${escHtml(t("map.claimBtn"))}</button>`;
   } else if(dt&&typeof deckActionButtonHtml==="function"){
     primary=deckActionButtonHtml(dt,{cls:"btn gold",style:"width:100%",testid:"map-modal-primary"});
@@ -810,6 +815,8 @@ function mapTileModalHtml(tile, guide){
   }
   if(primary) h+=`<div class="game-modal-section game-modal-primary-cta">${primary}</div>`;
   const secondary=[];
+  // Round 7 P1-6: no Travel-to on own tile (you're already home) — the
+  // primary CTA IS opening the village.
   if(!mine) secondary.push(`<button class="btn sm" onclick="closeGameModal();doTravel(${tile.x},${tile.y})">${t("map.travelBtn")}</button>`);
   if(!mine&&(occ||npcPoi||isDungeon)&&typeof farmListToggle==="function"){
     const onList=typeof farmListHas==="function"&&farmListHas(tile.x,tile.y);
