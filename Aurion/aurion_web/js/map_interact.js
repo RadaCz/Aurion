@@ -9,7 +9,14 @@ function attachMapInteract(gridWrap, grid){
   let scale=Number(S._mapScale)||1;
   let panX=Number(S._mapPanX)||0;
   let panY=Number(S._mapPanY)||0;
-  let dragging=false, ptrId=null, startX=0, startY=0, basePanX=0, basePanY=0;
+  // Round 6 P1-3 (owner 2026-07-14: "P1-3 pan/drag mapy"): pan/drag existed
+  // but was gated by `if(e.target.closest('.tile') && !e.altKey) return` —
+  // tiles cover the whole map so pan never fired for a normal click. Fix:
+  // always start pointer-tracking on pointerdown; disambiguate at pointermove
+  // via PAN_THRESHOLD. If moved past threshold before pointerup, treat as
+  // pan and suppress the tile's click. Guarded by test_map_pan_from_tile_v1.
+  const PAN_THRESHOLD = 5;  // pixels
+  let dragging=false, panStarted=false, ptrId=null, startX=0, startY=0, basePanX=0, basePanY=0;
   const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
   const sync=()=>{
     S._mapScale=scale;
@@ -29,32 +36,48 @@ function attachMapInteract(gridWrap, grid){
     apply();
   },{passive:false});
   gridWrap.addEventListener("pointerdown",(e)=>{
-    if(e.target.closest(".tile")&&!e.altKey) return;
+    // Don't hijack control-clicks (reset button, bottom sheet). Otherwise
+    // ALWAYS start pointer-tracking — we decide pan-vs-click at pointermove.
     if(e.target.closest(".map-reset-view")) return;
     if(e.target.closest(".map-bottom-sheet")) return;
     dragging=true;
+    panStarted=false;
     ptrId=e.pointerId;
     startX=e.clientX;
     startY=e.clientY;
     basePanX=panX;
     basePanY=panY;
     gridWrap.setPointerCapture(e.pointerId);
-    gridWrap.classList.add("map-dragging");
   });
   gridWrap.addEventListener("pointermove",(e)=>{
     if(!dragging||e.pointerId!==ptrId) return;
-    panX=basePanX+(e.clientX-startX);
-    panY=basePanY+(e.clientY-startY);
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+    if(!panStarted){
+      if(Math.hypot(dx, dy) < PAN_THRESHOLD) return;
+      panStarted = true;
+      gridWrap.classList.add("map-dragging");
+    }
+    panX=basePanX+dx;
+    panY=basePanY+dy;
     apply();
   });
   const endDrag=(e)=>{
     if(e.pointerId!==ptrId) return;
+    const wasPan = panStarted;
     dragging=false;
+    panStarted=false;
     ptrId=null;
     gridWrap.classList.remove("map-dragging");
     try{ gridWrap.releasePointerCapture(e.pointerId); }catch(_e){}
     if(Math.abs(panX)+Math.abs(panY)>6) S._mapUserPanned=true;
     sync();
+    // If we panned, suppress the click event that follows pointerup so the
+    // tile below doesn't get selected as a side effect of the drag.
+    if(wasPan){
+      const suppress=(ev)=>{ ev.stopPropagation(); ev.preventDefault(); gridWrap.removeEventListener("click", suppress, true); };
+      gridWrap.addEventListener("click", suppress, true);
+    }
   };
   gridWrap.addEventListener("pointerup",endDrag);
   gridWrap.addEventListener("pointercancel",endDrag);
