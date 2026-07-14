@@ -1379,6 +1379,7 @@ window.AURION_I18N_CS = {
   "combat.enemyTier.medium": "střední",
   "combat.enemyTier.strong": "silná",
   "combat.outmatchedWhy": "Přesilují tě: poslal bys {have} milicionářů, brána se otevírá kolem {need}. Nejdřív cvič.",
+  "combat.outmatchedTileBanner": "Přesila — obránce ~{def} · ty máš {have}",
   "combat.stanceAggressive": "Útočný postoj",
   "combat.stanceDefensive": "Obranný postoj",
   "combat.stanceMobile": "Pohyblivý postoj",

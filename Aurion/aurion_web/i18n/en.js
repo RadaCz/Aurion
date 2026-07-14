@@ -1466,6 +1466,7 @@ window.AURION_I18N_EN = {
   "combat.enemyTier.medium": "medium",
   "combat.enemyTier.strong": "strong",
   "combat.outmatchedWhy": "They outmatch you: you'd send {have} militia, the gate opens around {need}. Train more first.",
+  "combat.outmatchedTileBanner": "Outmatched — defender ~{def} · you have {have}",
   "combat.stanceAggressive": "Aggressive stance",
   "combat.stanceDefensive": "Defensive stance",
   "combat.stanceMobile": "Mobile stance",

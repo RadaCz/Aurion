@@ -800,11 +800,24 @@ function mapTileModalHtml(tile, guide){
     // scouted foreign tile whose deck action recommends "scout again"
     // (typically because outmatched vs recommended_troops) must still expose
     // a Raid primary CTA. Player-decides — don't let the deck's balance
-    // hint hide the action. Kept as raid attempt with a small "under-force"
-    // hint via the outmatched banner shown further down in this modal.
+    // hint hide the action. Round-10 R10-1: also render a prominent red
+    // "Defender ~X · you have Y" banner (see outmatchedBannerHtml below).
     primary=mil>0
       ?`<button class="btn gold" style="width:100%" data-testid="map-modal-primary" onclick="closeGameModal();doAttackNpc(${tile.x},${tile.y})">${t("map.raidWith",{n:mil})}</button>`
       :`<button class="btn gold" style="width:100%" data-testid="map-modal-primary" disabled>${escHtml(t("army.needMilitiaTab"))}</button>`;
+    // Round 10 R10-1: prominent outmatched banner with honest numbers
+    // (owner: ANO výraznější s čísly). Defender count derived from the
+    // deck's defense_estimate.known_units (sum of scouted units); if
+    // unavailable, fall back to militia_needed (the ~1.5× strength target
+    // the game itself uses to recommend force). Never render "?" when we
+    // actually have a number.
+    const kn=(dt.defense_estimate||{}).known_units||{};
+    let defUnits=0;
+    for(const k in kn){ const v=Number(kn[k]); if(v>0) defUnits+=v; }
+    const defNeed=Number(dt.militia_needed||0);
+    const defShown=defUnits>0?defUnits:(defNeed>0?defNeed:0);
+    const yourMil=mil;
+    primary=`<div class="tile-outmatched-banner" data-testid="tile-outmatched-banner" role="alert">⚔️ ${escHtml(t("combat.outmatchedTileBanner",{def:defShown||"?",have:yourMil}))}</div>`+primary;
   } else if(dt&&typeof deckActionButtonHtml==="function"){
     primary=deckActionButtonHtml(dt,{cls:"btn gold",style:"width:100%",testid:"map-modal-primary"});
   } else if(isDungeon){
