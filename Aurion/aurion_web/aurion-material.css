@@ -121,6 +121,36 @@ body.game-play .tile.map-tile.terrain-texture-lake,body.game-play .tile.map-tile
 body.game-play .tile.map-tile.terrain-texture-mountains{background:url("assets/ui/terrain_mountains.svg") center/cover !important}
 body.game-play .tile.map-tile.terrain-texture-desert{background:url("assets/ui/terrain_desert.svg") center/cover !important}
 body.game-play .tile.map-tile.terrain-texture-swamp{background:url("assets/ui/terrain_forest.svg") center/cover !important;filter:saturate(.6) brightness(.85)}
+
+/* Round 7 art pass (owner-approved direction, 2026-07-14): at-a-glance
+   terrain signature glyphs. The base SVG textures blur at ~34px tile size,
+   so an additive ::after pseudo-element carries the terrain identity in a
+   high-contrast pictogram that reads even when the texture is a smear.
+   Reference feel: Tribal Wars / Forge of Empires — familiar strategy
+   readability. Guarded by test_map_terrain_glyphs_v1. */
+body.game-play .tile.map-tile[class*="terrain-texture-"]::after{
+  content:"";
+  position:absolute;
+  right:2px; bottom:2px;
+  font-size:11px;
+  line-height:1;
+  text-shadow:0 1px 2px rgba(0,0,0,.75), 0 0 3px rgba(0,0,0,.5);
+  pointer-events:none;
+  opacity:.9;
+  color:#fff;
+}
+body.game-play .tile.map-tile.terrain-texture-plains::after,
+body.game-play .tile.map-tile.terrain-texture-plain::after{ content:"🌾"; }
+body.game-play .tile.map-tile.terrain-texture-forest::after{ content:"🌲"; }
+body.game-play .tile.map-tile.terrain-texture-hills::after{ content:"⛰️"; }
+body.game-play .tile.map-tile.terrain-texture-lake::after,
+body.game-play .tile.map-tile.terrain-texture-water::after{ content:"🌊"; }
+body.game-play .tile.map-tile.terrain-texture-mountains::after{ content:"🏔️"; }
+body.game-play .tile.map-tile.terrain-texture-desert::after{ content:"🏜️"; }
+body.game-play .tile.map-tile.terrain-texture-swamp::after{ content:"🪷"; }
+/* Ensure the tile is a positioning context for the ::after — most rules
+   already set position:relative, but be defensive. */
+body.game-play .tile.map-tile[class*="terrain-texture-"]{ position:relative; }
 /* subtle per-tile variation so repeated art doesn't read as wallpaper */
 body.game-play .map-scene-full .tile.biome-var-1{filter:brightness(1.05)}
 body.game-play .map-scene-full .tile.biome-var-2{filter:brightness(.94)}
