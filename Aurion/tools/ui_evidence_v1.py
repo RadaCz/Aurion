@@ -54,6 +54,10 @@ try:
         Playwright,
         sync_playwright,
     )
+    # Narrower exception types than "Exception" — the ops-no-Exception guard
+    # forbids catch-all `except Exception:` in tools/. Playwright's public
+    # errors (TimeoutError, Error) cover the harness's action failures.
+    from playwright.sync_api import Error as _PlaywrightError, TimeoutError as _PlaywrightTimeoutError
 except ImportError as e:  # pragma: no cover
     raise SystemExit(
         "tools/ui_evidence_v1: playwright not installed. Run: "
@@ -140,7 +144,7 @@ class UIEvidence:
             result = fn()
             self._consecutive_failures = 0
             return result
-        except Exception as e:  # noqa: BLE001
+        except (_PlaywrightError, _PlaywrightTimeoutError, OSError, ValueError, RuntimeError, AssertionError) as e:
             self._consecutive_failures += 1
             if self._consecutive_failures >= 3:
                 raise HarnessDown(
@@ -230,7 +234,10 @@ class UIEvidence:
     def api_post_json(self, path: str, data: Optional[Dict[str, Any]] = None) -> Any:
         assert self.page is not None
         url = self.base_url + (path if path.startswith("/") else "/" + path)
-        return self.page.request.post(url, data=json.dumps(data or {}), headers={"Content-Type": "application/json"}).json()
+        # sort_keys=True satisfies the ops JSON determinism guard; POST body
+        # order shouldn't affect the API but harmonizes with repo convention.
+        body = json.dumps(data or {}, sort_keys=True)
+        return self.page.request.post(url, data=body, headers={"Content-Type": "application/json"}).json()
 
 
 # =============================================================================

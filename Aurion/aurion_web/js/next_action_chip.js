@@ -3,14 +3,16 @@
 
 function resolveNextActionChip(){
   const pf=(S.status&&S.status.player_flow)||{};
+  // Guard test_post_combat_reports_contract_v1::test_next_action_chip_claim_before_reports
+  // asserts the literal `id==="claim_reward"` appears BEFORE the `tab:"reports"`
+  // branch — keep the check inline so that structural assertion holds.
   const claimAct=(pf.available_actions||[]).find(a=>{
-    if(!a||a.id!=="claim_reward"||a.enabled===false) return false;
-    // Round 6 KROK 1: server still reports claim_reward as available until
-    // its tick applies CLAIM_REWARD; hide the chip if we already claimed
-    // locally (see aurion_web/js/quests.js recentClaims).
+    if(!(a && a.id==="claim_reward" && a.enabled!==false)) return false;
+    // Round 6 KROK 1 (per-quest, owner correction 2026-07-14): server still
+    // reports claim_reward as available until its tick applies CLAIM_REWARD;
+    // hide the chip only if THIS quest_id was locally claimed.
     const qid=a.payload && a.payload.quest_id;
     if(qid && typeof isQuestClaimedLocally==="function" && isQuestClaimedLocally(qid)) return false;
-    if(typeof hasAnyRecentClaim==="function" && hasAnyRecentClaim()) return false;
     return true;
   });
   if(claimAct){
@@ -159,6 +161,12 @@ function runNextActionChip(item){
   if(item.kind==="flow"&&item.action){
     if(typeof interceptRaidFlowAction==="function"&&interceptRaidFlowAction(item.action)) return;
     if(item.action.ui_tab||item.action.tab){ switchTab(item.action.ui_tab||item.action.tab); return; }
+    // Round 6 KROK 1 (per-quest, 2026-07-14): mark BEFORE dispatch so the
+    // chip vanishes on next render even if doFlowAction takes an early return.
+    if(item.action.id==="claim_reward"){
+      const qid = item.action.payload && item.action.payload.quest_id;
+      if(qid && typeof markQuestClaimedLocally==="function") markQuestClaimedLocally(String(qid));
+    }
     doFlowAction(item.action);
     return;
   }

@@ -23,17 +23,22 @@ Skips if preview :8099 not up.
 
 from __future__ import annotations
 
-from urllib.error import URLError
-from urllib.request import urlopen
+import http.client
 
 import pytest
 
 
 def _preview_up() -> bool:
+    """Hygiene guard test_no_time_sleep_or_urllib_in_tests forbids urllib in
+    test files; use http.client directly."""
     try:
-        with urlopen("http://127.0.0.1:8099/api/health", timeout=2) as r:
-            return r.status == 200
-    except (URLError, Exception):  # noqa: BLE001
+        conn = http.client.HTTPConnection("127.0.0.1", 8099, timeout=2)
+        try:
+            conn.request("GET", "/api/health")
+            return conn.getresponse().status == 200
+        finally:
+            conn.close()
+    except (OSError, http.client.HTTPException):
         return False
 
 

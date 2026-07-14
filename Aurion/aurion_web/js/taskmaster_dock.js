@@ -23,14 +23,16 @@ function taskmasterShouldShowClaimSecondary(effective, claimAct){
 
 function taskmasterClaimLinkHtml(claimAct){
   if(!claimAct||claimAct.enabled===false) return "";
-  // Round 6 KROK 1: hide if the target quest was just claimed locally, OR
-  // (safety net) any recent claim exists — server's available_actions stays
-  // stale until the next tick applies CLAIM_REWARD.
+  // Round 6 KROK 1 (per-quest, owner correction 2026-07-14): hide only if the
+  // TARGET quest was locally claimed. Coarse "any recent claim" hid legitimate
+  // claim buttons for other quests.
   const targetId = claimAct.payload && claimAct.payload.quest_id;
   if(targetId && typeof isQuestClaimedLocally==="function" && isQuestClaimedLocally(targetId)) return "";
-  if(typeof hasAnyRecentClaim==="function" && hasAnyRecentClaim()) return "";
   const cp=JSON.stringify(claimAct).replace(/'/g,"&#39;");
-  return `<button type="button" class="task-claim-link" data-testid="taskmaster-claim-link" onclick='doFlowAction(${cp})'>${escHtml(resolveLabel(claimAct)||t("quests.claimReward"))}</button>`;
+  // Mark locally BEFORE dispatch so the visual hide fires even if doFlowAction
+  // takes the S.busy early-return path or an interceptor swallows it.
+  const markCall = targetId ? `markQuestClaimedLocally(${JSON.stringify(String(targetId))});` : '';
+  return `<button type="button" class="task-claim-link" data-testid="taskmaster-claim-link" onclick='${markCall}doFlowAction(${cp})'>${escHtml(resolveLabel(claimAct)||t("quests.claimReward"))}</button>`;
 }
 
 function taskmasterRewardHtml(rw){

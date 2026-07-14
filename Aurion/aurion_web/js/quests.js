@@ -29,17 +29,6 @@ function isQuestClaimedLocally(id){
   }
   return true;
 }
-function hasAnyRecentClaim(){
-  if(!window.__aurionRecentClaims||!window.__aurionRecentClaims.size) return false;
-  const now = Date.now();
-  let any=false;
-  for(const [id, ts] of window.__aurionRecentClaims.entries()){
-    if(now-ts>30000) window.__aurionRecentClaims.delete(id);
-    else any=true;
-  }
-  return any;
-}
-window.hasAnyRecentClaim = hasAnyRecentClaim;
 window.markQuestClaimedLocally = markQuestClaimedLocally;
 window.isQuestClaimedLocally = isQuestClaimedLocally;
 function questDefaultVisible(items){
