@@ -51,6 +51,7 @@ _Last reviewed: 2026-07-14._
 | Feature gating (VS1) | `world_config.json` `vertical_slice.ui_hide` → API 403 `disabled_by_vertical_slice`; testy: `tests/_helpers/vs1.ensure_vs1_contract_surfaces` |
 | Determinismus / goldeny | `game/golden/`, `tools/game_golden_baseline.py`; deterministické gate ×2 byte-identické |
 | Loop-level proof | `tools/play_html_golden_loop_gate_v1.py`, browser gaty (Playwright), `reports/game_loop_gate_*.json` |
+| UI evidence harness (Round 6) | `tools/ui_evidence_v1.UIEvidence` — Playwright wrapper. Use `with UIEvidence(slice='<tag>') as ev:` in a test, mint guest via `/api/game/beta/start`, seed localStorage, snap before/after PNGs into `reports/ui_review/<tag>/` (gitignored via `reports/**/*.png`). Canonical usage: `tests/test_claim_cta_vanishes_after_click_v1.py`. Smoke gate: `tests/test_ui_evidence_harness_smoke_v1.py`. |
 
 ---
 
