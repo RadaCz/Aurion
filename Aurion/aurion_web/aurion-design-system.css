@@ -356,6 +356,17 @@ body.game-play .vbf-row{
   body.game-play .vcb-text{ font-size: var(--ds-fs-xs); }
 }
 
+/* Round 6 P1-9 (owner repro at 1920×1080, 2026-07-14): #travianEdgePanel is
+   position:fixed right:10 width:272 on wide viewports. Without a reserved
+   right-margin here, the village-command-bar (Cíl/Hrozba row) extends into
+   the panel's zone. Owner-visible overlap. Reserve panel-width + gap.
+   Loaded AFTER aurion-shell.css so this wins the cascade. */
+@media (min-width: 1400px){
+  body.game-play .village-command-bar{
+    margin-right: 298px;
+  }
+}
+
 /* --- 2. Army / squad / commander ------------------------------
    Unit cards, hero card, training queue, unlock stepper. */
 

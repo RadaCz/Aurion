@@ -1406,6 +1406,9 @@ body.game-play .village-command-bar{
   background:var(--panel,rgba(240,230,204,.94));border:1px solid rgba(200,152,48,.4);
   position:relative;z-index:6;
 }
+/* Round 6 P1-9 rule lives in aurion-design-system.css so the design-system
+   sheet (loaded after this file) doesn't overwrite it via its own margin
+   shorthand. See that file's `@media (min-width:1400px)` block. */
 body.game-play .vcb-item{display:flex;align-items:center;gap:8px;min-width:0}
 body.game-play .vcb-bottleneck{flex:1;min-width:180px}
 body.game-play .vcb-ic{font-size:15px;flex-shrink:0}

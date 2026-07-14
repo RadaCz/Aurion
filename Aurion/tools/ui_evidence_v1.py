@@ -75,6 +75,7 @@ class HarnessDown(RuntimeError):
 
 VIEWPORT_PRESETS: Dict[str, Tuple[int, int]] = {
     "desktop": (1280, 800),
+    "desktop_hd": (1920, 1080),   # owner's native monitor — some overlaps only repro here
     "mobile": (390, 844),
     "tablet": (768, 1024),
 }
