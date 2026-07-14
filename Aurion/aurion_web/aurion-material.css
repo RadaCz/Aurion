@@ -122,32 +122,47 @@ body.game-play .tile.map-tile.terrain-texture-mountains{background:url("assets/u
 body.game-play .tile.map-tile.terrain-texture-desert{background:url("assets/ui/terrain_desert.svg") center/cover !important}
 body.game-play .tile.map-tile.terrain-texture-swamp{background:url("assets/ui/terrain_forest.svg") center/cover !important;filter:saturate(.6) brightness(.85)}
 
-/* Round 7 art pass (owner-approved direction, 2026-07-14): at-a-glance
-   terrain signature glyphs. The base SVG textures blur at ~34px tile size,
-   so an additive ::after pseudo-element carries the terrain identity in a
-   high-contrast pictogram that reads even when the texture is a smear.
-   Reference feel: Tribal Wars / Forge of Empires — familiar strategy
-   readability. Guarded by test_map_terrain_glyphs_v1. */
+/* Round 10 R10-2 (owner ANO): terrain signature glyphs unified to SVG
+   data-URIs so the map speaks the same visual language as unit silhouettes
+   (R8-3c) and POI plates (ed93fd3). Replaces the R7 emoji glyphs which
+   read as a mixed font-vs-vector palette. All glyphs share stroke weight,
+   single-color white fill with subtle drop-shadow, sit bottom-right at
+   12×12. Guarded by test_map_terrain_glyphs_v1. */
 body.game-play .tile.map-tile[class*="terrain-texture-"]::after{
   content:"";
   position:absolute;
   right:2px; bottom:2px;
-  font-size:11px;
-  line-height:1;
-  text-shadow:0 1px 2px rgba(0,0,0,.75), 0 0 3px rgba(0,0,0,.5);
+  width:12px; height:12px;
+  background-repeat:no-repeat;
+  background-position:center;
+  background-size:contain;
+  filter:drop-shadow(0 1px 2px rgba(0,0,0,.7));
   pointer-events:none;
-  opacity:.9;
-  color:#fff;
+  opacity:.92;
 }
 body.game-play .tile.map-tile.terrain-texture-plains::after,
-body.game-play .tile.map-tile.terrain-texture-plain::after{ content:"🌾"; }
-body.game-play .tile.map-tile.terrain-texture-forest::after{ content:"🌲"; }
-body.game-play .tile.map-tile.terrain-texture-hills::after{ content:"⛰️"; }
+body.game-play .tile.map-tile.terrain-texture-plain::after{
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'><g fill='none' stroke='%23ffffff' stroke-width='1.4' stroke-linecap='round'><path d='M2 10 Q2 6 3 5'/><path d='M6 10 Q6 5 7 3.5'/><path d='M10 10 Q10 6 11 5'/></g></svg>");
+}
+body.game-play .tile.map-tile.terrain-texture-forest::after{
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'><g fill='%23ffffff'><path d='M6 1 L2.5 6 L4.5 6 L1.5 10 L10.5 10 L7.5 6 L9.5 6 Z'/></g></svg>");
+}
+body.game-play .tile.map-tile.terrain-texture-hills::after{
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'><g fill='%23ffffff'><path d='M0 10 Q3 4 6 10 Z'/><path d='M4 10 Q7.5 3 11 10 Z'/></g></svg>");
+}
 body.game-play .tile.map-tile.terrain-texture-lake::after,
-body.game-play .tile.map-tile.terrain-texture-water::after{ content:"🌊"; }
-body.game-play .tile.map-tile.terrain-texture-mountains::after{ content:"🏔️"; }
-body.game-play .tile.map-tile.terrain-texture-desert::after{ content:"🏜️"; }
-body.game-play .tile.map-tile.terrain-texture-swamp::after{ content:"🪷"; }
+body.game-play .tile.map-tile.terrain-texture-water::after{
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'><g fill='none' stroke='%23ffffff' stroke-width='1.4' stroke-linecap='round'><path d='M1 4 Q3 2 5 4 T9 4 T13 4'/><path d='M1 7.5 Q3 5.5 5 7.5 T9 7.5 T13 7.5'/><path d='M1 11 Q3 9 5 11 T9 11 T13 11'/></g></svg>");
+}
+body.game-play .tile.map-tile.terrain-texture-mountains::after{
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'><g fill='%23ffffff'><path d='M0 11 L3.5 4 L5.5 7 L8 2 L12 11 Z'/><path d='M2.6 4.6 L3.5 4 L4.4 4.6 L3.5 6 Z' fill='%23222'/><path d='M7.1 2.7 L8 2 L8.9 2.7 L8 4 Z' fill='%23222'/></g></svg>");
+}
+body.game-play .tile.map-tile.terrain-texture-desert::after{
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'><g fill='%23ffffff'><circle cx='4' cy='4' r='1.6'/><path d='M0 10 Q3 7 6 9 T12 8 L12 12 L0 12 Z'/></g></svg>");
+}
+body.game-play .tile.map-tile.terrain-texture-swamp::after{
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'><g fill='%23ffffff'><ellipse cx='6' cy='8' rx='5' ry='1.6'/><path d='M6 8 L3.5 3 Q6 5 8.5 3 Z'/></g></svg>");
+}
 /* Ensure the tile is a positioning context for the ::after — most rules
    already set position:relative, but be defensive. */
 body.game-play .tile.map-tile[class*="terrain-texture-"]{ position:relative; }
