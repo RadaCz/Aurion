@@ -1425,6 +1425,8 @@ window.AURION_I18N_EN = {
   "combat.losses.high": "heavy casualties",
   "combat.losses.unknown": "unknown — scout to estimate",
   "combat.launchRaid": "Launch raid",
+  "combat.unknownRiskWarning": "Unknown risk — the tile hasn't been scouted. You can still attack, but you'll go in blind.",
+  "combat.scoutRecommended": "🔭 Scout first (recommended)",
   "combat.tacticUsed": "Tactic: {tactic}",
   "combat.defenseTitle": "Wall defense tactic",
   "combat.defenseCurrent": "Active",

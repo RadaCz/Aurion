@@ -533,16 +533,28 @@ async function openAttackModal(x,y,nMil){
   S.attackPreview={x:Number(x),y:Number(y)};
   const firstHint=(typeof hasCompletedRaid==="function"&&!hasCompletedRaid())
     ?`<div class="combat-first-raid-hint" data-testid="first-raid-hint">${escHtml(t("combat.firstRaidHint"))}</div>`:"";
-  const missionAction=String((mission&&mission.decision&&mission.decision.primary_action)||"raid");
-  const missionCta=missionAction==="scout"?t("map.scoutBtn")
-    :(missionAction==="train"?t("flow.train_army"):t("combat.launchRaid"));
+  const rawMissionAction=String((mission&&mission.decision&&mission.decision.primary_action)||"raid");
+  // Round 6 P1-8 (owner-decided 2026-07-14): attack without scout is ALLOWED
+  // with a warning banner ("neznámé riziko"). Scout stays as recommended
+  // secondary action, not a hard blocker (Travian analogue: unscouted raid
+  // is legal but risk is on you). Only "train" still swaps CTA (missing army).
+  const missionAction = rawMissionAction === "scout" ? "raid" : rawMissionAction;
+  const unscoutedWarning = rawMissionAction === "scout";
+  const missionCta=missionAction==="train"?t("flow.train_army"):t("combat.launchRaid");
   const deckT=typeof deckTargetAt==="function"?deckTargetAt(x,y):null;
   const threatName=String((deckT&&deckT.threat_name)||"").trim();
+  const warningHtml = unscoutedWarning
+    ? `<div class="combat-unknown-risk-warning" data-testid="attack-unknown-risk-warning">⚠️ ${escHtml(t("combat.unknownRiskWarning"))}</div>`
+    : "";
+  const scoutSecondary = unscoutedWarning
+    ? `<button type="button" class="btn sm" data-testid="attack-modal-scout-suggest">${escHtml(t("combat.scoutRecommended"))}</button>`
+    : "";
   const ov=ensureCombatModalShell();
   ov.style.display="flex";
   ov.innerHTML=`<div class="combat-modal panel" data-testid="attack-modal" role="dialog">
     <div class="panelhead"><h2>${threatName?("🏴 "+escHtml(threatName)):t("combat.attackTitle")}</h2><span class="hint">${formatMapCoords(x,y)}</span></div>
     ${firstHint}
+    ${warningHtml}
     ${attackTargetIntelHtml(x,y,mission)}
     ${battlePreviewVersusHtml(x,y,presets,selTac)}
     ${outmatchedWhyHtml(x,y,mission)}
@@ -554,18 +566,16 @@ async function openAttackModal(x,y,nMil){
     ${previewSendSummaryHtml(x,y,presets,selTac)}
     <div class="combat-modal-actions">
       <button type="button" class="btn sm" data-testid="attack-modal-cancel">${t("combat.wait")}</button>
+      ${scoutSecondary}
       <button type="button" class="btn gold" data-testid="attack-modal-confirm" data-mission-action="${escHtml(missionAction)}">${escHtml(missionCta)}</button>
     </div>
   </div>`;
   const modal=ov.querySelector(".combat-modal");
   wireTacticPicker(modal, presets, preview);
   ov.querySelector('[data-testid="attack-modal-cancel"]').onclick=closeCombatModal;
+  const scoutSecEl = ov.querySelector('[data-testid="attack-modal-scout-suggest"]');
+  if(scoutSecEl){ scoutSecEl.onclick=async()=>{ closeCombatModal(); await doScout(x,y); }; }
   ov.querySelector('[data-testid="attack-modal-confirm"]').onclick=async()=>{
-    if(missionAction==="scout"){
-      closeCombatModal();
-      await doScout(x,y);
-      return;
-    }
     if(missionAction==="train"){
       closeCombatModal();
       switchTab("army");

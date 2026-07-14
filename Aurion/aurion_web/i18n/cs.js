@@ -1341,6 +1341,8 @@ window.AURION_I18N_CS = {
   "combat.losses.high": "těžké ztráty",
   "combat.losses.unknown": "neznámé — nejdřív scoutni",
   "combat.launchRaid": "Spustit nájezd",
+  "combat.unknownRiskWarning": "Neznámé riziko — dlaždice není proscoutovaná. Můžeš zaútočit, ale letíš naslepo.",
+  "combat.scoutRecommended": "🔭 Nejdřív scout (doporučeno)",
   "combat.tacticUsed": "Taktika: {tactic}",
   "combat.defenseTitle": "Obranná taktika hradby",
   "combat.defenseCurrent": "Aktivní",
