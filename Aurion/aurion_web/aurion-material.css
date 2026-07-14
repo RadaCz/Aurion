@@ -378,6 +378,16 @@ body.game-play .map-scene-full .map-grid-host-full > .map-type-legend{ order:99;
   }
   body.game-play .map-scene-full .map-filter-bar{
     grid-area:filters;
+    /* Round 7 P1-5: base shell rule (aurion-shell.css:371) makes .map-filter-bar
+       position:absolute for the non-fullscreen shell. In the fullscreen 3-col
+       grid the absolute stacking made filter chips overflow into legend's
+       grid area — visible ~106px overlap at both 1280×800 and 1920×1080.
+       Force static positioning so chips flow inside their grid cell alongside
+       legend. Guarded by test_map_filter_legend_no_overlap_v1. */
+    position:static !important;
+    top:auto !important;
+    left:auto !important;
+    transform:none !important;
     flex-wrap:wrap;
     order:0;
   }
