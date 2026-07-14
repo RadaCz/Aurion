@@ -125,12 +125,30 @@ function questCta(action){
   switchTab("village");
 }
 async function claimQuest(id){
+  // Round 5 investigation (2026-07-14): server tick-runner IS exactly-once for
+  // CLAIM_REWARD, but the UI lock was releasing before the deferred refresh
+  // hid the "Claim reward" button — during the 2.4s gap rapid clicks queued
+  // extra API calls and fired extra "Reward claimed" toasts. The economic
+  // reward stayed single-mint (server dedups), but the animation storm reads
+  // as "claimed multiple times" to a player. Fix: hold S.busy across the
+  // setTimeout so the lock releases only AFTER refresh removes the button.
+  // Guarded by test_quest_claim_button_lock_v1.
   if(S.busy) return; S.busy=true;
   try{
     await apiPostConfirm("/api/game/quests/claim", {quest_id: id});
-    setTimeout(async()=>{ try{ await refresh(true); if(typeof openQuestsModal==="function"&&$("#gameModalRoot")&&$("#gameModalRoot").classList.contains("open")) await openQuestsModal(); else if(S.tab==="quests") await renderQuests(); }catch(_e){} }, 2400);
-  }catch(e){ toast(t("quests.rewardErr",{msg:e.message}), true); }
-  finally{ S.busy=false; }
+  }catch(e){
+    toast(t("quests.rewardErr",{msg:e.message}), true);
+    S.busy=false;
+    return;
+  }
+  setTimeout(async()=>{
+    try{
+      await refresh(true);
+      if(typeof openQuestsModal==="function"&&$("#gameModalRoot")&&$("#gameModalRoot").classList.contains("open")) await openQuestsModal();
+      else if(S.tab==="quests") await renderQuests();
+    }catch(_e){}
+    finally{ S.busy=false; }
+  }, 2400);
 }
 function refreshQuestBadge(){
   const b=$("#qBadge"); if(!b) return;
