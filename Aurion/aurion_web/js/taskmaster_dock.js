@@ -23,6 +23,12 @@ function taskmasterShouldShowClaimSecondary(effective, claimAct){
 
 function taskmasterClaimLinkHtml(claimAct){
   if(!claimAct||claimAct.enabled===false) return "";
+  // Round 6 KROK 1: hide if the target quest was just claimed locally, OR
+  // (safety net) any recent claim exists — server's available_actions stays
+  // stale until the next tick applies CLAIM_REWARD.
+  const targetId = claimAct.payload && claimAct.payload.quest_id;
+  if(targetId && typeof isQuestClaimedLocally==="function" && isQuestClaimedLocally(targetId)) return "";
+  if(typeof hasAnyRecentClaim==="function" && hasAnyRecentClaim()) return "";
   const cp=JSON.stringify(claimAct).replace(/'/g,"&#39;");
   return `<button type="button" class="task-claim-link" data-testid="taskmaster-claim-link" onclick='doFlowAction(${cp})'>${escHtml(resolveLabel(claimAct)||t("quests.claimReward"))}</button>`;
 }

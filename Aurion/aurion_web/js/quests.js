@@ -1,4 +1,47 @@
 "use strict";
+// Round 6 KROK 1 (2026-07-14): recent-claims client-side set. Server tick-
+// runner IS idempotent (verified), so no economic double-mint. But server
+// state (claimed_quests list) only updates AFTER the tick applies CLAIM_REWARD
+// (~6s cadence), during which all claim CTAs on the UI (inspector, quests
+// modal, taskmaster dock, next-action chip) stay rendered from stale
+// `available_actions`. Owner reads that as "multi-claim". Fix: on successful
+// claim response, IMMEDIATELY add the quest id to __aurionRecentClaims and
+// have every render site treat it as claimed. Auto-expires after 30s so the
+// set never grows unbounded even if server never confirms.
+window.__aurionRecentClaims = window.__aurionRecentClaims || new Map();  // quest_id -> ts
+function markQuestClaimedLocally(id){
+  if(!id) return;
+  window.__aurionRecentClaims.set(String(id), Date.now());
+  // Best-effort re-render of every claim surface
+  try { if(typeof renderTaskmasterDock==="function") renderTaskmasterDock(); } catch(_e){}
+  try { if(typeof renderNextActionChip==="function") renderNextActionChip(); } catch(_e){}
+  try { if(typeof rebuildInspector==="function") rebuildInspector(); } catch(_e){}
+  try { if(typeof renderQuests==="function") renderQuests(); } catch(_e){}
+}
+function isQuestClaimedLocally(id){
+  if(!id||!window.__aurionRecentClaims) return false;
+  const ts = window.__aurionRecentClaims.get(String(id));
+  if(!ts) return false;
+  // Auto-expire after 30s so a rejected/lost claim doesn't hide forever
+  if(Date.now() - ts > 30000){
+    window.__aurionRecentClaims.delete(String(id));
+    return false;
+  }
+  return true;
+}
+function hasAnyRecentClaim(){
+  if(!window.__aurionRecentClaims||!window.__aurionRecentClaims.size) return false;
+  const now = Date.now();
+  let any=false;
+  for(const [id, ts] of window.__aurionRecentClaims.entries()){
+    if(now-ts>30000) window.__aurionRecentClaims.delete(id);
+    else any=true;
+  }
+  return any;
+}
+window.hasAnyRecentClaim = hasAnyRecentClaim;
+window.markQuestClaimedLocally = markQuestClaimedLocally;
+window.isQuestClaimedLocally = isQuestClaimedLocally;
 function questDefaultVisible(items){
   const visible=[];
   const seen=new Set();
@@ -39,7 +82,7 @@ async function renderQuestsBodyHtml(){
     const rew=Object.entries(q.reward||{}).map(([k,v])=>`<span class="chip">+${v} ${k}</span>`).join("");
     const tag = done?`<span class="tag ok">${t("quests.done")}</span>`:(active?`<span class="tag now">${t("quests.now")}</span>`:"");
     let ctaBtn="";
-    if(done && !q.claimed){ ctaBtn=`<button class="btn gold sm" style="margin-top:9px" onclick="claimQuest('${q.id}')">${t("quests.claimReward")}</button>`; }
+    if(done && !q.claimed && !isQuestClaimedLocally(q.id)){ ctaBtn=`<button class="btn gold sm" style="margin-top:9px" onclick="claimQuest('${q.id}')">${t("quests.claimReward")}</button>`; }
     else if(!done && q.cta){ const act=q.cta.action||""; const ctaLbl=(q.cta.label_key&&t(q.cta.label_key)!==q.cta.label_key)?t(q.cta.label_key):(q.cta.label||t("quests.go")); ctaBtn=`<button class="btn gold sm" style="margin-top:9px" onclick="closeGameModal();questCta('${act}')">${escHtml(ctaLbl)}</button>`; }
     const qDesc=(q.desc_key&&t(q.desc_key)!==q.desc_key)?t(q.desc_key):(q.description||"");
     h+=`<div class="quest${done?" done":(active?" active":"")}" style="margin-top:10px">
@@ -141,6 +184,9 @@ async function claimQuest(id){
     S.busy=false;
     return;
   }
+  // Round 6 KROK 1: mark locally + re-render immediately so all claim CTAs
+  // vanish before the 2.4s server-refresh window.
+  markQuestClaimedLocally(id);
   setTimeout(async()=>{
     try{
       await refresh(true);

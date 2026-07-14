@@ -219,7 +219,8 @@ function inspectorQuestHtml(){
   if(!active) return "";
   const pct=Math.min(100,Math.round(100*(active.progress||0)/(active.target||1)));
   let cta="";
-  if(active.done&&!active.claimed){
+  const locallyClaimed = typeof isQuestClaimedLocally==="function" && isQuestClaimedLocally(active.id);
+  if(active.done&&!active.claimed&&!locallyClaimed){
     cta=`<button class="btn gold sm" style="width:100%;margin-top:10px" data-testid="inspector-quest-claim" onclick="claimQuest('${active.id}')">${escHtml(t("quests.claimReward"))}</button>`;
   } else if(!active.done&&active.cta){
     cta=`<button class="btn gold sm" style="width:100%;margin-top:10px" data-testid="inspector-quest-cta" onclick="questCta('${active.cta.action||""}')">${escHtml(active.cta.label||t("quests.go"))}</button>`;

@@ -3,7 +3,16 @@
 
 function resolveNextActionChip(){
   const pf=(S.status&&S.status.player_flow)||{};
-  const claimAct=(pf.available_actions||[]).find(a=>a&&a.id==="claim_reward"&&a.enabled!==false);
+  const claimAct=(pf.available_actions||[]).find(a=>{
+    if(!a||a.id!=="claim_reward"||a.enabled===false) return false;
+    // Round 6 KROK 1: server still reports claim_reward as available until
+    // its tick applies CLAIM_REWARD; hide the chip if we already claimed
+    // locally (see aurion_web/js/quests.js recentClaims).
+    const qid=a.payload && a.payload.quest_id;
+    if(qid && typeof isQuestClaimedLocally==="function" && isQuestClaimedLocally(qid)) return false;
+    if(typeof hasAnyRecentClaim==="function" && hasAnyRecentClaim()) return false;
+    return true;
+  });
   if(claimAct){
     return {
       kind:"flow",

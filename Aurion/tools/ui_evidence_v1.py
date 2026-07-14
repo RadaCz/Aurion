@@ -164,8 +164,10 @@ class UIEvidence:
         self._act("goto:" + url, lambda: self.page.goto(url, wait_until="domcontentloaded"))
 
     def wait_load(self, extra_wait_ms: int = 400) -> None:
+        """Wait for `load` event, then a fixed extra_wait_ms. Do NOT use
+        `networkidle` — play.html polls every 6s so networkidle never fires."""
         assert self.page is not None
-        self._act("wait_load", lambda: self.page.wait_for_load_state("networkidle"))
+        self._act("wait_load", lambda: self.page.wait_for_load_state("load"))
         if extra_wait_ms > 0:
             self.page.wait_for_timeout(extra_wait_ms)
 
@@ -224,6 +226,11 @@ class UIEvidence:
         assert self.page is not None
         url = self.base_url + (path if path.startswith("/") else "/" + path)
         return self.page.request.get(url).json()
+
+    def api_post_json(self, path: str, data: Optional[Dict[str, Any]] = None) -> Any:
+        assert self.page is not None
+        url = self.base_url + (path if path.startswith("/") else "/" + path)
+        return self.page.request.post(url, data=json.dumps(data or {}), headers={"Content-Type": "application/json"}).json()
 
 
 # =============================================================================

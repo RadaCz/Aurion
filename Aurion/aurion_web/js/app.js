@@ -155,6 +155,11 @@ async function doFlowAction(a){
       if(top&&String(top.action_kind||"")==="raid") toast(t("map.scoutReadyRaid"));
       if(S.tab==="map"&&typeof renderMap==="function") await renderMap();
     } else if(/\/quests\/claim/.test(api)){
+      // Round 6 KROK 1: mark the target quest locally BEFORE the refresh so
+      // the 2.4s window until server confirms doesn't leave stale claim CTAs
+      // on the taskmaster/inspector/chip surfaces.
+      const _qid = (a.payload && a.payload.quest_id) || null;
+      if(_qid && typeof markQuestClaimedLocally==="function") markQuestClaimedLocally(_qid);
       await refresh(true);
       toast(t("quests.rewardClaimed"));
       if(typeof renderTaskmasterDock==="function") renderTaskmasterDock();
