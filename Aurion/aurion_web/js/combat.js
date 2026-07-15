@@ -576,8 +576,20 @@ async function openAttackModal(x,y,nMil){
       return;
     }
     const tac=selectedAttackerTactic();
-    const milSend=Math.floor(S.selectedSquad.militia||0);
-    const archSend=Math.floor(S.selectedSquad.archer||0);
+    // Round 12 R12-A1 (owner: Bug B, click on attack-modal-confirm doesn't
+    // queue). Root cause: this handler read S.selectedSquad which stays 0
+    // unless the user touched the +/- steppers. Real players click "Raid
+    // with N militia" from the tile modal expecting "send my army", not
+    // "compose a squad in the picker first". Fall back to home troop count
+    // when the picker is untouched — same pattern expeditionTroops()
+    // already uses (store.js:28-40). Preserves "user picked 3 of 8" if
+    // they DID touch the steppers.
+    let milSend=Math.floor(S.selectedSquad.militia||0);
+    let archSend=Math.floor(S.selectedSquad.archer||0);
+    if(milSend+archSend<=0){
+      milSend=homeTroopCount("militia");
+      archSend=homeTroopCount("archer");
+    }
     if(milSend+archSend<=0){ toast(t("army.needMilitiaTab"),true); return; }
     closeCombatModal();
     await executeRaidWithTactic(x,y,milSend,archSend,tac);

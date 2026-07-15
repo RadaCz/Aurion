@@ -748,6 +748,7 @@ window.AURION_I18N_CS = {
   "map.centerOnRecommended": "Klepni pro centrování mapy",
   "map.enemyHold": "Nepřítel na poli",
   "map.scoutBtn": "🔭 Průzkum",
+  "map.blindAttack": "Zaútočit naslepo (neznámé riziko)",
   "map.moreActions": "Další akce",
   "map.resetView": "Reset pohledu mapy",
   "map.travelBtn": "🚶 Cesta",

@@ -856,6 +856,17 @@ function mapTileModalHtml(tile, guide){
       secondary.push(`<button class="btn sm" onclick="closeGameModal();doScout(${tile.x},${tile.y})">${t("map.scoutBtn")}</button>`);
     }
   }
+  // Round 12 R12-A2 (owner: Bug A, "attack allowed with warning" from R6
+  // is unreachable via click). On UNSCOUTED foreign tile (occ||npcPoi + no
+  // deck.known), primary CTA is Scout. Add a secondary "Zaútočit naslepo
+  // (neznámé riziko)" that opens attack-modal with the R10-1 warning
+  // banner — player can accept unknown risk without scout-first gate.
+  const isUnscoutedForeign = !mine && (occ||npcPoi) && !isDungeon && !(dt && dt.known);
+  if(isUnscoutedForeign && mil > 0){
+    secondary.push(
+      `<button class="btn sm attack-blind-cta" data-testid="map-modal-blind-attack" onclick="closeGameModal();doAttackNpc(${tile.x},${tile.y})">⚔️ ${escHtml(t("map.blindAttack"))}</button>`
+    );
+  }
   if(secondary.length){
     const moreLbl=(t("map.moreActions")!=="map.moreActions")?t("map.moreActions"):t("map.travelBtn")+"…";
     h+=`<details class="game-modal-section game-modal-more"><summary>${escHtml(moreLbl)}</summary>

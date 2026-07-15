@@ -828,6 +828,7 @@ window.AURION_I18N_EN = {
   "map.centerOnRecommended": "Click to center map on target",
   "map.enemyHold": "Enemy presence",
   "map.scoutBtn": "🔭 Scout",
+  "map.blindAttack": "Attack blind (unknown risk)",
   "map.moreActions": "More actions",
   "map.resetView": "Reset map view",
   "map.travelBtn": "🚶 Travel",

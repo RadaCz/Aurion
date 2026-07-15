@@ -707,6 +707,20 @@ body.game-play .next-action-chip:hover{
 @media (prefers-reduced-motion:reduce){
   .tile-outmatched-banner{animation:none}
 }
+/* Round 12 R12-A2: "Attack blind" secondary CTA on unscouted foreign
+   tile. Same threat-red palette as .tile-outmatched-banner so the
+   unknown-risk signal reads consistently across the app. */
+.attack-blind-cta{
+  color:#fff2ec !important;
+  background:linear-gradient(180deg,rgba(212,119,99,.32),rgba(99,54,47,.55)) !important;
+  border:1.5px solid #d47763 !important;
+  font-weight:700;
+  letter-spacing:.15px;
+}
+.attack-blind-cta:hover{
+  background:linear-gradient(180deg,rgba(212,119,99,.45),rgba(99,54,47,.7)) !important;
+  box-shadow:0 0 0 1px rgba(212,119,99,.55) inset;
+}
 /* GFA P3 — tactic stance */
 .tactic-stance{
   display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:10px;margin:8px 0 4px;

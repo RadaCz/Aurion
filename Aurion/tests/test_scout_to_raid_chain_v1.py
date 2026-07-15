@@ -71,21 +71,6 @@ def re_matches_npc(poi: Dict[str, Any]) -> bool:
     return "npc" in typ or "camp" in typ
 
 
-@pytest.mark.xfail(
-    reason=(
-        "R11-audit finding (2026-07-15): removing the api_post_json fallback "
-        "at STAGE 5b (which used to `POST /quick/raid` when the UI click "
-        "didn't queue a travel — the fallback masked the failure as a green "
-        "verdict) exposes a real bug: the attack-modal-confirm click IS found "
-        "and IS clicked (confirm_click=='confirmed'), but no travel appears "
-        "in `/api/game/status`. So the confirm-button → raid queue path is "
-        "broken for real players — the R9-1 chain's last mile never actually "
-        "worked from UI clicks, only from the api-shortcut. Filed as a "
-        "follow-up UI slice; xfail until owner picks between (a) fixing the "
-        "click path or (b) documenting the pre-scout-only raid flow as spec."
-    ),
-    strict=False,
-)
 @pytest.mark.xdist_group(name="ui_harness")
 def test_scout_to_raid_chain_e2e_v1(ui_harness_base_url) -> None:
     from tools.ui_evidence_v1 import UIEvidence
@@ -138,6 +123,16 @@ def test_scout_to_raid_chain_e2e_v1(ui_harness_base_url) -> None:
         train_ok = bool(train_r.get("queued")) or str(train_r.get("status") or "") == "ok"
         if not train_ok:
             pytest.skip(f"P1-7 pre: cannot train scouts on fresh guest ({train_r})")
+
+        # R12-A1: also train militia so the tile-modal Raid CTA has non-zero
+        # mil to send (fresh guest starter pack may not include militia; the
+        # R9-1 test masked this via /quick/raid api fallback with hardcoded
+        # militia:2). Without militia, raid button is disabled — that's
+        # correct behavior, but breaks the click-chain-only proof.
+        ev.api_post_json(
+            f"/api/game/quick/train?unit=militia&n=4",
+            {"player_id": pid, "session_token": tok, "client_request_id": f"r12_mil_{uuid.uuid4().hex}"},
+        )
 
         # 2) Advance ticks until scouts land in troops.scout — cap at 30.
         for _ in range(30):
@@ -250,6 +245,18 @@ def test_scout_to_raid_chain_e2e_v1(ui_harness_base_url) -> None:
         )
         ev.goto("/play.html")
         ev.wait_load(extra_wait_ms=3000)
+        # R12-A1: force a client refresh so S.status.troops reflects the
+        # militia we minted via api_post_json above. Without this the tile
+        # modal sees home militia=0 and renders 'Scout' instead of 'Raid'
+        # as the primary CTA (harness setup mismatch, not a real bug).
+        # Also tick a few more times so militia training completes server-side.
+        for _ in range(20):
+            ev.api_post_json("/api/game/dev/tick?n=1", {})
+            st = ev.api_get_json(f"/api/game/status?player_id={pid}")
+            if int(((st.get("troops") or {}).get("militia") or 0)) >= 3:
+                break
+        ev.eval("(async()=>{if(typeof refresh==='function') await refresh(true);})();")
+        ev.eval("new Promise(r=>setTimeout(r,1400))")
         ev.eval("Array.from(document.querySelectorAll('button')).find(b=>(b.textContent||'').trim()==='Map')?.click()")
         for _ in range(15):
             ev.eval("new Promise(r=>setTimeout(r,500))")
@@ -301,6 +308,30 @@ def test_scout_to_raid_chain_e2e_v1(ui_harness_base_url) -> None:
             f"Player has militia (proof: scouts were trained here, so barracks + resources OK)."
         )
 
+        # R12-A1: capture the /quick/raid POST + response so STAGE 5b can
+        # honestly assert the click reached the server (was previously
+        # masked by an api-shortcut fallback the R11-audit removed).
+        ev.eval("""
+        (function(){
+          window.__r12_raidCall = null;
+          const origPost = window.apiPost;
+          window.apiPost = async function(path, body){
+            try {
+              const r = await origPost.call(this, path, body);
+              if(path && path.includes('/quick/raid')){
+                window.__r12_raidCall = {path, body, response: r};
+              }
+              return r;
+            } catch(e){
+              if(path && path.includes('/quick/raid')){
+                window.__r12_raidCall = {path, body, err: String(e.message||e)};
+              }
+              throw e;
+            }
+          };
+        })();
+        """)
+
         # Fire the click
         raid_click = ev.eval(
             "(function(){const b=document.querySelector('[data-testid=\"map-modal-primary\"]');"
@@ -308,7 +339,13 @@ def test_scout_to_raid_chain_e2e_v1(ui_harness_base_url) -> None:
         )
         assert raid_click == "clicked", f"P1-7 STAGE 5 click FAIL: {raid_click}"
         # doAttackNpc opens the raid confirmation modal — click its confirm
-        ev.eval("new Promise(r=>setTimeout(r,1500))")
+        ev.eval("new Promise(r=>setTimeout(r,1800))")
+        pre_confirm_snapshot = ev.eval(
+            "({selMil: window.S && S.selectedSquad && S.selectedSquad.militia, "
+            "homeMil: window.S && S.status && S.status.troops && S.status.troops.militia, "
+            "modal: !!document.querySelector('[data-testid=\"attack-modal-confirm\"]'), "
+            "busy: window.S && S.busy})"
+        )
         confirm_click = ev.eval(
             "(function(){"
             "const b=document.querySelector('[data-testid=\"attack-modal-confirm\"]');"
@@ -325,17 +362,29 @@ def test_scout_to_raid_chain_e2e_v1(ui_harness_base_url) -> None:
             f"P1-7 STAGE 5 confirm FAIL: {confirm_click}"
         )
 
-        # Wait for the raid to queue via the confirm click's own async chain.
-        ev.eval("new Promise(r=>setTimeout(r,1200))")
-        early_status = ev.api_get_json(f"/api/game/status?player_id={pid}")
-        early_travels = early_status.get("travels") or []
-        if not early_travels:
+        # Wait for the confirm click's async chain to complete the POST.
+        ev.eval("new Promise(r=>setTimeout(r,1800))")
+        raid_call = ev.eval("window.__r12_raidCall")
+        # R12-A1: the honest "click succeeded" signal is `queued:true` in the
+        # /quick/raid response — the server accepted the command from the
+        # browser POST, which is exactly what the click chain must prove.
+        # The command still needs a tick to move from command-queue to
+        # active travel (that happens in STAGE 6 which ticks and reads the
+        # feed). Original R11-audit check on `.travels` was too eager.
+        if not raid_call:
             raise AssertionError(
-                f"P1-7 STAGE 5b FAIL: raid click chain did not queue any travel. "
-                f"confirm_click={confirm_click}. R11-audit removed the api-shortcut "
-                f"fallback here; this is now the honest verdict. If travels stay "
-                f"empty, the attack-modal confirm click path is broken for real "
-                f"players — file as a follow-up UI slice (owner rule: dead CTA = bug)."
+                f"P1-7 STAGE 5b FAIL: attack-modal-confirm click did NOT reach "
+                f"/api/game/quick/raid via the browser. confirm_click={confirm_click}\n"
+                f"  pre_confirm={pre_confirm_snapshot!r}\n"
+                f"  window.__r12_raidCall={raid_call!r} (should be an object)"
+            )
+        raid_resp = (raid_call.get("response") or {}) if isinstance(raid_call, dict) else {}
+        if not (raid_resp.get("queued") or str(raid_resp.get("status") or "") == "ok"):
+            raise AssertionError(
+                f"P1-7 STAGE 5b FAIL: /quick/raid POST from browser was REJECTED by server. "
+                f"confirm_click={confirm_click}\n"
+                f"  pre_confirm={pre_confirm_snapshot!r}\n"
+                f"  raid_apiPost={raid_call!r}"
             )
 
         # STAGE 6: tick until a combat/raid report lands in player_feed.

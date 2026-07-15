@@ -44,22 +44,6 @@ def _preview_up() -> bool:
         return False
 
 
-@pytest.mark.xfail(
-    reason=(
-        "R11-audit finding (2026-07-15): the original R6 test bypassed the "
-        "tile-click chain by invoking openAttackModal(x,y,5) directly in JS "
-        "and asserting the warning banner rendered. Rewriting it with real "
-        "clicks (Map nav → tile → 'raid' primary CTA) surfaces a real player-"
-        "facing gap: the tile-modal primary CTA on an UNSCOUTED foreign tile "
-        "is 'Scout', NOT 'Raid'. So the R6 P1-8 promise ('attack allowed "
-        "with warning') is unreachable from the tile UI without first "
-        "scouting the target. Owner rule says dead-CTA and hidden-CTA both "
-        "count as bugs; this is a hidden-CTA. Filed for a follow-up slice "
-        "either restoring the raid-primary-with-warning branch OR retiring "
-        "the P1-8 promise. XFAIL until owner picks."
-    ),
-    strict=False,
-)
 @pytest.mark.xdist_group(name="ui_harness")
 def test_attack_modal_shows_unknown_risk_warning_when_unscouted_v1(ui_harness_base_url) -> None:
     from tools.ui_evidence_v1 import UIEvidence
@@ -164,21 +148,24 @@ def test_attack_modal_shows_unknown_risk_warning_when_unscouted_v1(ui_harness_ba
         )
         ev.eval("new Promise(r=>setTimeout(r,900))")
 
-        # Step 3: tile modal is open with a primary CTA. Click it (Raid
-        # per world.js:798 for any foreign tile with mil>0).
-        raid_click = ev.eval(
+        # Step 3 (R12-A2): tile-modal primary is Scout on an unscouted foreign
+        # tile — that's owner-intended default. The new "Attack blind (unknown
+        # risk)" secondary CTA lives inside the "more actions" details fold.
+        # Open the details, then click the blind-attack CTA.
+        blind_click = ev.eval(
             "(function(){"
-            "const btn=document.querySelector('[data-testid=\"map-modal-primary\"]');"
-            "if(!btn) return {no_primary:true};"
+            "const det=document.querySelector('.game-modal-more');"
+            "if(det) det.open=true;"
+            "const btn=document.querySelector('[data-testid=\"map-modal-blind-attack\"]');"
+            "if(!btn) return {no_blind_cta:true, primaryText:(document.querySelector('[data-testid=\"map-modal-primary\"]')||{}).textContent};"
             "if(btn.disabled) return {disabled:true};"
             "const txt=(btn.textContent||'').trim();"
-            "const onc=String(btn.getAttribute('onclick')||'').slice(0,120);"
             "btn.click();"
-            "return {clicked:true, text:txt.slice(0,60), onclick:onc};"
+            "return {clicked:true, text:txt.slice(0,60)};"
             "})();"
         )
-        assert raid_click.get("clicked"), (
-            f"P1-8 STEP 3 FAIL: map-modal-primary not clickable on unscouted tile ({x},{y}): {raid_click!r}"
+        assert blind_click.get("clicked"), (
+            f"P1-8 STEP 3 FAIL: no `map-modal-blind-attack` CTA on unscouted foreign tile ({x},{y}): {blind_click!r}"
         )
         ev.eval("new Promise(r=>setTimeout(r,1500))")
 
