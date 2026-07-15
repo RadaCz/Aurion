@@ -62,8 +62,24 @@ function closeGameModal(){
   if(typeof renderNextActionChip==="function") renderNextActionChip();
 }
 
+// Round 11 R11-0 (owner playtest 15.7.: "tile nejde vybrat, nebo vybereš,
+// ale nejde poslat scout ani raid" — screenshot shows selected tile with
+// no modal). Root cause was that openMapBottomSheet's defensive close
+// set S._selClosed=true, so a background renderMap (~6s) that wiped
+// $('#view').innerHTML — including .map-scene-full's child sheet — was
+// blocked from restoring the sheet via world.js's auto-reopen guard.
+// Fix: split sheet-DOM detach from the "user-closed" intent flag so
+// openMapBottomSheet can cleanly recycle the sheet without flipping the
+// flag; only USER-triggered closeMapBottomSheet touches _selClosed.
+function _detachMapBottomSheetDOM(){
+  document.querySelectorAll(".map-bottom-sheet.open").forEach(s=>{
+    s.classList.remove("open");
+  });
+  document.body.classList.remove("map-detail-open");
+}
+
 function openMapBottomSheet(bodyHtml, title){
-  closeMapBottomSheet();
+  _detachMapBottomSheetDOM();
   const scene=document.querySelector(".map-scene-full");
   if(!scene){
     openGameModal({title:title||"", bodyHtml:bodyHtml||"", testId:"map-tile-modal"});
@@ -81,22 +97,21 @@ function openMapBottomSheet(bodyHtml, title){
   </div><div class="map-bottom-sheet-body">${bodyHtml||""}</div>`;
   sheet.classList.add("open");
   document.body.classList.add("map-detail-open");
+  // Explicitly mark "not user-closed" so any follow-up renderMap will
+  // restore the sheet if a wipe destroys the DOM element.
+  if(typeof S!=="undefined") S._selClosed=false;
 }
 
 function closeMapBottomSheet(){
-  document.querySelectorAll(".map-bottom-sheet.open").forEach(s=>{
-    s.classList.remove("open");
-  });
-  document.body.classList.remove("map-detail-open");
+  _detachMapBottomSheetDOM();
   // Round 7 P1-4 (owner: "klik na tile skáče zpět na předchozí výběr"):
   // world.js renderMap auto-reopens the modal for S.sel on every re-render
   // (background refresh every ~6s). Without a "user closed" signal it fires
-  // forever. Setting S._selClosed and clearing S.sel breaks the auto-loop;
-  // user re-clicking a tile resets both via selectTile().
+  // forever. Setting S._selClosed breaks the auto-loop; user re-clicking a
+  // tile resets it via selectTile() (which also calls openMapBottomSheet
+  // that now explicitly clears the flag above).
   if(typeof S!=="undefined"){
     S._selClosed=true;
-    // Keep S.sel around so any active view that still reads it doesn't
-    // crash mid-render, but the flag gates the auto-open.
   }
 }
 
