@@ -211,6 +211,9 @@ window.AURION_I18N_CS = {
 
   "research.panelTitle": "🔬 Výzkum",
   "research.hallTitle": "🔬 Strom výzkumu",
+  "research.startBtn": "Spustit výzkum",
+  "research.startedToast": "Výzkum spuštěn: {tech}",
+  "research.startErr": "Nelze spustit výzkum: {msg}",
   "research.loopLine": "Výpravy získávají klíče od kobek; výzkum posiluje tvé výpravy a nájezdy do kobek.",
   "research.openExpeditions": "Výpravy",
   "research.deferredHint": "Výzkum se odemkne po postavení Kovárny.",

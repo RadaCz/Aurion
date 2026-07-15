@@ -212,6 +212,9 @@ window.AURION_I18N_EN = {
 
   "research.panelTitle": "🔬 Research",
   "research.hallTitle": "🔬 Research tree",
+  "research.startBtn": "Start research",
+  "research.startedToast": "Research started: {tech}",
+  "research.startErr": "Research start failed: {msg}",
   "research.loopLine": "Expeditions earn dungeon keys; research sharpens your expeditions and dungeon runs.",
   "research.openExpeditions": "Expeditions",
   "research.deferredHint": "Research unlocks after building the Forge — industry and logistics bonuses await.",

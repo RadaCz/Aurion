@@ -81,6 +81,13 @@ function renderResearchTreeRows(nodes){
     const descTxt=t(descKey)!==descKey?t(descKey):"";
     const unlockKeys=Array.isArray(entry.unlocks)?entry.unlocks:[];
     const unlockNames=unlockKeys.map(uk=>researchTechLabel({label_key:"research."+uk,research_key:uk,name:uk})).join(", ");
+    // Round 11 R11-5 (owner playtest 15.7.: "seznam vidíš, ale nic nejde
+    // zkoumat"). Add a Start button on every AVAILABLE research row —
+    // backend has RESEARCH_START (commands.py:331) but the UI had no way
+    // to fire it. Owner rule: every clickable thing does something visible.
+    const startBtn=(st==="available")
+      ? `<button type="button" class="btn sm gold research-tree-start" data-testid="research-tree-start-${escHtml(key)}" onclick="doResearchStart('${escHtml(key.replace(/'/g,""))}')">🔬 ${escHtml(t("research.startBtn"))}</button>`
+      : "";
     return `<div class="research-tree-row ${cls}" data-testid="research-tree-row" data-key="${escHtml(key)}">
       <span class="research-tree-icon">${researchTechIcon(key)}</span>
       ${researchTierBadgeHtml(entry)}
@@ -90,6 +97,7 @@ function renderResearchTreeRows(nodes){
       ${prog}${prereqHtml}
       ${descTxt?`<div class="research-tree-desc" data-testid="research-tree-desc">${escHtml(descTxt)}</div>`:""}
       ${unlockNames?`<div class="research-tree-unlocks" data-testid="research-tree-unlocks">${escHtml(t("research.unlocksLabel",{names:unlockNames}))}</div>`:""}
+      ${startBtn}
     </div>`;
   }).join("");
   return `<div class="research-tree-rows" data-testid="research-tree-rows">${rows}</div>`;
@@ -232,6 +240,31 @@ function openResearchHallModal(){
   // Back-compat entry point: route to the panel instead of a modal.
   if(typeof switchTab==="function") switchTab("research");
 }
+
+// Round 11 R11-5 (owner: "seznam vidíš, ale nic nejde zkoumat"). Wire the
+// missing UI entry to RESEARCH_START. Backend already accepts this command
+// (game/mvp/commands.py:331) — we just never sent it.
+async function doResearchStart(techId){
+  const tid=String(techId||"").trim();
+  if(!tid){ toast(t("research.startErr",{msg:"missing_tech_id"}),true); return; }
+  if(S.busy) return; S.busy=true;
+  try{
+    const r=await apiPost("/api/game/command",{
+      type:"RESEARCH_START",
+      payload:{tech_id:tid},
+    });
+    if(r && (r.ok!==false)){
+      toast(t("research.startedToast",{tech:tid}));
+      setTimeout(()=>refresh(true),1200);
+    } else {
+      const reason=(r&&(r.error||r.reason))||"unknown";
+      toast(t("research.startErr",{msg:reason}),true);
+    }
+  }catch(e){
+    toast(t("research.startErr",{msg:e.message||"error"}),true);
+  }finally{ S.busy=false; }
+}
+window.doResearchStart=doResearchStart;
 window.renderResearchPanelPage=renderResearchPanelPage;
 window.openResearchHallModal=openResearchHallModal;
 window.openResearchPanel=openResearchPanel;
