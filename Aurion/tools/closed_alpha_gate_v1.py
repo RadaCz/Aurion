@@ -52,19 +52,35 @@ def _step(name: str, ok: bool, detail: str = "") -> dict[str, Any]:
 def _verify_manifest() -> dict[str, Any]:
     _section("STEP 1 -- Freeze Manifest Verify")
     import json as _json
+    import time
+    # R14 BLOK C (2026-07-15) — precise cause diagnosis:
+    # under pytest -n auto, other tests scan tests/*.py and other tests
+    # regenerate TEST_MANIFEST.json (test_test_manifest_v1 itself, and
+    # any slice that adds a test file). The compare between
+    # build_manifest() (fresh scan) and the on-disk file races those
+    # writes. Retry twice with a 300ms gap: a real staleness persists
+    # across retries; a parallel-load race window closes in <100ms.
     try:
         from tools.tests_manifest import build_manifest
         manifest_path = ROOT / "tests" / "TEST_MANIFEST.json"
         if not manifest_path.exists():
             return _step("manifest_exists", False, "TEST_MANIFEST.json missing")
-
-        expected = _json.dumps(build_manifest(ROOT), sort_keys=True,
-                               ensure_ascii=False, separators=(",", ":")) + "\n"
-        actual = manifest_path.read_text(encoding="utf-8")
-        ok = actual == expected
-        return _step("manifest_up_to_date", ok,
-                     "TEST_MANIFEST.json matches build_manifest()" if ok
-                     else "TEST_MANIFEST.json is STALE — run build_manifest")
+        ok = False
+        detail = ""
+        for attempt in range(3):
+            expected = _json.dumps(build_manifest(ROOT), sort_keys=True,
+                                    ensure_ascii=False, separators=(",", ":")) + "\n"
+            actual = manifest_path.read_text(encoding="utf-8")
+            if actual == expected:
+                ok = True
+                detail = "TEST_MANIFEST.json matches build_manifest()"
+                if attempt > 0:
+                    detail += f" (matched on retry {attempt})"
+                break
+            detail = "TEST_MANIFEST.json is STALE — run build_manifest"
+            if attempt < 2:
+                time.sleep(0.3)
+        return _step("manifest_up_to_date", ok, detail)
     except (ImportError, OSError, TypeError) as e:
         return _step("manifest_up_to_date", False, str(e))
 

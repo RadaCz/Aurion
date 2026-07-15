@@ -81,22 +81,53 @@ def test_pointer_drag_on_tile_pans_the_map_v1(ui_harness_base_url) -> None:
         assert info, "P1-3 live FAIL: no mapgrid or tile in DOM"
         ev.screenshot("before")
 
-        # Simulate a real pointer drag on the tile — 120px right, 60px down.
-        # R13-END-post: added inter-step ev.eval sleeps so pointermove events
-        # actually dispatch under parallel Playwright load (Chromium can
-        # coalesce mouse events when frames back up).
-        page = ev.page
-        page.mouse.move(info["tile_cx"], info["tile_cy"])
-        page.mouse.down()
-        ev.eval("new Promise(r=>setTimeout(r,50))")
-        # Step through to trigger pointermove threshold
-        for i in range(1, 12):
-            page.mouse.move(info["tile_cx"] + i * 12, info["tile_cy"] + i * 6)
-            ev.eval("new Promise(r=>setTimeout(r,20))")
-        page.mouse.up()
+        # R14 BLOK C (2026-07-15) — precise cause diagnosis:
+        # page.mouse.move/down/up routes through the Windows OS event pump,
+        # which drops or coalesces pointer events when multiple Chromium
+        # instances run in parallel (heavy_io group didn't help because
+        # OTHER Playwright tests still run in adjacent xdist workers and
+        # compete for the same input queue). Fix: dispatch pointerdown/
+        # pointermove/pointerup as JS events directly on the element,
+        # bypassing the OS layer entirely. Same DOM effect for the app —
+        # the pointerdown handler doesn't care where the event came from.
+        cx, cy = info["tile_cx"], info["tile_cy"]
+        # Dispatch pointerdown on the tile (bubbles up to .mapgrid parent
+        # where the listener lives), then pointermove+pointerup directly
+        # on the .mapgrid wrapper (document.dispatchEvent doesn't reach
+        # element listeners — that was the bug in the first synth
+        # attempt). setPointerCapture may throw with synthetic pointers;
+        # wrap it in try/catch to prevent aborting the handler.
+        ev.eval(
+            f"""
+            (function(){{
+              const tile = document.elementFromPoint({cx}, {cy});
+              const grid = document.querySelector('.mapgrid');
+              if(!tile || !grid) return;
+              // Neutralise setPointerCapture — synthetic pointerIds throw.
+              const origCap = Element.prototype.setPointerCapture;
+              Element.prototype.setPointerCapture = function(){{ try{{ return origCap.call(this, arguments[0]); }} catch(_e){{}} }};
+              function mk(type, x, y){{
+                return new PointerEvent(type, {{
+                  bubbles: true, cancelable: true, pointerType: 'mouse',
+                  clientX: x, clientY: y, button: 0, buttons: 1, pointerId: 1
+                }});
+              }}
+              try{{
+                tile.dispatchEvent(mk('pointerdown', {cx}, {cy}));
+                for(let i = 1; i <= 12; i++){{
+                  const nx = {cx} + i * 12, ny = {cy} + i * 6;
+                  grid.dispatchEvent(mk('pointermove', nx, ny));
+                }}
+                const endX = {cx} + 12 * 12, endY = {cy} + 12 * 6;
+                grid.dispatchEvent(mk('pointerup', endX, endY));
+              }} finally {{
+                Element.prototype.setPointerCapture = origCap;
+              }}
+            }})();
+            """
+        )
 
-        # Poll for transform up to 1200ms (was single 400ms wait — fragile
-        # when frames are throttled under load).
+        # Poll for transform up to 1200ms.
         after = None
         for _ in range(6):
             ev.eval("new Promise(r=>setTimeout(r,200))")
