@@ -201,3 +201,102 @@ def test_resource_interp_upward_and_snap_v1(ui_harness_base_url) -> None:
             f"R13-A STEP 4 FAIL: displayed dropped below server truth after tick. before={before!r} after={after!r}"
         )
         ev.screenshot("real_tick_snap")
+
+
+@pytest.mark.xdist_group(name="ui_harness")
+def test_resource_interp_reconciles_after_renderTop_reset_v1(ui_harness_base_url) -> None:
+    """R13-A-FIX (playtester finding): renderTop() rewrites the res
+    cell's innerHTML on every call, resetting textContent to server
+    truth. The prior implementation only re-snapped when
+    data-server-val changed, so unchanged-sv renderTop calls left
+    closure-state `displayed` at the pre-render interp peak. Next
+    interp iteration computed target=baseline+rate=peak → target >
+    displayed was false → DOM stayed frozen at server truth until the
+    next real sv change.
+
+    This test drives exactly that scenario:
+      1. Boot, prime real state: baseline=200, rate=30, displayed=210
+         (interp lead), DOM textContent=210.
+      2. Simulate renderTop's innerHTML rewrite: set textContent back
+         to '200' WITHOUT changing data-server-val or the state object.
+      3. Kick scheduleResourceInterp; wait 600ms.
+      4. Assert DOM textContent is > 200 (interp resumed from server
+         truth, not frozen at 200). Before the fix this would fail —
+         displayed would still be 210, target=230 > 210=false, and
+         renderTop's set of textContent='200' would persist forever.
+    """
+    from tools.ui_evidence_v1 import UIEvidence
+
+    with UIEvidence(slice="p1_r13a_reconcile_fix", base_url=ui_harness_base_url, headless=True) as ev:
+        boot = ev.api_post_json("/api/game/beta/start", {})
+        pid, tok = boot["player_id"], boot["session_token"]
+        ev.set_viewport("desktop_hd")
+        ev.goto("/play.html")
+        ev.eval(
+            f"localStorage.setItem('aurion.play.session.v1', JSON.stringify({{player_id: {pid!r}, session_token: {tok!r}}}));"
+            f"localStorage.setItem('aurion.entry_done','1'); localStorage.setItem('aurion_onboard_step','done');"
+        )
+        ev.goto("/play.html")
+        ev.wait_load(extra_wait_ms=3500)
+
+        # Stub refresh so the auto-poll can't interfere with our scenario.
+        ev.eval(
+            "if (typeof window.refresh === 'function' && !window.__origRefresh) {"
+            "  window.__origRefresh = window.refresh; window.refresh = function(){};"
+            "}"
+        )
+
+        # Real closure state must be exposed (previously the R13-A test
+        # was a false-green because it wrote to window._resInterpState
+        # which was a decoy — the module never assigned it).
+        assert ev.eval("!!window._resInterpState"), (
+            "R13-A-FIX pre: window._resInterpState missing. The module must "
+            "expose its closure state so harness proofs aren't false-greens."
+        )
+
+        # Prime real state: baseline=200, rate=30, displayed=210
+        ev.eval(
+            """
+            (function(){
+              const el = document.querySelector('[data-testid="res-val-wood"]');
+              el.setAttribute('data-server-val','200');
+              el.setAttribute('data-rate','30');
+              el.textContent = '210';
+              window._resInterpState.wood = {
+                baseline: 200, rate: 30,
+                snappedAt: performance.now() - 200,  // ~200ms into current tick
+                displayed: 210
+              };
+            })();
+            """
+        )
+
+        # Simulate renderTop's innerHTML rewrite side-effect: DOM text
+        # reset to server truth (200) WITHOUT sv/rate changing.
+        ev.eval(
+            "document.querySelector('[data-testid=\"res-val-wood\"]').textContent = '200';"
+        )
+
+        # Kick the loop; give it 600ms to reconcile + interpolate upward.
+        ev.eval("window.scheduleResourceInterp();")
+        ev.eval("new Promise(r=>setTimeout(r,600))")
+
+        final = ev.eval("document.querySelector('[data-testid=\"res-val-wood\"]').textContent")
+        final_n = int((final or "0").replace(",", "").replace(" ", "").strip())
+
+        # Restore for hygiene
+        ev.eval("if (window.__origRefresh) { window.refresh = window.__origRefresh; delete window.__origRefresh; }")
+        ev.screenshot("interp_reconciled")
+
+        # After 600ms of rAF ticking, we should see interpolation > 200.
+        # Before the fix: DOM would stay at 200 forever (target 230 !> displayed 210).
+        # After the fix: displayed reconciled to 200, snappedAt reset,
+        #   interp climbs from 200 toward 230 → 600/3000 * 30 = ~6 gain → ~206.
+        assert final_n > 200, (
+            f"R13-A-FIX FAIL: DOM stayed frozen at server truth ({final_n} = 200) after "
+            f"renderTop reset. The interp reconcile branch didn't fire. This is exactly "
+            f"the playtester's blocks-loop finding."
+        )
+        assert final_n <= 230, (
+            f"R13-A-FIX FAIL: DOM overshot 1-tick cap (200+30=230). final={final_n}."
+        )

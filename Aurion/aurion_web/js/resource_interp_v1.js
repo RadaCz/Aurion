@@ -87,6 +87,21 @@ function _resInterpSnapAll(nowMs) {
   });
 }
 
+function _resInterpParseCellText(el) {
+  // The cell's textContent is what the player sees. renderTop() rewrites
+  // innerHTML from server truth (baseline), which resets textContent to
+  // baseline even when our closure state still holds the pre-render
+  // interp peak. If we don't reconcile, the DOM freezes at baseline
+  // forever because our (target > st.displayed) check compares against
+  // the stale closure peak, never against the DOM. Named mistake #13:
+  // green test with wrong assertion masked this in R13-A first pass —
+  // playtester subagent caught it, this is the fix.
+  const raw = (el && el.textContent) || "";
+  const cleaned = raw.replace(/[^0-9-]/g, "");
+  const n = Number(cleaned);
+  return Number.isFinite(n) ? n : NaN;
+}
+
 function _resInterpTick() {
   _resInterpRafScheduled = false;
   const now = performance.now();
@@ -101,6 +116,21 @@ function _resInterpTick() {
       _resInterpSnapAll(now);
       st = _resInterpState[k];
       if (!st) return;
+    } else {
+      // Same baseline / rate as last time, BUT renderTop may still have
+      // re-rendered the cell (unchanged sv → we skipped _resInterpSnapAll
+      // above) and rewritten textContent back to baseline. If the DOM
+      // text is now BELOW our closure `displayed`, the DOM is the truth
+      // (renderTop overwrote us) — pull `displayed` back to it AND reset
+      // snappedAt so the upward-only interp restarts a fresh tick-window
+      // climb from where the player sees it, not from a stale in-memory
+      // peak (which would leave the cell frozen at baseline until the
+      // next real sv change).
+      const domText = _resInterpParseCellText(cell.el);
+      if (Number.isFinite(domText) && domText < st.displayed) {
+        st.displayed = domText;
+        st.snappedAt = now;
+      }
     }
     if (st.rate > 0) {
       anyPositiveRate = true;
@@ -160,3 +190,6 @@ const _resInterpBootIv = setInterval(function () {
 }, 300);
 
 window.scheduleResourceInterp = scheduleResourceInterp;
+// Expose closure state for harness introspection — playtester subagent
+// caught a false-green R13-A test that was reading a decoy global.
+window._resInterpState = _resInterpState;
