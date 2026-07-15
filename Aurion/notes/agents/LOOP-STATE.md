@@ -98,6 +98,14 @@ Owner: audit R6-R10 tests, tag click-shaped vs API-shaped, convert where possibl
 - [x] FINAL_REPORT_R11_AUDIT.md written (gitignored, owner reads locally). 3 owner questions filed (fix Bug A / fix Bug B / xfail strictness policy).
 
 Cluster verify: 12 tests exercised = 12 passed + 2 xfailed in 209.13s. No unexpected regressions.
+
+## Round 12 (owner-delivered goal 2026-07-15)
+
+**BLOK A — 2 P0 xfail bugs from R11-audit fixed.**
+
+- [x] A1 Bug B — attack-modal-confirm queue — **`7bd0fc7`** — confirm handler now falls back to homeTroopCount when picker empty (matches expeditionTroops pattern); test setup refreshes browser client after api_post_json seed + STAGE 5b asserts on `/quick/raid` response.queued instead of eager `.travels` read. Scout→raid chain PASSES end-to-end via clicks, no api-fallback.
+- [x] A2 Bug A — blind-attack CTA — **`7bd0fc7`** — new secondary CTA `map-modal-blind-attack` on unscouted foreign tile with threat-red R10-1 styling, opens attack-modal with R6 unknown-risk warning banner. Scout stays primary; blind-attack is the risk-accepting player's opt-in path. i18n en+cs.
+- [x] A3 cluster re-verify — 18 passed / 1 xfailed in 222.32s. Single xfail = documented R11-2 1280×800 residual.
 - [x] [8] Final sweep + verdict — **verdict: 4018 passed / 5 skipped / 1 xfailed in 540.59s. 0 unexpected failures.** R10-8's heavy_io serialization held (0 parallel-load flakes). Wall-clock −22% vs R10 (691.67s → 540.59s). FINAL_REPORT_11.md written (gitignored, on disk). 4 owner questions filed.
 
 ## Owner-blocked (out of R10 scope)
