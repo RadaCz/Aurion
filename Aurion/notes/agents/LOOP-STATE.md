@@ -24,6 +24,28 @@
 
 ## Round 5–9 closure ledger (owner-visible)
 
+### Round 14 — arc truth (onboarding + discoverability + meta-gates + strict caps) → **0 failed pytest**
+Full report: `FINAL_REPORT_14.md`. Commit range: `4a790dd…5f9b15f` (5 commits + R13 closure).
+- **KROK 0** `4a790dd` R13 closure — 7-run pytest ledger, R13 tests never in failure set post-hardening.
+- **BLOK A** `63ac0d9` real bug fix: `onboardShouldRun()` returned false once step became a number, so tour ended after step 1 despite "STEP 1 OF 6" label. Added the missing "step-in-progress" branch. All 6 steps advance.
+- **BLOK B** `da32ffe` F5 dungeon-key HUD badge always visible (dropped `shouldShowKingdomMeta` gate); F1 verified adequate. Surfaced existing, no new UI. A3 candidate table in FINAL_REPORT covers 8 remaining backend-without-UI systems.
+- **BLOK C** `9e2bf8c` precise-cause fixes for 3 recurring flakes:
+  - closed_alpha_gate manifest_step: race with parallel tests regenerating TEST_MANIFEST → 3-retry loop.
+  - opus_verdict: cascades from gate → same fix.
+  - map_pan_live: Windows OS event pump drops pointer events under multi-Chromium load → JS-native PointerEvent dispatch bypasses OS.
+- **BLOK D** `5f9b15f` 4 strict-cap guard tests locking R13 perceived-latency contracts (poll ceiling ≤3250ms, interp==poll tick, wrapPendingAck on 9 surfaces, behavioural <200ms ack under load).
+
+**Full pytest verdict at HEAD 5f9b15f: `4045 passed, 5 skipped in 660.06s`. 0 failed. No exceptions.** First 0-failed full run since R10-4 boredom_proxy serialization slice; the parallel-load flake wave R13 uncovered is now fully closed at the precise-cause level (no "known flake" without documented cause).
+
+Fleet ritual: verifier subagent gave SHIP verdict with honest caveat about `open_beta_candidate_790` step (outside R14-C's declared scope; passed in the definitive full run). Playtester re-walk deferred to R15 open follow-up.
+
+New standing rule adopted this round: **before re-solving a recurring problem, grep `../brain/raw/root_FORENSIC_RECORD*.md` + `../brain/wiki/INDEX.md` "DO NOT RETRY"/"Lessons Learned"**. Brain is READ-ONLY; 230 post-mortems available. R14 BLOK C precise-cause diagnoses would have found no brain match (map_pan_live is post-brain-capture; meta-gates raced due to R13's new manifest-touching tests).
+
+**R15 pending follow-ups**:
+- R13-D F2 (Expedition tab in More menu) — nav-space budget owner decision.
+- A3 candidate table (8 systems from vision-ledger.md) — owner picks 2-3 for R15/R16.
+- Playtester arc-time re-measure (post-R14 F1/F3/F5 fixes).
+
 ### Round 13 — perceived-latency stack (interp + tick-aligned poll + ack rollout) + fleet ritual introduced
 Full report: `FINAL_REPORT_13.md`. Commit range: `b9b1b82…2c8665c` (13 commits).
 - **R13-A** `b9b1b82` client-side resource counter interpolation between server ticks (`resource_interp_v1.js` + coach.js `res-val` span). Snap on new tick keeps engine as single authority; upward-only rAF loop capped at +1 tick.

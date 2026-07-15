@@ -15,6 +15,7 @@
 - [PRODUCT_TRUTH](Aurion/docs/product/PRODUCT_TRUTH.md) — co je a co není scope
 - [Uzavřená rozhodnutí](Aurion/.agents/fable/DECISIONS.md) — authority mapy, cuts, reversibilní flipy
 - [Master plán](Aurion/.agents/fable/MASTER_PLAN.md) — brány A1→A4, Studio, ops
+- [Druhý mozek — INDEX](../../brain/wiki/INDEX.md) — kurátorská wiki celé historie projektu (read-only kontext; při opakovaném problému hledej „DO NOT RETRY" ve forensic-record)
 
 ## Jak se tu pracuje (pro agenty závazné)
 
@@ -57,3 +58,4 @@ Agenti: po každém kole připiš řádek — datum · kolo · commity · jedna 
 - 2026-07-15 · R12 A/B/C1+C4/D2+D3+D4 · 7bd0fc7…2b3ec0e · Blok A xfails→pass, pending-ack pattern (<200ms), tick eta labely, ?fresh=1 reset, packet freshness, R11-2 residual closed; C2/C3/D1 spawned jako fokusované follow-upy.
 - 2026-07-15 · R12-D1 chapter1 overlay · (this commit) · Konec 20min oblouku — po prvním DUNGEON_RESULT/Victory se otevře modal „Kapitola 1 hotová" + 3 textarey + Odeslat (mailto Radek) + Napsat později; localStorage flag, single-fire per guest; 2 click-testy zelené.
 - 2026-07-15 · R13 · b9b1b82…2c8665c · Vnímaná latence: interpolace surovin mezi ticky (R13-A + FIX z playtestera), tick-aligned poll scheduler + eager pollSchedulerNow (R13-B + FIX z playtestera), wrapPendingAck rolled out na 5 akčních tlačítek v 5 commitech (R13-C1–C5), packet cleanup + F4 mailto EN-SSOT (R13-D). Nový fleet ritual: playtester subagent po každém bloku + verifier před FINAL_REPORT (maker nikdy nesoudí sám sebe).
+- 2026-07-15 · R14 · 4a790dd…5f9b15f · Pravda v UI: onboarding tour advances all 6 steps (R14-A, real bug fix), F5 dungeon-key badge always reachable + F1 verify + A3 candidate table (R14-B, brain-memory sourced), meta-gate + map_pan_live flakes precise-cause diagnosed and fixed (R14-C), strict-cap guards on R13 numeric contracts (R14-D). **Full pytest -n auto = 0 failed** (4045 passed, 5 skipped, 660s) — first 0-failed full run since R10-4. Nové standing pravidlo: hledat brain/raw forensic paměť před opakováním opravy.
