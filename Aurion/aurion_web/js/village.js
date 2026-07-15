@@ -19,6 +19,22 @@ const CENTER_SET = new Set(CENTER_ORDER);
 
 
 function selectBuildingPlot(id, slotIndex){
+  // Round 11 R11-3 (owner playtest 15.7.: "klik na kovárnu vede na barracks
+  // sekci a Zbrojnice (výzbroj a dílna) je zascrollovaná dole"). One name per
+  // building principle: Kovárna (workshop) click → open Army tab with the
+  // workshop drawer expanded and scrolled to the craft section directly;
+  // Kasárna (barracks) click → open Army tab at the training top. Other
+  // buildings still just render inspector (unchanged).
+  if(id==="workshop"&&typeof switchTab==="function"){
+    S._openGearDrawer=true;
+    switchTab("army");
+    return;
+  }
+  if(id==="barracks"&&typeof switchTab==="function"){
+    S._openGearDrawer=false;
+    switchTab("army");
+    return;
+  }
   S.selectedBuilding=id;
   // field_slots_v1: remember WHICH ring slot is selected so the inspector and
   // the upgrade command target this one field, not the whole type.

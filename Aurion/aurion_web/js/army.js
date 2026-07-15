@@ -726,6 +726,7 @@ function renderArmy(){
   if(S._openGearDrawer){
     S._openGearDrawer=false;
     gearDrawer.open=true;
+    gearDrawer.setAttribute("open", "");  // R11-3: ensure attribute-form for testid selector
     setTimeout(()=>{
       const ws=gearDrawer.querySelector('[data-testid="squad-workshop"],[data-testid="squad-ws-gear-list"]');
       if(ws&&typeof ws.scrollIntoView==="function") ws.scrollIntoView({block:"start"});
