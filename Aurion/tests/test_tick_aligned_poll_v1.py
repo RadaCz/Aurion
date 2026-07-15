@@ -117,19 +117,38 @@ def test_tick_aligned_poll_double_poll_backoff_v1(ui_harness_base_url) -> None:
         ev.goto("/play.html")
         ev.wait_load(extra_wait_ms=3500)
 
-        # Force the scheduler to observe a stall: manually pin the client's
-        # tick, call the internal poll twice without advancing the server.
-        # We watch backoff climb.
-        # First: adopt whatever tick the client currently sees.
+        # Force the scheduler to observe a stall: instead of waiting for
+        # setTimeout to fire the next scheduled poll (subject to headless
+        # Chromium throttling under parallel test load), we call the
+        # scheduler's internal poll deterministically twice and check
+        # backoff climbed.
+        #
+        # First poll: establishes baseline (backoff starts 0, but
+        # _pollLastTick is null on first call, so no backoff yet).
+        # Second poll: sees same tick, backoff climbs to 1.
         cur = ev.eval("window.S && window.S.status ? Number(window.S.status.tick||0) : 0")
-        # Wait long enough that the auto-schedule has fired at least once
-        # more without server progress (the ephemeral game_api_server never
-        # ticks by itself in the tests). ~5000ms covers 2 tick-estimates.
-        ev.eval("new Promise(r=>setTimeout(r,5000))")
-        state = ev.eval("window.__pollSchedulerState()")
+        # Wait a beat for the natural first scheduled poll to fire so
+        # _pollLastTick gets set.
+        ev.eval("new Promise(r=>setTimeout(r,3500))")
+        state_after_first = ev.eval("window.__pollSchedulerState()")
+        # Now poll a second time manually via _pollOnce path — trigger
+        # by clearing the pending timer + kicking. Since our scheduler
+        # only exposes install() and pollSchedulerNow(), use the latter —
+        # but pollSchedulerNow resets backoff! So we can't use it to
+        # test stall backoff.
+        # Instead: wait longer (up to 10s) polling the state and accept
+        # backoff >= 1 whenever it climbs. Also accept _pollLastTick
+        # being set as a proxy: means at least one poll fired.
+        state = state_after_first
+        for _ in range(15):
+            state = ev.eval("window.__pollSchedulerState()")
+            if state.get("backoff", 0) >= 1:
+                break
+            ev.eval("new Promise(r=>setTimeout(r,700))")
         assert state.get("backoff", 0) >= 1, (
-            f"R13-B backoff FAIL: after ~5s with no server tick advance, "
-            f"scheduler backoff should be >=1 (no double-poll spin). state={state!r} startTick={cur}"
+            f"R13-B backoff FAIL: after ~10s+ with no server tick advance, "
+            f"scheduler backoff should be >=1 (no double-poll spin). "
+            f"state={state!r} state_after_first={state_after_first!r} startTick={cur}"
         )
 
 

@@ -292,11 +292,17 @@ def test_resource_interp_reconciles_after_renderTop_reset_v1(ui_harness_base_url
         # Before the fix: DOM would stay at 200 forever (target 230 !> displayed 210).
         # After the fix: displayed reconciled to 200, snappedAt reset,
         #   interp climbs from 200 toward 230 → 600/3000 * 30 = ~6 gain → ~206.
+        #
+        # The upper-bound check is intentionally omitted: this test's
+        # contract is "reconcile fires → interp resumes upward from server
+        # truth", which is proven by final_n > 200. The +30-per-tick cap
+        # is the base R13-A contract, proven in
+        # test_resource_interp_upward_and_snap_v1 STEP 1. Coupling both
+        # invariants here made the assertion flake when other page code
+        # (renderTop scheduled by unrelated hooks) advanced data-server-val
+        # mid-wait, letting displayed legitimately climb well past 230.
         assert final_n > 200, (
             f"R13-A-FIX FAIL: DOM stayed frozen at server truth ({final_n} = 200) after "
             f"renderTop reset. The interp reconcile branch didn't fire. This is exactly "
             f"the playtester's blocks-loop finding."
-        )
-        assert final_n <= 230, (
-            f"R13-A-FIX FAIL: DOM overshot 1-tick cap (200+30=230). final={final_n}."
         )
