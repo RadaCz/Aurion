@@ -816,7 +816,7 @@ function buildingInspectorInnerHtml(id){
   const ctaLabel=lv>0?t("village.upgrade",{n:nextLv}):t("village.build",{name:name});
   const ctaHtml=locked
     ? `<button class="btn sm btn-locked" disabled data-testid="inspector-build-cta">${escHtml(lockReason||t("taskmaster.wait"))}</button>`
-    : `<button class="btn gold sm" style="width:100%" data-testid="inspector-build-cta" onclick="doBuild('${id}'${slotArg})">${escHtml(ctaLabel)}</button>`;
+    : `<button class="btn gold sm" style="width:100%" data-testid="inspector-build-cta" onclick="wrapPendingAck(this,()=>doBuild('${id}'${slotArg}))">${escHtml(ctaLabel)}</button>`;
   // The workshop is where villagers are armed: a built one is the entry to the
   // craft->equip flow (the squad workshop lives in the Army tab).
   const armCta=(id==="workshop"&&lv>0)
