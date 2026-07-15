@@ -255,6 +255,9 @@ async function doResearchStart(techId){
     });
     if(r && (r.ok!==false)){
       toast(t("research.startedToast",{tech:tid}));
+      // R13-B-FIX: eager poll so research panel + HUD cost drop reflect
+      // within ~1 tick instead of the 1200ms setTimeout fallback.
+      if(typeof pollSchedulerNow==="function") pollSchedulerNow();
       setTimeout(()=>refresh(true),1200);
     } else {
       const reason=(r&&(r.error||r.reason))||"unknown";

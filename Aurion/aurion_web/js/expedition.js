@@ -183,6 +183,10 @@ async function doExpeditionSend(expeditionKey){
     if(r&&r.ok){
       toast(t("expedition.sentToast",{key}));
       await fetchExpeditionsList();
+      // R13-B-FIX: eager tick-aligned poll (bypasses backoff) so the
+      // active-orders dock reflects the send within ~1 tick instead of
+      // waiting for the setTimeout fallback below.
+      if(typeof pollSchedulerNow==="function") pollSchedulerNow();
       setTimeout(()=>refresh(true),1400);
     }
   }catch(e){ toast(t("expedition.sendErr",{msg:rejectReasonLabel({reason:e.message})}),true); }
@@ -212,6 +216,9 @@ async function doExpeditionStart(expeditionId){
       toast(t("expedition.startedToast"));
       dismissExpeditionArrivalBanner();
       await fetchExpeditionsList();
+      // R13-B-FIX: eager poll so the modal + docks reflect the started
+      // expedition within ~1 tick, not the 1600ms setTimeout window.
+      if(typeof pollSchedulerNow==="function") pollSchedulerNow();
       setTimeout(async()=>{
         await refresh(true);
         await openActiveExpeditionModal();

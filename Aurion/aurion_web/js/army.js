@@ -831,6 +831,11 @@ async function doTrain(unit,n,name){
   if(S.busy)return; S.busy=true;
   try{
     const r=await apiPostConfirm("/api/game/quick/train?unit="+encodeURIComponent(unit)+"&n="+n,{});
-    if(r.ok) toast(t("army.trained",{n,name}));
+    if(r.ok){
+      toast(t("army.trained",{n,name}));
+      // R13-B-FIX: eager tick-aligned poll so army card counts + HUD food
+      // upkeep update within ~1 tick instead of the next scheduled poll.
+      if(typeof pollSchedulerNow==="function") pollSchedulerNow();
+    }
   }catch(e){ toast(name+": "+e.message,true); } finally{ S.busy=false; }
 }

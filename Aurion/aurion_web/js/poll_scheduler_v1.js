@@ -148,6 +148,25 @@ function installTickAlignedPollScheduler() {
   _pollSchedule();
 }
 
+// R13-B-FIX (playtester ritual): action-triggered "poll now" without
+// backoff penalty. R13-B's steady-state backoff (same-tick -> longer
+// delay) was penalising the eager setTimeout(refresh, 1400) calls the
+// action handlers make after apiPostConfirm — those polls hit the
+// same-tick branch, backoff climbed, and the NEXT scheduled poll was
+// delayed. Playtester saw HUD lag up to 5260ms after a real player
+// action. This helper is called from doBuild / doTrain / doExpedition*
+// / doResearchStart to give a clean "the action just landed, look at
+// the state right now" hop that does not trigger backoff on the next
+// steady-state poll.
+async function pollSchedulerNow() {
+  if (_pollTimer) { clearTimeout(_pollTimer); }
+  _pollScheduled = false;
+  _pollBackoff = 0;                // clear penalty from any prior stall
+  _pollLastTick = null;            // don't count this against the next scheduled poll
+  await _pollOnce();               // fires + reschedules the next tick-aligned poll
+}
+window.pollSchedulerNow = pollSchedulerNow;
+
 window.installTickAlignedPollScheduler = installTickAlignedPollScheduler;
 window.__pollSchedulerState = function () {
   return {

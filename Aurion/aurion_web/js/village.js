@@ -1422,6 +1422,9 @@ async function doBuild(id, slotIndex){
       // Acknowledge immediately: the command lands in status.queues.build
       // only on the NEXT tick, so panels would deny the click until then.
       if(typeof registerPendingOrder==="function") registerPendingOrder("build", id, name);
+      // R13-B-FIX: eager poll so build queue dock + HUD wood drop reflect
+      // within ~1 tick instead of the 900ms setTimeout fallback.
+      if(typeof pollSchedulerNow==="function") pollSchedulerNow();
       setTimeout(()=>refresh(true),900);
     }
     if(typeof playSfx==="function") playSfx("build");

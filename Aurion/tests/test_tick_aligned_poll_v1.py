@@ -131,3 +131,77 @@ def test_tick_aligned_poll_double_poll_backoff_v1(ui_harness_base_url) -> None:
             f"R13-B backoff FAIL: after ~5s with no server tick advance, "
             f"scheduler backoff should be >=1 (no double-poll spin). state={state!r} startTick={cur}"
         )
+
+
+@pytest.mark.xdist_group(name="ui_harness")
+def test_tick_aligned_poll_scheduler_now_action_hop_v1(ui_harness_base_url) -> None:
+    """R13-B-FIX (playtester ritual): the pollSchedulerNow() helper wired
+    into action handlers must let a user action surface in the HUD within
+    ~1 tick + a small buffer even when the scheduler was mid-backoff.
+
+    The playtester's failure mode: fresh guest fires an action seconds
+    after boot, server ticks, but the scheduler's next scheduled poll was
+    2 tick-cycles out (backoff had climbed on the prior stalled poll)
+    so the HUD lag hit 5260ms — 2 ticks + change instead of 1.
+
+    Repro / regression guard:
+      1. Boot, wait long enough that scheduler has fired at least one
+         stalled poll (backoff climbs to >=1).
+      2. Fire /api/game/dev/tick?n=1 (server tick advances).
+      3. Immediately call window.pollSchedulerNow() (simulates what the
+         action handlers now do after apiPostConfirm returns).
+      4. Wait ~600ms.
+      5. Assert client S.status.tick == server tick (i.e., a fresh poll
+         landed and updated state) AND the scheduler's backoff has been
+         reset to 0 (proving pollSchedulerNow cleared the stall penalty).
+    """
+    from tools.ui_evidence_v1 import UIEvidence
+
+    with UIEvidence(slice="p1_r13b_scheduler_now_hop", base_url=ui_harness_base_url, headless=True) as ev:
+        boot = ev.api_post_json("/api/game/beta/start", {})
+        pid, tok = boot["player_id"], boot["session_token"]
+        ev.set_viewport("desktop_hd")
+        ev.goto("/play.html")
+        ev.eval(
+            f"localStorage.setItem('aurion.play.session.v1', JSON.stringify({{player_id: {pid!r}, session_token: {tok!r}}}));"
+            f"localStorage.setItem('aurion.entry_done','1'); localStorage.setItem('aurion_onboard_step','done');"
+        )
+        ev.goto("/play.html")
+        ev.wait_load(extra_wait_ms=3500)
+
+        # STEP 0: pollSchedulerNow exposed
+        has_helper = ev.eval("typeof window.pollSchedulerNow === 'function'")
+        assert has_helper, "R13-B-FIX STEP 0 FAIL: pollSchedulerNow helper missing"
+
+        # STEP 1: wait for scheduler to enter stalled state (backoff >=1)
+        ev.eval("new Promise(r=>setTimeout(r,5000))")
+        stalled = ev.eval("window.__pollSchedulerState()")
+        assert stalled.get("backoff", 0) >= 1, (
+            f"R13-B-FIX STEP 1 SETUP FAIL: expected stall backoff >=1 after 5s idle. state={stalled!r}"
+        )
+        pre_client_tick = ev.eval("window.S && window.S.status ? Number(window.S.status.tick||0) : 0")
+
+        # STEP 2: server ticks, we IMMEDIATELY hop via pollSchedulerNow
+        ev.api_post_json("/api/game/dev/tick?n=1", {})
+        server_status = ev.api_get_json(f"/api/game/status?player_id={pid}")
+        server_tick = int((server_status or {}).get("tick") or -1)
+        assert server_tick > pre_client_tick, (
+            f"R13-B-FIX STEP 2 SETUP FAIL: server tick didn't advance. pre={pre_client_tick} server={server_tick}"
+        )
+
+        # STEP 3: The critical hop — action handler would call this after
+        # apiPostConfirm returns. It should land the HUD update within
+        # ~600ms even though scheduler backoff was climbing.
+        ev.eval("window.pollSchedulerNow();")
+        ev.eval("new Promise(r=>setTimeout(r,600))")
+
+        after = ev.eval("window.__pollSchedulerState()")
+        client_tick = ev.eval("window.S && window.S.status ? Number(window.S.status.tick||0) : 0")
+
+        assert client_tick >= server_tick, (
+            f"R13-B-FIX FAIL: pollSchedulerNow hop didn't land within 600ms. "
+            f"pre_client={pre_client_tick} server={server_tick} client_after={client_tick} state={after!r}"
+        )
+        assert after.get("backoff", -1) == 0, (
+            f"R13-B-FIX FAIL: pollSchedulerNow didn't reset backoff. state={after!r}"
+        )
