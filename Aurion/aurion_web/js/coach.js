@@ -345,8 +345,12 @@ function renderTop(){
     // show val/cap, and past 90% warn that production is about to be wasted.
     const capHtml=rcap?`<span class="res-cap${nearFull?" res-storage-warn":""}" data-testid="res-cap-${r.k}">/${rcap.toLocaleString()}</span>`:"";
     if(nearFull) e.title=t("res.storageNearFull",{res:resName(r.k)});
+    // R13-A: expose the numeric value in a dedicated span so the
+    // resource_interp_v1 rAF loop can update it in-place without
+    // touching cap chip / prod arrow / production rate display.
+    // The cap and arrow stay static between ticks.
     e.innerHTML=`<span class="ic res-ic res-ic-${r.k}" aria-hidden="true"></span><div class="res-body">
-        <div class="v">${val.toLocaleString()}${capHtml}${prodArrow} ${pp?`<span class="pp">+${pp}</span>`:"<span class='pp muted'>+0</span>"}</div>
+        <div class="v"><span class="res-val" data-testid="res-val-${r.k}" data-server-val="${val}" data-rate="${pp}">${val.toLocaleString()}</span>${capHtml}${prodArrow} ${pp?`<span class="pp">+${pp}</span>`:"<span class='pp muted'>+0</span>"}</div>
         <div class="sub">${resName(r.k)}</div>
         ${needHtml}${etaHtml}
         ${rcap?`<div class="bar res-storage-bar${nearFull?" res-storage-warn":""}" data-testid="res-storage-bar"><i style="width:${pct}%;background:${col}"></i></div>`:""}
