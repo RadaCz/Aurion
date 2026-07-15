@@ -569,7 +569,8 @@ async function openAttackModal(x,y,nMil){
   ov.querySelector('[data-testid="attack-modal-cancel"]').onclick=closeCombatModal;
   const scoutSecEl = ov.querySelector('[data-testid="attack-modal-scout-suggest"]');
   if(scoutSecEl){ scoutSecEl.onclick=async()=>{ closeCombatModal(); await doScout(x,y); }; }
-  ov.querySelector('[data-testid="attack-modal-confirm"]').onclick=async()=>{
+  const confirmBtn=ov.querySelector('[data-testid="attack-modal-confirm"]');
+  confirmBtn.onclick=()=>wrapPendingAck(confirmBtn, async()=>{
     if(missionAction==="train"){
       closeCombatModal();
       switchTab("army");
@@ -593,7 +594,7 @@ async function openAttackModal(x,y,nMil){
     if(milSend+archSend<=0){ toast(t("army.needMilitiaTab"),true); return; }
     closeCombatModal();
     await executeRaidWithTactic(x,y,milSend,archSend,tac);
-  };
+  });
 }
 async function executeRaidWithTactic(x,y,mil,arch,tacticId){
   if(S.busy) return; S.busy=true;

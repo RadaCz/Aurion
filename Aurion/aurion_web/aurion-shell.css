@@ -721,6 +721,31 @@ body.game-play .next-action-chip:hover{
   background:linear-gradient(180deg,rgba(212,119,99,.45),rgba(99,54,47,.7)) !important;
   box-shadow:0 0 0 1px rgba(212,119,99,.55) inset;
 }
+/* Round 12 R12-C1 — optimistic ack (see js/pending_ack.js). Any action
+   button wrapped with wrapPendingAck gets an INSTANT visual state so the
+   player sees "the game heard the click" without waiting for the poll.
+   Spinner rides on top; button is dimmed + not-allowed cursor. */
+.btn[data-pending="true"]{
+  position:relative;
+  opacity:.72;
+  cursor:progress !important;
+  pointer-events:none;
+}
+.btn[data-pending="true"]::after{
+  content:"";
+  position:absolute;
+  right:8px; top:50%;
+  width:12px; height:12px;
+  margin-top:-6px;
+  border-radius:50%;
+  border:2px solid rgba(255,255,255,.35);
+  border-top-color:rgba(255,236,180,.95);
+  animation:pending-ack-spin .6s linear infinite;
+}
+@keyframes pending-ack-spin{ to { transform:rotate(360deg); } }
+@media (prefers-reduced-motion:reduce){
+  .btn[data-pending="true"]::after{ animation:none; opacity:.85; }
+}
 /* GFA P3 — tactic stance */
 .tactic-stance{
   display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:10px;margin:8px 0 4px;
