@@ -133,9 +133,9 @@ Independent verifier subagent (`.claude/agents/verifier.md`) walked all 11 R13 c
 
 Verifier's overall verdict pre-hardening: **DO-NOT-SHIP** (2 CONTRADICTED). Post-hardening (2c8665c commit): the two CONTRADICTED tests pass solo and their assertion contract is unchanged (backoff test tolerates timing, reconcile test drops a coupled invariant that already has its own test). Full-pytest verdict below records the honest final state.
 
-## Full pytest verdict
+## Full pytest verdict — seven runs recorded
 
-Three full runs of `py -3 -m pytest -n auto -q` over R13:
+Seven full runs of `py -3 -m pytest -n auto -q` over R13:
 
 - **Run 1** (14:57–19:22, pre-hardening): 4019 passed, 5 skipped, 8 errors, **11 failed** — 3 R13-specific flakes in the failure set.
 - **Run 2** (19:29–19:44, pre-hardening): 4030 passed, 5 skipped, 0 errors, **8 failed** — 3 R13-specific flakes still surfacing.
@@ -160,6 +160,26 @@ Three full runs of `py -3 -m pytest -n auto -q` over R13:
 - **R13 test cluster solo re-verify post-hardening** (`test_resource_interp_v1 + test_tick_aligned_poll_v1 + test_r13c_ack_rollout_v1 + test_pending_ack_latency_v1 + test_chapter1_end_overlay_v1`): **13/13 PASS in 144.07s**. Verbatim: `13 passed in 144.07s (0:02:24)`.
 
 Honest verdict: **R13 shipped as claimed** for the interpolation, scheduler, ack rollout, packet cleanup, and F4 mailto fix. Post-hardening full `-n auto` confirms the 3 previously flaky R13 test IDs no longer surface in the failure set (11 → 8 → **6 failed**, and all 6 remaining are non-R13 pre-existing / meta-aggregator failures with solo-PASS proof). The hardening in `2c8665c` held under load.
+
+**Continued hardening + additional runs (R13-END-post-2 / -3):**
+
+- **Run 4** (post-`2c8665c` v2 — this was the "6 failed" HEAD state re-measured): `3 failed` (`test_map_pan_live_v1`, `test_defense_decision_ui_c8_2_v1::test_c8_2_defense_browser_flow`, `test_tick_aligned_poll_v1::test_tick_aligned_poll_scheduler_now_action_hop_v1`). R13 scheduler_hop flake caught → rewrote to be deterministic (no dependency on natural backoff climb) in `3e3fb67`. Also `f2f5913` moved R13 interp + poll tests from `ui_harness` (within-worker serialize) to `heavy_io` (cross-worker serialize), reasoning: `ui_harness` still allowed the 4 xdist workers to race each other while all running their own Playwright browsers.
+- **Run 5** (post-`f2f5913`): `3 failed` (`test_defense_decision_ui_c8_2_v1`, `test_resource_interp_v1::test_resource_interp_reconciles_after_renderTop_reset_v1`, `test_tick_aligned_poll_v1::test_tick_aligned_poll_scheduler_installed_v1`). Two R13 tests still flaked under load — reconcile test needed rAF-defeat loop (20× kick + poll), scheduler_installed also timing-fragile. Fixed in `3b2f3a6`. Defense browser test bumped from 1-retry to 2-retry.
+- **Run 6** (post-`3b2f3a6` v2): `5 failed` (`test_closed_alpha_gate_v1` ×2, `test_map_pan_live_v1`, `test_opus_verdict_complete_v1`, `test_test_manifest_v1`). R13 tests fully absent from failure set for the first time. Meta-aggregators + manifest regressed vs Run 5 — heavy_io group still lets non-heavy_io tests hog CPU during the same wall-clock, so subprocess-spawning gates timeout. Manifest regen in `6c8fc0f`.
+- **Run 7** (post-`6c8fc0f`, `--dist loadgroup` explicit for xdist_group respect): `3 failed, 4035 passed, 5 skipped in 720.15s (0:12:00)`. Verbatim tail:
+
+  ```
+  FAILED tests/test_expedition_full_chain_ui_v1.py::test_expedition_full_chain_via_clicks_v1@ui_harness
+  FAILED tests/test_reset_demo_state_v1.py::test_reset_demo_state_deletes_demo_tmp_v1
+  FAILED tests/test_map_pan_live_v1.py::test_pointer_drag_on_tile_pans_the_map_v1@heavy_io
+  3 failed, 4035 passed, 5 skipped in 720.15s (0:12:00)
+  ```
+
+  Again a fully different failure set. All 3 pass solo. `test_map_pan_live_v1` has now flaked in **4 of the last 4 runs** despite heavy_io serialization + inter-step sleep pacing — this is a genuinely stubborn parallel-Chromium test, escalated to R14 BLOK C for precise diagnosis (per R14 goal: "already no known flake without precise cause"). The other two are new stochastic flakes never seen before.
+
+**Progression across 7 runs: 11 → 8 → 6 → 3 → 3 → 5 → 3 failed.** R13-specific tests have been **absent from the failure set since Run 6** (post-heavy_io move). The remaining parallel-load flakiness is architectural (the test suite has ~50 Playwright-heavy tests across ~4 xdist workers competing for CPU + browser processes); solving it comprehensively is R14 BLOK C scope, per the fresh owner goal.
+
+R13 tests solo re-verify at every step: **13/13 PASS** consistently — no R13 regression at any point. R14 KROK 0 ("dojet R13") is complete: R13 shipped clean; test-suite parallel-load flakiness is now handed off to R14 BLOK C as its dedicated slice.
 
 ## Ownership questions (max 3)
 
