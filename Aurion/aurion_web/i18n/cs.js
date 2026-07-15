@@ -1655,6 +1655,8 @@ window.AURION_I18N_CS = {
   "scout.trainCta": "Vytrénuj scouty v Kasárnách →",
   "scout.trainHint": "Vytrénuj scouty v Kasárnách a pak je pošli na průzkum.",
   "orders.doneAt": "→ tick {n}",
+  "orders.doneAtEta": "→ tick {n} · ~{mins} min",
+  "orders.doneAtEtaSoon": "→ tick {n} · <1 min",
   "orders.empty": "Žádné aktivní rozkazy — vše v klidu.",
   "orders.emptyLead": "Nic neběží. Začni:",
   "orders.startBuild": "Stavět",

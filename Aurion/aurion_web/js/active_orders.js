@@ -5,6 +5,20 @@
 
 function _aoTick(){ return Math.floor(Number((S.status&&S.status.tick)||0)); }
 
+// Round 12 R12-C4 (owner: "Každé „→ tick N" v UI doplň ~reálným časem").
+// Convert an absolute tick number to a "→ tick N · ~X min" label using
+// the client's known tick interval (3s per goal). Falls back to the
+// original bare "→ tick N" when eta is unknown.
+const AO_TICK_SECONDS = 3;
+function _aoTickEtaLabel(etaTick){
+  const now = _aoTick();
+  const delta = Math.max(0, Number(etaTick) - now);
+  if (delta <= 0) return t("orders.doneAt", { n: etaTick });
+  const mins = Math.round((delta * AO_TICK_SECONDS) / 60);
+  if (mins < 1) return t("orders.doneAtEtaSoon", { n: etaTick });
+  return t("orders.doneAtEta", { n: etaTick, mins });
+}
+
 function activeOrdersBuildRow(){
   const buildQ=(((S.status&&S.status.queues)||{}).build)||[];
   const a=buildQ[0];
@@ -105,7 +119,7 @@ function activeOrdersScoutRows(){
 }
 
 function activeOrdersRowHtml(r, i){
-  const eta=(r.eta!=null)?`<span class="ao-eta">${escHtml(t("orders.doneAt",{n:r.eta}))}</span>`:"";
+  const eta=(r.eta!=null)?`<span class="ao-eta" data-testid="ao-eta">${escHtml(_aoTickEtaLabel(r.eta))}</span>`:"";
   const coord=(r.x!=null&&r.y!=null)?` data-map-x="${r.x}" data-map-y="${r.y}"`:"";
   const cls="ao-row"+(r.threat?" ao-threat":"");
   const tid=r.testid||"active-orders-row";

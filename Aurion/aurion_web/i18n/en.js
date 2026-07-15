@@ -603,6 +603,8 @@ window.AURION_I18N_EN = {
   "scout.trainCta": "Train scouts in the Barracks →",
   "scout.trainHint": "Train scouts in the Barracks, then send them scouting.",
   "orders.doneAt": "→ tick {n}",
+  "orders.doneAtEta": "→ tick {n} · ~{mins} min",
+  "orders.doneAtEtaSoon": "→ tick {n} · <1 min",
   "orders.empty": "No active orders — everything's idle.",
   "orders.emptyLead": "Nothing running. Start one:",
   "orders.startBuild": "Build",
