@@ -45,6 +45,14 @@ def ui_harness_base_url(tmp_path, monkeypatch):
     init_workdir(str(wd), seed=1, season_length_ticks=1000)
 
     with run_game_api_server(work_root=str(wd)) as srv:
+        # Round 11 R11-1 (owner: click-in-UI is the only valid proof for
+        # player-facing claims). The default CORS allowlist only covers
+        # canonical ports (8080/8088/7070/7777/8098) — a browser hitting
+        # the ephemeral test port gets 403 bad_origin on every POST, so
+        # no click-driven test could ever exercise a write command. Add
+        # the ephemeral origin to AURION_WEB_CORS_ORIGINS for this test
+        # only; env is scoped by monkeypatch and read per-request.
+        monkeypatch.setenv("AURION_WEB_CORS_ORIGINS", srv.base_url)
         yield srv.base_url
 
 # --- Test suite v2: filename-based lanes (legacy twin UI, longrun autoplayers, ops meta) ---
