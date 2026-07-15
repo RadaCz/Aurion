@@ -32,7 +32,7 @@ from __future__ import annotations
 import pytest
 
 
-@pytest.mark.xdist_group(name="ui_harness")
+@pytest.mark.xdist_group(name="heavy_io")  # R13-END-post: cross-worker serialize (setTimeout timing sensitive under load)
 def test_tick_aligned_poll_scheduler_installed_v1(ui_harness_base_url) -> None:
     from tools.ui_evidence_v1 import UIEvidence
 
@@ -98,7 +98,7 @@ def test_tick_aligned_poll_scheduler_installed_v1(ui_harness_base_url) -> None:
         ev.screenshot("scheduler_after_tick")
 
 
-@pytest.mark.xdist_group(name="ui_harness")
+@pytest.mark.xdist_group(name="heavy_io")  # R13-END-post: cross-worker serialize (setTimeout timing sensitive under load)
 def test_tick_aligned_poll_double_poll_backoff_v1(ui_harness_base_url) -> None:
     """When the server tick doesn't advance between two polls, the
     scheduler must back off — otherwise we'd hammer the endpoint every
@@ -152,7 +152,7 @@ def test_tick_aligned_poll_double_poll_backoff_v1(ui_harness_base_url) -> None:
         )
 
 
-@pytest.mark.xdist_group(name="ui_harness")
+@pytest.mark.xdist_group(name="heavy_io")  # R13-END-post: cross-worker serialize (setTimeout timing sensitive under load)
 def test_tick_aligned_poll_scheduler_now_action_hop_v1(ui_harness_base_url) -> None:
     """R13-B-FIX (playtester ritual): the pollSchedulerNow() helper wired
     into action handlers must let a user action surface in the HUD within

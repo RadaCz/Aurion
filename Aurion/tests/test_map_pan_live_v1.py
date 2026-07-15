@@ -81,19 +81,30 @@ def test_pointer_drag_on_tile_pans_the_map_v1(ui_harness_base_url) -> None:
         assert info, "P1-3 live FAIL: no mapgrid or tile in DOM"
         ev.screenshot("before")
 
-        # Simulate a real pointer drag on the tile — 120px right, 60px down
+        # Simulate a real pointer drag on the tile — 120px right, 60px down.
+        # R13-END-post: added inter-step ev.eval sleeps so pointermove events
+        # actually dispatch under parallel Playwright load (Chromium can
+        # coalesce mouse events when frames back up).
         page = ev.page
         page.mouse.move(info["tile_cx"], info["tile_cy"])
         page.mouse.down()
+        ev.eval("new Promise(r=>setTimeout(r,50))")
         # Step through to trigger pointermove threshold
         for i in range(1, 12):
             page.mouse.move(info["tile_cx"] + i * 12, info["tile_cy"] + i * 6)
+            ev.eval("new Promise(r=>setTimeout(r,20))")
         page.mouse.up()
 
-        ev.eval("new Promise(r=>setTimeout(r,400))")
-        after = ev.eval(
-            "(function(){const g=document.querySelector('.mapgrid'); return g?g.style.transform:null;})()"
-        )
+        # Poll for transform up to 1200ms (was single 400ms wait — fragile
+        # when frames are throttled under load).
+        after = None
+        for _ in range(6):
+            ev.eval("new Promise(r=>setTimeout(r,200))")
+            after = ev.eval(
+                "(function(){const g=document.querySelector('.mapgrid'); return g?g.style.transform:null;})()"
+            )
+            if after and "translate" in after:
+                break
         ev.screenshot("after")
 
         assert after and "translate" in after, (

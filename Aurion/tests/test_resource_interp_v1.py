@@ -33,7 +33,7 @@ from __future__ import annotations
 import pytest
 
 
-@pytest.mark.xdist_group(name="ui_harness")
+@pytest.mark.xdist_group(name="heavy_io")  # R13-END-post: cross-worker serialize (rAF timing sensitive under load)
 def test_resource_interp_upward_and_snap_v1(ui_harness_base_url) -> None:
     from tools.ui_evidence_v1 import UIEvidence
 
@@ -203,7 +203,7 @@ def test_resource_interp_upward_and_snap_v1(ui_harness_base_url) -> None:
         ev.screenshot("real_tick_snap")
 
 
-@pytest.mark.xdist_group(name="ui_harness")
+@pytest.mark.xdist_group(name="heavy_io")  # R13-END-post: cross-worker serialize (rAF timing sensitive under load)
 def test_resource_interp_reconciles_after_renderTop_reset_v1(ui_harness_base_url) -> None:
     """R13-A-FIX (playtester finding): renderTop() rewrites the res
     cell's innerHTML on every call, resetting textContent to server
