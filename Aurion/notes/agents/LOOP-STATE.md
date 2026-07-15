@@ -118,7 +118,7 @@ Cluster verify: 12 tests exercised = 12 passed + 2 xfailed in 209.13s. No unexpe
 
 **BLOK D — tester packet.**
 
-- [→] D1 20min arc ending + feedback overlay — spawn_task `task_8209d30a`. Needs new component, i18n, mailto, feed hook.
+- [x] D1 20min arc ending + feedback overlay — **shipped inline** (owner re-invoked the spawn text as a fresh slice). `js/chapter_end_v1.js` + parchment overlay CSS + en/cs i18n + play.html script wire. Watches `S.status.player_feed` for `DUNGEON_RESULT` w/ `combat_outcome.verdict==="Victory"`; opens overlay with 3 textareas + Odeslat (mailto: → `radek.bandas@gmail.com` with pre-filled body) + Napsat později (close). `aurion.chapter_1_shown` flag ensures single-fire per guest; ?fresh=1 (R12-D2) clears session but overlay honestly re-fires for the new guest's first dungeon win. 2 harness click-tests green (send flow + later-button flow). Nothing auto-sent — mailto only opens composer.
 - [x] D2 `?fresh=1` clean-start URL — **`a6f4c5e`** — boot clears session before re-minting; bogus-sentinel harness proves reset ran.
 - [x] D3 tester packet freshness — **`a6f4c5e`** — `RELEASE/public_demo_latest.zip` rebuilt fresh via audited `scripts/release/build_public_demo_zip.py` (4.5MB today). Note: `out/*.zip` is a 5KB test artifact, not real packet — filed as owner question.
 - [x] D4 R11-2 flex refactor 1280×800 — **`deae8f8`** — CSS `min-height` clamped + `chromeH` 260→320; xfail removed, 25/25 slots in-view at both viewports.

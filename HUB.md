@@ -55,3 +55,4 @@ Agenti: po každém kole připiš řádek — datum · kolo · commity · jedna 
 - 2026-07-15 · R11-post notes-mirror · 9d08ec6 · `tools/notes_mirror_v1.py` + `Aurion/notes/agents/` git-tracked mirror `.agents/fable/`, HUB deník backfill R5→R11, standing rule přidáno do LOOP-STATE.
 - 2026-07-15 · R12 Blok A · 7bd0fc7 · Oba xfail bugy z auditu opraveny — confirm-handler homeTroopCount fallback (Bug B) + blind-attack CTA na unscouted tilu (Bug A); cluster 18 passed / 1 xfailed (jen R11-2).
 - 2026-07-15 · R12 A/B/C1+C4/D2+D3+D4 · 7bd0fc7…2b3ec0e · Blok A xfails→pass, pending-ack pattern (<200ms), tick eta labely, ?fresh=1 reset, packet freshness, R11-2 residual closed; C2/C3/D1 spawned jako fokusované follow-upy.
+- 2026-07-15 · R12-D1 chapter1 overlay · (this commit) · Konec 20min oblouku — po prvním DUNGEON_RESULT/Victory se otevře modal „Kapitola 1 hotová" + 3 textarey + Odeslat (mailto Radek) + Napsat později; localStorage flag, single-fire per guest; 2 click-testy zelené.
