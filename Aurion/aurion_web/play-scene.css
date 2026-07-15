@@ -11,15 +11,23 @@ body.game-play #view {
   min-height: calc(100vh - var(--hud-h) - var(--dock-h));
 }
 
-body.game-play .village-scene-full,
 body.game-play .map-scene-full,
 body.game-play .army-scene-full {
   min-height: 72vh;
   height: 100%;
 }
+/* Round 12 R12-D4 (R11-2 residual): village-scene-full must FIT the
+   viewport minus HUD + dock + rails — a fixed 72vh min forced parent
+   layout to 576+px at H=800, defeating the max-height clamp R11-2 set
+   and pushing outer-ring slots ~12px past the fold. Clamp so min never
+   exceeds available height. */
+body.game-play .village-scene-full {
+  min-height: min(72vh, calc(100vh - 300px));
+  height: 100%;
+}
 
 body.game-play .isoStage.travian-stage {
-  min-height: 68vh;
+  min-height: min(68vh, calc(100vh - 280px));
   width: 100%;
 }
 

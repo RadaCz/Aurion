@@ -630,11 +630,15 @@ function villageSceneMetrics(){
   // Fix: cap ONLY the CSS transform scale, keep ringScale intact so
   // ring-slot spacing stays wide enough for the 52px field slots to not
   // overlap each other (18 slots × 52px need 2π·r ≥ 936, so r ≥ 149).
-  // Round 11 R11-2: also cap ringScale directly (position offsets are
-  // ringScale * 168 + slot centered at the scene). The CSS transform
-  // handles compound visual scaling but only when the selector matches;
-  // capping ringScale gives us a guaranteed fallback bound.
-  const chromeH = 260;
+  // Round 11 R11-2 + Round 12 R12-D4: cap ringScale directly (position
+  // offsets are ringScale * 168 + slot centered at the scene). The CSS
+  // transform handles compound visual scaling but only when the selector
+  // matches; capping ringScale gives us a guaranteed fallback bound.
+  // R12-D4 raised chromeH 260→320 after CSS min-height clamp: parent
+  // flex still centers scene ~22px lower than the max-height alone
+  // would predict, so we reserve more headroom on both halves to keep
+  // the outer-ring slots fully inside 1280×800.
+  const chromeH = 320;
   const availH = Math.max(320, H - chromeH);
   const slotHalfPx = 48;
   const maxHalf = availH / 2;

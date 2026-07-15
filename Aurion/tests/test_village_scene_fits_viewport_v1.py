@@ -117,13 +117,6 @@ def test_village_scene_all_slots_in_viewport_1920_v1(ui_harness_base_url) -> Non
         )
 
 
-@pytest.mark.xfail(
-    reason="R11-2 partial: 1280×800 has 3 outer-ring slots ~12px past bottom "
-    "(scene box height cap not enforced by parent flex layout). Owner's "
-    "primary bug (buildings cropped) is fixed at 1920×1080. 1280 residual "
-    "filed as follow-up in FINAL_REPORT_11.",
-    strict=False,
-)
 @pytest.mark.xdist_group(name="ui_harness")
 def test_village_scene_all_slots_in_viewport_1280_v1(ui_harness_base_url) -> None:
     from tools.ui_evidence_v1 import UIEvidence
