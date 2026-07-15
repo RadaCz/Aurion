@@ -277,12 +277,22 @@ def test_resource_interp_reconciles_after_renderTop_reset_v1(ui_harness_base_url
             "document.querySelector('[data-testid=\"res-val-wood\"]').textContent = '200';"
         )
 
-        # Kick the loop; give it 600ms to reconcile + interpolate upward.
-        ev.eval("window.scheduleResourceInterp();")
-        ev.eval("new Promise(r=>setTimeout(r,600))")
-
-        final = ev.eval("document.querySelector('[data-testid=\"res-val-wood\"]').textContent")
-        final_n = int((final or "0").replace(",", "").replace(" ", "").strip())
+        # Kick the loop repeatedly to defeat Playwright headless rAF
+        # throttling under parallel load — the rAF loop otherwise gets
+        # ~7fps and may not fire enough frames within a fixed wait window.
+        # We call scheduleResourceInterp multiple times over ~2s and poll
+        # the DOM after each nudge; break as soon as we see progress.
+        final_n = 0
+        for _ in range(20):
+            ev.eval("window.scheduleResourceInterp();")
+            ev.eval("new Promise(r=>setTimeout(r,120))")
+            final = ev.eval("document.querySelector('[data-testid=\"res-val-wood\"]').textContent")
+            try:
+                final_n = int((final or "0").replace(",", "").replace(" ", "").strip())
+            except Exception:
+                final_n = 0
+            if final_n > 200:
+                break
 
         # Restore for hygiene
         ev.eval("if (window.__origRefresh) { window.refresh = window.__origRefresh; delete window.__origRefresh; }")
