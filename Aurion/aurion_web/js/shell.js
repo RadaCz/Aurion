@@ -330,7 +330,16 @@ async function boot(){
     if(typeof initChromeFabs==="function") initChromeFabs();
     if(typeof applySceneChrome==="function") applySceneChrome(S.tab||"village");
     await refresh();
-    setInterval(()=>refresh(true), 6000);
+    // R13-B: replace fixed 6000ms poll with a tick-aligned scheduler
+    // (poll_scheduler_v1). Fires ~200ms after each estimated tick, backs
+    // off on stall (no double-poll), and sleeps at 10s on background tabs.
+    // Fallback path: if the scheduler module didn't load, keep the old
+    // interval so a broken script tag never leaves the HUD frozen.
+    if (typeof installTickAlignedPollScheduler === "function") {
+      installTickAlignedPollScheduler();
+    } else {
+      setInterval(()=>refresh(true), 6000);
+    }
   }catch(e){ $("#view").innerHTML='<div class="empty">'+escHtml(t("common.bootFailed",{msg:e.message}))+'<br><br><button class="btn gold" onclick="location.reload()">'+t("common.retry")+'</button></div>'; }
 }
 
