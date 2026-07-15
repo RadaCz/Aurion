@@ -86,7 +86,7 @@ function renderResearchTreeRows(nodes){
     // backend has RESEARCH_START (commands.py:331) but the UI had no way
     // to fire it. Owner rule: every clickable thing does something visible.
     const startBtn=(st==="available")
-      ? `<button type="button" class="btn sm gold research-tree-start" data-testid="research-tree-start-${escHtml(key)}" onclick="doResearchStart('${escHtml(key.replace(/'/g,""))}')">🔬 ${escHtml(t("research.startBtn"))}</button>`
+      ? `<button type="button" class="btn sm gold research-tree-start" data-testid="research-tree-start-${escHtml(key)}" onclick="wrapPendingAck(this,()=>doResearchStart('${escHtml(key.replace(/'/g,""))}'))">🔬 ${escHtml(t("research.startBtn"))}</button>`
       : "";
     return `<div class="research-tree-row ${cls}" data-testid="research-tree-row" data-key="${escHtml(key)}">
       <span class="research-tree-icon">${researchTechIcon(key)}</span>

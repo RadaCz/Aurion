@@ -208,3 +208,55 @@ def test_r13c2_expedition_start_ack_v1(ui_harness_base_url) -> None:
         assert latency_ms < 200, (
             f"R13-C2 STEP B FAIL: pending took {latency_ms:.1f}ms > 200ms. wall={wall_ms:.1f}ms"
         )
+
+
+@pytest.mark.xdist_group(name="ui_harness")
+def test_r13c3_research_start_ack_v1(ui_harness_base_url) -> None:
+    """R13-C3: research-tree-start-<key> (research tree row Start button)."""
+    from tools.ui_evidence_v1 import UIEvidence
+
+    with UIEvidence(slice="p1_r13c3_research_start_ack", base_url=ui_harness_base_url, headless=True) as ev:
+        _boot_play(ev, ui_harness_base_url)
+
+        src = ev.eval("Array.from(document.scripts).find(s=>s.src&&s.src.includes('research.js'))?.src||''")
+        assert src, "R13-C3 pre: research.js script tag not found"
+        hits = ev.eval(
+            "(async function(){"
+            "const r = await fetch(" + repr(src) + ");"
+            "const t = await r.text();"
+            "return {"
+            "startWrapped: t.includes('research-tree-start-') && t.includes(\"wrapPendingAck(this,()=>doResearchStart(\")"
+            "};"
+            "})();"
+        )
+        assert hits.get("startWrapped"), (
+            f"R13-C3 STEP A FAIL: research-tree-start not wrapped. hits={hits!r}"
+        )
+
+        # STEP B: synthesised button + stubbed doResearchStart(300ms) -> pending <200ms
+        ev.eval(
+            """
+            (function(){
+              window.__origDoResearchStart = window.doResearchStart;
+              window.doResearchStart = function(){
+                return new Promise(r => setTimeout(r, 300));
+              };
+              const scratch = document.createElement('div');
+              scratch.id = 'r13c3_scratch';
+              scratch.innerHTML = '<button type="button" data-testid="r13c3-research-probe" onclick="wrapPendingAck(this,()=>doResearchStart(\\'tech_x\\'))">start</button>';
+              document.body.appendChild(scratch);
+            })();
+            """
+        )
+        t0 = time.perf_counter()
+        latency_ms = _measure_pending_latency(ev, "r13c3-research-probe")
+        wall_ms = (time.perf_counter() - t0) * 1000
+        ev.eval("if (window.__origDoResearchStart) window.doResearchStart = window.__origDoResearchStart;")
+        ev.screenshot("research_start_ack")
+
+        assert latency_ms is not None and latency_ms >= 0, (
+            f"R13-C3 STEP B FAIL: pending never observed. latency={latency_ms} wall={wall_ms:.1f}ms"
+        )
+        assert latency_ms < 200, (
+            f"R13-C3 STEP B FAIL: pending took {latency_ms:.1f}ms > 200ms. wall={wall_ms:.1f}ms"
+        )
