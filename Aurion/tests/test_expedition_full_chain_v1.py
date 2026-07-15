@@ -10,6 +10,23 @@ Uses the tutorial_keyrun template (schema
 expedition_template_v1). Success drop includes book/basic + key/dungeon_t2
 + loot {wood:12, food:6} + xp 4; either success OR fail path must produce
 a countable reward delta (both paths reward XP / drops per the template).
+
+────────────────────────────────────────────────────────────────────────
+R11-audit note (owner rule from 2026-07-15 R11 kickoff): this test is
+an **API integration test**, NOT a UI click-through proof. It bypasses
+the browser click path by calling `/api/game/command` directly through
+the Python HTTP client (which sends no Origin header and so bypasses
+CORS — a fact hidden until R11-1). Passing this test proves the SERVER
+LOOP works, nothing about the button clicks a real player would use.
+
+For the click-driven UI proof see:
+    tests/test_expedition_full_chain_ui_v1.py   (R11-1, `4daf0a0`)
+
+which drives every step via `document.querySelector('[data-testid=…]').click()`
+under the ui_harness_base_url fixture (with AURION_WEB_CORS_ORIGINS
+correctly set for browser writes). Both tests are kept — API integration
+value + browser click value are complementary — but "UI works" claims
+must cite the _ui_v1 sibling, never this file.
 """
 
 from __future__ import annotations

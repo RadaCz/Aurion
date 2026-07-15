@@ -71,6 +71,21 @@ def re_matches_npc(poi: Dict[str, Any]) -> bool:
     return "npc" in typ or "camp" in typ
 
 
+@pytest.mark.xfail(
+    reason=(
+        "R11-audit finding (2026-07-15): removing the api_post_json fallback "
+        "at STAGE 5b (which used to `POST /quick/raid` when the UI click "
+        "didn't queue a travel — the fallback masked the failure as a green "
+        "verdict) exposes a real bug: the attack-modal-confirm click IS found "
+        "and IS clicked (confirm_click=='confirmed'), but no travel appears "
+        "in `/api/game/status`. So the confirm-button → raid queue path is "
+        "broken for real players — the R9-1 chain's last mile never actually "
+        "worked from UI clicks, only from the api-shortcut. Filed as a "
+        "follow-up UI slice; xfail until owner picks between (a) fixing the "
+        "click path or (b) documenting the pre-scout-only raid flow as spec."
+    ),
+    strict=False,
+)
 @pytest.mark.xdist_group(name="ui_harness")
 def test_scout_to_raid_chain_e2e_v1(ui_harness_base_url) -> None:
     from tools.ui_evidence_v1 import UIEvidence
@@ -300,32 +315,28 @@ def test_scout_to_raid_chain_e2e_v1(ui_harness_base_url) -> None:
             "if(!b) return 'no_confirm_modal'; if(b.disabled) return 'disabled'; b.click(); return 'confirmed';"
             "})()"
         )
-        # If no confirm modal appeared (direct raid?), that's OK — the underlying
-        # /api/game/quick/raid may have been called directly. Both count as
-        # "raid sent" for owner's chain purposes.
+        # R11-audit (2026-07-15, owner rule "click-only proof for UI"): the
+        # original R9 test had a fallback here that called /quick/raid via
+        # api_post_json when the UI click didn't queue a travel. That fallback
+        # MASKED a real UI bug (the click failing to queue) as a passing
+        # verdict. Removed — the click must queue the travel, or this is a
+        # player-facing failure. STAGE 5b is now honest.
         assert confirm_click in ("confirmed", "no_confirm_modal"), (
             f"P1-7 STAGE 5 confirm FAIL: {confirm_click}"
         )
 
-        # Diagnostic: was raid queued? Check travels immediately after click
-        ev.eval("new Promise(r=>setTimeout(r,800))")
+        # Wait for the raid to queue via the confirm click's own async chain.
+        ev.eval("new Promise(r=>setTimeout(r,1200))")
         early_status = ev.api_get_json(f"/api/game/status?player_id={pid}")
         early_travels = early_status.get("travels") or []
         if not early_travels:
-            # UI click didn't queue — probably attack modal path stumbled on
-            # selectedSquad state. Fall back to direct API to prove the
-            # server-side path works (this is what a click ULTIMATELY does).
-            fallback = ev.api_post_json(
-                "/api/game/quick/raid",
-                {"x": tgt["x"], "y": tgt["y"], "militia": 2, "player_id": pid,
-                 "session_token": tok, "attacker_tactic": "AGGRESSIVE_PUSH",
-                 "client_request_id": f"r9_raid_{uuid.uuid4().hex}"},
+            raise AssertionError(
+                f"P1-7 STAGE 5b FAIL: raid click chain did not queue any travel. "
+                f"confirm_click={confirm_click}. R11-audit removed the api-shortcut "
+                f"fallback here; this is now the honest verdict. If travels stay "
+                f"empty, the attack-modal confirm click path is broken for real "
+                f"players — file as a follow-up UI slice (owner rule: dead CTA = bug)."
             )
-            # Even if server rejects with reason, log it for diagnostics
-            if not (fallback.get("queued") or str(fallback.get("status") or "") == "ok"):
-                raise AssertionError(
-                    f"P1-7 STAGE 5b FAIL: raid rejected by server. fallback={fallback!r}"
-                )
 
         # STAGE 6: tick until a combat/raid report lands in player_feed.
         raid_report_seen = False
