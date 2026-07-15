@@ -3,6 +3,27 @@
 
 # DECISIONS
 
+## Canonical tester packet = RELEASE/public_demo_latest.zip (2026-07-15 Round 13 R13-D)
+
+CLOSED. Owner directive: "kanonický tester packet je RELEASE/public_demo_latest.zip
+(4.7MB, git-tracked). Aurion/out/aurion_tester_packet_*.zip je 5KB testovací
+artefakt — smaž a přidej DECISIONS zápis, aby ho nikdo znovu nebral jako
+distribuční packet."
+
+Investigation: `Aurion/out/aurion_tester_packet_readiness_check_001_tick_0_*.zip`
+was a 5KB test artifact produced by an internal readiness check, not a
+distribution build. It was untracked but resurfaced in worktree listings
+and could be mistaken for the canonical packet by future sessions.
+
+**Do**: `Aurion/RELEASE/public_demo_latest.zip` is the canonical tester
+packet — referenced from `Aurion/docs/10_MIN_PLAYTEST.md` and the HUB
+"Hra a Studio" section. Regenerate it via the release pipeline when a
+new tester build is ready (owner-triggered, not agent-triggered).
+
+**Do not**: treat `Aurion/out/aurion_tester_packet_*.zip` as canonical.
+`Aurion/out/` is now git-ignored (`Aurion/.gitignore`) to prevent
+accidental commits of these scratch artifacts.
+
 ## Alliance UI hidden until program A3/A4 (2026-07-15 Round 11 R11-6)
 
 CLOSED. Owner playtest 15.7. hit "Action rejected: not_found" on alliance
