@@ -86,9 +86,11 @@ def mirror_agent_notes() -> dict:
             dest.write_text(wrapped, encoding="utf-8")
             updated.append(src.name)
 
-    # Remove mirror files whose source is gone
+    # Remove mirror files whose source is gone. Sorted iteration keeps
+    # log output + removal order deterministic (arch guard
+    # test_determinism_mines_scan_smoke).
     removed: list[str] = []
-    for dest in dest_dir.glob("*.md"):
+    for dest in sorted(dest_dir.glob("*.md")):
         if dest.name == "README.md":
             continue
         if dest.name not in source_names:

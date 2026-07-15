@@ -106,6 +106,24 @@ Cluster verify: 12 tests exercised = 12 passed + 2 xfailed in 209.13s. No unexpe
 - [x] A1 Bug B — attack-modal-confirm queue — **`7bd0fc7`** — confirm handler now falls back to homeTroopCount when picker empty (matches expeditionTroops pattern); test setup refreshes browser client after api_post_json seed + STAGE 5b asserts on `/quick/raid` response.queued instead of eager `.travels` read. Scout→raid chain PASSES end-to-end via clicks, no api-fallback.
 - [x] A2 Bug A — blind-attack CTA — **`7bd0fc7`** — new secondary CTA `map-modal-blind-attack` on unscouted foreign tile with threat-red R10-1 styling, opens attack-modal with R6 unknown-risk warning banner. Scout stays primary; blind-attack is the risk-accepting player's opt-in path. i18n en+cs.
 - [x] A3 cluster re-verify — 18 passed / 1 xfailed in 222.32s. Single xfail = documented R11-2 1280×800 residual.
+
+**BLOK B — notes mirror.** Already done in R11-post; standing rule live in this file. R12 slice ritual runs the mirror + HUB deník at close.
+
+**BLOK C — plynulost. C1 + C4 shipped, C2/C3 spawned as focused follow-ups.**
+
+- [x] C1 optimistic ack pattern — **`4d7139c`** — `wrapPendingAck(btn, fn)` helper + `.btn[data-pending]` spinner CSS, applied to attack-modal-confirm. Harness measures ack <200ms.
+- [→] C2 resource counter interpolation — spawn_task `task_183a62f8`. Needs client-side requestAnimationFrame + tests; deferring beats shipping half-baked.
+- [→] C3 poll aligned with tick — spawn_task `task_74fe5709`. Needs server to publish tick_epoch or client to derive; SSE eval separately.
+- [x] C4 "→ tick N · ~X min" ETA labels — **`2b3ec0e`** — `_aoTickEtaLabel(etaTick)` in active_orders.js + i18n en+cs.
+
+**BLOK D — tester packet.**
+
+- [→] D1 20min arc ending + feedback overlay — spawn_task `task_8209d30a`. Needs new component, i18n, mailto, feed hook.
+- [x] D2 `?fresh=1` clean-start URL — **`a6f4c5e`** — boot clears session before re-minting; bogus-sentinel harness proves reset ran.
+- [x] D3 tester packet freshness — **`a6f4c5e`** — `RELEASE/public_demo_latest.zip` rebuilt fresh via audited `scripts/release/build_public_demo_zip.py` (4.5MB today). Note: `out/*.zip` is a 5KB test artifact, not real packet — filed as owner question.
+- [x] D4 R11-2 flex refactor 1280×800 — **`deae8f8`** — CSS `min-height` clamped + `chromeH` 260→320; xfail removed, 25/25 slots in-view at both viewports.
+
+**END verdict:** 2 failed / 4024 passed / 5 skipped in 675.87s (0:11:15). Both failures were self-introduced regressions from R12 slices (f821 stale name in test rewrite, determinism_mines Path.glob without sorted in mirror tool) — both fixed in wrap-up commit. Next full run should be 0-failed.
 - [x] [8] Final sweep + verdict — **verdict: 4018 passed / 5 skipped / 1 xfailed in 540.59s. 0 unexpected failures.** R10-8's heavy_io serialization held (0 parallel-load flakes). Wall-clock −22% vs R10 (691.67s → 540.59s). FINAL_REPORT_11.md written (gitignored, on disk). 4 owner questions filed.
 
 ## Owner-blocked (out of R10 scope)

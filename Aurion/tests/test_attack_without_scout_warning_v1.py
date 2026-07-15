@@ -194,7 +194,7 @@ def test_attack_modal_shows_unknown_risk_warning_when_unscouted_v1(ui_harness_ba
                 })()
                 """
             )
-            pytest.fail(f"P1-8 STEP 4 FAIL: attack modal never appeared. raid_click={raid_click!r} diag={diag!r}")
+            pytest.fail(f"P1-8 STEP 4 FAIL: attack modal never appeared. blind_click={blind_click!r} diag={diag!r}")
 
         state = ev.eval(
             """

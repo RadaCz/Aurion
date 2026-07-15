@@ -22,6 +22,12 @@
 - [OPERATOR_MANUAL](OPERATOR_MANUAL.md) — jak myslet: verifikace, riziko, self-attack
 - Pravidla, co musí přežít: důkaz jen klikem (UI), mrtvá CTA = bug, „tester-ready" říká jen owner, LOOP-STATE po každém commitu, VŽDY verifikovat vlastní práci
 
+## Subagenti (fleet)
+
+- `.claude/agents/playtester.md` — hraje hru harnessem jako nový hráč, jen hlásí nálezy do `PLAYTEST_FINDINGS.md` (nikdy needituje kód)
+- `.claude/agents/verifier.md` — nezávisle ověřuje tvrzení makera (commity, testy, evidence, stav); maker nikdy nesoudí sám sebe
+- Orchestrátor (hlavní CC session) je volá automaticky podle popisu, nebo na výzvu: „use the playtester subagent"
+
 ## Hra a Studio
 
 - Spuštění: `AURION.cmd play` → 127.0.0.1:8080 (nav: Home / Game / Studio)
@@ -48,3 +54,4 @@ Agenti: po každém kole připiš řádek — datum · kolo · commity · jedna 
 - 2026-07-15 · R11 + audit · c67af4a…d499b1f · 9 ownerových bugů zavřeno, CORS díra v harness odhalena, 2 nové xfail bugy nalezeny auditem.
 - 2026-07-15 · R11-post notes-mirror · 9d08ec6 · `tools/notes_mirror_v1.py` + `Aurion/notes/agents/` git-tracked mirror `.agents/fable/`, HUB deník backfill R5→R11, standing rule přidáno do LOOP-STATE.
 - 2026-07-15 · R12 Blok A · 7bd0fc7 · Oba xfail bugy z auditu opraveny — confirm-handler homeTroopCount fallback (Bug B) + blind-attack CTA na unscouted tilu (Bug A); cluster 18 passed / 1 xfailed (jen R11-2).
+- 2026-07-15 · R12 A/B/C1+C4/D2+D3+D4 · 7bd0fc7…2b3ec0e · Blok A xfails→pass, pending-ack pattern (<200ms), tick eta labely, ?fresh=1 reset, packet freshness, R11-2 residual closed; C2/C3/D1 spawned jako fokusované follow-upy.
