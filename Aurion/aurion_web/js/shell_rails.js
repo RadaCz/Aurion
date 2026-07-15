@@ -1,5 +1,11 @@
 "use strict";
 function vsUiHidden(surface){
+  // Round 11 R11-6 (owner playtest 15.7.: "Aliance 'Action rejected: not_found':
+  // create nefunguje. Aliance jsou A3/A4 scope — SCHOVEJ alianční UI"). Alliance
+  // create is broken and the whole alliance surface is out-of-scope until
+  // program A3/A4 (per DECISIONS.md). Unconditionally hide until then — no
+  // dead CTAs producing 'not_found' errors reach the player.
+  if(String(surface||"")==="alliance") return true;
   const vs=(S.status&&S.status.vertical_slice)||{};
   if(!vs.enabled) return false;
   const hide=vs.ui_hide||{};
@@ -115,7 +121,9 @@ function compactSeasonStripHtml(opts){
   if(delta>0) headParts.push(t("season.rankUp",{n:delta}));
   else if(delta<0) headParts.push(t("season.rankDown",{n:Math.abs(delta)}));
   let head=headParts.length?escHtml(headParts.join(" · ")):(ss.headline?escHtml(ss.headline):escHtml(t("season.headline")));
-  const join=ss.alliance_join;
+  // R11-6: alliance surface is A3/A4 scope; suppress the join CTA so the
+  // 'not_found' create/join path never surfaces to the player.
+  const join=vsUiHidden("alliance")?null:ss.alliance_join;
   const joinBtn=join&&!opts?.mapContext?`<button type="button" class="ss-join sm" onclick='joinAllianceFromStrip(${JSON.stringify(join).replace(/'/g,"&#39;")})'>▶ ${escHtml(resolveLabel(join)||t("alliance.join"))}</button>`:"";
   const pressureHtml=pressure?`<div class="season-pressure">${escHtml(pressure)}</div>`:"";
   return `<div class="season-compact" data-testid="season-compact-strip"><div class="season-compact-head">${head}</div>${pressureHtml}${joinBtn}</div>`;

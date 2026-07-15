@@ -40,10 +40,16 @@ function kingdomHubBodyHtml(){
     h+=kingdomCardHtml("🗺️", t("kingdom.cardTerritory"), t("kingdom.cardTerritoryHint",{n:tilesOwned}), "kingdom-card-territory", "kingdomHubOpenMap()");
   }
 
-  const allianceHint=tag
-    ? t("kingdom.cardAllianceMember",{tag})
-    : t("kingdom.cardAllianceHint");
-  h+=kingdomCardHtml("🤝", t("kingdom.cardAlliance"), allianceHint, "kingdom-card-alliance", "kingdomHubOpenAlliance()");
+  // Round 11 R11-6 (owner: alliance is A3/A4 scope; hide until then per
+  // DECISIONS.md). vsUiHidden returns true unconditionally for 'alliance'
+  // so this card is suppressed even when a player already joined an alliance
+  // via a legacy path — no dead 'not_found' create/manage CTAs.
+  if(typeof vsUiHidden!=="function"||!vsUiHidden("alliance")){
+    const allianceHint=tag
+      ? t("kingdom.cardAllianceMember",{tag})
+      : t("kingdom.cardAllianceHint");
+    h+=kingdomCardHtml("🤝", t("kingdom.cardAlliance"), allianceHint, "kingdom-card-alliance", "kingdomHubOpenAlliance()");
+  }
 
   const seasonHint=sid
     ? (left>0?t("season.ticksLeft",{n:left}):t("kingdom.cardSeasonActive",{id:sid}))
