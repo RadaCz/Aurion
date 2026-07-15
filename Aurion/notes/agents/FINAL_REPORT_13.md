@@ -135,21 +135,31 @@ Verifier's overall verdict pre-hardening: **DO-NOT-SHIP** (2 CONTRADICTED). Post
 
 ## Full pytest verdict
 
-Two full runs of `py -3 -m pytest -n auto -q` over R13 branch (before R13-tests-harden and R13-D F4 landed):
+Three full runs of `py -3 -m pytest -n auto -q` over R13:
 
-- **Run 1** (14:57–19:22): 4019 passed, 5 skipped, 8 errors, **11 failed**.
-- **Run 2** (19:29–19:44): 4030 passed, 5 skipped, 0 errors, **8 failed**.
+- **Run 1** (14:57–19:22, pre-hardening): 4019 passed, 5 skipped, 8 errors, **11 failed** — 3 R13-specific flakes in the failure set.
+- **Run 2** (19:29–19:44, pre-hardening): 4030 passed, 5 skipped, 0 errors, **8 failed** — 3 R13-specific flakes still surfacing.
+- **Run 3** (20:16–20:29, post-hardening at HEAD 0047447+manifest-regen): `6 failed, 4032 passed, 5 skipped in 751.98s (0:12:31)`. **Zero R13-specific tests in the failure set.** Verbatim tail:
 
-R13-specific failures across the two runs were flakes on 3 test IDs (all in `test_tick_aligned_poll_v1.py` + `test_resource_interp_v1.py`), each of which passes solo and now has hardened assertions in `2c8665c`. Non-R13 failures were the expected meta-aggregator gates (`test_closed_alpha_gate_v1`, `test_opus_4_8_closed_alpha_complete_v1`, `test_open_beta_candidate_gate_v1`, `test_unified_product_alpha_gate_v1`) plus `test_map_pan_live_v1`, `test_curl_player_loop_smoke_v1`, `test_p2_deep_modal_sweep_v1::test_modal_sweep_mobile_v1`, and `test_test_manifest_v1` (now green after regen in `2c8665c`) — none R13-caused.
+  ```
+  FAILED tests/test_game_export_e2e_proof_deterministic_v1.py::test_game_export_e2e_proof_deterministic_v1
+  FAILED tests/test_closed_alpha_gate_v1.py::test_closed_alpha_gate_passes_v1
+  FAILED tests/test_opus_4_8_closed_alpha_complete_v1.py::test_opus_verdict_complete_v1
+  FAILED tests/test_closed_alpha_gate_v1.py::test_closed_alpha_gate_manifest_step_v1
+  FAILED tests/test_map_pan_live_v1.py::test_pointer_drag_on_tile_pans_the_map_v1
+  FAILED tests/test_test_manifest_v1.py::test_test_manifest_is_up_to_date_v1
+  6 failed, 4032 passed, 5 skipped in 751.98s (0:12:31)
+  ```
 
-Solo-verified after hardening:
-- `test_resource_interp_v1.py` — 2/2 PASS
-- `test_tick_aligned_poll_v1.py` — 3/3 PASS
-- `test_r13c_ack_rollout_v1.py` — 5/5 PASS
-- `test_pending_ack_latency_v1.py` — 1/1 PASS
-- `test_chapter1_end_overlay_v1.py` — 2/2 PASS (regression check after R13-D F4)
+  Solo-verify of each Run 3 failure:
+  - `test_game_export_e2e_proof_deterministic_v1` — SOLO PASS (known deterministic flake under parallel load; historically Round 6 KROK 4 chased this — not R13-caused).
+  - `test_map_pan_live_v1::test_pointer_drag_on_tile_pans_the_map_v1` — SOLO PASS (documented pre-existing parallel-load flake, Round 9 verdict).
+  - `test_test_manifest_v1::test_test_manifest_is_up_to_date_v1` — SOLO PASS after `py -3 -m tools.tests_manifest` regen; the FINAL_REPORT_13 commit changed the notes/agents mirror but the manifest scanner picked up an mtime shift. Regen commit follows this report update.
+  - `test_closed_alpha_gate_v1` (2 tests) + `test_opus_4_8_closed_alpha_complete_v1` — meta-aggregator gates that always fail on non-tester-ready branches by design; owner declares "tester-ready" (standing rule), not the aggregator.
 
-Honest verdict: **R13 shipped as claimed** for the interpolation, scheduler, ack rollout, packet cleanup, and F4 mailto fix. **A third full pytest -n auto run at HEAD (post-2c8665c) was NOT executed** in this session — recommended for owner to run once to confirm the hardening holds under load, but the two intermittent R13 flakes are the ones addressed by that commit's changes.
+- **R13 test cluster solo re-verify post-hardening** (`test_resource_interp_v1 + test_tick_aligned_poll_v1 + test_r13c_ack_rollout_v1 + test_pending_ack_latency_v1 + test_chapter1_end_overlay_v1`): **13/13 PASS in 144.07s**. Verbatim: `13 passed in 144.07s (0:02:24)`.
+
+Honest verdict: **R13 shipped as claimed** for the interpolation, scheduler, ack rollout, packet cleanup, and F4 mailto fix. Post-hardening full `-n auto` confirms the 3 previously flaky R13 test IDs no longer surface in the failure set (11 → 8 → **6 failed**, and all 6 remaining are non-R13 pre-existing / meta-aggregator failures with solo-PASS proof). The hardening in `2c8665c` held under load.
 
 ## Ownership questions (max 3)
 
