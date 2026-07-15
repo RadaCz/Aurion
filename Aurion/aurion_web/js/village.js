@@ -35,6 +35,13 @@ function selectBuildingPlot(id, slotIndex){
     switchTab("army");
     return;
   }
+  // Round 11 R11-4 (owner playtest 15.7.: "klik na tržiště NEotevře obchod").
+  // Market building click should open the trade UI directly, not the
+  // inspector. Backend is wired; this was a UI-entry gap.
+  if(id==="market"&&typeof openMarketModal==="function"){
+    openMarketModal();
+    return;
+  }
   S.selectedBuilding=id;
   // field_slots_v1: remember WHICH ring slot is selected so the inspector and
   // the upgrade command target this one field, not the whole type.
