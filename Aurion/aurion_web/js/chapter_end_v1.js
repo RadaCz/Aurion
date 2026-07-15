@@ -43,19 +43,21 @@ function chapter1MarkShown() {
 }
 
 function chapter1BuildMailto(q1, q2, q3) {
-  const subject = "Aurion tester feedback — Kapitola 1";
+  // R13-D-FIX (playtester finding F4): mailto subject + body labels
+  // must respect the active locale, not be hardcoded Czech. Player copy
+  // is EN-SSOT per repo rule; CS mirror lives in cs.js.
+  const subject = (typeof t === "function") ? t("chapter1.mailSubject") : "Aurion tester feedback";
+  const unfilled = (typeof t === "function") ? t("chapter1.mailUnfilled") : "(not filled)";
+  const footer = (typeof t === "function") ? t("chapter1.mailFooter") : "Sent from Aurion.";
+  const q1Label = (typeof t === "function") ? t("chapter1.q1") : "What did you enjoy?";
+  const q2Label = (typeof t === "function") ? t("chapter1.q2") : "What annoyed you?";
+  const q3Label = (typeof t === "function") ? t("chapter1.q3") : "Where did you get lost?";
   const body = [
-    "Co tě bavilo?",
-    q1 || "(nevyplněno)",
-    "",
-    "Co tě štvalo?",
-    q2 || "(nevyplněno)",
-    "",
-    "Kde ses ztratil?",
-    q3 || "(nevyplněno)",
-    "",
+    q1Label, q1 || unfilled, "",
+    q2Label, q2 || unfilled, "",
+    q3Label, q3 || unfilled, "",
     "—",
-    "Odesláno z Aurion Chapter 1 feedback overlay.",
+    footer,
   ].join("\n");
   return "mailto:" + CHAPTER1_MAILTO
     + "?subject=" + encodeURIComponent(subject)
