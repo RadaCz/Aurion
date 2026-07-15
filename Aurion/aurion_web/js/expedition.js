@@ -147,7 +147,7 @@ function renderExpeditionSidePanelHtml(tile, guide, opts){
     h+=`<div class="k" style="font-size:11px;color:var(--ink3)">${escHtml(expeditionRouteLabel(trav.expedition_key))}</div>`;
   } else if(arr){
     h+=`<div class="k" style="color:var(--gold)">${t("expedition.readyToStart")}</div>`;
-    h+=`<button type="button" class="${btnCls}" style="width:100%;margin-top:8px" data-testid="expedition-start-btn" onclick="doExpeditionStart('${escHtml(String(arr.expedition_id||""))}')">${t("expedition.startBtn")}</button>`;
+    h+=`<button type="button" class="${btnCls}" style="width:100%;margin-top:8px" data-testid="expedition-start-btn" onclick="wrapPendingAck(this,()=>doExpeditionStart('${escHtml(String(arr.expedition_id||""))}'))">${t("expedition.startBtn")}</button>`;
   } else if(prog){
     h+=`<div class="k">${t("expedition.inProgress")}</div>`;
     h+=`<button type="button" class="${btnCls}" style="width:100%;margin-top:8px" data-testid="expedition-continue-btn" onclick="openActiveExpeditionModal()">${t("expedition.continueBtn")}</button>`;
@@ -356,7 +356,7 @@ function renderExpeditionArrivalBanner(){
   const expId=String(arr.expedition_id||"");
   el.innerHTML=`<span class="wp-icon" aria-hidden="true">🧭</span>
     <span>${escHtml(t("expedition.arrivalBanner"))}</span>
-    <button type="button" class="btn gold sm" data-testid="expedition-arrival-start" onclick="doExpeditionStart('${expId.replace(/'/g,"\\'")}')">${t("expedition.startBtn")}</button>`;
+    <button type="button" class="btn gold sm" data-testid="expedition-arrival-start" onclick="wrapPendingAck(this,()=>doExpeditionStart('${expId.replace(/'/g,"\\'")}'))">${t("expedition.startBtn")}</button>`;
 }
 
 function dismissExpeditionArrivalBanner(){
@@ -552,7 +552,7 @@ function expeditionHallBodyHtml(){
   } else if(st==="arrived"){
     const arr=arrivedExpedition()||{};
     body+=`<div class="expedition-hall-state">${escHtml(t("expedition.readyToStart"))}</div>`;
-    body+=cta("expedition-hall-start",t("expedition.startBtn"),"closeGameModal();doExpeditionStart('"+String(arr.expedition_id||"").replace(/'/g,"\\'")+"')");
+    body+=cta("expedition-hall-start",t("expedition.startBtn"),"wrapPendingAck(this,()=>{closeGameModal();return doExpeditionStart('"+String(arr.expedition_id||"").replace(/'/g,"\\'")+"');})");
   } else if(st==="in_progress"){
     body+=`<div class="expedition-hall-state">${escHtml(t("expedition.inProgress"))}</div>`;
     body+=cta("expedition-hall-continue",t("expedition.continueBtn"),"closeGameModal();openActiveExpeditionModal()");

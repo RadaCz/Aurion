@@ -148,3 +148,63 @@ def test_r13c1_expedition_send_ack_v1(ui_harness_base_url) -> None:
         assert latency_ms < 200, (
             f"R13-C1 STEP B FAIL: pending took {latency_ms:.1f}ms > 200ms target. wall={wall_ms:.1f}ms"
         )
+
+
+@pytest.mark.xdist_group(name="ui_harness")
+def test_r13c2_expedition_start_ack_v1(ui_harness_base_url) -> None:
+    """R13-C2: expedition-start-btn (side panel, arrival banner, hall)."""
+    from tools.ui_evidence_v1 import UIEvidence
+
+    with UIEvidence(slice="p1_r13c2_expedition_start_ack", base_url=ui_harness_base_url, headless=True) as ev:
+        _boot_play(ev, ui_harness_base_url)
+
+        src = ev.eval("Array.from(document.scripts).find(s=>s.src&&s.src.includes('expedition.js'))?.src||''")
+        assert src, "R13-C2 pre: expedition.js script tag not found"
+        hits = ev.eval(
+            "(async function(){"
+            "const r = await fetch(" + repr(src) + ");"
+            "const t = await r.text();"
+            "return {"
+            "startBtnWrapped: t.includes('expedition-start-btn') && t.includes(\"wrapPendingAck(this,()=>doExpeditionStart(\"),"
+            "arrivalWrapped: t.includes('expedition-arrival-start') && t.includes(\"wrapPendingAck(this,()=>doExpeditionStart(\"),"
+            "hallStartWrapped: t.includes('expedition-hall-start') && t.includes('wrapPendingAck(this,()=>{closeGameModal();return doExpeditionStart(')"
+            "};"
+            "})();"
+        )
+        assert hits.get("startBtnWrapped"), (
+            f"R13-C2 STEP A FAIL: expedition-start-btn not wrapped. hits={hits!r}"
+        )
+        assert hits.get("arrivalWrapped"), (
+            f"R13-C2 STEP A FAIL: expedition-arrival-start not wrapped. hits={hits!r}"
+        )
+        assert hits.get("hallStartWrapped"), (
+            f"R13-C2 STEP A FAIL: expedition-hall-start not wrapped. hits={hits!r}"
+        )
+
+        # STEP B: synthesised button + stubbed doExpeditionStart(300ms) -> pending <200ms
+        ev.eval(
+            """
+            (function(){
+              window.__origDoExpeditionStart = window.doExpeditionStart;
+              window.doExpeditionStart = function(){
+                return new Promise(r => setTimeout(r, 300));
+              };
+              const scratch = document.createElement('div');
+              scratch.id = 'r13c2_scratch';
+              scratch.innerHTML = '<button type="button" data-testid="r13c2-start-probe" onclick="wrapPendingAck(this,()=>doExpeditionStart(\\'exp_proto\\'))">start</button>';
+              document.body.appendChild(scratch);
+            })();
+            """
+        )
+        t0 = time.perf_counter()
+        latency_ms = _measure_pending_latency(ev, "r13c2-start-probe")
+        wall_ms = (time.perf_counter() - t0) * 1000
+        ev.eval("if (window.__origDoExpeditionStart) window.doExpeditionStart = window.__origDoExpeditionStart;")
+        ev.screenshot("expedition_start_ack")
+
+        assert latency_ms is not None and latency_ms >= 0, (
+            f"R13-C2 STEP B FAIL: pending never observed. latency={latency_ms} wall={wall_ms:.1f}ms"
+        )
+        assert latency_ms < 200, (
+            f"R13-C2 STEP B FAIL: pending took {latency_ms:.1f}ms > 200ms. wall={wall_ms:.1f}ms"
+        )
