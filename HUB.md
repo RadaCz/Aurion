@@ -1,0 +1,48 @@
+# AURION HUB — master note
+
+> Jeden vstupní bod pro člověka i agenty. Agent: přečti tenhle soubor a projdi odkazy — pak znáš celý projekt. Radek: tohle je tvůj rozcestník v Obsidianu.
+
+## Aktuální stav (čti první)
+
+- [Poslední stav loopu](Aurion/.agents/fable/LOOP-STATE.md) — co je hotové, co běží, co dál (agenti aktualizují po každém commitu)
+- [Aktuální /goal k vložení](GOAL_NIGHT_A1.md) — trvalý spouštěč pro Claude Code
+- Poslední report kola: `Aurion/.agents/fable/FINAL_REPORT_R11_AUDIT.md` (a starší FINAL_REPORT_5–11)
+- [Session log](Aurion/.agents/fable/STATE.md) — deník po sessions
+
+## Pravda o produktu
+
+- [STATUS](Aurion/docs/STATUS.md) — verdikt po oblastech, verze
+- [PRODUCT_TRUTH](Aurion/docs/product/PRODUCT_TRUTH.md) — co je a co není scope
+- [Uzavřená rozhodnutí](Aurion/.agents/fable/DECISIONS.md) — authority mapy, cuts, reversibilní flipy
+- [Master plán](Aurion/.agents/fable/MASTER_PLAN.md) — brány A1→A4, Studio, ops
+
+## Jak se tu pracuje (pro agenty závazné)
+
+- [CLAUDE.md](CLAUDE.md) — role, pravidla, named mistakes
+- [OPERATOR_MANUAL](OPERATOR_MANUAL.md) — jak myslet: verifikace, riziko, self-attack
+- Pravidla, co musí přežít: důkaz jen klikem (UI), mrtvá CTA = bug, „tester-ready" říká jen owner, LOOP-STATE po každém commitu, VŽDY verifikovat vlastní práci
+
+## Hra a Studio
+
+- Spuštění: `AURION.cmd play` → 127.0.0.1:8080 (nav: Home / Game / Studio)
+- Galerie before/after: `Aurion/reports/ui_review/` (po každém UI slicu)
+- UI směry (zamítnuté, keep current): `Aurion/reports/ui_direction/index.html`
+- [Studio LIVE za 10 minut](Aurion/docs/ops/STUDIO_LIVE_IN_10_MIN.md) — jediné owner kroky ke skutečným objednávkám
+- Tester packet: `Aurion/out/aurion_tester_packet_*.zip` + [průvodce playtestem](Aurion/docs/10_MIN_PLAYTEST.md)
+
+## Známé díry (hlídané)
+
+- `.agents/fable/` je gitignored → BEZ ZÁLOHY a Obsidian ji nevidí (tečková složka) → řeší mirror slice (viz níže)
+- 2 xfail bugy z R11 auditu: útok-bez-scoutu nedosažitelný klikem (Bug A), attack-confirm nefrontí pochod (Bug B)
+
+## Deník
+
+Agenti: po každém kole připiš řádek — datum · kolo · commity · jedna věta. A pusť `python -m tools.notes_mirror_v1` (zrcadlo `.agents/fable/` → `Aurion/notes/agents/`, aby zápisky z toho kola padly do gitu).
+
+- 2026-07-14 · R5 · 589b3e9…cc41cb8 · 3 ze 11 ownerových UI bugů zavřeno, zbylých 8 zablokovaných výpadkem Browser pane infra.
+- 2026-07-14 · R6 · d5c3af1…19966e8 · Playwright harness `tools/ui_evidence_v1.py` postaven (odblokoval R5), P0-UI + P1-2 + P1-3 + P1-8 + P1-9 + i18n guard shipped.
+- 2026-07-14 · R7 · 2b0aa38…05f76cd · P1-4/5/6 shipped, per-test ephemeral `game_api_server` fixture přepsán, stabilita #5 = 0 failed × 2 běhy.
+- 2026-07-14 · R8 · 7239b04…dbd082d · P1-7 scaffold, POI threat/opportunity pulses, unit silhouettes militia+archer+scout.
+- 2026-07-14 · R9 · 6dbe7f2…4a00d51 · P1-7 last-mile end-to-end + expedition click proof + village art + P2 deep modal sweep, verdikt 1 failed (dokumentováno).
+- 2026-07-14 · R10 · d8d520c…7223d99 · Outmatched banner s čísly, art SVG unify (terén+vesnice), expedition full chain (API), 3 flaky testy serializovány pod heavy_io, fresh-guest + post-onboard audity.
+- 2026-07-15 · R11 + audit · c67af4a…d499b1f · 9 ownerových bugů zavřeno, CORS díra v harness odhalena, 2 nové xfail bugy nalezeny auditem.

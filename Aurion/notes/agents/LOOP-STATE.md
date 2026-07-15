@@ -1,0 +1,126 @@
+<!-- MIRROR — auto-copied from .agents/fable/LOOP-STATE.md — DO NOT EDIT HERE, edit the source. This mirror is regenerated at the end of every round. -->
+<!-- Source of truth: Aurion/.agents/fable/LOOP-STATE.md (gitignored) -->
+
+# LOOP-STATE
+
+> **Covers:** the Technical Director's audit loop. Current state of open work + shipped closures per round. Read this first on every session. Source of truth for what's next.
+
+## The one metric
+
+**Does the game FEEL like it moved for the owner?** Owner watches diffs from the previous session — every commit must either close a bug or ship a visible-in-10-seconds improvement.
+
+## Standing rules (Rounds 5→11)
+
+- **Player-visible only** (Round 8+): a slice ships only if owner sees the change in ≤10 seconds from a screenshot or ≤30 seconds of play. Exceptions: infra debt (KROK 0/harness), TEST_MANIFEST regen, final verdict.
+- **Click-only proof for UI** (Round 11+): API proof (`ev.api_post_json`) doesn't count for player-facing claims — Python HTTP client bypasses CORS the browser hits. Every UI claim uses real DOM clicks via `ev.eval("document.querySelector('...').click()")`. `api_post_json` is HARNESS SETUP only (boot, tick, pre-seed world state). Fixture `ui_harness_base_url` sets `AURION_WEB_CORS_ORIGINS` to the ephemeral port so browser writes actually reach the server. Dead CTA = bug; hidden CTA = bug.
+- **Always verify your work** (Round 11+, owner reiterated): every "done" carries a verification receipt (harness verdict, screenshot, computed-style check, full-cluster run). Never claim done from a bare commit. Trivial-looking fixes still get verified — trivial regressions have shipped before when this was skipped.
+- **Harness evidence** (Round 6+): every UI slice uses `tools/ui_evidence_v1.UIEvidence` (Playwright) + `ui_harness_base_url` conftest fixture (Round 7 refactor) → per-test ephemeral game_api_server. All harness tests carry `@pytest.mark.xdist_group(name="ui_harness")` for serialized runs.
+- **Verdict without excuses** (Round 7 baseline, Round 9 restored): full pytest -n auto must be 0 failed OR each failure has a documented parallel-load exception WITH solo-run proof.
+- **Slice ritual**: failing-first test RED → fix → harness verify GREEN → before/after screenshots (`reports/ui_review/<slice>/` — gitignored via `reports/**/*.png`) → explicit staging (no `git add -A`) → push → LOOP-STATE update.
+- **Notes mirror** (Round 11+ audit follow-up): at the END of every round, run `python -m tools.notes_mirror_v1` from `Aurion/` — copies `.agents/fable/*.md` → `Aurion/notes/agents/*.md`. Source stays gitignored; mirror is git-tracked + Obsidian-visible. And append one line to `HUB.md` deník (date · round · commit-range · one sentence).
+- **TEST_MANIFEST** regenerated after every new test file. Round 5/6 both forgot this once — cascade broke opus/closed-alpha tests.
+- **i18n** EN SSOT in `aurion_web/i18n/en.js`, CS mirror in `cs.js`. No raw strings in JS, no Czech in tests.
+- **Hard bans**: nothing external (deploy/tunnel/history rewrite/secrets), no deleting goldens or behavior tests, no bypassing guards (`--no-verify` etc). Balance numbers are owner's feel call — don't touch.
+
+## Round 5–9 closure ledger (owner-visible)
+
+### Round 5 — bug wave (partial due to Browser pane infra failure)
+Owner reported 11 UI bugs from real playtest. Shipped end-to-end:
+- `589b3e9` P1-10 tick counter no-overlap (right-margin on `.tick-pulse` for fixed EN/CS switcher)
+- `19e03b0` P0-adjacent quest button lock (S.busy holds until refresh, N-clicks no longer fire N toasts)
+- `cc41cb8` P1-11 expedition silent-failure surfacing (owner-visible error toasts)
+
+### Round 6 — evidence infrastructure
+- `d5c3af1` KROK 0 Playwright harness `tools/ui_evidence_v1.UIEvidence` (unblocks Round 5's screenshot infra failure)
+- `93637bd` P0-UI claim CTA vanishes on ALL surfaces (per-quest `__aurionRecentClaims` map; sweeps taskmaster + inspector + next-action-chip + quests modal)
+- `e2c200b` P1-2 map fullscreen with rails-toggle (owner-decided reversible)
+
+### Round 7 — flake isolation + rest of P1
+- `2b0aa38` P1-4 tile modal no-auto-reopen (S._selClosed flag) + xdist_group serialization
+- `43724a9` P1-5 filter+legend no-overlap (position:static in fullscreen)
+- `1eebf52` P1-6 own-tile → Village CTA + no-Scout + drop unknown-risk placeholder
+- `05f76cd` KROK 0 real fix: per-test ephemeral `game_api_server` fixture (unlocks 0-failed verdict)
+- Stability #4 = 1 failed / 3993 passed; #5 = 0 failed / 3994 passed. Owner criterion MET.
+
+### Round 8 — art + core loop scaffold
+- `7239b04` R8-1 P1-7 scout→raid chain scaffold (chain works server-side)
+- `ed93fd3` R8-3a POI threat/opportunity pulses (NPC camp = red halo, dungeon = gold halo)
+- `dbd082d` R8-3c unit icons militia + archer + scout (SVG data-URIs; scout was missing entirely pre-R8)
+- Verdict: 6 failed (all pre-existing parallel-load flakes, per Round-9 investigation)
+
+### Round 9 — close R8 debts
+- `6dbe7f2` R9-1 P1-7 last-mile chain drives END-TO-END (fresh guest → barracks → scout trained → sent → intel returned → tile modal Raid CTA → click → raid queued → COMBAT report in feed). Tile modal ALWAYS offers Raid on scouted tile (owner P1-8 principle applied)
+- `5961670` R9-2 Expedition hall click proof (last of owner's original 11 bugs)
+- `77941eb` R9-3 Village building signature glyphs + "+ Postavit" invite + level-band glow
+- `4a00d51` R9-4 P2 deep modal sweep desktop_hd + mobile (found + fixed `openExpeditionHall` alias gap)
+- Verdict: 1 failed / 3998 passed (`test_auto_closed_alpha_boredom_proxy_phase_is_bounded_v1` — bot internal TimeoutError under xdist load, passes solo, documented as parallel-load exception)
+
+## Round 10 queue (owner delivered — night shift, no owner answers)
+
+Owner decisions carried into R10:
+- (1) outmatched warning ANO with numbers ("Obránce ~X · ty máš Y")
+- (2) art unify to SVG ANO (drop emoji terrain glyphs from 1b8aa16)
+
+Queue (work top-to-bottom, if blocked write to FINAL_REPORT_10 questions and MOVE ON):
+- [x] [0] Sync continuity
+- [x] [1] Outmatched banner with numbers — **`d8d520c`** — red banner atop tile-modal CTA on scouted+overmatch, honest numbers (defender = Σ known_units or militia_needed fallback), Raid CTA stays, i18n EN+CS, harness `test_outmatched_banner_prominent_v1` green in 19.59s
+- [x] [2] Art unify emoji → SVG — **`1c2a641`** terrain glyphs (7 SVG data-URIs, guarded by test_map_terrain_svg_unified_v1) + **`40db9c9`** village building glyphs (11 SVG + generic fallback, guarded by test_village_building_svg_unified_v1). Map + village + army now one visual language. Screenshots at reports/ui_review/p1_r10_{terrain_svg_unified,village_svg_unified}/.
+- [x] [3] Expedition FULL chain — **`eb6d5ba`** + manifest fixup **`e84c160`** — drives HERO_CREATE → SEND (tutorial_keyrun) → tick to ARRIVED → START → CHOOSE × N until RESOLVED → CLAIM → asserts item/XP reward delta via `/api/game/status` + `/api/game/hero`. Test `test_expedition_full_chain_v1` green in 9.42s.
+- [x] [4] xdist_group heavy_io on `test_auto_closed_alpha_boredom_proxy` — **`71a1659`** — same pattern as curl_smoke, solo re-verify passed in 7.25s. Should restore 0-failed verdict when full pytest reruns.
+- [x] [5] Fresh-guest audit — **`12fa1d4`** — R6 canary claim disproven. Reports IS visible with unread badge. More trigger + Quests + Expedition visible; Market/Research/Kingdom hidden per intended `content_arc.suppress_ui` (Act 1 pattern). Onboard overlay active with "Got it" primary CTA. No dead-end. Findings persisted at `reports/ui_review/p1_r10_fresh_guest_nav_audit/findings.json`.
+- [x] [6] Free audit loop — **`902b8e9`** — post-onboard next-action audit. Primary signal is taskmaster-dock/card/claim-link in right rail (visible + working). Notable NEGATIVE findings for owner: `next-action-chip` (Immersion v5) not rendered on fresh guest, no `now-panel`, no `quest-rail`. Filed as owner questions. Test guards "at least one next-action signal exists".
+- [x] [7] FINAL_REPORT_10.md + full pytest verdict + LOOP-STATE final sync — **verdict: 2 failed / 4006 passed / 5 skipped in 691.67s.** Both failures solo-pass; both got `heavy_io` xdist_group in **`7223d99`** (R10-8). Next full run should be 0-failed. FINAL_REPORT_10.md written (gitignored, owner reads from disk).
+- [x] [8] Serialize remaining flakes — **`7223d99`** — `first_hour_pacing` + `game_export_e2e_proof_deterministic` decorated with `@pytest.mark.xdist_group(name="heavy_io")`. heavy_io group now covers 4 subprocess-heavy tests (curl_smoke, boredom_proxy, first_hour, game_export).
+
+## Round 11 queue (owner delivered — 15.7. bug wave from real playtest, tick 7→124)
+
+**HARD RULE this round:** UI proof = click-in-harness ONLY. API proof is worthless for player-facing claims (that's how R10-3 slipped through). Dead CTA = bug. Every clickable thing either does something visible OR is hidden.
+
+- [x] [0] Map tile select regression — **`c67af4a`** — fixed `openMapBottomSheet`'s corrupt `_selClosed=true` side-effect that made background renderMap wipe the fresh sheet. Split DOM detach from intent flag. Owner's exact click sequence (A → × → renderMap → B → renderMap) now green. R7 P1-4 guard preserved.
+- [x] [1] Expedition START from UI — **`4daf0a0`** — click-only chain harness `test_expedition_full_chain_ui_v1` drives Awaken → Send → Start → Choose × N → Claim → reward evidence, green in 44.34s. Uncovered ROOT CAUSE that invalidates every prior R7+ UI-write proof: the ephemeral test port wasn't in AURION_WEB_CORS_ORIGINS allowlist, so any browser POST 403'd bad_origin. R10-3 passed only because it used Python HTTP client (no Origin header). Fixture now injects the ephemeral origin per-test.
+- [~] [2] Village scene fits viewport — **`3b6e444`** — 1920×1080 GREEN (25/25 slots in-view + hittable). 1280×800 improved but 3 outer slots still ~12px past bottom (max-height CSS not enforced by parent flex ancestor). Marked xfail with FINAL_REPORT_11 follow-up. Uncovered CSS bug: `.travian-scene-scaled` transform selector never matched (both classes on same element, descendant selector expected parent).
+- [x] [3] Naming/routing — **`a1546de`** — Kovárna click routes to Army tab with gear drawer auto-opened; Kasárna click routes to Army training. i18n renamed 'Zbrojnice (výzbroj a dílna)' → 'Kovárna (výbava a craft)' + EN 'Armory' → 'Workshop'. 3 click-harness tests green (Kovárna, Kasárna, no-Zbrojnice-leak guard).
+- [x] [4] Marketplace click opens store — **`637e2d3`** — village-slot market click now routes to openMarketModal directly (was dead CTA landing on inspector). 2 harness click-tests green.
+- [x] [5] Research reachable — **`94ff3ce`** — added missing Start button on every available research-tree-row + doResearchStart handler (RESEARCH_START command). i18n keys in en+cs. Harness green.
+- [x] [6] Alliance hidden — **`cd11247`** — alliance UI (kingdom card + season-strip join button) suppressed via `vsUiHidden('alliance')` short-circuit. DECISIONS.md entry filed: A3/A4 scope until create endpoint is repaired. Harness green.
+- [x] [7] Visual pass hero + battle-replay — **`028f434`** — hero-gear-panel gets parchment chrome + wood border + drop shadow + pill chips matching research/expedition tier-badge language. Battle-replay modal gets max-width, wood-tone panelhead, collapsible replay-record chrome matching army-gear-drawer, gold pill footer button. 2 new harness tests green (hero + replay), 5-test R11 regression cluster still green. Purely visual; no behavior change.
+
+## R11-audit follow-up (owner ask #3 + #4, 2026-07-15)
+
+Owner: audit R6-R10 tests, tag click-shaped vs API-shaped, convert where possible; also extend Kovárna test with unlocked army.
+
+- [x] Audit ledger — **`d499b1f`** — 23 pre-R11 tests catalogued: 14 click-shaped (trusted), 4 setup-only-api (trusted), 3 hybrid, 1 pure API-shaped, 1 layout-only.
+- [x] Relabeled `test_expedition_full_chain_v1` as API integration test with pointer to click-shaped sibling `test_expedition_full_chain_ui_v1`.
+- [x] Added `test_modal_nav_buttons_open_expected_modal_v1` to prove nav-button-→-opener wiring (existing sweep tests validate modal behavior, not nav wiring).
+- [x] **Bug A surfaced (xfail): P1-8 promise unreachable via clicks.** Rewriting `test_attack_without_scout_warning_v1` with real clicks shows: unscouted tile modal primary CTA is Scout, not Raid. The R6 "attack allowed with warning" promise is hidden.
+- [x] **Bug B surfaced (xfail): R9-1 chain last mile broken.** Removing the API-fallback in `test_scout_to_raid_chain_v1` STAGE 5b shows: attack-modal-confirm click is executed but queues no travel. The R9-1 "end-to-end via clicks" claim was partly API-driven.
+- [x] Owner ask #4: `test_click_kovarna_opens_workshop_drawer_when_unlocked_v1` proves gear drawer `open` attribute after Kovárna click on barracks-unlocked army (the strong assertion R11-3's original tolerated the locked-panel branch to avoid).
+- [x] FINAL_REPORT_R11_AUDIT.md written (gitignored, owner reads locally). 3 owner questions filed (fix Bug A / fix Bug B / xfail strictness policy).
+
+Cluster verify: 12 tests exercised = 12 passed + 2 xfailed in 209.13s. No unexpected regressions.
+- [x] [8] Final sweep + verdict — **verdict: 4018 passed / 5 skipped / 1 xfailed in 540.59s. 0 unexpected failures.** R10-8's heavy_io serialization held (0 parallel-load flakes). Wall-clock −22% vs R10 (691.67s → 540.59s). FINAL_REPORT_11.md written (gitignored, on disk). 4 owner questions filed.
+
+## Owner-blocked (out of R10 scope)
+
+- Balance numbers (`raid_gate_at_6_militia` is a feel choice — owner authorized "keep current + UI warning louder" for R10)
+- Studio LIVE (production billing + tunnel)
+- DAO / P2E / token / wallet (out of PRODUCT_TRUTH)
+
+## Named mistakes (all still active — CLAUDE.md §5)
+
+1. `git add -A` catastrophe — always stage explicit paths
+2. Deleting/loosening a guard test — read the encoded decision first
+3. "Tidying" the sprawl — cross-check with docs/SPRAWL_CLEANUP.md
+4. Growing the monoliths — new mechanics = new module + dispatch hook
+5. Breaking determinism casually — no wall-clock, no unseeded RNG
+6. Building in the wrong UI (legacy `web_ui/` or Telegram twin)
+7. Trusting docs over code
+8. Screenshot-timeout: use zoom on small region OR harness (Round 6+)
+9. Fighting Windows instead of the bug (`AURION.cmd stop`, stale `.git/index.lock`)
+10. Autonomous game-feel changes — balance stays owner's
+11. Scope invention (no lore/DAO/marketing copy)
+12. Forgetting TEST_MANIFEST regen
+13. False confidence from a green test — re-derive at the boundary a real player hits
+14. Adding systems instead of finishing — audit loop derives work from player-visible symptoms, not from "what a developer might build"
+
+_Last updated: 2026-07-14, Round 10 night session start._
