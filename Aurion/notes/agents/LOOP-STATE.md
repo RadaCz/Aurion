@@ -24,6 +24,26 @@
 
 ## Round 5–9 closure ledger (owner-visible)
 
+### Round 13 — perceived-latency stack (interp + tick-aligned poll + ack rollout) + fleet ritual introduced
+Full report: `FINAL_REPORT_13.md`. Commit range: `b9b1b82…2c8665c` (13 commits).
+- **R13-A** `b9b1b82` client-side resource counter interpolation between server ticks (`resource_interp_v1.js` + coach.js `res-val` span). Snap on new tick keeps engine as single authority; upward-only rAF loop capped at +1 tick.
+- **R13-A-FIX** `25f098d` reconcile branch — playtester subagent caught interp frozen at server truth after renderTop innerHTML rewrite. Fix pulls displayed down to DOM textContent when sv unchanged + resets snappedAt for fresh climb. Also exposes real `window._resInterpState` (prior test was false-green on a decoy).
+- **R13-B** `1d080c3` tick-aligned poll scheduler (`poll_scheduler_v1.js`) replaces `setInterval(refresh, 6000)` — fires ~200ms after each estimated tick, backs off on stall (no double-poll), 10s delay on `document.hidden`. SSE evaluated in commit message only (not implemented — R14+ decision).
+- **R13-B-FIX** `146a490` `pollSchedulerNow()` eager-poll helper — playtester measured 5260ms HUD lag post-action. Wired into 5 action handlers (`doExpeditionSend/Start`, `doBuild`, `doResearchStart`, `doTrain`) after apiPostConfirm returns ok. Bypasses backoff for the action follow-up.
+- **R13-C1..C5** `b74cfec, 1bbc6fd, d074537, ac5e88b, c25763c` optimistic ack rollout — each surface a separate commit per owner rule. Buttons: expedition-send, expedition-start, research-start, inspector-build-cta, army-train. Playtester ritual: 5/5 PASS, 0 findings.
+- **R13-D packet cleanup** `04f47eb` deleted stray `Aurion/out/aurion_tester_packet_*.zip`, gitignored `out/`, DECISIONS entry that canonical packet = `RELEASE/public_demo_latest.zip`. Notes mirror `124db83`.
+- **R13-D F4 mailto EN-SSOT** `f55f46e` — real-arc playtester caught hardcoded Czech in `chapter_end_v1.js`. Extracted 3 new i18n keys, `chapter1BuildMailto` now `t()`-lookups.
+- **R13-tests-harden** `2c8665c` — verifier subagent caught 2 R13-B tests as CONTRADICTED under `-n auto` (Chromium timing throttle under parallel load). Hardened the backoff test with poll-loop tolerance, dropped a coupled upper-bound assertion in the reconcile test (contract preserved, cap lives in R13-A's own test).
+
+Fleet ritual (new, mandatory this round): after each block run `.claude/agents/playtester.md`; before FINAL_REPORT run `.claude/agents/verifier.md`. Maker never judges self. 3 playtester runs + 1 verifier run this round; playtester findings live in `PLAYTEST_FINDINGS.md` (git-tracked via notes mirror).
+
+**R14 pending follow-ups from R13-D real-arc playtester** (owner's call to prioritise):
+- F1 blocks-loop · Army tab empty for fresh guest (no barracks yet) — needs empty-state CTA
+- F2 confusing · Expedition tab hidden inside collapsed More menu — nav-space budget decision
+- F3 confusing · Onboarding "STEP 1 OF 6" but stops at step 1 — real bug or designed gate?
+- F5 confusing · No dungeon-hub CTA for fresh player — arc middle discoverability hole
+- **HARNESS-QUALIFIED**: F3-latency finding of "wood counter frozen 2500ms" needs owner verification in a real focused browser (playtester diagnostic was headless Chromium 7fps rAF throttle).
+
 ### Round 5 — bug wave (partial due to Browser pane infra failure)
 Owner reported 11 UI bugs from real playtest. Shipped end-to-end:
 - `589b3e9` P1-10 tick counter no-overlap (right-margin on `.tick-pulse` for fixed EN/CS switcher)

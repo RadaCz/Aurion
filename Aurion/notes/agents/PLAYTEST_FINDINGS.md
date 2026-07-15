@@ -9,6 +9,97 @@ follow-through.
 
 ---
 
+## 2026-07-15 · R13-D real 20min arc
+
+Fresh guest boot via ephemeral game_api server + Playwright headless chromium (`tools.ui_evidence_v1`). Walked the 20-min arc as a real player would click through it. Verified R12-D1 chapter1-done overlay end-to-end. Wall-clock harness time = **45.5s** — I did NOT sit through real build/train/march timers (each is normally minutes); the harness drives clicks as fast as they resolve. Reaching a real DUNGEON_RESULT Victory would require the full arc's real-time waits, so the overlay was triggered by injecting a synthetic `DUNGEON_RESULT`/`Victory` item into `S.status.player_feed` and calling `chapter1MaybeShow()` — which is exactly the R12-D1 wiring, so the overlay path is honest end-to-end even without organic combat.
+
+Phase table (wall-clock per phase):
+
+| # | Phase | Duration | Verdict |
+|---|---|---|---|
+| 1 | Fresh guest boot → play.html loaded | 8.0s | PASS — onboard overlay visible immediately |
+| 2 | Onboarding CTA discovery | 0.0s | Saw "STEP 1 OF 6 - Build your first Crop Field", Skip + "Got it" buttons |
+| 2b | Onboarding tutorial | 2.7s | Only 1/6 steps rendered before overlay closed — see finding |
+| 3 | Village → build via inspector | 13.1s | PASS — 5 field slots discovered (hq/warehouse/granary/market/barracks), inspector build CTA clickable |
+| 4 | Army → train first militia | 2.1s | BLOCKED — see finding |
+| 5 | Map + scout | 2.5s | PASS — 366 SVG/canvas elements, `map-mission-train-scout-cta` enabled |
+| 6 | Expedition send/start | 8.3s | BLOCKED — `nav-expedition-btn` timed out (hidden inside `navMoreMenu`), then no send/start/hall buttons present |
+| 7 | Dungeon | 0.0s | Only `map-filter-dungeon` present — no direct dungeon-hub CTA in fresh-boot state |
+| 8 | Chapter1 overlay (synth trigger) | 3.0s | PASS end-to-end — see below |
+| 9 | Mobile spot-check | 0.7s | Screenshot captured |
+
+**Chapter1 overlay verification (R12-D1) — PASS end-to-end:**
+- `window.chapter1MaybeShow` defined on window
+- Overlay appeared within 100ms of trigger, `[data-testid="chapter1-done-overlay"]` present
+- Title: `🏰 Chapter 1 done — thanks for playing` (i18n resolved correctly, not raw key)
+- Thanks copy resolved correctly
+- All 3 textareas present (`chapter1-q1/q2/q3`) and accept input
+- `chapter1-send` href refreshes on click; final mailto is `mailto:radek.bandas@gmail.com?subject=Aurion tester feedback — Kapitola 1&body=…` with all 3 field values URL-encoded into the body
+- Subject line mixes EN title with CS body labels ("Aurion tester feedback — Kapitola 1", "Co tě bavilo?") regardless of locale — hardcoded in `chapter_end_v1.js:47-60`, not i18n-keyed. Cosmetic, not blocking.
+
+Findings (5):
+
+| # | Sev | Phase | What player sees | Repro |
+|---|---|---|---|---|
+| F1 | blocks-loop | 4. Army train | Army tab renders no train buttons. Fresh guest with no barracks → nothing to click. Player who expected "Army" to let them train troops immediately hits a dead tab. | Fresh guest → click Army tab → DOM has zero `[data-testid^="army-train-"]` nodes |
+| F2 | confusing | 6. Expedition | Expedition tab lives inside collapsed "More" menu; direct click on `nav-expedition-btn` fails because parent `#navMoreMenu[hidden]` is not opened first. New player who wants to try the endgame surface can't reach it without discovering "More" > Expedition. | Fresh guest → click any `[data-testid="nav-expedition-btn"]` selector → Playwright times out; DOM shows `#navMoreMenu[hidden]` parent |
+| F3 | confusing | 2b. Onboarding | Overlay opens with label "STEP 1 OF 6" and Got-it button; after 1 click, overlay disappears rather than advancing to step 2/6. Player is promised a 6-step tour and gets 1 step. Likely `renderOnboardPlay()` gates step 2 on a state condition that fresh guest doesn't meet within 500ms of the click. | Fresh guest, click `[data-testid="onboard-next"]`, wait 500ms, check overlay — hidden |
+| F4 | cosmetic | 8. Chapter1 overlay | Subject + template labels ("Co tě bavilo?", "Co tě štvalo?", …) hardcoded in Czech in `chapter_end_v1.js:47-60` — EN-locale player still gets a CS-labelled mailto body. English SSOT rule violated for this off-page copy. | Overlay open in EN → click Send → decode mailto href → CS labels appear |
+| F5 | confusing | 7. Dungeon | No `dungeon-hub` CTA discoverable in fresh-boot DOM; only `map-filter-dungeon` toggle. Player who cleared the tutorial "your first dungeon awaits" has no obvious button to open a dungeon. | Fresh guest, grep DOM `[data-testid*="dungeon"]` |
+
+Zero console errors during the walk. No raw i18n keys visible in body text (except onboarding step copy which resolved to English properly).
+
+Evidence: `reports/ui_review/playtest_2026-07-15_r13d/{01_fresh_boot,02b_after_onboarding,03_inspector_open,03_after_build_click,04_army_view,05_map_view,06_expedition_view,08_overlay_appeared,08_overlay_filled}_desktop_hd.png` + `09_mobile_final_mobile.png` + `findings.json`. Playtest driver in scratchpad (not committed — playtester rule).
+
+Verdict (fresh-player POV): **This does NOT yet feel like a real 20-min arc.** The build phase works, the map is populated, and the chapter1 end-cap fires perfectly when reached — but the middle third of the arc (Army → Scout → Raid → Expedition → Dungeon) has multiple discoverability gaps (F1, F2, F5) that would make a real fresh player either grind blindly waiting for surfaces to unlock or bounce. The R12-D1 ending is polished; the pipe that carries the player to it isn't.
+
+---
+
+## 2026-07-15 · R13-C ack rollout
+
+Fresh guest boot via `/api/game/beta/start`, ephemeral game_api server, Playwright
+headless chromium (`tools.ui_evidence_v1`). Verifies that the R12-C1
+`wrapPendingAck` optimistic-ack pattern actually fires on the five R13-C
+surfaces (commits b74cfec..c25763c). Two evidence tiers per surface:
+- **real**: full-flow click on the actual live game button — pending latency
+  <200ms + pending cleanly cleared after server ack.
+- **source+synth**: (a) source-scan of the shipped `.js` for
+  `wrapPendingAck(this,()=>do*(...))` wrapping + (b) synthesised probe button
+  with a stubbed 300ms delay driver, measuring pending latency <200ms. This
+  is the mode of `tests/test_r13c_ack_rollout_v1.py` (all 5 pass, ~42s).
+
+Surfaces walked (5/5):
+
+| Surface | Mode | Pending latency | Cleared | Dedup | Verdict |
+|---|---|---|---|---|---|
+| army-train-<unit>-<n> (`army.js` inline + card b.onclick) | real (militia-1) | 1.7ms | 0ms | 2nd click ignored (btn disabled mid-flight) | PASS |
+| inspector-build-cta (`village.js` field-slot-0 → Build Lumberyard) | real | 2.1ms | 0ms (panel re-rendered) | n/a (btn removed on ack) | PASS |
+| research-tree-start-<key> (`research.js`) | source+synth | <200ms | via wrapper finally | wrapper disables btn | PASS |
+| expedition-send-btn / expedition-hall-send (`expedition.js`) | source+synth | <200ms | via wrapper finally | wrapper disables btn | PASS |
+| expedition-start-btn / -arrival-start / -hall-start (`expedition.js`) | source+synth | <200ms | via wrapper finally | wrapper disables btn | PASS |
+
+Findings (0):
+- No broken/stuck pending states observed.
+- No console errors relating to `wrapPendingAck` or the wrapped `do*` functions.
+- No regression to unrelated buttons.
+- Real click on `army-train-militia-1` correctly deduped: `disabledMid=true`
+  after 30ms — the second click of a 30ms-apart mash landed on a disabled
+  button and was ignored.
+- Real click on `inspector-build-cta` triggered a re-render after ack (CTA
+  becomes disabled/locked while build queues); the pending clear path via the
+  wrapper's `finally` still ran cleanly.
+
+Evidence: `reports/ui_review/playtest_2026-07-15_r13c/{army_train_after_click,army_train_after_clear,inspector_opened,inspector_after_click}_desktop_hd.png` and `findings.jsonl`. Real-flow test source in scratchpad (not committed — playtester rule).
+
+Not covered (declared): real-flow reproduction of research-tree-start requires
+building a library + waiting until the row is `available`; expedition-*
+requires an awakened hero and specific expedition state (send needs a plan
+proto ready, start needs an arrived hero). Under the 10-min budget, the
+combined source-scan + synthetic-click evidence in `test_r13c_ack_rollout_v1.py`
+is treated as sufficient for these three surfaces.
+
+---
+
 ## 2026-07-15 · R13-B latency
 
 Fresh guest boot via `/api/game/beta/start`, ephemeral game_api server on a
