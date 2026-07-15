@@ -597,8 +597,32 @@ function villageSceneMetrics(){
     return {scale,center,radius:Math.round(168*ringScale),ringPx:Math.round(380*ringScale),interiorRadius:Math.round(118*ringScale)};
   }
   const vmin=Math.min(W,Math.max(480,(H)-140));
-  const scale=Math.min(2.6,Math.max(1.15,vmin/420));
-  const ringScale=Math.min(2.6,Math.max(1.05,vmin/480));
+  let scale=Math.min(2.6,Math.max(1.15,vmin/420));
+  let ringScale=Math.min(2.6,Math.max(1.05,vmin/480));
+  // Round 11 R11-2 (owner playtest 15.7.: "spodní budovy — železné doly,
+  // hliniště č.3/4 — jsou na hraně/za hranou viewportu"). scale (CSS
+  // transform) compounds with ringScale (slot position offsets), so the
+  // full ring footprint = (168*ringScale + slotHalf) * scale can exceed
+  // the available height once HUD + dock take their share.
+  // Fix: cap ONLY the CSS transform scale, keep ringScale intact so
+  // ring-slot spacing stays wide enough for the 52px field slots to not
+  // overlap each other (18 slots × 52px need 2π·r ≥ 936, so r ≥ 149).
+  // Round 11 R11-2: also cap ringScale directly (position offsets are
+  // ringScale * 168 + slot centered at the scene). The CSS transform
+  // handles compound visual scaling but only when the selector matches;
+  // capping ringScale gives us a guaranteed fallback bound.
+  const chromeH = 260;
+  const availH = Math.max(320, H - chromeH);
+  const slotHalfPx = 48;
+  const maxHalf = availH / 2;
+  const maxRingScale = (maxHalf - slotHalfPx) / 168;
+  if (ringScale > maxRingScale){
+    ringScale = Math.max(0.7, maxRingScale);
+  }
+  const maxScale = maxHalf / (168 * ringScale + slotHalfPx);
+  if (scale > maxScale){
+    scale = Math.max(0.7, maxScale);
+  }
   const center=Math.round(200*ringScale);
   return {scale,center,radius:Math.round(168*ringScale),ringPx:Math.round(380*ringScale),interiorRadius:Math.round(118*ringScale)};
 }

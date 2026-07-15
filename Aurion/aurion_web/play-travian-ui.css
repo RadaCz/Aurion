@@ -55,6 +55,12 @@ body.game-play.victory-active #aurionDock{
   display:none!important;
 }
 
+/* Round 11 R11-2: original rule used a descendant selector but
+   attachTravianSceneScale adds `travian-scene-scaled` to the SAME
+   element as `travian-fields-scene`, not to a parent. Compound
+   selector matches the actual DOM. */
+body.game-play .travian-fields-scene.travian-scene-scaled,
+body.game-play .travian-interior-scene.travian-scene-scaled,
 body.game-play .travian-scene-scaled .travian-fields-scene,
 body.game-play .travian-scene-scaled .travian-interior-scene{
   transform:scale(var(--travian-scale, 1));
@@ -365,10 +371,18 @@ body.game-play .village-view-dock .village-view-btn .mode-ic{
 body.game-play .village-view-dock .hint-sub{
   display:none!important;
 }
+/* Round 11 R11-2: the merged scene element carries BOTH `travian-fields-scene`
+   and `village-scene-full` classes; the original descendant selector below
+   never matched. Compound selector fixes the reach + a max-height that
+   respects viewport minus HUD + dock + rails so outer-ring slots don't
+   land off-screen (owner playtest 15.7. screenshot). */
+body.game-play .travian-fields-scene.village-scene-full,
+body.game-play .travian-interior-scene.village-scene-full,
 body.game-play .village-scene-full .travian-fields-scene,
 body.game-play .village-scene-full .travian-interior-scene{
   margin:0 auto;
   max-width:min(920px, 96vw);
+  max-height:calc(100vh - 380px);
 }
 
 @media (max-width:720px){
