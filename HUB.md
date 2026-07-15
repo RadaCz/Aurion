@@ -46,3 +46,4 @@ Agenti: po každém kole připiš řádek — datum · kolo · commity · jedna 
 - 2026-07-14 · R9 · 6dbe7f2…4a00d51 · P1-7 last-mile end-to-end + expedition click proof + village art + P2 deep modal sweep, verdikt 1 failed (dokumentováno).
 - 2026-07-14 · R10 · d8d520c…7223d99 · Outmatched banner s čísly, art SVG unify (terén+vesnice), expedition full chain (API), 3 flaky testy serializovány pod heavy_io, fresh-guest + post-onboard audity.
 - 2026-07-15 · R11 + audit · c67af4a…d499b1f · 9 ownerových bugů zavřeno, CORS díra v harness odhalena, 2 nové xfail bugy nalezeny auditem.
+- 2026-07-15 · R11-post notes-mirror · 9d08ec6 · `tools/notes_mirror_v1.py` + `Aurion/notes/agents/` git-tracked mirror `.agents/fable/`, HUB deník backfill R5→R11, standing rule přidáno do LOOP-STATE.
