@@ -7,6 +7,13 @@ from tools.opus_4_8_closed_alpha_complete_v1 import run_gate
 
 ROOT = Path(__file__).resolve().parents[1]
 
+# R13-END-post (2026-07-15): opus master gate spawns child pytest via
+# subprocess and races other subprocess-heavy tests under -n auto —
+# same root cause as R10-4 boredom_proxy serialization. All tests share
+# the module-scoped _result fixture so a single module-level heavy_io
+# group serializes the whole file across xdist workers. Solo 17/17 pass.
+pytestmark = pytest.mark.xdist_group(name="heavy_io")
+
 
 @pytest.fixture(scope="module")
 def _result(tmp_path_factory):

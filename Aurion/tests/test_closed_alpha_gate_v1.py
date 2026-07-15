@@ -33,6 +33,12 @@ _EXPECTED_STEPS = {
 }
 
 
+# R13-END-post (2026-07-15): the gate spawns child pytest via subprocess;
+# racing with other subprocess-heavy tests under -n auto blows CPU + FDs
+# and the gate's demo run intermittently times out. heavy_io serializes
+# across all xdist workers. Solo run always passes (17/17). Same pattern
+# as Round 10-4 boredom_proxy serialization.
+@pytest.mark.xdist_group(name="heavy_io")
 def test_closed_alpha_gate_passes_v1(tmp_path: Path) -> None:
     """All 6 gate steps pass — verdict CLOSED_ALPHA_CANDIDATE_PASS."""
     from tools.closed_alpha_gate_v1 import run_gate
@@ -54,6 +60,7 @@ def test_closed_alpha_gate_passes_v1(tmp_path: Path) -> None:
     assert doc.get("failed") == []
 
 
+@pytest.mark.xdist_group(name="heavy_io")
 def test_closed_alpha_gate_report_schema_v1(tmp_path: Path) -> None:
     """Report has correct schema and all 6 steps."""
     from tools.closed_alpha_gate_v1 import run_gate
@@ -69,6 +76,7 @@ def test_closed_alpha_gate_report_schema_v1(tmp_path: Path) -> None:
     assert not missing, f"missing gate steps: {missing}"
 
 
+@pytest.mark.xdist_group(name="heavy_io")
 def test_closed_alpha_gate_manifest_step_v1(tmp_path: Path) -> None:
     """manifest_up_to_date step passes."""
     from tools.closed_alpha_gate_v1 import run_gate
@@ -80,6 +88,7 @@ def test_closed_alpha_gate_manifest_step_v1(tmp_path: Path) -> None:
     assert manifest_step["ok"] is True, f"manifest step failed: {manifest_step['detail']}"
 
 
+@pytest.mark.xdist_group(name="heavy_io")
 def test_closed_alpha_gate_demo_runs_twice_v1(tmp_path: Path) -> None:
     """Both product demo runs (run1 and run2) pass."""
     from tools.closed_alpha_gate_v1 import run_gate

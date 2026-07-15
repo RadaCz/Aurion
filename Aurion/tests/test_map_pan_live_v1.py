@@ -24,7 +24,12 @@ def _preview_up() -> bool:
         return False
 
 
-@pytest.mark.xdist_group(name="ui_harness")
+# R13-END-post (2026-07-15): recurring parallel-load flake — Playwright
+# pointer drag races with adjacent ui_harness tests under -n auto and
+# the transform sample lands mid-frame. heavy_io serializes ACROSS all
+# xdist workers (ui_harness only serializes within one worker), giving
+# the pointer sequence a full frame budget. Solo re-run always passes.
+@pytest.mark.xdist_group(name="heavy_io")
 def test_pointer_drag_on_tile_pans_the_map_v1(ui_harness_base_url) -> None:
     from tools.ui_evidence_v1 import UIEvidence
 
