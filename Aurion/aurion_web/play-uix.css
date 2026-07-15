@@ -201,6 +201,87 @@ body.game-play .attack-modal.panel{
   border-radius: 18px;
   box-shadow: 0 20px 48px rgba(0, 0, 0, 0.45);
 }
+
+/* Round 11 R11-7 (owner playtest 15.7.: "battle replay modal je sketchy").
+   The replay modal reuses .combat-modal parchment chrome — polish the
+   internals so they read as one designed surface, not raw HTML nested
+   under the parchment:
+     - panelhead: title + close on same row, wood-tone underline
+     - .replay-record: same collapsible language as army-gear-drawer
+     - footer button: gold pill matching hero-panel R11-7 chips
+   Purely CSS; no behavior change. */
+body.game-play .replay-modal{
+  padding: 16px 18px 14px;
+  max-width: 540px;
+  width: 100%;
+}
+body.game-play .replay-modal .panelhead{
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  margin: -4px -4px 12px;
+  padding-left: 4px;
+  padding-right: 4px;
+  border-bottom: 1px solid rgba(109, 74, 40, 0.32);
+}
+body.game-play .replay-modal .panelhead h2{
+  margin: 0;
+  font-size: 16px;
+  letter-spacing: 0.4px;
+  color: var(--mat-wood-dk, #6d4a28);
+}
+body.game-play .replay-modal .panelhead .btn{
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  border: 1px solid rgba(109, 74, 40, 0.45);
+  background: linear-gradient(180deg, rgba(255, 236, 180, 0.9), rgba(214, 178, 110, 0.85));
+  color: var(--mat-wood-dk, #4a3018);
+}
+body.game-play .replay-record{
+  margin-top: 12px;
+  border: 1px solid rgba(109, 74, 40, 0.22);
+  border-radius: 10px;
+  background: rgba(109, 74, 40, 0.06);
+  overflow: hidden;
+}
+body.game-play .replay-record > summary{
+  cursor: pointer;
+  list-style: none;
+  padding: 9px 12px;
+  font-weight: 600;
+  color: var(--mat-wood-dk, #6d4a28);
+  font-size: 12.5px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  user-select: none;
+}
+body.game-play .replay-record > summary::-webkit-details-marker{ display: none; }
+body.game-play .replay-record > summary::after{
+  content: "▾";
+  margin-left: auto;
+  opacity: 0.6;
+  transition: transform 0.2s;
+}
+body.game-play .replay-record[open] > summary::after{ transform: rotate(180deg); }
+body.game-play .replay-record[open] > *:not(summary){
+  padding: 8px 12px 12px;
+  background: rgba(255, 246, 220, 0.55);
+}
+body.game-play .replay-modal-footer .btn.gold{
+  border-radius: 999px;
+  padding: 8px 18px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  background: linear-gradient(180deg, #ffe9a0, #d1a94a);
+  border: 1px solid rgba(120, 82, 34, 0.65);
+  color: #3a2410;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+}
 body.game-play .tactic-card{
   min-height: 88px;
   border-radius: 14px;
