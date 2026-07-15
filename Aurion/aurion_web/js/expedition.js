@@ -390,10 +390,14 @@ function renderDungeonKeyHud(){
   if(!statusHasVillage()) return;
   const n=expeditionKeyCount();
   let badge=$("#dungeonKeyHud");
-  if(typeof isTravianShell==="function"&&isTravianShell()&&typeof shouldShowKingdomMeta==="function"&&!shouldShowKingdomMeta()){
-    if(badge) badge.style.display="none";
-    return;
-  }
+  // R14 BLOK B / F5 (2026-07-15) — R13-D real-arc playtester finding:
+  // fresh guest has no obvious path to a dungeon. This badge (which
+  // already opens openDungeonHubModal on click) was gated behind
+  // shouldShowKingdomMeta, invisible until late in the arc. That gate
+  // hid the ONLY dungeon-hub surface for the middle third of the 20min
+  // arc — the ledger's "dungeony částečně, rozšířit surfacing" item.
+  // Now: always visible once the guest has a village (i.e., during the
+  // whole active game). No new UI built — just surfacing what exists.
   if(!badge){
     badge=el("button","pill meta-hud-pill dungeon-key-hud");
     badge.type="button";
