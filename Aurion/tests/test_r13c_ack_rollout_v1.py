@@ -313,3 +313,61 @@ def test_r13c4_quick_build_ack_v1(ui_harness_base_url) -> None:
         assert latency_ms < 200, (
             f"R13-C4 STEP B FAIL: pending took {latency_ms:.1f}ms > 200ms. wall={wall_ms:.1f}ms"
         )
+
+
+@pytest.mark.xdist_group(name="ui_harness")
+def test_r13c5_quick_train_ack_v1(ui_harness_base_url) -> None:
+    """R13-C5: army-train-<unit>-<n> (army panel Train buttons — two
+    onclick call sites in army.js: the innerHTML template rows and the
+    per-unit card b.onclick handler)."""
+    from tools.ui_evidence_v1 import UIEvidence
+
+    with UIEvidence(slice="p1_r13c5_quick_train_ack", base_url=ui_harness_base_url, headless=True) as ev:
+        _boot_play(ev, ui_harness_base_url)
+
+        src = ev.eval("Array.from(document.scripts).find(s=>s.src&&s.src.includes('army.js'))?.src||''")
+        assert src, "R13-C5 pre: army.js script tag not found"
+        hits = ev.eval(
+            "(async function(){"
+            "const r = await fetch(" + repr(src) + ");"
+            "const t = await r.text();"
+            "return {"
+            "inlineWrapped: t.includes('army-train-') && t.includes(\"wrapPendingAck(this,()=>doTrain(\"),"
+            "cardWrapped: t.includes('wrapPendingAck(b,()=>doTrain(')"
+            "};"
+            "})();"
+        )
+        assert hits.get("inlineWrapped"), (
+            f"R13-C5 STEP A FAIL: army-train-* inline onclick not wrapped. hits={hits!r}"
+        )
+        assert hits.get("cardWrapped"), (
+            f"R13-C5 STEP A FAIL: army card b.onclick not wrapped. hits={hits!r}"
+        )
+
+        # STEP B: synthesised button + stubbed doTrain(300ms) -> pending <200ms
+        ev.eval(
+            """
+            (function(){
+              window.__origDoTrain = window.doTrain;
+              window.doTrain = function(){
+                return new Promise(r => setTimeout(r, 300));
+              };
+              const scratch = document.createElement('div');
+              scratch.id = 'r13c5_scratch';
+              scratch.innerHTML = '<button type="button" data-testid="r13c5-train-probe" onclick="wrapPendingAck(this,()=>doTrain(\\'militia\\',1))">train</button>';
+              document.body.appendChild(scratch);
+            })();
+            """
+        )
+        t0 = time.perf_counter()
+        latency_ms = _measure_pending_latency(ev, "r13c5-train-probe")
+        wall_ms = (time.perf_counter() - t0) * 1000
+        ev.eval("if (window.__origDoTrain) window.doTrain = window.__origDoTrain;")
+        ev.screenshot("quick_train_ack")
+
+        assert latency_ms is not None and latency_ms >= 0, (
+            f"R13-C5 STEP B FAIL: pending never observed. latency={latency_ms} wall={wall_ms:.1f}ms"
+        )
+        assert latency_ms < 200, (
+            f"R13-C5 STEP B FAIL: pending took {latency_ms:.1f}ms > 200ms. wall={wall_ms:.1f}ms"
+        )

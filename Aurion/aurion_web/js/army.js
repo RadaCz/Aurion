@@ -350,8 +350,8 @@ function renderBarracksModalBody(){
     h+=`<div class="army-card army-card-parchment" data-testid="army-unit-${u.k}" style="margin-top:8px">
       <div class="army-card-head"><span>${u.e}</span><b>${escHtml(t(u.key))}</b><span class="army-count">${count}</span></div>
       <div class="army-actions" style="display:flex;gap:6px;margin-top:8px">
-        <button class="btn sm gold" data-testid="army-train-${u.k}-1" onclick="doTrain('${u.k}',1)">${escHtml(t("army.train",{n:1}))}</button>
-        <button class="btn sm gold" data-testid="army-train-${u.k}-5" onclick="doTrain('${u.k}',5)">${escHtml(t("army.train",{n:5}))}</button>
+        <button class="btn sm gold" data-testid="army-train-${u.k}-1" onclick="wrapPendingAck(this,()=>doTrain('${u.k}',1))">${escHtml(t("army.train",{n:1}))}</button>
+        <button class="btn sm gold" data-testid="army-train-${u.k}-5" onclick="wrapPendingAck(this,()=>doTrain('${u.k}',5))">${escHtml(t("army.train",{n:5}))}</button>
       </div></div>`;
   });
   const tq=(((S.status&&S.status.queues)||{}).train)||[];
@@ -617,7 +617,7 @@ function renderArmy(){
       b.dataset.testid="army-train-"+u.k+"-"+n;
       b.disabled=!canTrain;
       b.title=canTrain?"":t(u.lockKey||"army.needBarracks");
-      b.onclick=()=>doTrain(u.k,n,uname);
+      b.onclick=()=>wrapPendingAck(b,()=>doTrain(u.k,n,uname));
       actions.appendChild(b);
     });
     card.appendChild(actions);
