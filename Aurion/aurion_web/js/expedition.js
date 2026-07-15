@@ -159,7 +159,7 @@ function renderExpeditionSidePanelHtml(tile, guide, opts){
       h+=`<div class="k" style="color:var(--amber);font-size:11px;line-height:1.4">${t("expedition.awakenFirst")}</div>`;
       h+=`<button type="button" class="${btnCls}" style="width:100%;margin-top:8px" data-testid="expedition-awaken-btn" onclick="promptAwakenHeroForExpedition()">${t("army.awakenHero")}</button>`;
     } else {
-      h+=`<button type="button" class="${btnCls}" style="width:100%;margin-top:8px" data-testid="expedition-send-btn" onclick="doExpeditionSend('${escHtml(expKey)}')">${t("expedition.sendBtn")}</button>`;
+      h+=`<button type="button" class="${btnCls}" style="width:100%;margin-top:8px" data-testid="expedition-send-btn" onclick="wrapPendingAck(this,()=>doExpeditionSend('${escHtml(expKey)}'))">${t("expedition.sendBtn")}</button>`;
     }
   }
   h+=`</div>`;
@@ -577,7 +577,7 @@ function expeditionHallBodyHtml(){
       body+=`</div>`;
     }
     const sendKey=(catalog&&catalog.length&&catalog.some(o=>String(o.key)===sel))?sel:defaultExpeditionKey();
-    body+=cta("expedition-hall-send",t("expedition.sendBtn"),"closeGameModal();doExpeditionSend('"+String(sendKey).replace(/'/g,"\\'")+"')");
+    body+=cta("expedition-hall-send",t("expedition.sendBtn"),"wrapPendingAck(this,()=>{closeGameModal();return doExpeditionSend('"+String(sendKey).replace(/'/g,"\\'")+"');})");
   }
   body+=`</div>`;
   return body;
