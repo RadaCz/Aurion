@@ -29,9 +29,17 @@ function onboardSetStep(step){
 }
 
 function onboardShouldRun(){
-  if(onboardStoredStep() === ONBOARD_DONE_VAL) return false;
+  const s = onboardStoredStep();
+  // R14 BLOK A (2026-07-15) — real bug caught by R13-D playtester F3:
+  // once step advanced past 1, this returned false and the tour ended
+  // immediately after "STEP 1 OF 6". The lie in the label was the
+  // symptom; the missing "step-in-progress" branch was the cause.
+  // Now: run when never-shown (null), when force-reset (?onboard=1),
+  // or when we're mid-tour on a valid step number. Only "done" stops.
+  if(s === ONBOARD_DONE_VAL) return false;
   if(onboardQueryActive()) return true;
-  return onboardStoredStep() === null;
+  if(typeof s === "number" && ONBOARD_STEPS.includes(s)) return true;
+  return s === null;
 }
 
 function isOnboardPlayActive(){
