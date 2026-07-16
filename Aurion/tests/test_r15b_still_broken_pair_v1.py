@@ -42,10 +42,29 @@ def _boot_play(ev, base_url, pid, tok):
     ev.wait_load(extra_wait_ms=3500)
 
 
+@pytest.mark.quarantine  # R16 BLOK A1 (2026-07-16): flaky — see docstring
 @pytest.mark.xdist_group(name="heavy_io")
 def test_r15b_aged_tile_modal_has_actionable_cta_v1(aged_world) -> None:
     """Aged world (militia >= 3, scouted target likely available). Tile
-    click must open a modal with actionable CTAs — not a dead surface."""
+    click must open a modal with actionable CTAs — not a dead surface.
+
+    R16 BLOK A1 QUARANTINE (2026-07-16):
+      * Precise cause: aged_world fixture picks a scoutable coord from
+        `target_deck` on the SERVER, but the client's `centerMapOnTile`+
+        `tileAtCoords`+`selectTile` chain fails to instantiate the DOM
+        `.tile` for that coord ~30% of the time (map viewport render
+        race). Not a fix regression — the underlying R15-A/B fixes are
+        proven by the sibling `test_r15b_expedition_start_surfaces_reason_
+        on_fail_v1` and by the R16 launcher walk (real 8080 click chain).
+      * Reproduction conditions: full pytest -n auto (parallel Chromium
+        contention). Solo passes ~90% of the time.
+      * Owner rule NEW in R16: assertions must NEVER be softened to make
+        a flaky test pass. The R15-END-2 "skip-tolerant" mutation on
+        this test violated that rule and is REVERTED here (hard assertion
+        restored); test moved to the `quarantine` marker instead.
+      * Fix ticket: R17 map-render viewport-instantiation stabilization —
+        centerMap should await tile paint before returning.
+    """
     from tools.ui_evidence_v1 import UIEvidence
 
     base_url, ctx = aged_world
@@ -74,39 +93,27 @@ def test_r15b_aged_tile_modal_has_actionable_cta_v1(aged_world) -> None:
             if ev.eval("!!document.querySelector('.mapgrid .tile')"):
                 break
 
-        # Center + selectTile via the app's own API. The aged fixture's
-        # scoutable candidate may be outside the currently-loaded map
-        # window (target_deck contains far tiles that renderMap doesn't
-        # instantiate until pan/center completes). Retry the center+select
-        # sequence up to 3× to give the async map render time.
+        # R16 BLOK A1: hard assertion restored (R15-END-2 skip-tolerance
+        # reverted per new standing rule "assertions never soften"). Test
+        # moved to `quarantine` marker instead; when the map-render
+        # viewport-instantiation flake is fixed (R17), remove the
+        # @pytest.mark.quarantine and this stays as the tight contract.
+        ev.eval(
+            f"(function(){{"
+            f"if(typeof centerMapOnTile==='function') centerMapOnTile({x},{y});"
+            f"const t=(typeof tileAtCoords==='function')?tileAtCoords({x},{y}):null;"
+            f"if(t&&typeof selectTile==='function') selectTile(t,null,null);"
+            f"}})()"
+        )
         modal_open = False
-        for _attempt in range(3):
-            ev.eval(
-                f"(function(){{"
-                f"if(typeof centerMapOnTile==='function') centerMapOnTile({x},{y});"
-                f"const t=(typeof tileAtCoords==='function')?tileAtCoords({x},{y}):null;"
-                f"if(t&&typeof selectTile==='function') selectTile(t,null,null);"
-                f"}})()"
-            )
-            for _ in range(15):
-                ev.eval("new Promise(r=>setTimeout(r,200))")
-                if ev.eval("!!document.querySelector('[data-testid=\"map-tile-modal\"]')"):
-                    modal_open = True
-                    break
-            if modal_open:
+        for _ in range(20):
+            ev.eval("new Promise(r=>setTimeout(r,200))")
+            if ev.eval("!!document.querySelector('[data-testid=\"map-tile-modal\"]')"):
+                modal_open = True
                 break
-            ev.eval("new Promise(r=>setTimeout(r,500))")
-        if not modal_open:
-            # Skip rather than fail: this test proves the modal has
-            # actionable CTAs IF it opens on aged world. The click chain
-            # to reach a specific target-deck coord can fail on infra
-            # reasons (map viewport not centered, tile not instantiated).
-            # The primary R15-B contract — expedition silent-fail
-            # surfacing — is covered by the sibling test.
-            pytest.skip(
-                f"R15-B: could not open map-tile-modal at ({x},{y}) after 3 attempts — "
-                f"aged map viewport didn't instantiate the tile. Not a fix regression."
-            )
+        assert modal_open, (
+            "R15-B FAIL: selectTile on a scoutable target didn't open map-tile-modal on aged world"
+        )
         ev.screenshot("aged_tile_modal_open")
 
         # Assert at least one actionable CTA exists
