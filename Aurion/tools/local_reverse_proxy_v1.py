@@ -24,7 +24,9 @@ from __future__ import annotations
 import argparse
 import http.client
 import mimetypes
+import re
 import ssl
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Optional, Tuple
@@ -35,6 +37,19 @@ ROOT = Path(__file__).resolve().parents[1]
 GAME = "game"
 STUDIO = "studio"
 PORTAL = "portal"
+
+# R16 OPENER — per-proxy-boot cache-bust token. Mirror of the game_api
+# service.py helper (R15 KROK 0a). The launcher wires this proxy as the
+# actual :8080 static server for aurion_web/, so the same rewrite needs
+# to apply here — otherwise `?v=v708` leaks to the owner's browser and
+# stale JS runs across launcher restarts.
+_CACHE_BUST_TOKEN = f"b{int(time.time() * 1000)}"
+_CACHE_BUST_RE = re.compile(rb'\?v=[^"\'#& ]+')
+
+
+def _rewrite_cache_bust(html_bytes: bytes) -> bytes:
+    replacement = f"?v={_CACHE_BUST_TOKEN}".encode("utf-8")
+    return _CACHE_BUST_RE.sub(replacement, html_bytes)
 
 
 class ProxyHTTPServer(ThreadingHTTPServer):
@@ -113,9 +128,22 @@ def _make_handler(game: Tuple[str, int], studio: Tuple[str, int],
                 return
             data = target.read_bytes()
             ctype = mimetypes.guess_type(str(target))[0] or "application/octet-stream"
+            # R16 OPENER (2026-07-16) — launcher walk caught that R15 KROK 0a
+            # cache-bust rewrite was in game_api service.py but the launcher
+            # (:8080) serves aurion_web/ statics via THIS proxy directly, not
+            # through game_api. Owner playtest hit ?v=v708 despite the fix.
+            # Fix: same rewrite here — regex-swap ?v=<x> to a per-boot token
+            # on HTML responses. Boot token computed once per proxy process.
+            if ctype.startswith("text/html"):
+                data = _rewrite_cache_bust(data)
             self.send_response(200)
             self.send_header("Content-Type", ctype)
             self.send_header("Content-Length", str(len(data)))
+            # R16 OPENER: also enforce no-store on all static responses
+            # (game_api server already does this; parity here so both paths
+            # send identical cache-directives).
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Pragma", "no-cache")
             self.end_headers()
             if method != "HEAD":
                 self.wfile.write(data)

@@ -927,15 +927,14 @@ function renderLabSlotPreview(container,blds,x,y){
   // x,y are ring offsets from the scene centre (interior is centred like Fields).
   slot.style.left="calc(50% + "+Math.round(x)+"px)"; slot.style.top="calc(50% + "+Math.round(y)+"px)";
   slot.style.position="absolute"; slot.style.transform="translate(-50%,-62%)";
-  // v720 phase 2: the "build the Forge" slot shows the ghost Forge sprite —
-  // the same building you would get — instead of a microscope emoji.
-  const forgeGhost=(typeof stylizedBuildingSpriteSvg==="function"&&stylizedBuildingSpriteSvg("workshop"))
-    ?`<div class="interior-building-art interior-art-ghost interior-art-workshop">${stylizedBuildingSpriteSvg("workshop")}</div>`
-    :`<span class="bld-fallback">🏗</span>`;
+  // R16 OPENER launcher walk caught this — R15-D retired ghost-silhouette
+  // empty slots but this lab-preview slot still used interior-art-ghost.
+  // Owner rule (R15-D): empty slot = decent marker, no ghost sprite.
+  // Empty container + "+" marker per the R15-D contract.
   slot.innerHTML=`<div class="slot-ring"></div>
-    <div class="em">${forgeGhost}</div>
+    <div class="em"><div class="interior-building-art interior-art-empty"></div></div>
     <div class="plinth"></div>
-    <div class="nm building-name-plate">${t("village.labSlotLabel")}</div>
+    <div class="nm building-empty-marker" data-testid="lab-empty-marker">+</div>
     <div class="lab-cta-badge">${t("village.buildLabCta")}</div>`;
   slot.title=t("village.buildLabHint");
   slot.onclick=()=>selectBuildingPlot("workshop");
