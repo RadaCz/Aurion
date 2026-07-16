@@ -1040,6 +1040,7 @@ window.AURION_I18N_CS = {
   "reject.missing_building": "chybí potřebná budova",
   "reject.build_in_progress": "už něco stavíš",
   "reject.expedition_active": "Expedice už probíhá — dořeš ji nejdřív.",
+  "reject.missing_expedition_id": "Není vybraná žádná expedice — nejdřív ji vyber v síni výprav.",
   "reject.expedition_start_failed": "Expedici nejde spustit — zkontroluj velitele a zdroje.",
   "reject.expedition_dd_start_failed": "Scénář expedice se nespustil.",
   "reject.expedition_bad_payload": "Chybí cíl expedice.",

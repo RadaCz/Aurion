@@ -46,15 +46,32 @@ def test_sprite_module_covers_phase1_in_palette():
     assert PALETTE["flag"] in hq, "the HQ carries the red flag"
 
 
-def test_village_prefers_stylized_sprites_with_ghost_state():
+def test_village_prefers_stylized_sprites_with_empty_marker_state():
+    """R15 BLOK D update (2026-07-16): owner playtest showed "18 ghost
+    slots drown 3 real buildings" — the ghost-sprite empty state was
+    the loudest part of the composition. R15-D replaced it with a
+    small decent marker ("+"). Contract now:
+      * Built interior slots keep stylized sprites (this test still
+        checks the precedence).
+      * Empty interior slots use the empty-marker container, NOT the
+        ghost sprite. `interiorBuildingArt` returns an
+        `interior-art-empty` div for unbuilt.
+    """
     js = _read("js/village.js")
     art = js.split("function interiorBuildingArt", 1)[1].split("\nfunction ", 1)[0]
-    assert "stylizedBuildingSpriteSvg" in art, "stylized sprites take precedence"
-    assert "interior-art-ghost" in art, "empty slot renders the pale ghost"
+    assert "stylizedBuildingSpriteSvg" in art, "stylized sprites take precedence for built slots"
+    # R15-D: empty slots go through the empty branch, not the ghost class.
+    assert "interior-art-empty" in art, "unbuilt slots render the R15-D empty container"
+    assert "interior-art-ghost" not in art, (
+        "R15-D contract: interior-art-ghost is retired. Empty slots use "
+        "interior-art-empty + building-empty-marker; owner rule 'no ghost silhouette'."
+    )
     slot = js.split("function buildVillageSlot", 1)[1].split("\nfunction ", 1)[0]
-    assert "useInteriorArt?interiorBuildingArt(id, lv)" in slot.replace("  ", " ") or \
-        "interiorBuildingArt(id, 0)" in slot or "interiorBuildingArt(id,lv)" in slot.replace(" ", ""), \
-        "unbuilt center slots must use the ghost sprite, not the emoji fallback"
+    # R15-D: buildVillageSlot renders empty marker for unbuilt interior slots.
+    assert "building-empty-marker" in slot, (
+        "R15-D contract: unbuilt interior slots carry building-empty-marker "
+        "instead of the name plate. Owner rule: no floating labels without object."
+    )
 
 
 def test_parchment_name_plate_styled():

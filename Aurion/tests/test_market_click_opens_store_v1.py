@@ -1,6 +1,17 @@
 """Round-11 R11-4 (owner playtest 15.7.: "klik na tržiště NEotevře
-obchod. Backend je wired — oprav UI vstup"). Click harness: real click
-on the market village-slot must open the market modal.
+obchod") + R15-A update (owner playtest 16.7.: click on UNBUILT market
+must show Build inspector, not the store).
+
+R15-A slot contract: empty slot → build inspector; built slot →
+inspector with secondary "Open Market" CTA. R11-4's original
+auto-open-store behavior stole the Build click. The new contract:
+  * fresh guest (market lv=0): market slot click → inspector with
+    inspector-build-cta present, NO auto-open of market-modal.
+  * built market (aged): inspector with market-open-cta secondary,
+    which when clicked opens market-modal.
+
+Nav-menu Market button (secondary path) is unchanged — still opens
+store directly for the reachability-from-anywhere case.
 """
 
 from __future__ import annotations
@@ -10,6 +21,9 @@ import pytest
 
 @pytest.mark.xdist_group(name="ui_harness")
 def test_click_market_building_opens_store_v1(ui_harness_base_url) -> None:
+    """R15-A: fresh guest empty market click opens the BUILD inspector
+    (not the store). The market-modal must NOT auto-open — that was
+    R11-4's original wiring, R15-A replaces it with the slot contract."""
     from tools.ui_evidence_v1 import UIEvidence
 
     with UIEvidence(slice="p1_r11_market_click", base_url=ui_harness_base_url, headless=True) as ev:
@@ -31,23 +45,30 @@ def test_click_market_building_opens_store_v1(ui_harness_base_url) -> None:
 
         market_slot_present = ev.eval("!!document.querySelector('.village-slot.bld-sil-market')")
         if not market_slot_present:
-            # Fresh guest may not have market slot yet — try the nav More button
-            # which lives in the nav menu regardless.
-            pytest.skip("R11-4: market village-slot not present on fresh guest yet")
+            pytest.skip("R11-4/R15-A: market village-slot not present on fresh guest yet")
 
         clicked = ev.eval(
             "(function(){const el=document.querySelector('.village-slot.bld-sil-market');if(!el)return false;el.click();return true;})()"
         )
-        assert clicked, "R11-4 STEP 1 FAIL: could not click market slot"
+        assert clicked, "R11-4/R15-A STEP 1 FAIL: could not click market slot"
         ev.eval("new Promise(r=>setTimeout(r,1200))")
 
-        market_open = ev.eval(
+        # R15-A contract: empty market → build inspector, NO auto market modal.
+        inspector_open = ev.eval(
+            "!!document.querySelector('[data-testid=\"inspector-build-cta\"]')"
+        )
+        market_modal_open = ev.eval(
             "!!document.querySelector('[data-testid=\"market-modal\"]')"
         )
         ev.screenshot("after_market_click")
-        assert market_open, (
-            "R11-4 STEP 2 FAIL: clicking market building did not open the market modal. "
-            "This is owner's exact bug — dead CTA."
+        assert inspector_open, (
+            "R15-A STEP 2 FAIL: clicking empty market slot didn't open the build "
+            "inspector. Slot contract: empty slot → build, never route-steal."
+        )
+        assert not market_modal_open, (
+            "R15-A STEP 3 FAIL: clicking empty market slot auto-opened the market "
+            "modal — that's the old R11-4 route-steal regression. Empty slot must "
+            "show the build inspector, not the store."
         )
 
 
