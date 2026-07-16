@@ -19,29 +19,16 @@ const CENTER_SET = new Set(CENTER_ORDER);
 
 
 function selectBuildingPlot(id, slotIndex){
-  // Round 11 R11-3 (owner playtest 15.7.: "klik na kovárnu vede na barracks
-  // sekci a Zbrojnice (výzbroj a dílna) je zascrollovaná dole"). One name per
-  // building principle: Kovárna (workshop) click → open Army tab with the
-  // workshop drawer expanded and scrolled to the craft section directly;
-  // Kasárna (barracks) click → open Army tab at the training top. Other
-  // buildings still just render inspector (unchanged).
-  if(id==="workshop"&&typeof switchTab==="function"){
-    S._openGearDrawer=true;
-    switchTab("army");
-    return;
-  }
-  if(id==="barracks"&&typeof switchTab==="function"){
-    S._openGearDrawer=false;
-    switchTab("army");
-    return;
-  }
-  // Round 11 R11-4 (owner playtest 15.7.: "klik na tržiště NEotevře obchod").
-  // Market building click should open the trade UI directly, not the
-  // inspector. Backend is wired; this was a UI-entry gap.
-  if(id==="market"&&typeof openMarketModal==="function"){
-    openMarketModal();
-    return;
-  }
+  // R15 BLOK A (2026-07-16) — slot contract: click NEVER steals build.
+  // R11-3 + R11-4 introduced auto-routing (workshop/barracks → Army,
+  // market → openMarketModal) that fired unconditionally on click. Owner
+  // R15 playtest hit two regressions from this: (1) empty barracks/workshop
+  // slot click jumps to an empty Army tab instead of showing the Build
+  // CTA — game unbuildable; (2) empty market slot opens the trade modal
+  // (with no wares because unbuilt) instead of the Build CTA. Fix: ALWAYS
+  // show the inspector; the "Open <section>" affordance moves to a
+  // secondary CTA inside the inspector, visible only when the building
+  // is already built (lv >= 1). Primary CTA stays Build/Upgrade.
   S.selectedBuilding=id;
   // field_slots_v1: remember WHICH ring slot is selected so the inspector and
   // the upgrade command target this one field, not the whole type.
@@ -817,10 +804,18 @@ function buildingInspectorInnerHtml(id){
   const ctaHtml=locked
     ? `<button class="btn sm btn-locked" disabled data-testid="inspector-build-cta">${escHtml(lockReason||t("taskmaster.wait"))}</button>`
     : `<button class="btn gold sm" style="width:100%" data-testid="inspector-build-cta" onclick="wrapPendingAck(this,()=>doBuild('${id}'${slotArg}))">${escHtml(ctaLabel)}</button>`;
-  // The workshop is where villagers are armed: a built one is the entry to the
-  // craft->equip flow (the squad workshop lives in the Army tab).
+  // R15 BLOK A slot contract: built specialist buildings get a SECONDARY
+  // "Open <section>" CTA below the primary Upgrade CTA. Order preserved
+  // so upgrade is always the eye-first target — the "Open" is the
+  // one-click shortcut, not a click-steal.
   const armCta=(id==="workshop"&&lv>0)
-    ? `<button class="btn gold sm" style="width:100%;margin-top:6px" data-testid="workshop-arm-cta" onclick="closeBuildingInspector();openArmyGearDrawer()">⚒️ ${escHtml(t("village.armVillagers"))}</button>`
+    ? `<button class="btn sm" style="width:100%;margin-top:6px" data-testid="workshop-arm-cta" onclick="closeBuildingInspector();openArmyGearDrawer()">⚒️ ${escHtml(t("village.armVillagers"))}</button>`
+    : "";
+  const barracksOpenCta=(id==="barracks"&&lv>0)
+    ? `<button class="btn sm" style="width:100%;margin-top:6px" data-testid="barracks-open-cta" onclick="closeBuildingInspector();switchTab('army')">🎖️ ${escHtml(t("village.openArmy")||"Open Army")}</button>`
+    : "";
+  const marketOpenCta=(id==="market"&&lv>0&&typeof openMarketModal==="function")
+    ? `<button class="btn sm" style="width:100%;margin-top:6px" data-testid="market-open-cta" onclick="closeBuildingInspector();openMarketModal()">💱 ${escHtml(t("village.openMarket")||"Open Market")}</button>`
     : "";
   return `
     <div class="inspector-head"><span class="inspector-layer">${layer}</span>${buildingRoleBadgeHtml(id)}<button type="button" class="inspector-close" data-testid="inspector-close" onclick="closeBuildingInspector()">×</button></div>
@@ -830,7 +825,7 @@ function buildingInspectorInnerHtml(id){
     ${costHtml}
     ${durHtml}
     ${lockReason?`<div class="inspector-row inspector-lock"><span>${t("village.requires")}</span><b>${escHtml(lockReason)}</b></div>`:""}
-    <div class="inspector-cta-row">${ctaHtml}${armCta}</div>
+    <div class="inspector-cta-row">${ctaHtml}${armCta}${barracksOpenCta}${marketOpenCta}</div>
     ${(ep&&ep.summary)?`<details class="inspector-details" data-testid="inspector-details"><summary>${escHtml(t("village.whyNow"))}</summary><div>${escHtml(feedSummaryText(ep))}</div></details>`:""}`;
 }
 window.buildingInspectorInnerHtml=buildingInspectorInnerHtml;

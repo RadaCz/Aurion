@@ -645,6 +645,8 @@ window.AURION_I18N_CS = {
   "village.wallHint": "Obrana vesnice",
   "village.workshopHint": "Vyrob výbavu a ozbroj vesničany",
   "village.armVillagers": "Ozbroj vesničany (vyrob výbavu)",
+  "village.openArmy": "Otevřít Armádu",
+  "village.openMarket": "Otevřít Tržiště",
   "village.hqHint": "Centrum vesnice",
   "map.travelTicks": "ticků cesty",
   "res.need": "Potřeba: {n}",

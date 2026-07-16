@@ -29,7 +29,7 @@ def test_aged_world_has_buildings_and_troops_v1(aged_world) -> None:
     base_url, ctx = aged_world
 
     # Sanity: fixture reported which builds it completed
-    assert set(ctx["builds_done"]) == {"barracks", "workshop", "marketplace"}, (
+    assert set(ctx["builds_done"]) == {"barracks", "workshop", "market"}, (
         f"R15 KROK 0b FAIL: aged fixture didn't complete the 3 builds. "
         f"builds_done={ctx['builds_done']!r}"
     )
@@ -41,7 +41,7 @@ def test_aged_world_has_buildings_and_troops_v1(aged_world) -> None:
         st = _json.loads(r.read().decode("utf-8"))
 
     blds = (st.get("village") or {}).get("buildings") or {}
-    for b in ("barracks", "workshop", "marketplace"):
+    for b in ("barracks", "workshop", "market"):
         assert int(blds.get(b) or 0) >= 1, (
             f"R15 KROK 0b FAIL: aged world missing {b} — server says "
             f"buildings={blds!r}. Fixture claim contradicted by server."

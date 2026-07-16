@@ -115,9 +115,12 @@ def aged_world(ui_harness_base_url):
              "client_request_id": f"aged_{building}_{uuid.uuid4().hex}"},
         )
 
-    # 1. Build barracks + workshop + marketplace, wait for each.
+    # 1. Build barracks + workshop + market, wait for each.
+    # Note: engine ID is "market" (not "marketplace") — client + backend
+    # both use "market". Playtester UI copy calls it "Marketplace" via
+    # i18n; the ID stays "market".
     builds_done: list[str] = []
-    for b in ("barracks", "workshop", "marketplace"):
+    for b in ("barracks", "workshop", "market"):
         _build(b)
         for _ in range(20):
             _tick(1)

@@ -737,6 +737,8 @@ window.AURION_I18N_EN = {
   "village.wallHint": "Village defense",
   "village.workshopHint": "Craft gear to arm your villagers",
   "village.armVillagers": "Arm villagers (craft gear)",
+  "village.openArmy": "Open Army",
+  "village.openMarket": "Open Market",
   "village.hqHint": "Village center",
   "map.travelTicks": "travel ticks",
   "res.need": "Need: {n}",
