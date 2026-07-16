@@ -104,3 +104,30 @@ Universal-standard status: violations of (1) dead CTA, (2) immediate ack, (3) si
 - POST /api/game/dev/tick returns 403 dev_only on the launcher stack (no AURION_DEV_MODE); all waits were real-time.
 - Because map clicking is broken (finding 1), tile selection for articles 5/7 was done via synthetic selectTile() - this is itself the evidence for finding 1, and every button inside the opened sheet was then clicked for real.
 - Battle + replay (art. 5 "battle replayable") could not be reached - blocked by findings 2 and 3; unverified rather than absent.
+
+## CONTRACT AUDIT 2026-07-16 (iteration 2 — INLINE spot-check)
+
+> Poznámka k metodě: nezávislý playtester subagent 4× spadl na API 529 (server-side overload) dřív, než zpracoval jediný token. Tato iterace je proto INLINE spot-check makera nad :8080 (restart stacku, cache-bust ověřen) + klik-důkazy pořízené během slice verifikací. **Plný nezávislý playtester re-walk zůstává DLUŽEN před akceptací** (akceptace vyžaduje playtester 2× po sobě čistě, EN i CS — maker nikdy nesoudí sám sebe finálně).
+
+### Verdikty re-testů oprav (klik-důkazy na :8080)
+
+| Fix | Verdikt | Důkaz |
+|---|---|---|
+| CONTRACT-1 mapa fyzický klik (čl. 3) | CONFIRMED FIXED | art3_verify 9/9: page.mouse klik → panel+CTA; drag panuje bez výběru; reselect; přežije renderMap; zavření drží |
+| CONTRACT-2 dungeon sink (čl. 7) | CONFIRMED FIXED | art7_verify 7/7: vstup → raid modal (0 quick/dungeon_enter POSTů) → confirm → DUNGEON_RESULT ve feedu → dungeon report v /recent → bez console errors |
+| CONTRACT-3 outmatched raid (čl. 5) | CONFIRMED FIXED | art5_verify: pending shell <800 ms při 2.5 s latenci; confirm „Launch raid anyway" (mission-action=raid); sekundární „Train army first"; klik POSTuje quick/raid |
+| CONTRACT-4 tiché kliky (std 2) | CONFIRMED FIXED | iter2_spotcheck: spolknutý rychlý Train klik zobrazil busy toast („Ještě zpracovávám tvůj poslední rozkaz — okamžik…" — česky, protože stack běží v CS defaultu dle navigator.language) |
+
+### CS spot-check
+
+- Tab labely česky (Vesnice/Mapa/Armáda/Reporty), žádné raw i18n klíče v body, `common.busyWait` přeložen. PASS.
+
+### Potvrzené stojící nálezy (fronta)
+
+1. **Skrytá navigace** (čl. 8/9/10): market=hidden, research=hidden, kingdom=hidden (computed display:none) — onboarding krok 6 přitom posílá hráče do Kingdom. → CONTRACT-5.
+2. **Boot/stack degradace** (čl. 1 + nález 6): :8080 stack po ~2 h provozu s více guesty přestal odpovídat na beta/start (timeout 30 s; reprodukováno dnes ve 21:0x, vyřešeno restartem launcheru). → CONTRACT-6 spolu se zahazovaným jménem při vstupu.
+3. Zbývající z iterace 1 (neřešeno tímto checkpointem): inspektor bez ceny/času + warehouse +250/+200 (čl. 2 D), commander state lag (čl. 4 D), expedice kroky bez acku + síň lže o L0 + „Claim rewards" mizí + raw id tutorial_keyrun (čl. 6 D), research strom neukazuje progress (čl. 8 B), „Raid again" CTA stabilita (čl. 5, částečně adresováno busyGate — ověří plný re-walk).
+
+### Regresní pojistka
+
+Dev lane po všech 4 slicech: 1128→1127 passed, 0 failed (poslední běh 1127 + manifest regen). Map cluster + art5/7 contract testy zelené. Žádná regrese zaznamenána.

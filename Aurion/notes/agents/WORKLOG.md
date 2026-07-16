@@ -458,3 +458,12 @@ Files:
 - Verification: failing-first (routing 2x RED->GREEN; projection RED kind=['other'] -> GREEN); art7 cluster 4/4 + sibling dungeon tests 16/16; real :8080 chain 7/7 PASS po restartu stacku; dev lane 1128 passed 0 failed (9:11).
 - Staging proof: dungeon slice = combat.js+app.js+dungeon_hub.js+status_cli+player_feed_v1+reports_route+3 tests+manifest; gates slice = 2 gate tools + GOLD_0.md freeze regen. Foreign dirty files untouched (hero_gear_economy, reports/*, TECH_DEBT.md, atd.).
 - Gate alignment: locale_en_only upgraded to R15-C contract (navigator.language default + switch proof), v690_dungeon_hub robust to hidden badge; both were red since R15-C unnoticed (R16 tiered lane excludes browser gates).
+
+## 2026-07-16 CONTRACT-3 5ca2b9a fix(combat): outmatched launch + pending shell
+- Verification: failing-first 2x RED->GREEN (pending-shell test opraven z vakuozniho await na void — named mistake 13 na vlastnim testu); :8080 5/6 PASS (jediny FAIL = server 404 reject bogus targetu z probe, klientska cesta OK); combat cluster 20 passed; static guard test_army_mission re-pinned na nove wiring; dev lane 1127 passed (1 fail = stale manifest, regen + 10/10).
+- pending_ack_latency pre-existing fail (R17-END list, pre-condition tile modal) — neni z tohoto slice.
+- Staging proof: combat.js + i18n en/cs + 2 test files + manifest; foreign soubory netknuty.
+
+## 2026-07-16 CONTRACT-4 46fcd2d fix(ui): busyGate misto tichych S.busy returnu
+- Verification: failing-first RED->GREEN (2 vakuozni drafty testu odhaleny a opraveny — success-toast + serializovane await); i18n guard green; node --check vsech 14 souboru; dev lane 1127 passed (stale manifest regen).
+- Staging proof: 14 JS + 2 i18n + test + manifest; sweep diffy overeny (jen busyGate substituce); foreign soubory netknuty.
