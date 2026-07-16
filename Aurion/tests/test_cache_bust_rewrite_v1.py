@@ -40,13 +40,21 @@ def test_cache_bust_token_stable_within_process_and_replaces_static_v1(ui_harnes
     with UIEvidence(slice="p1_r15_cache_bust", base_url=ui_harness_base_url, headless=True) as ev:
         # Fetch play.html twice via raw HTTP (not through the browser —
         # we want to inspect the bytes the server sent, not what
-        # Playwright's HTMLParser re-serialized).
-        import urllib.request
-        req = urllib.request.Request(f"{ui_harness_base_url}/play.html")
-        with urllib.request.urlopen(req, timeout=10) as resp:
-            body1 = resp.read().decode("utf-8", errors="replace")
-        with urllib.request.urlopen(req, timeout=10) as resp:
-            body2 = resp.read().decode("utf-8", errors="replace")
+        # Playwright's HTMLParser re-serialized). http.client per
+        # test_test_hygiene_guards ("standardize on http.client helpers").
+        import http.client
+        from urllib.parse import urlsplit
+        u = urlsplit(ui_harness_base_url)
+        def _fetch_play() -> str:
+            conn = http.client.HTTPConnection(u.hostname, u.port, timeout=10)
+            try:
+                conn.request("GET", "/play.html")
+                resp = conn.getresponse()
+                return resp.read().decode("utf-8", errors="replace")
+            finally:
+                conn.close()
+        body1 = _fetch_play()
+        body2 = _fetch_play()
 
         # Extract all ?v= tokens from both bodies
         tokens1 = set(re.findall(r'\?v=([^"\'#& ]+)', body1))

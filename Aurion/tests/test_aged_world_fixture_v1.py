@@ -18,8 +18,9 @@ Contract asserted:
 
 from __future__ import annotations
 
-import urllib.request
+import http.client
 import json as _json
+from urllib.parse import urlsplit
 
 import pytest
 
@@ -34,11 +35,15 @@ def test_aged_world_has_buildings_and_troops_v1(aged_world) -> None:
         f"builds_done={ctx['builds_done']!r}"
     )
 
-    # Verify server-side state matches
-    with urllib.request.urlopen(
-        f"{base_url}/api/game/status?player_id={ctx['player_id']}", timeout=10
-    ) as r:
-        st = _json.loads(r.read().decode("utf-8"))
+    # Verify server-side state matches (http.client per hygiene guard)
+    u = urlsplit(base_url)
+    conn = http.client.HTTPConnection(u.hostname, u.port, timeout=10)
+    try:
+        conn.request("GET", f"/api/game/status?player_id={ctx['player_id']}")
+        resp = conn.getresponse()
+        st = _json.loads(resp.read().decode("utf-8"))
+    finally:
+        conn.close()
 
     blds = (st.get("village") or {}).get("buildings") or {}
     for b in ("barracks", "workshop", "market"):

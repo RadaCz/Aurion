@@ -1137,7 +1137,7 @@ window.AURION_I18N_EN = {
   "reject.build_in_progress": "already building something",
   "reject.expedition_active": "Expedition already in progress — resolve it first.",
   "reject.missing_expedition_id": "No expedition selected — pick one from the hall first.",
-  "reject.expedition_start_failed": "Expedition couldn't start — check hero + resources.",
+  "reject.expedition_start_failed": "Expedition couldn't start — check commander + resources.",
   "reject.expedition_dd_start_failed": "Expedition scenario couldn't start.",
   "reject.expedition_bad_payload": "Missing expedition target.",
   "reject.expedition_player_missing": "No player state — start a village first.",
