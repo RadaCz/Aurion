@@ -699,12 +699,18 @@ function fieldIllustrationSvg(id, lv){
 
 function interiorBuildingArt(id, lv){
   const built=Number(lv)>0;
+  // R15 BLOK D: for UNBUILT interior slots, don't render the sprite at
+  // all — return an empty container so only the empty-slot "+" marker
+  // shows through. Owner rule "prázdný slot = malý decentní marker,
+  // ŽÁDNÁ ghost-silueta". Built slots still get the full-colour sprite.
+  if(!built){
+    return `<div class="interior-building-art interior-art-empty" data-testid="interior-empty-${id}"></div>`;
+  }
   // v720 phase 1: the stylized isometric sprites (building_sprites.js) take
   // precedence; buildings not yet redrawn keep the older flat art below.
   const styled=(typeof stylizedBuildingSpriteSvg==="function")?stylizedBuildingSpriteSvg(id):null;
   if(styled){
-    const ghostCls=built?"":" interior-art-ghost";
-    return `<div class="interior-building-art${ghostCls} interior-art-${id}">${styled}${built?`<span class="field-lv-badge">L${lv}</span>`:""}</div>`;
+    return `<div class="interior-building-art interior-art-${id}">${styled}<span class="field-lv-badge">L${lv}</span></div>`;
   }
   const svgs={
     hq:`<svg class="interior-building-svg" viewBox="0 0 64 72" xmlns="http://www.w3.org/2000/svg"><polygon points="32,6 58,28 58,62 6,62 6,28" fill="#c49860" stroke="#3a2810" stroke-width="1.5"/><polygon points="32,6 58,28 32,22 6,28" fill="#d4ab63"/><rect x="26" y="38" width="12" height="24" fill="#5a3820" stroke="#2a1808" stroke-width="1"/><rect x="14" y="32" width="8" height="8" fill="#9aa6bf" opacity=".6"/><rect x="42" y="32" width="8" height="8" fill="#9aa6bf" opacity=".6"/></svg>`,
@@ -717,8 +723,9 @@ function interiorBuildingArt(id, lv){
   };
   const art=svgs[id];
   if(!art) return buildingSpriteHtml(id, lv, (BLD[id]||{}).e);
-  const ghostCls=built?"":" interior-art-ghost";
-  return `<div class="interior-building-art${ghostCls} interior-art-${id}">${art}${built?`<span class="field-lv-badge">L${lv}</span>`:""}</div>`;
+  // Fallback SVG path is only reachable for BUILT slots now (see the
+  // early empty-return above), so no ghost class is needed.
+  return `<div class="interior-building-art interior-art-${id}">${art}<span class="field-lv-badge">L${lv}</span></div>`;
 }
 
 function renderLandscapeBackdrop(container){
@@ -887,13 +894,20 @@ function buildVillageSlot(id,lv,opts){
     if(costParts.length) tipRows.push(`<span class="parcel-tip-cost">${escHtml(t("village.costLabel"))}: ${costParts.join(", ")}</span>`);
   }
   const tipHtml=`<div class="parcel-tip" data-testid="parcel-tip"><b>${escHtml(slotName)}${lv>0?(" · Lv"+lv):""}</b>${tipRows.join("")}</div>`;
-  // v718 (owner brief): every slot carries an always-readable NAME tag on the
-  // merged screen — fields included. Name only: the corner lvtag stays the
-  // single always-on level display (v710d), and production/cost details stay
-  // in the hover/selection tip.
+  // R15 BLOK D (2026-07-16, owner playtest 16.7.) — visual contract:
+  // "postavené = plné/syté/label+level; prázdný slot = malý decentní
+  // marker, ŽÁDNÝ ghost sprite; ŽÁDNÉ plovoucí labely bez objektu".
+  // Diagnosis: 18 permanent name plates on empty slots drowned the 3
+  // real buildings ("Barracks" in the grass). Fix: name plates only
+  // render on BUILT interior slots; empty interior slots get a small
+  // "+ Build" marker plate (visible affordance without pretending
+  // there's a building). Fields keep their name tag because the field
+  // ring is a static crop-strip pattern, not an empty-slot invitation.
   const nameHtml=isField
     ?`<div class="slot-name-tag">${escHtml(slotName)}</div>`
-    :`<div class="nm building-name-plate">${escHtml(slotName)}</div>`;
+    :(built
+      ?`<div class="nm building-name-plate">${escHtml(slotName)}</div>`
+      :`<div class="nm building-empty-marker" data-testid="empty-slot-marker-${escHtml(id)}">+</div>`);
   if(state==="buildable"&&isField&&o.buildAction) tok.classList.add("slot-build-hint");
   tok.innerHTML=`${built&&!isField?`<div class="lvtag">L${lv}</div>`:""}
     <div class="slot-ring"></div>

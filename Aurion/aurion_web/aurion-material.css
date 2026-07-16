@@ -544,6 +544,26 @@ body.game-play .interior-art-ghost .sprite-v720,
 body.game-play .field-art-empty .sprite-v720{
   opacity:.42;filter:saturate(.35) brightness(1.08);
 }
+/* R15 BLOK D — empty interior slots: decent small marker, not a ghost
+   silhouette. Owner playtest 16.7.: "18 ghost slotů přebíjí 3 reálné
+   budovy". The empty container is deliberately blank; the "+" marker
+   plate sits at the same bottom-anchor as the name plate for built
+   slots, so the ring composition reads as: real building OR "+ build". */
+body.game-play .building-empty-marker{
+  position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);
+  background:rgba(240,230,204,.55);border:1.5px dashed #c9a86b;
+  border-radius:50%;color:#6b4f2a;font-size:12px;font-weight:800;
+  line-height:1;width:22px;height:22px;display:flex;
+  align-items:center;justify-content:center;
+  box-shadow:0 1px 2px rgba(40,26,10,.2);
+  pointer-events:none;z-index:4;
+}
+body.game-play .village-slot[data-state="buildable"]:hover .building-empty-marker{
+  background:rgba(240,230,204,.9);border-style:solid;
+}
+body.game-play .interior-art-empty{
+  width:100%;height:100%;background:transparent;
+}
 body.game-play .sprite-v720{ width:100%;height:100%;display:block; }
 
 /* build-queue focus (v713 slice 6): the village owns its build queue */
