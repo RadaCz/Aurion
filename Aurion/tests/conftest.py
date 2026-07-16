@@ -55,6 +55,146 @@ def ui_harness_base_url(tmp_path, monkeypatch):
         monkeypatch.setenv("AURION_WEB_CORS_ORIGINS", srv.base_url)
         yield srv.base_url
 
+
+# --- R15 KROK 0b: aged-world fixture -----------------------------------------
+# Owner directive (R15 goal): "hráč po 2 dnech: aktivní PRŮZKUM rozkaz,
+# hotové budovy, hero s misí. Každý bug od teď reprodukuj na fresh I aged
+# světě." The recurring pattern of "green tests, broken for owner" traced
+# to tests only exercising Turn-0 fresh-guest state — the owner's playtests
+# hit surfaces after some progression, where routing, hero state, and
+# building-queue dispatch behave differently.
+#
+# This fixture yields (base_url, aged_ctx) where aged_ctx is a dict with:
+#   base_url        — same ephemeral server URL
+#   player_id       — session_id of the aged player
+#   session_token   — auth token
+#   builds_done     — buildings the fixture ticked to completion
+#   active_scout    — {tile: (x,y), eta_tick} if a scout order was placed
+#   hero_awakened   — True if the hero has been recruited
+#
+# The aged state is built by chaining the same API endpoints the UI uses,
+# then advancing enough dev ticks that queues resolve. Any bug that only
+# repros on aged state is now expressible as a targeted test.
+@pytest.fixture
+def aged_world(ui_harness_base_url):
+    """Yields (base_url, aged_ctx dict) after advancing a fresh guest into
+    "played for 2 days" state — barracks + workshop built, militia trained,
+    scout order active, hero awakened. See module comment for the full
+    contract."""
+    import urllib.request
+    import json as _json
+    import uuid
+
+    base = ui_harness_base_url
+
+    def _post(path: str, body: dict) -> dict:
+        req = urllib.request.Request(
+            f"{base}{path}",
+            data=_json.dumps(body).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=15) as r:
+            return _json.loads(r.read().decode("utf-8") or "{}")
+
+    def _get(path: str) -> dict:
+        with urllib.request.urlopen(f"{base}{path}", timeout=15) as r:
+            return _json.loads(r.read().decode("utf-8") or "{}")
+
+    boot = _post("/api/game/beta/start", {})
+    pid = boot["player_id"]
+    tok = boot["session_token"]
+
+    def _tick(n: int = 1) -> None:
+        _post(f"/api/game/dev/tick?n={n}", {})
+
+    def _build(building: str) -> None:
+        _post(
+            f"/api/game/quick/build?building={building}",
+            {"player_id": pid, "session_token": tok,
+             "client_request_id": f"aged_{building}_{uuid.uuid4().hex}"},
+        )
+
+    # 1. Build barracks + workshop + marketplace, wait for each.
+    builds_done: list[str] = []
+    for b in ("barracks", "workshop", "marketplace"):
+        _build(b)
+        for _ in range(20):
+            _tick(1)
+            st = _get(f"/api/game/status?player_id={pid}")
+            blds = (st.get("village") or {}).get("buildings") or {}
+            if int(blds.get(b) or 0) >= 1:
+                builds_done.append(b)
+                break
+
+    # 2. Train some militia so the army is non-empty.
+    _post(
+        "/api/game/quick/train?unit=militia&n=5",
+        {"player_id": pid, "session_token": tok,
+         "client_request_id": f"aged_train_{uuid.uuid4().hex}"},
+    )
+    for _ in range(30):
+        _tick(1)
+        st = _get(f"/api/game/status?player_id={pid}")
+        if int((st.get("troops") or {}).get("militia") or 0) >= 3:
+            break
+
+    # 3. Awaken hero (if a recruit endpoint exists — best-effort; the
+    # UI's doRecruitHero call goes through /api/game/command with type
+    # HERO_RECRUIT). We swallow errors so a schema drift doesn't break
+    # the fixture; downstream tests can inspect hero_awakened.
+    hero_awakened = False
+    try:
+        r = _post(
+            "/api/game/command",
+            {"type": "HERO_RECRUIT", "payload": {"player_id": pid}},
+        )
+        if r.get("ok"):
+            hero_awakened = True
+            for _ in range(6):
+                _tick(1)
+    except Exception:
+        pass
+
+    # 4. Kick a scout: pick first foreign tile from target_deck, send scout.
+    active_scout = None
+    try:
+        st = _get(f"/api/game/status?player_id={pid}")
+        deck = st.get("target_deck") or []
+        cand = next(
+            (e for e in deck if isinstance(e, dict)
+             and str(e.get("action_kind") or "").lower() == "scout"
+             and (e.get("tile") or {}).get("x") is not None),
+            None,
+        )
+        if cand:
+            act = (cand.get("action") or {})
+            api = act.get("api")
+            payload = act.get("payload") or {}
+            if api:
+                r = _post(
+                    api,
+                    {"player_id": pid, "session_token": tok,
+                     "client_request_id": f"aged_scout_{uuid.uuid4().hex}",
+                     **payload},
+                )
+                if r.get("ok") or r.get("scouted") is not None:
+                    tx = int(cand["tile"]["x"])
+                    ty = int(cand["tile"]["y"])
+                    active_scout = {"tile": (tx, ty)}
+    except Exception:
+        pass
+
+    aged_ctx = {
+        "base_url": base,
+        "player_id": pid,
+        "session_token": tok,
+        "builds_done": builds_done,
+        "active_scout": active_scout,
+        "hero_awakened": hero_awakened,
+    }
+    yield base, aged_ctx
+
 # --- Test suite v2: filename-based lanes (legacy twin UI, longrun autoplayers, ops meta) ---
 
 LEGACY_BASENAME_PREFIXES = (
