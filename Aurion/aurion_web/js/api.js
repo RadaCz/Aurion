@@ -49,6 +49,12 @@ async function startFreshSession(opts){
     player_id:d.player_id,
     session_token:d.session_token,
     village_id:d.village_id,
+    // CONTRACT art.1 (audit finding: "chosen name discarded — shows Velitel
+    // + guest id"): S.sess never stored the commander name, so every
+    // display-name read (#meV pill, shell greeting) fell back to the
+    // anonymous label. Keep the server-resolved display name (or the
+    // requested one as a fallback) in the persisted session.
+    display_name:String(d.display_name||(opts&&opts.desired_name)||"").trim(),
     x:(d.spawn&&d.spawn.x)||0,
     y:(d.spawn&&d.spawn.y)||0
   };

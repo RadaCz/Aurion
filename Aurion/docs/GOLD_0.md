@@ -12,7 +12,7 @@ Deterministic manifest of critical files at Wave 3 completion.
 | clients/game_api/refusal_explain.py | c0e0d4bd8772a9035bde4c2986e258fdb5656c882c9f82779a763a5a70df25f5 | 1887 |
 | clients/game_api/reports_route.py | a7db1d150954deba44dea84caca3b779ee33728c1f7d216ba1b40591349644d2 | 13014 |
 | clients/game_api/season_route.py | 04182aa74e288ed80dfa8941a338e64be5e775ed848192f31e15f0c0c1e1c973 | 2741 |
-| clients/game_api/service.py | 86d2c5e4c1ba5f3a1c9f75f095ef516cb5adb1f15e1fca188e8284e868782ac8 | 679886 |
+| clients/game_api/service.py | 6492cea6d67c246a7414a43f9019dd9ee4b07ca7ddfbc5c542ce417e8b9b68a6 | 680239 |
 | clients/game_api/village_route.py | 1a8787ef072d7ee92e7835ea83d673e9b9545e716d1b7a40102a05d368c66853 | 2744 |
 | pytest.ini | 7b157514f39fb043728c40ccd4b25be81b5fafc1281d78a5ed1c054c011071df | 2268 |
 | scripts/beta_readiness_gate.py | d67709bb4e9d6096e6598ac9bab0cd12368f1a6376c64ed7c1882b7ef9ab9b7c | 15631 |

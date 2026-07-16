@@ -11371,6 +11371,11 @@ class _GameAPIHandler(http.server.BaseHTTPRequestHandler):
                     ttl_ticks=self._session_ttl_ticks(),
                 ),
                 "village_id": reserved_vid or None,
+                # CONTRACT art.1 (audit 2026-07-16): the chosen commander name
+                # was persisted (REGISTER nickname) but never returned, so the
+                # client could not display the name it just sent and fell back
+                # to the anonymous label. Echo the resolved display name.
+                "display_name": nickname,
                 "spawn": {"x": int(sx) if sx is not None else 0, "y": int(sy) if sy is not None else 0},
                 "scan_radius": int(scan_radius),
                 "starter_pack": payload["starter_pack"],
