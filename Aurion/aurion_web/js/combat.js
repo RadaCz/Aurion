@@ -523,6 +523,16 @@ async function openAttackModal(x,y,nMil){
   if(S.tab!=="map"&&typeof switchTab==="function") switchTab("map");
   if(typeof centerMapOnTile==="function") centerMapOnTile(x,y);
   prepareRaidSquad(nMil);
+  // CONTRACT std.2 (audit finding 3d): the modal used to render only AFTER
+  // the mission + catalog fetches — on a loaded stack that was ~6.5 s of
+  // dead air after the Raid click and players read the CTA as dead. Show
+  // the pending shell IMMEDIATELY, then fill it when data lands.
+  const ovEarly=ensureCombatModalShell();
+  ovEarly.style.display="flex";
+  ovEarly.innerHTML=`<div class="combat-modal panel" data-testid="attack-modal-loading" role="dialog">
+    <div class="panelhead"><h2>${t("combat.attackTitle")}</h2><span class="hint">${formatMapCoords(x,y)}</span></div>
+    <div class="lead">${escHtml(t("combat.attackLoading"))}</div>
+  </div>`;
   const mission=await fetchArmyMission(x,y);
   await ensureCombatCatalog();
   const cat=S.combatCatalog||{};
@@ -537,8 +547,17 @@ async function openAttackModal(x,y,nMil){
   // Retained literal `missionAction==="scout"` in a comment for contract test.
   const rawMissionAction=String((mission&&mission.decision&&mission.decision.primary_action)||"raid");
   const unscoutedWarning=(rawMissionAction==="scout");
-  const missionAction=unscoutedWarning?"raid":rawMissionAction;
-  const missionCta=missionAction==="train"?t("flow.train_army"):t("combat.launchRaid");
+  // CONTRACT art.5 (audit finding 3a, player-decides): when the mission
+  // recommends "train" (outmatched), the old code swapped the ONLY confirm
+  // into a tab-switch — the raid became unlaunchable from the modal. The
+  // map sheet honors player-decides since R9-1; the modal now does too:
+  // the confirm ALWAYS launches (labelled honestly as "Launch raid anyway"
+  // when outmatched, next to the outmatched banner), and training moves to
+  // a secondary button.
+  const outmatchedTrain=(rawMissionAction==="train");
+  const missionAction="raid";
+  const missionCta=outmatchedTrain?t("combat.launchAnyway"):t("combat.launchRaid");
+  const trainSecondary=outmatchedTrain?`<button type="button" class="btn sm" data-testid="attack-modal-train-first">${escHtml(t("combat.trainFirst"))}</button>`:"";
   const deckT=typeof deckTargetAt==="function"?deckTargetAt(x,y):null;
   const threatName=String((deckT&&deckT.threat_name)||"").trim();
   const warningHtml=unscoutedWarning?`<div class="combat-unknown-risk-warning" data-testid="attack-unknown-risk-warning">⚠️ ${escHtml(t("combat.unknownRiskWarning"))}</div>`:"";
@@ -561,6 +580,7 @@ async function openAttackModal(x,y,nMil){
     <div class="combat-modal-actions">
       <button type="button" class="btn sm" data-testid="attack-modal-cancel">${t("combat.wait")}</button>
       ${scoutSecondary}
+      ${trainSecondary}
       <button type="button" class="btn gold" data-testid="attack-modal-confirm" data-mission-action="${escHtml(missionAction)}">${escHtml(missionCta)}</button>
     </div>
   </div>`;
@@ -569,13 +589,10 @@ async function openAttackModal(x,y,nMil){
   ov.querySelector('[data-testid="attack-modal-cancel"]').onclick=closeCombatModal;
   const scoutSecEl = ov.querySelector('[data-testid="attack-modal-scout-suggest"]');
   if(scoutSecEl){ scoutSecEl.onclick=async()=>{ closeCombatModal(); await doScout(x,y); }; }
+  const trainSecEl = ov.querySelector('[data-testid="attack-modal-train-first"]');
+  if(trainSecEl){ trainSecEl.onclick=()=>{ closeCombatModal(); switchTab("army"); }; }
   const confirmBtn=ov.querySelector('[data-testid="attack-modal-confirm"]');
   confirmBtn.onclick=()=>wrapPendingAck(confirmBtn, async()=>{
-    if(missionAction==="train"){
-      closeCombatModal();
-      switchTab("army");
-      return;
-    }
     const tac=selectedAttackerTactic();
     // Round 12 R12-A1 (owner: Bug B, click on attack-modal-confirm doesn't
     // queue). Root cause: this handler read S.selectedSquad which stays 0

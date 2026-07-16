@@ -61,5 +61,11 @@ def test_combat_client_renders_server_mission_projection():
     assert 'data-testid="army-mission-readiness"' in src
     assert 'data-testid="army-mission-gear"' in src
     assert 'data-mission-action=' in src
-    assert 'missionAction==="scout"' in src
-    assert 'missionAction==="train"' in src
+    assert 'rawMissionAction==="scout"' in src
+    # CONTRACT art.5 (audit 2026-07-16 finding 3a): the old wiring swapped the
+    # ONLY confirm into a tab-switch when the mission said "train" — the raid
+    # became unlaunchable (player-decides violated). The modal now always
+    # launches; training is a secondary CTA. Pin the NEW wiring:
+    assert 'rawMissionAction==="train"' in src
+    assert "combat.launchAnyway" in src
+    assert 'data-testid="attack-modal-train-first"' in src
