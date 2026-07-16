@@ -448,3 +448,13 @@ Files:
 - Dev lane: 1121 passed, 2 skipped, 0 failed
 
 **NEXT is owner-gated:** Internal Alpha Ready = 3 owner playthroughs before any new feature work.
+
+## 2026-07-16 CONTRACT-1 ea2dd93 fix(map): physical mouse click reaches tiles
+- Verification: failing-first page.mouse test RED→GREEN; map cluster 9 passed (map_pan_live fail = pre-existing no_tile pre-condition, in R17-END verdict before this change); article-3 physical walk on real :8080 fresh stack 9/9 PASS (art3_verify.py, token b1784221515383).
+- Staging proof: only map_interact.js + new test + TEST_MANIFEST staged; manifest purity checked (added only tests/test_r17b_map_physical_click_opens_sheet_v1.py, 0 removed, 0 changed); foreign dirty files (hero_gear_economy, reports/*, TECH_DEBT.md, GOAL_NIGHT_A1.md, PUSH.cmd, .claude/agents/) untouched.
+- Second commit adda3f4 docs(contract): GAME_CONTRACT.md + PLAYTEST_FINDINGS + notes mirror.
+
+## 2026-07-16 CONTRACT-2 <hash-see-git> fix(dungeon): silent sink closed end-to-end
+- Verification: failing-first (routing 2x RED->GREEN; projection RED kind=['other'] -> GREEN); art7 cluster 4/4 + sibling dungeon tests 16/16; real :8080 chain 7/7 PASS po restartu stacku; dev lane 1128 passed 0 failed (9:11).
+- Staging proof: dungeon slice = combat.js+app.js+dungeon_hub.js+status_cli+player_feed_v1+reports_route+3 tests+manifest; gates slice = 2 gate tools + GOLD_0.md freeze regen. Foreign dirty files untouched (hero_gear_economy, reports/*, TECH_DEBT.md, atd.).
+- Gate alignment: locale_en_only upgraded to R15-C contract (navigator.language default + switch proof), v690_dungeon_hub robust to hidden badge; both were red since R15-C unnoticed (R16 tiered lane excludes browser gates).
