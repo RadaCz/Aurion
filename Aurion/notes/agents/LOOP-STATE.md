@@ -47,7 +47,11 @@ Why 5 rounds green: `test_dungeon_raid_produces_report` has CONDITIONAL assertio
 
 **Slice 4 (CONTRACT-4, `46fcd2d`): busyGate místo tichých S.busy returnů** — ~15 action handlerů mělo `if(S.busy) return;` bez jakéhokoli feedbacku (audit: 4× Train = 1 batch, klik do prázdna). busyGate() = throttled toast common.busyWait (en+cs), mechanický sweep 14 souborů, S.busy semantika nezměněna. Failing-first RED→GREEN; POZOR lekce: 2 drafty testu prošly vakuózně (success toast zpracovaného kliku; serializace přes awaitované ev.eval) — kontrakt testu je `toasts >= posts+1` při dropu a `void` na async volání.
 
-**Contract queue next**: 5 (hidden nav Research/Market/Kingdom vs onboarding krok 6; články 8/9/10 + research progress render) → 6 (boot hang + entry zahazuje jméno). Playtester re-walk iterace 2 běží (2× restart po API 529).
+**Slices 5a/5b/6a hotové a pushnuté** (`324de74` step-6 Kingdom doable, `f909be3` research legacy-store projekce, `7366e45` entry display_name echo+persist). Checkpoint 3 v FINAL_REPORT_CONTRACT.md (`31c2fd2`).
+
+**STANDING DLUH — playtester re-walk iterace 2**: subagent 6× spadl na API 529 (server-side overload, main loop v pořádku; zkoušeno s backoffem 4 min i fresh spawn). PRVNÍ KROK další session: spustit playtester subagent s briefem z FINAL_REPORT_CONTRACT checkpoint 3 (re-test CONTRACT-1..6a fyzickými kliky na :8080 + zbytek páteře + CS; append do PLAYTEST_FINDINGS.md "iteration 2 — full re-walk"). Akceptace vyžaduje playtester 2× čistě EN+CS → teprve pak owner.
+
+**Contract queue next**: CONTRACT-7 inspektor bez ceny/času + warehouse +250/+200 lež (čl. 2 D) → CONTRACT-8 expedice kroky bez acku + síň lže L0 + Claim mizí + raw id tutorial_keyrun (čl. 6 D) → CONTRACT-6b boot/stack degradace :8080 po ~2 h (server-side; beta/start timeout, workaround restart launcheru) → commander state lag (čl. 4 D). Market build silent drop možná zavřen busyGate (CONTRACT-4) — ověří re-walk; season/market/research nav se odemyká hraním po CONTRACT-3 (Act 1 končí first_combat_done) — ověří re-walk.
 
 ### Round 17 — Map selection FSM: replace S._selClosed coupling (owner-reported 5×)
 Full report: `FINAL_REPORT_17.md`. Commit: `7592c1a` (1 commit, focused single-slice round).
