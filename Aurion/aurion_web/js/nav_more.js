@@ -39,7 +39,15 @@
       if(b) b.style.display=shown?"":"none";
     };
     setShown("navMarketBtn", sup.indexOf("market")===-1);
-    setShown("navKingdomBtn", sup.indexOf("alliance")===-1 && sup.indexOf("season_meta")===-1);
+    // CONTRACT std.5 (audit finding 5): onboarding step 6 says "Open
+    // Kingdom" — while Act 1 suppresses the kingdom button, the tour was
+    // pointing the player at a hidden control (next-action must always be
+    // doable). While the tour is at step 6, the button stays visible so
+    // the promised click works; Act pacing resumes once the tour is done.
+    const tourAtKingdomStep=(typeof onboardShouldRun==="function" && onboardShouldRun()
+      && typeof onboardStoredStep==="function" && Number(onboardStoredStep())===6);
+    setShown("navKingdomBtn", tourAtKingdomStep
+      || (sup.indexOf("alliance")===-1 && sup.indexOf("season_meta")===-1));
     const researchHidden=(typeof vsUiHidden==="function")?vsUiHidden("research"):false;
     setShown("navResearchBtn", !researchHidden);
   }
