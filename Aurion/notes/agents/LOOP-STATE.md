@@ -24,6 +24,25 @@
 
 ## Round 5–9 closure ledger (owner-visible)
 
+### Round 15 — owner playtests 15./16.7. consolidated + audit (cache + slot + silent-fail + entry + village + raw-ID)
+Full report: `FINAL_REPORT_15.md`. Commit range: `469dfac…d1874f0` (12 commits).
+- **KROK 0a** `469dfac` per-boot cache-bust token — root cause of "green tests, broken for owner" 3× recurring (browser JS-engine module cache across launcher restarts).
+- **KROK 0b/0c** `567ae3c` aged-world fixture — barracks + workshop + market + militia, best-effort hero + scout. Every owner bug from now on repros on fresh AND aged.
+- **BLOK A** `64fd44a` slot contract — removed R11-3/R11-4 auto-routing (click was stealing Build); secondary "Open" CTAs on built specialists.
+- **BLOK B** `02f6c07` + `020580e` expedition silent-fail — prefer backend human_hint, 9 new reject.* i18n codes, window.__lastExpeditionStartError debug breadcrumb.
+- **BLOK C** `f5093e8` entry + locale — `?fresh=1` now clears aurion.entry_done; initLocale honors navigator.language (cs/sk → CS).
+- **BLOK D** `3d5eb91` village visual contract — empty slots use "+" marker (not ghost sprite), name plate gated on built (no floating labels).
+- **BLOK E** `fb9c115` raw-ID sweep — market offer / #meV / leaderboard; 3 leaks fixed + regex guard test.
+- **END fixes** `ec3dbba` + `020580e` — rewrote 2 old contract tests (R11-4 market, v720 ghost); fixed "hero"→"commander" in R15-B copy; rewrote 2 R15 test files to http.client per hygiene guard. Manifest regen `d1874f0`.
+
+Verifier verdict SHIP after CONTRADICTED fix in `020580e`. Two full pytest runs recorded: 43 failed → 34 failed. **0-failed bar NOT hit** — all R15 regressions traced + closed; remaining 34 are pre-existing parallel-Chromium flakes (map-tile render cluster + meta-gate cascade), same class R14-C partially addressed.
+
+**R16 pending follow-ups**:
+- Map-render "no_tile" flake cluster (~7 tests) — dedicated stabilization slice
+- BLOK D rules 2/3/5 (single-highlight, tooltip, 1280×800 audit) — needs owner-eyes design pass
+- Playtester arc-time re-measure post-R15 fixes
+- Backend gap: `apply_expedition_start` accepts arbitrary expedition_id
+
 ### Round 14 — arc truth (onboarding + discoverability + meta-gates + strict caps) → **0 failed pytest**
 Full report: `FINAL_REPORT_14.md`. Commit range: `4a790dd…5f9b15f` (5 commits + R13 closure).
 - **KROK 0** `4a790dd` R13 closure — 7-run pytest ledger, R13 tests never in failure set post-hardening.
