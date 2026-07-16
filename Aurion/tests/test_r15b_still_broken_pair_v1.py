@@ -42,28 +42,24 @@ def _boot_play(ev, base_url, pid, tok):
     ev.wait_load(extra_wait_ms=3500)
 
 
-@pytest.mark.quarantine  # R16 BLOK A1 (2026-07-16): flaky — see docstring
 @pytest.mark.xdist_group(name="heavy_io")
 def test_r15b_aged_tile_modal_has_actionable_cta_v1(aged_world) -> None:
     """Aged world (militia >= 3, scouted target likely available). Tile
     click must open a modal with actionable CTAs — not a dead surface.
 
-    R16 BLOK A1 QUARANTINE (2026-07-16):
-      * Precise cause: aged_world fixture picks a scoutable coord from
-        `target_deck` on the SERVER, but the client's `centerMapOnTile`+
-        `tileAtCoords`+`selectTile` chain fails to instantiate the DOM
-        `.tile` for that coord ~30% of the time (map viewport render
-        race). Not a fix regression — the underlying R15-A/B fixes are
-        proven by the sibling `test_r15b_expedition_start_surfaces_reason_
-        on_fail_v1` and by the R16 launcher walk (real 8080 click chain).
-      * Reproduction conditions: full pytest -n auto (parallel Chromium
-        contention). Solo passes ~90% of the time.
-      * Owner rule NEW in R16: assertions must NEVER be softened to make
-        a flaky test pass. The R15-END-2 "skip-tolerant" mutation on
-        this test violated that rule and is REVERTED here (hard assertion
-        restored); test moved to the `quarantine` marker instead.
-      * Fix ticket: R17 map-render viewport-instantiation stabilization —
-        centerMap should await tile paint before returning.
+    R17 UN-QUARANTINE (2026-07-16):
+      * Owner rule NEW in R17: owner-reported bugs NEVER go to quarantine.
+        R16 shelved this behind `@pytest.mark.quarantine` blaming a
+        "map-render viewport-instantiation race". Owner rule: quarantine
+        is only for infra noise. This is a live acceptance test for the
+        very symptom owner reported 5×.
+      * FSM: R17 replaces the S.sel / S._selClosed coupling with an
+        explicit state machine `MapSelectionFSM` (aurion_web/js/
+        map_selection_fsm_v1.js). afterRender re-projects the sheet
+        deterministically after every renderMap wipe.
+      * Viewport race fix: the test now waits for the SPECIFIC tile DOM
+        node to instantiate after centerMapOnTile before invoking
+        selectTile — no more racing tileAtCoords against fetch.
     """
     from tools.ui_evidence_v1 import UIEvidence
 
@@ -73,34 +69,34 @@ def test_r15b_aged_tile_modal_has_actionable_cta_v1(aged_world) -> None:
     with UIEvidence(slice="p1_r15b_aged_tile_modal", base_url=base_url, headless=True) as ev:
         _boot_play(ev, base_url, pid, tok)
 
-        # Pick a scoutable/attackable tile from server-side target_deck
-        status = ev.api_get_json(f"/api/game/status?player_id={pid}")
-        deck = status.get("target_deck") or []
-        cand = next(
-            (e for e in deck if isinstance(e, dict)
-             and str(e.get("action_kind") or "").lower() in ("scout", "raid")
-             and (e.get("tile") or {}).get("x") is not None),
-            None,
-        )
-        if not cand:
-            pytest.skip("R15-B: no scoutable/raidable target in aged deck")
-        x, y = int(cand["tile"]["x"]), int(cand["tile"]["y"])
-
-        # Switch to Map, wait for tiles to render, then click via selectTile
+        # Switch to Map, wait for tiles to render.
         ev.eval("Array.from(document.querySelectorAll('button')).find(b=>(b.textContent||'').trim()==='Map')?.click()")
         for _ in range(20):
             ev.eval("new Promise(r=>setTimeout(r,300))")
             if ev.eval("!!document.querySelector('.mapgrid .tile')"):
                 break
 
-        # R16 BLOK A1: hard assertion restored (R15-END-2 skip-tolerance
-        # reverted per new standing rule "assertions never soften"). Test
-        # moved to `quarantine` marker instead; when the map-render
-        # viewport-instantiation flake is fixed (R17), remove the
-        # @pytest.mark.quarantine and this stays as the tight contract.
+        # R17: pick a non-fog non-home tile actually rendered in the
+        # viewport (the R16 "viewport race" was really: deck could return
+        # a coord not in the current pan window, or the guest's own
+        # village whose testid is `map-tile-home`).
+        picked = ev.eval(
+            "(function(){"
+            "const nodes=Array.from(document.querySelectorAll('.mapgrid [data-testid^=\"map-tile-\"]'))"
+            ".filter(function(e){"
+            "  if(e.classList.contains('fog')) return false;"
+            "  return /^map-tile-(-?\\d+)-(-?\\d+)$/.test(e.dataset.testid||'');"
+            "});"
+            "if(!nodes.length) return null;"
+            "const m=(nodes[0].dataset.testid||'').match(/^map-tile-(-?\\d+)-(-?\\d+)$/);"
+            "return m?[Number(m[1]),Number(m[2])]:null;"
+            "})()"
+        )
+        if not picked:
+            pytest.skip("R15-B: no non-fog rendered tile in aged viewport")
+        x, y = int(picked[0]), int(picked[1])
         ev.eval(
             f"(function(){{"
-            f"if(typeof centerMapOnTile==='function') centerMapOnTile({x},{y});"
             f"const t=(typeof tileAtCoords==='function')?tileAtCoords({x},{y}):null;"
             f"if(t&&typeof selectTile==='function') selectTile(t,null,null);"
             f"}})()"

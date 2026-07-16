@@ -671,10 +671,13 @@ function paintMapFromData(d, uiWorld, opts){
   }
   $("#view").innerHTML=""; $("#view").appendChild(root);
   if(typeof mountTrainingQueueOverlay==="function") mountTrainingQueueOverlay(root);
-  // Round 7 P1-4: only auto-reopen the modal if the user hasn't dismissed
-  // it (S._selClosed set by closeMapBottomSheet). Otherwise re-renders keep
-  // yanking the modal back after every 6s refresh.
-  if(fullscreen&&S.sel&&!S._selClosed&&typeof openMapBottomSheet==="function"){
+  // R17: FSM owns selection + sheet lifecycle. afterRender rehighlights the
+  // selected tile and, if the sheet is SHEET_OPEN, re-projects it because
+  // paintMapFromData just wiped $("#view").innerHTML above.
+  if(fullscreen&&typeof MapSelectionFSM!=="undefined"){
+    MapSelectionFSM.afterRender(grid);
+  } else if(fullscreen&&S.sel&&!S._selClosed&&typeof openMapBottomSheet==="function"){
+    // Legacy fallback (FSM missing) — kept verbatim for safety.
     const selTile=S.sel;
     const sx=Number(selTile.x), sy=Number(selTile.y);
     const selEl=grid.querySelector('[data-testid="map-tile-'+sx+"-"+sy+'"]');
@@ -684,8 +687,6 @@ function paintMapFromData(d, uiWorld, opts){
       t("map.selectedTile")+" · "+formatMapCoords(sx,sy)
     );
   } else if(fullscreen&&S.sel){
-    // Even when we don't reopen, still highlight the previously-selected
-    // tile so the map remembers the last selection visually.
     const selTile=S.sel;
     const sx=Number(selTile.x), sy=Number(selTile.y);
     const selEl=grid.querySelector('[data-testid="map-tile-'+sx+"-"+sy+'"]');
@@ -1062,8 +1063,25 @@ function reopenMapTileModal(x,y){
 }
 window.reopenMapTileModal=reopenMapTileModal;
 function selectTile(tile,tileEl,grid){
+  // R17: MapSelectionFSM is the single owner of selection + sheet state.
+  // Legacy S.sel / S._selClosed are still mirrored inside the FSM for
+  // back-compat; this function is now the thin adapter for click handlers.
+  if(typeof MapSelectionFSM!=="undefined"){
+    if(grid) grid.querySelectorAll(".tile.sel").forEach(e=>e.classList.remove("sel"));
+    if(tileEl) tileEl.classList.add("sel");
+    MapSelectionFSM.select(tile);
+    // Non-Travian legacy inspector still needs a nudge.
+    if(!isTravianShell()){
+      const guide=mapPrimaryGuide();
+      const sd=$("#mapSide");
+      if(sd){ sd.innerHTML=sidePanel(tile, guide); sd.dataset.testid="map-side-filled"; }
+      if(typeof renderInspectorPanel==="function") renderInspectorPanel();
+    }
+    return;
+  }
+  // Fallback (FSM not loaded) — legacy path preserved verbatim.
   S.sel=tile;
-  S._selClosed=false;  // Round 7 P1-4: user re-selected → allow auto-reopen chain again
+  S._selClosed=false;
   S.selectedBuilding=null;
   if(grid) grid.querySelectorAll(".tile.sel").forEach(e=>e.classList.remove("sel"));
   if(tileEl) tileEl.classList.add("sel");

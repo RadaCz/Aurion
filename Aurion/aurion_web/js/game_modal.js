@@ -104,14 +104,17 @@ function openMapBottomSheet(bodyHtml, title){
 
 function closeMapBottomSheet(){
   _detachMapBottomSheetDOM();
-  // Round 7 P1-4 (owner: "klik na tile skáče zpět na předchozí výběr"):
-  // world.js renderMap auto-reopens the modal for S.sel on every re-render
-  // (background refresh every ~6s). Without a "user closed" signal it fires
-  // forever. Setting S._selClosed breaks the auto-loop; user re-clicking a
-  // tile resets it via selectTile() (which also calls openMapBottomSheet
-  // that now explicitly clears the flag above).
+  // Round 7 P1-4 legacy: keep the flag mirror for any residual reader.
   if(typeof S!=="undefined"){
     S._selClosed=true;
+  }
+  // R17: FSM is the source of truth for "sheet open vs closed" — closing
+  // here transitions SHEET_OPEN → IDLE so afterRender won't re-project.
+  // Guard against re-entry: MapSelectionFSM.close() calls
+  // _detachMapBottomSheetDOM() which is idempotent, but let's still avoid
+  // the recursion if we were already invoked FROM the FSM.
+  if(typeof MapSelectionFSM!=="undefined" && MapSelectionFSM.state!=="IDLE"){
+    MapSelectionFSM.close();
   }
 }
 
