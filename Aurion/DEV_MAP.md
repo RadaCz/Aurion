@@ -4,7 +4,29 @@
 
 **Kanonický player klient je `aurion_web/play.html` + `aurion_web/js/*.js`.** `clients/game_api/web_ui/` a `clients/telegram_mini_app/` jsou legacy dvojčata (maintenance-only) — staré entry mapované na `telegram_mini_app` UI soubory jsou v git historii tohoto souboru (revize před 2026-07-10); jejich backendová pravda (dungeon_raid, weekly_stats, daily_quests, battle_v1, market) platí dál a je zachycená v tabulkách níže.
 
-_Last reviewed: 2026-07-14._
+_Last reviewed: 2026-07-16._
+
+## Test lanes (R16 BLOK A3)
+
+Run tests through the appropriate lane. All lanes exclude `quarantine`-marked tests (R16 rule: assertions never soften; flaky = quarantine + issue, not weakened assertion).
+
+| Lane | Command | Scope | Duration budget | When to run |
+|------|---------|-------|-----------------|-------------|
+| `dev` | `py -m tools.run_test_lane_v1 dev [-n auto]` | Fast tests only (excludes `ui_harness`, `longrun`, `slow_io`, `quarantine`) | < 5 min | Every commit; while iterating |
+| `ui-harness` | `py -m tools.run_test_lane_v1 ui-harness [-n auto]` | Chromium/Playwright only (`-m ui_harness and not quarantine`) | 5–15 min | Nightly / after UI-touching commits |
+| `full` | `py -m tools.run_test_lane_v1 full [-n auto]` | Everything except `quarantine` | ≤ 15 min target (R16 goal) | Pre-release; end of round |
+| `quarantine` | `py -m tools.run_test_lane_v1 quarantine` | ONLY quarantined tests (diagnostic) | varies | When looking at flake-fix work |
+
+Also legacy paths still available:
+- `py -m tools.run_dev_tests_v1` — pre-R16 dev lane (kept for owner muscle-memory; will unify with `run_test_lane_v1 dev` when the migration completes).
+- `py -m tools.release_candidate_gate_v1` — pre-release journey gate; replaces meta-aggregators long-term (R16 BLOK A4 thinning).
+
+Markers documented in `pytest.ini`; the tiering rules are:
+- `ui_harness` marker on any test that boots Chromium via `ui_evidence_v1` or Playwright directly.
+- `heavy_io` xdist_group on subprocess-spawning tests (closed_alpha_gate, opus, aged_world, R16 launcher walk) — serializes across xdist workers.
+- `quarantine` marker on flaky tests with precise-cause docstring + issue link. NEVER used to hide a real bug.
+
+
 
 ---
 

@@ -12,7 +12,29 @@ ROOT = Path(__file__).resolve().parents[1]
 # same root cause as R10-4 boredom_proxy serialization. All tests share
 # the module-scoped _result fixture so a single module-level heavy_io
 # group serializes the whole file across xdist workers. Solo 17/17 pass.
-pytestmark = pytest.mark.xdist_group(name="heavy_io")
+#
+# R16 BLOK A4 (2026-07-16) — aggregator thinning + gate cap 54.
+# Owner rule: verdict = leaf tests + ONE canonical journey gate.
+# This opus master gate aggregates ~10 downstream gate outputs
+# (open_beta_candidate_gate_v1 + closed_alpha_gate + demo runner +
+# evidence pack + …). When ANY of them regresses or times out under
+# parallel load, all 12 opus tests cascade red — accounting for ~30%
+# of R13/R14/R15 "34 failed" verdicts. Precise cause: NOT a leaf bug,
+# NOT R15-caused, but a cross-aggregator cascade class that thinning
+# closes at the strategic level. Grep proof:
+#   grep -rn 'from tools.opus_4_8_closed_alpha_complete_v1' Aurion
+# returns ONLY this test file — no other test imports it, no other
+# gate references it. Removing it from the verdict lane doesn't
+# reduce coverage of any leaf behavior; the leaf gates it aggregates
+# (open_beta_candidate_gate_v1, closed_alpha_gate_v1) stay in the
+# verdict and cover their own steps directly.
+#
+# Moved to `quarantine` — still runs in the quarantine lane
+# (nightly / on-demand: `py -m tools.run_test_lane_v1 quarantine`),
+# not in the standing verdict. Owner may prune the whole file via
+# SPRAWL_CLEANUP in a future round; keeping it as quarantined evidence
+# for now.
+pytestmark = [pytest.mark.quarantine, pytest.mark.xdist_group(name="heavy_io")]
 
 
 @pytest.fixture(scope="module")
