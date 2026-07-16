@@ -908,7 +908,12 @@ function buildVillageSlot(id,lv,opts){
     :(built
       ?`<div class="nm building-name-plate">${escHtml(slotName)}</div>`
       :`<div class="nm building-empty-marker" data-testid="empty-slot-marker-${escHtml(id)}">+</div>`);
-  if(state==="buildable"&&isField&&o.buildAction) tok.classList.add("slot-build-hint");
+  // R16 BLOK B rule 2: only ONE recommended next-slot may highlight.
+  // Previously `slot-build-hint` was added to EVERY buildable field slot,
+  // painting the whole ring gold — owner's "18 highlights drown 1
+  // recommendation". The recommended-slot uses `.slot-quest-target`
+  // (added by renderVillage below at recIdx), which is the ONE visual
+  // signal. Removed the broadcast `slot-build-hint` class-add.
   tok.innerHTML=`${built&&!isField?`<div class="lvtag">L${lv}</div>`:""}
     <div class="slot-ring"></div>
     <div class="parcel-ground" aria-hidden="true"></div>
