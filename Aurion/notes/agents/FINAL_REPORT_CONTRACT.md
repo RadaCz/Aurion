@@ -51,3 +51,15 @@ Stav z playtester auditu iterace 1 (fresh svět, reálný :8080, klikání, ~90 
 ## Další iterace
 
 CONTRACT-3 (raid launch, článek 5) → CONTRACT-4 (tiché kliky) → CONTRACT-5 (skrytá navigace + sezóna) → CONTRACT-6 (boot + jméno). Po CONTRACT-3 (= 3 slices) playtester re-walk celé páteře (regresní pojistka). Akceptace celku: playtester 2× po sobě čistě, EN i CS — pak teprve owner průchod.
+
+## Checkpoint 3 (2026-07-16 pozdě večer) — slices 3–7
+
+Commity: `5ca2b9a` (CONTRACT-3 outmatched launch + pending shell), `46fcd2d` (CONTRACT-4 busyGate), `324de74` (CONTRACT-5a step-6 Kingdom doable), `f909be3` (CONTRACT-5b research legacy-store projekce), `7366e45` (CONTRACT-6a entry display_name). Vše pushnuto.
+
+Aktualizace tabulky proti checkpointu 1: čl. 1 D 🔧 (jméno přežije vstup), čl. 5 B 🔧 (launch při přesile + pending shell), čl. 8 B 🔧 (progress viditelný; A zůstává progression-gated přes first combat — nyní dosažitelný), std 2 🔧 (busyGate — spolknuté kliky toastují, ověřeno na :8080 v CS), std 5 🔧 (krok 6 proveditelný).
+
+Vzorec kola: **write/read store mismatch** zavřel 2 nálezy (dungeon reporty CONTRACT-2, research CONTRACT-5b) — psalo se do jednoho úložiště, četlo z druhého, testy s podmíněnými assercemi to 5 kol maskovaly. Nová lekce testovací hygieny: `ev.eval` awaituje vrácené promises — async volání v testech VŽDY přes `void`, jinak testy serializují a projdou vakuózně (chytáno 3×).
+
+**Dluhy před akceptací**: (1) plný nezávislý playtester re-walk — subagent 5× spadl na API 529 (server-side; main loop běží normálně), zkoušeno s backoffem; (2) CONTRACT-6b boot/stack degradace :8080 po ~2 h (beta/start timeout, vyřešitelné restartem — server-side vyšetření); (3) zbytek iter1: inspektor bez ceny/času + warehouse +250/+200, commander lag, expedice kroky bez acku + síň lže L0 + Claim mizí + raw id, market build silent drop (možná zavřeno busyGate — ověří re-walk), season povrch (odemyká se hraním po CONTRACT-3, ověří re-walk).
+
+Dev lane po každém slice: 0 failed (1127–1128 passed). Akceptace celku (playtester 2× čistě EN+CS → owner) zůstává otevřená.

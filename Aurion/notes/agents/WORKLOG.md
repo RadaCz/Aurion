@@ -467,3 +467,14 @@ Files:
 ## 2026-07-16 CONTRACT-4 46fcd2d fix(ui): busyGate misto tichych S.busy returnu
 - Verification: failing-first RED->GREEN (2 vakuozni drafty testu odhaleny a opraveny — success-toast + serializovane await); i18n guard green; node --check vsech 14 souboru; dev lane 1127 passed (stale manifest regen).
 - Staging proof: 14 JS + 2 i18n + test + manifest; sweep diffy overeny (jen busyGate substituce); foreign soubory netknuty.
+
+## 2026-07-16 CONTRACT-5a 324de74 fix(onboard): step 6 Kingdom doable behem tour
+- Verification: std5 test + nav_more guardy 5/5; kingdom hub probe na :8080 (hub se otevira s realnym obsahem pro fresh guesta).
+## 2026-07-16 CONTRACT-5b f909be3 fix(research): legacy store projection do surface
+- Verification: art8 engine e2e test GREEN; research-keyword 82/82; dev lane 1128 passed 0 failed.
+- Root cause class: write/read store mismatch (stejne jako CONTRACT-2 dungeon reporty) — UI pise do legacy player-scoped research.json, surface cetla jen village-scoped store.
+- Staging proof: oba slices jen vlastni soubory + manifest; foreign netknuto.
+
+## 2026-07-16 CONTRACT-6a 7366e45 fix(entry): display_name echo + persist
+- Verification: failing-first 2x RED->GREEN (HTTP: beta/start echo + players.json truth; UI: #meV pill po startFreshSession); freeze GOLD_0 regen + verify PASS; dev lane 1127 passed (stale manifest regen -> 5/5).
+- Root cause: jmeno zahozeno dvakrat — server ho persistoval ale nevracel; klient S.sess ho neukladal.
