@@ -142,15 +142,15 @@ async function dungeonSuggestionAction(){
   if(!ds||ds.x==null||ds.y==null) return;
   const x=Number(ds.x), y=Number(ds.y);
   if(ds.action&&ds.action.api){
+    // doFlowAction routes quick/dungeon_enter through
+    // interceptDungeonEnterFlowAction → dungeon raid modal (CONTRACT art.7).
     await doFlowAction(ds.action);
     return;
   }
-  try{
-    await apiPostConfirm("/api/game/quick/dungeon_enter",{x:x,y:y});
-    toast(t("flow.dungeon_enter",{x,y}));
-  }catch(e){
-    dungeonHubStartRun(x,y,Number(ds.tier||1));
-  }
+  // CONTRACT art.7 (audit finding 2): never POST quick/dungeon_enter from
+  // here — the march-based flow has no continuation UI and silently locks
+  // the squad. Open the combat-based raid modal instead.
+  dungeonHubStartRun(x,y,Number(ds.tier||1));
 }
 
 window.openDungeonHubModal=openDungeonHubModal;

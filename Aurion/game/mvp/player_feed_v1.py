@@ -457,8 +457,26 @@ def build_player_feed(
                 target_name=str(_tname_early).strip() if _tname_early else None,
             )
         else:
-            summary = "🐉 Dungeon room cleared — see Reports."
-            hint = "Train more units and try a stronger target."
+            # CONTRACT universal standard 4 (nothing lies): the dungeon feed
+            # line must reflect the actual outcome — "cleared" on a win only.
+            room_txt = ""
+            try:
+                _room = int(r.get("dungeon_room") or 0)
+                if _room > 0:
+                    room_txt = f" (room {_room})"
+            except (ValueError, TypeError):
+                room_txt = ""
+            if won:
+                summary = f"🐉 Dungeon room cleared{room_txt} — see Reports."
+                hint = "Push to the next room while your squad holds."
+            elif lost:
+                _al = r.get("attacker_losses") if isinstance(r.get("attacker_losses"), dict) else {}
+                loss_txt = (" Losses: " + ", ".join(f"{v} {k}" for k, v in sorted(_al.items()))) if _al else ""
+                summary = f"🐉 Dungeon raid repelled{room_txt}.{loss_txt} See Reports."
+                hint = "Train more units and try again."
+            else:
+                summary = f"🐉 Dungeon raid resolved{room_txt} — see Reports."
+                hint = "Check the report for the outcome."
             combat_outcome = None
         item: Dict[str, Any] = {
             "kind": "RAID_RESULT" if kind == "battle" else "DUNGEON_RESULT",

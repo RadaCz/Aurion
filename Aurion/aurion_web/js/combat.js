@@ -1367,6 +1367,26 @@ async function openDungeonRaidModal(x,y,tier){
     await executeDungeonRaidWithTactic(x,y,milSend,archSend,tac);
   };
 }
+function interceptDungeonEnterFlowAction(a){
+  // CONTRACT art.7 (audit 2026-07-16 finding 2): the march-based
+  // DUNGEON_ENTER flow has NO continuation UI — after arrival the run waits
+  // for DUNGEON_CHOOSE steps that no client surface offers (0 references in
+  // aurion_web/js). Entering it silently locks the squad (+key) into a run
+  // that never produces a report, gear, or a returning march. Route every
+  // dungeon entry to the combat-based DUNGEON_RAID modal instead (KROK 69
+  // replacement flow: squad picker → battle → report → replay → gear).
+  if(!a||typeof a.api!=="string") return false;
+  if(!/\/quick\/dungeon_enter$/.test(a.api)) return false;
+  const p=a.payload||{}; const q=a.query||{};
+  const x=Number(p.x!=null?p.x:q.x), y=Number(p.y!=null?p.y:q.y);
+  if(!isFinite(x)||!isFinite(y)) return false;
+  const tier=Number(p.tier!=null?p.tier:q.tier)||1;
+  if(typeof openDungeonRaidModal==="function"){
+    openDungeonRaidModal(x,y,tier);
+    return true;
+  }
+  return false;
+}
 async function executeDungeonRaidWithTactic(x,y,mil,arch,tacticId){
   if(S.busy) return; S.busy=true;
   try{
@@ -1404,6 +1424,7 @@ window.replayButtonHtml=replayButtonHtml;
 window.replayIdForFeedItem=replayIdForFeedItem;
 window.interceptRaidFlowAction=interceptRaidFlowAction;
 window.interceptScoutFlowAction=interceptScoutFlowAction;
+window.interceptDungeonEnterFlowAction=interceptDungeonEnterFlowAction;
 window.renderVsProgressWidget=renderVsProgressWidget;
 window.ensureCombatCatalog=ensureCombatCatalog;
 window.tacticLabel=tacticLabel;

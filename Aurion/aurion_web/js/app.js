@@ -139,6 +139,7 @@ async function doFlowAction(a){
   }
   if(typeof interceptScoutFlowAction==="function") interceptScoutFlowAction(a);
   if(typeof interceptRaidFlowAction==="function"&&interceptRaidFlowAction(a)) return;
+  if(typeof interceptDungeonEnterFlowAction==="function"&&interceptDungeonEnterFlowAction(a)) return;
   if(S.busy) return; S.busy=true;
   const api=String(a.api||"");
   try{

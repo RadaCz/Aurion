@@ -1185,6 +1185,29 @@ def read_status_summary(workdir: str, player_id: str, active_village_id: str | N
                         meta["first_win_bounty"] = fwb
                 elif meta["schema"] == "dungeon_report_v0":
                     meta["kind"] = "dungeon"
+                elif meta["schema"] == "report_v0" and str(r.get("kind") or "") == "dungeon":
+                    # CONTRACT art.7 (audit 2026-07-16 finding 2): dungeon RAID
+                    # reports are written by dungeon_raid.py with schema
+                    # "report_v0" + kind "dungeon". The schema-name-only mapping
+                    # above dropped them to kind="other", which player_feed_v1
+                    # then skipped — squad+key consumed, report on disk, player
+                    # saw NOTHING. Project them like battles so the feed's
+                    # dungeon branch renders a DUNGEON_RESULT.
+                    meta["kind"] = "dungeon"
+                    meta["event_id"] = str(r.get("event_id") or "")
+                    meta["attacker_id"] = str(r.get("attacker_id") or "")
+                    meta["winner"] = str(r.get("winner") or "")
+                    meta["resolve_tick"] = int(r.get("tick") or 0)
+                    loot = r.get("loot") if isinstance(r.get("loot"), dict) else {}
+                    meta["loot"] = {str(k): int(loot.get(k) or 0) for k in sorted(loot.keys(), key=lambda x: str(x)) if int(loot.get(k) or 0)}
+                    meta["loot_total"] = int(sum(int(loot.get(k, 0) or 0) for k in sorted(loot.keys(), key=lambda x: str(x))))
+                    _dloss = r.get("attacker_losses") if isinstance(r.get("attacker_losses"), dict) else {}
+                    meta["attacker_losses"] = {str(k): int(_dloss.get(k) or 0) for k in sorted(_dloss.keys(), key=lambda x: str(x)) if int(_dloss.get(k) or 0)}
+                    for _fk in ("dungeon_room", "dungeon_tier", "x", "y"):
+                        try:
+                            meta[_fk] = int(r.get(_fk) or 0)
+                        except (ValueError, TypeError):
+                            meta[_fk] = 0
                 elif meta["schema"] == "expedition_report_v0":
                     meta["kind"] = "expedition"
                 elif meta["schema"] == "scout_report_v0":

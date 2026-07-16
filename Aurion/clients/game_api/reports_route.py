@@ -73,6 +73,8 @@ def handle_reports_get(handler: Any, path: str, u: Any) -> bool:
                 # Union the relevant reports with the general tail so battles are never excluded; the
                 # items list is sorted by tick and capped to `limit` afterwards, so display stays bounded.
                 tail = files[-limit * 2:] if len(files) > limit * 2 else files
+                # battle_ covers both PvP battles and dungeon raid reports
+                # (dungeon_raid.py writes battle_<id>.json with kind=dungeon).
                 relevant = [p for p in files if p.name.startswith(("battle_", "threat_"))]
                 candidates = sorted(set(tail) | set(relevant))
                 for p in candidates:
@@ -113,6 +115,27 @@ def handle_reports_get(handler: Any, path: str, u: Any) -> bool:
                             "from": from_v,
                             "to": to_v,
                             "explain_ref": str(explain_ref) if explain_ref else None,
+                            "file": p.name,
+                        })
+                    elif schema == "report_v0" and kind == "dungeon":
+                        # CONTRACT art.7 (audit finding 2): dungeon raid reports
+                        # were invisible to this endpoint (schema report_v0 fell
+                        # through). Project them so the outcome of a run is
+                        # listable wherever recent reports surface.
+                        tick = int(r.get("tick") or 0)
+                        items.append({
+                            "schema": "report_v0",
+                            "kind": "dungeon",
+                            "id": str(p.name),
+                            "event_id": str(event_id or ""),
+                            "tick": tick,
+                            "winner": str(r.get("winner") or "?"),
+                            "attacker_id": str(r.get("attacker_id") or ""),
+                            "dungeon_room": int(r.get("dungeon_room") or 0),
+                            "dungeon_tier": int(r.get("dungeon_tier") or 0),
+                            "x": int(r.get("x") or 0),
+                            "y": int(r.get("y") or 0),
+                            "replay_ref": str(r.get("replay_ref") or "") or None,
                             "file": p.name,
                         })
                     elif schema == "threat_report_v1":
