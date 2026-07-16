@@ -295,7 +295,10 @@ function renderAttentionMetaStrip(){
     if(soc.rank!=null) h+=`<div class="hint">${escHtml(t("social.rank",{n:soc.rank}))}</div>`;
     const tops=Array.isArray(soc.top_players)?soc.top_players:[];
     tops.slice(0,3).forEach((p,i)=>{
-      h+=`<div class="rail-item compact"><span>${i+1}.</span><div class="rail-item-body"><b>${escHtml(String(p.player_id||p.name||"?").slice(0,16))}</b><span class="hint"> · ${escHtml(String(p.score||0))}</span></div></div>`;
+      // R15 BLOK E: prefer human display name; raw player_id (guest_00001)
+      // is a bug per "no raw IDs in player copy" rule.
+      const displayName=String(p.display_name||p.name||p.desired_name||p.player_id||"?").slice(0,16);
+      h+=`<div class="rail-item compact" data-player-id="${escHtml(String(p.player_id||""))}"><span>${i+1}.</span><div class="rail-item-body"><b>${escHtml(displayName)}</b><span class="hint"> · ${escHtml(String(p.score||0))}</span></div></div>`;
     });
     if(soc.rival_nearby) h+=`<div class="hint">${escHtml(t("social.rivalNear"))}</div>`;
     h+=`</div>`;

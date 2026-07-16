@@ -61,9 +61,13 @@ async function renderMarketBodyHtml(){
       const give=o.give||o.offer||{};
       const want=o.get||o.price||o.want||{};
       const mine=String(o.seller_id||o.player_id||"")===String(pid());
-      h+=`<div class="market-offer" data-testid="market-offer">
-        <div><b>${escHtml(oid.slice(0,12))}</b>${mine?` <span class="chip">${escHtml(t("market.yours"))}</span>`:""}</div>
-        <div class="hint">${formatOfferResources(give)} → ${formatOfferResources(want)}</div>
+      // R15 BLOK E (2026-07-16, owner playtest): raw offer_id like
+      // "m_000001" was leaking as the offer HEADLINE — player rule:
+      // no raw IDs in player copy. The trade summary IS the headline;
+      // the ID moves to a data attribute for owner debug pasteback.
+      const tradeSummary=`${formatOfferResources(give)} → ${formatOfferResources(want)}`;
+      h+=`<div class="market-offer" data-testid="market-offer" data-offer-id="${escHtml(oid)}">
+        <div><b>${tradeSummary}</b>${mine?` <span class="chip">${escHtml(t("market.yours"))}</span>`:""}</div>
         ${!mine&&oid&&marketLvl>=1?`<button type="button" class="btn sm gold" style="margin-top:6px" data-testid="market-accept-${escHtml(oid.slice(0,8))}" onclick="doMarketAccept('${escHtml(oid.replace(/'/g,""))}')">${escHtml(t("market.accept"))}</button>`:""}
       </div>`;
     });

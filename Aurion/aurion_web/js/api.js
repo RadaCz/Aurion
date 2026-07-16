@@ -56,7 +56,15 @@ async function startFreshSession(opts){
   if(typeof AurionGuestSession!=="undefined") AurionGuestSession.write(d.player_id);
   S.mapCenter={x:S.sess.x||0,y:S.sess.y||0};
   $("#vid").textContent=S.sess.village_id||"—";
-  $("#meV").textContent=S.sess.player_id;
+  // R15 BLOK E: no raw player_id in the top-HUD "me" pill. Prefer
+  // display_name (from entry flow's desired_name) or a localized guest
+  // label. Raw id kept accessible via data attribute for owner debug.
+  const meEl=$("#meV");
+  if(meEl){
+    const dispName=String(S.sess.display_name||S.sess.desired_name||"").trim();
+    meEl.textContent=dispName||(typeof t==="function"?t("common.anonymous"):"Anonymous");
+    try{ meEl.dataset.playerId=String(S.sess.player_id||""); }catch(_e){}
+  }
   return d;
 }
 

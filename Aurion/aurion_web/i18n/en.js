@@ -114,6 +114,7 @@ window.AURION_I18N_EN = {
   "common.actionSent": "▶ {label} sent",
   "common.action": "Action",
   "common.retry": "Try again",
+  "common.anonymous": "Commander",
   "common.bootFailed": "Failed to start: {msg}",
   "common.badOrigin": "This session link isn't allowed by the server. Ask the host to add it (AURION_WEB_CORS_ORIGINS).",
   "common.warehouse": "storage {cap}",

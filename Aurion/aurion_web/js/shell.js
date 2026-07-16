@@ -329,7 +329,14 @@ async function boot(){
     S.mapCenter={x:S.sess.x||0,y:S.sess.y||0};
     if(typeof AurionGuestSession!=="undefined"&&S.sess&&S.sess.player_id) AurionGuestSession.write(S.sess.player_id);
     $("#apiState").textContent="ok"; $("#vid").textContent=S.sess.village_id||"—";
-    $("#meV").textContent=S.sess.player_id;
+    // R15 BLOK E: no raw player_id in the "me" pill (see api.js:startFreshSession).
+    (function(){
+      const meEl=$("#meV");
+      if(!meEl) return;
+      const dispName=String((S.sess&&S.sess.display_name)||(S.sess&&S.sess.desired_name)||"").trim();
+      meEl.textContent=dispName||(typeof t==="function"?t("common.anonymous"):"Commander");
+      try{ meEl.dataset.playerId=String((S.sess&&S.sess.player_id)||""); }catch(_e){}
+    })();
     betaPlayerFirstGoalStarted();
     if(typeof enableGamePlayMode==="function") enableGamePlayMode();
     if(typeof initChromeFabs==="function") initChromeFabs();
