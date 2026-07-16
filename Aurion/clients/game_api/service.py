@@ -3326,6 +3326,23 @@ def _default_client_request_id(body: Dict[str, Any]) -> str:
 _LAST_ACTION_PLAYER_ID_RE = re.compile(r"^[A-Za-z0-9_.:-]{1,80}$")
 
 
+# R15 KROK 0a — server-boot cache-bust token. See _serve_static_if_configured.
+_CACHE_BUST_TOKEN = f"b{int(time.time() * 1000)}"
+# Match ?v=<anything-except-quote-or-hash-or-amp> — the token used in play.html
+# <script src="js/x.js?v=v708"> / <link href="foo.css?v=v708"> patterns.
+_CACHE_BUST_RE = re.compile(rb'\?v=[^"\'#& ]+')
+
+
+def _rewrite_cache_bust(html_bytes: bytes) -> bytes:
+    """Rewrite every `?v=<static>` in HTML to `?v=<boot_token>` so every
+    server restart forces the browser to fetch fresh JS/CSS instead of
+    replaying the last tab's in-memory JS. The token is stable within
+    one server process (a single-page reload gets consistent URLs) and
+    changes on every restart (a fresh launcher run gets a new token)."""
+    replacement = f"?v={_CACHE_BUST_TOKEN}".encode("utf-8")
+    return _CACHE_BUST_RE.sub(replacement, html_bytes)
+
+
 def _last_action_report_filename(player_id: str) -> str:
     pid = str(player_id or "").strip()
     if not _LAST_ACTION_PLAYER_ID_RE.fullmatch(pid):
@@ -3543,6 +3560,20 @@ class _GameAPIHandler(http.server.BaseHTTPRequestHandler):
             self.wfile.write(b"Failed to read Web UI file.\n")
             return True
         ctype = mimetypes.guess_type(str(target))[0] or "application/octet-stream"
+        # R15 KROK 0a — cache-bust HTML asset URLs with a per-server-boot
+        # token. Root cause of the "green tests, broken for owner" pattern
+        # that recurred 3× across R11..R14: server sends Cache-Control
+        # no-store correctly, but the static `?v=v708` token in play.html
+        # never changed across launcher restarts. Owner's browser tab
+        # already had the OLD JS in its JS-engine memory cache (not the
+        # HTTP cache — no-store handles that layer). On server restart,
+        # the tab kept executing stale code. Fix: rewrite every `?v=v708`
+        # (and any `?v=...` on script/link href attrs) in play.html to
+        # `?v=<boot_token>` on the fly, so every launcher boot forces the
+        # browser to fetch fresh JS/CSS. Boot token = process start time
+        # (module-level singleton computed once per server process).
+        if ctype.startswith("text/html"):
+            data = _rewrite_cache_bust(data)
         self.send_response(200)
         if ctype.startswith("text/html"):
             self._send_security_headers_if_needed(ctype, html_bytes=data)
