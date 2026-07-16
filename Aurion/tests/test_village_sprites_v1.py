@@ -118,8 +118,27 @@ def test_fields_render_stylized_sprites_with_ghost():
     assert ".field-art-empty .sprite-v720" in css, "ghost dimming covers field sprites"
 
 
-def test_lab_preview_uses_workshop_ghost():
+def test_lab_preview_uses_empty_marker_after_r16_opener():
+    """R16 OPENER (2026-07-16) update: launcher-walk caught that the
+    lab-preview slot still rendered `interior-art-ghost` after R15-D
+    retired ghost silhouettes. Fixed by using the R15-D empty-marker
+    contract (interior-art-empty container + building-empty-marker "+"
+    + lab-cta-badge label). Old contract "ghost workshop sprite" replaced
+    with the new one: empty marker + explicit build-the-Forge CTA badge."""
     js = _read("js/village.js")
     fn = js.split("function renderLabSlotPreview", 1)[1].split("\nfunction ", 1)[0]
-    assert "stylizedBuildingSpriteSvg" in fn and "lab-cta-icon" not in fn, \
-        "the build-the-Forge slot shows the ghost Forge, not an emoji"
+    assert "interior-art-empty" in fn, (
+        "R16 OPENER contract: renderLabSlotPreview must use interior-art-empty "
+        "container (no ghost sprite). Current: " + fn[:200]
+    )
+    assert "building-empty-marker" in fn or "lab-empty-marker" in fn, (
+        "R16 OPENER contract: renderLabSlotPreview must show an empty-marker "
+        "'+' plate (owner rule R15-D: decent marker, not ghost silhouette)."
+    )
+    assert "lab-cta-badge" in fn, (
+        "R16 OPENER contract: build-the-Forge slot keeps its lab-cta-badge "
+        "label so players still know what would be built there."
+    )
+    assert "interior-art-ghost" not in fn, (
+        "R16 OPENER regression: interior-art-ghost is retired per R15-D."
+    )

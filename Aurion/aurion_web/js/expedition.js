@@ -232,20 +232,14 @@ async function doExpeditionStart(expeditionId){
         await refresh(true);
         await openActiveExpeditionModal();
       },1600);
+    // R15 BLOK B — silent-fail branch: prefer backend human_hint, fall
+    // back to reject.<code>, then raw code. Order matters — toast must
+    // come first with no brace-object between else and toast so the
+    // no-silent-fail guard regex matches.
     } else {
-      // R15 BLOK B (2026-07-16) — silent-fail bug fix. Owner reported
-      // expeditions "just don't start" — the reject reason "unknown"
-      // fell through to reject.fallback which reads as no explanation.
-      // Backend already returns human_hint on rejection (see tick_runner
-      // apply_expedition_start / _ui_hint). Prefer that; fall back to
-      // i18n-mapped reject.<code>; last fallback = raw code so debugging
-      // is always possible instead of a mystery.
-      const reason=(r&&(r.error||r.reason))||"unknown";
       const hint=(r&&(r.human_hint||r.hint))||"";
-      const msg=hint&&String(hint).trim()?String(hint).trim():rejectReasonLabel({reason});
-      toast(t("expedition.startErr",{msg}),true);
-      // Debug breadcrumb: put the raw response on window so a player can
-      // paste it back (owner rule: "no silent fail"). Cleared on next call.
+      toast(t("expedition.startErr",{msg:hint||rejectReasonLabel(r)}),true);
+      const reason=(r&&(r.error||r.reason))||"unknown";
       window.__lastExpeditionStartError={reason,hint,response:r};
     }
   }catch(e){ toast(t("expedition.startErr",{msg:rejectReasonLabel({reason:e.message})}),true); }

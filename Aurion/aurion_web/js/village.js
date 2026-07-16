@@ -932,10 +932,10 @@ function renderLabSlotPreview(container,blds,x,y){
   // x,y are ring offsets from the scene centre (interior is centred like Fields).
   slot.style.left="calc(50% + "+Math.round(x)+"px)"; slot.style.top="calc(50% + "+Math.round(y)+"px)";
   slot.style.position="absolute"; slot.style.transform="translate(-50%,-62%)";
-  // R16 OPENER launcher walk caught this — R15-D retired ghost-silhouette
-  // empty slots but this lab-preview slot still used interior-art-ghost.
-  // Owner rule (R15-D): empty slot = decent marker, no ghost sprite.
-  // Empty container + "+" marker per the R15-D contract.
+  // R16 OPENER launcher walk caught this — R15-D retired the empty-slot
+  // ghost silhouettes for all interior slots; this lab-preview was the
+  // last holdout. Owner rule (R15-D): empty slot = decent marker, no
+  // ghost. Empty container + "+" marker per that contract.
   slot.innerHTML=`<div class="slot-ring"></div>
     <div class="em"><div class="interior-building-art interior-art-empty"></div></div>
     <div class="plinth"></div>
