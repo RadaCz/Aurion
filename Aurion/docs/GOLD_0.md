@@ -10,11 +10,11 @@ Deterministic manifest of critical files at Wave 3 completion.
 | clients/game_api/ops_route.py | 0e14f0ed8f4e36d8bac0eb95be8bb2fa5e4580786e31a42f646ffcd108a0241d | 6111 |
 | clients/game_api/ops_signals.py | ec8709e78233897684a0d7e9066ef3a010b030086742782911ef42f2982f8ed7 | 506 |
 | clients/game_api/refusal_explain.py | c0e0d4bd8772a9035bde4c2986e258fdb5656c882c9f82779a763a5a70df25f5 | 1887 |
-| clients/game_api/reports_route.py | bdae7b48d2d99ac578e3cfd072f44d0bb8ce504732df47c9041e5ad9d9020e60 | 11582 |
+| clients/game_api/reports_route.py | a7db1d150954deba44dea84caca3b779ee33728c1f7d216ba1b40591349644d2 | 13014 |
 | clients/game_api/season_route.py | 04182aa74e288ed80dfa8941a338e64be5e775ed848192f31e15f0c0c1e1c973 | 2741 |
-| clients/game_api/service.py | ebd7479396654b0aab2c9fee8dccae8fe130e14792b86481927ebee8e5c50360 | 678061 |
+| clients/game_api/service.py | 86d2c5e4c1ba5f3a1c9f75f095ef516cb5adb1f15e1fca188e8284e868782ac8 | 679886 |
 | clients/game_api/village_route.py | 1a8787ef072d7ee92e7835ea83d673e9b9545e716d1b7a40102a05d368c66853 | 2744 |
-| pytest.ini | 060114b0da71b2e4c466a38140e8ed7e135489f84ff82f3826c4292134e9abf7 | 1587 |
+| pytest.ini | 7b157514f39fb043728c40ccd4b25be81b5fafc1281d78a5ed1c054c011071df | 2268 |
 | scripts/beta_readiness_gate.py | d67709bb4e9d6096e6598ac9bab0cd12368f1a6376c64ed7c1882b7ef9ab9b7c | 15631 |
 | studio/bundle_verify.py | 032eff24ac4f0347b23746d238aff546f810589ef09148329c2a84f14118fbf3 | 2573 |
 | studio/bundle_verify_cli.py | d9b8d546eb2bab0c79df7fb420ef83e6764a1cf6db80b57fdf9f31a37f0d03ad | 1098 |

@@ -422,29 +422,68 @@ def run_golden_loop_browser_gate(
                 except _GATE_ERRS as e:
                     step("map_tile_sidepanel", False, str(e)[:120])
 
-            # 5) EN is the DEFAULT locale — tab labels are English on load; a real EN|CS switcher
-            #    is now present (C7.2 KROK A). Kept the step name for wiring tests.
+            # 5) Locale contract (R15-C, owner playtests 15./16.7.): the default
+            #    locale follows navigator.language (cs/sk → CS, else EN), a real
+            #    EN|CS switcher exists, and switching actually swaps the labels.
+            #    The previous assertion pinned "EN default" unconditionally
+            #    (C7.2 KROK A) — R15-C superseded it: on a Czech OS the honest
+            #    default IS Czech. This check is stronger, not weaker: it also
+            #    proves the switch to the OTHER locale takes effect. Step name
+            #    kept for wiring tests.
             locale_ok = False
             try:
                 page.evaluate("""() => {
                   if (typeof closeGameModal === 'function') closeGameModal();
                 }""")
                 page.click('.tab[data-tab="village"]', timeout=5000)
-                labels = page.evaluate(
+                probe = page.evaluate(
                     """() => {
+                      const nav = String(navigator.language || 'en').toLowerCase();
+                      const expectCs = nav.startsWith('cs') || nav.startsWith('sk');
                       const village = document.querySelector('.tab[data-tab="village"] span[data-i18n="tab.village"]')?.textContent || '';
                       const army = document.querySelector('.tab[data-tab="army"] span[data-i18n="tab.army"]')?.textContent || '';
                       const switcher = document.getElementById('localeSwitch');
-                      return { village, army, hasSwitcher: !!switcher };
+                      return { expectCs, village, army, hasSwitcher: !!switcher };
                     }"""
                 )
-                village_en = (labels or {}).get("village", "")
-                army_en = (labels or {}).get("army", "")
-                locale_ok = (
-                    village_en == "Village" and army_en == "Army"
-                    and bool((labels or {}).get("hasSwitcher"))
+                expect_cs = bool((probe or {}).get("expectCs"))
+                v0 = (probe or {}).get("village", "")
+                a0 = (probe or {}).get("army", "")
+                default_ok = (
+                    (v0 == "Vesnice" and a0 == "Armáda") if expect_cs
+                    else (v0 == "Village" and a0 == "Army")
                 )
-                step("locale_en_only", locale_ok, f"EN_default={village_en}/{army_en} switcher={bool((labels or {}).get('hasSwitcher'))}")
+                other = "en" if expect_cs else "cs"
+                page.evaluate(
+                    "([lng]) => { if (typeof setLocale === 'function') setLocale(lng); }",
+                    [other],
+                )
+                page.wait_for_timeout(700)
+                labels2 = page.evaluate(
+                    """() => {
+                      const village = document.querySelector('.tab[data-tab="village"] span[data-i18n="tab.village"]')?.textContent || '';
+                      const army = document.querySelector('.tab[data-tab="army"] span[data-i18n="tab.army"]')?.textContent || '';
+                      return { village, army };
+                    }"""
+                )
+                v1 = (labels2 or {}).get("village", "")
+                a1 = (labels2 or {}).get("army", "")
+                switched_ok = (
+                    (v1 == "Village" and a1 == "Army") if expect_cs
+                    else (v1 == "Vesnice" and a1 == "Armáda")
+                )
+                # Leave the page in EN so downstream steps (dom_no_czech) keep
+                # their original EN-surface meaning.
+                if not expect_cs:
+                    page.evaluate("() => { if (typeof setLocale === 'function') setLocale('en'); }")
+                    page.wait_for_timeout(400)
+                locale_ok = default_ok and switched_ok and bool((probe or {}).get("hasSwitcher"))
+                step(
+                    "locale_en_only",
+                    locale_ok,
+                    f"default={v0}/{a0} expectCs={expect_cs} switched={v1}/{a1} "
+                    f"switcher={bool((probe or {}).get('hasSwitcher'))}",
+                )
             except _GATE_ERRS as e:
                 step("locale_en_only", False, str(e)[:120])
 

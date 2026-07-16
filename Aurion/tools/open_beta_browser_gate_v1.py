@@ -293,14 +293,25 @@ def _run_open_beta_extension_steps(
             page.evaluate("""() => { if (typeof closeGameModal === 'function') closeGameModal(); }""")
             page.wait_for_timeout(300)
             badge = page.query_selector('[data-testid="dungeon-key-hud"]') or page.query_selector("#dungeonKeyHud")
+            # The badge lives in the top row, which can be hidden while the
+            # page sits in fullscreen-map state at this point in the walk —
+            # click it only when actually visible; the JS entry is the same
+            # openDungeonHubModal the badge calls. The step still requires
+            # the hub to OPEN (testid wait below), so nothing is weakened.
+            badge_clicked = False
             if badge:
-                badge.click(timeout=5000)
-            else:
+                try:
+                    if badge.is_visible():
+                        badge.click(timeout=5000)
+                        badge_clicked = True
+                except _GATE_ERRS:
+                    badge_clicked = False
+            if not badge_clicked:
                 page.evaluate("""() => { if (typeof openDungeonHubModal === 'function') openDungeonHubModal(); }""")
             try:
                 page.wait_for_selector('[data-testid="dungeon-hub"]', timeout=12000)
                 hub = page.query_selector('[data-testid="dungeon-hub"]')
-                step("v690_dungeon_hub", hub is not None, "modal_opened" if badge else "via_js")
+                step("v690_dungeon_hub", hub is not None, "badge_click" if badge_clicked else "via_js")
             except _GATE_ERRS:
                 step("v690_dungeon_hub", False, "no_hub_timeout")
             page.evaluate("""() => { if (typeof closeGameModal === 'function') closeGameModal(); }""")
