@@ -24,6 +24,22 @@
 
 ## Round 5–9 closure ledger (owner-visible)
 
+### CONTRACT MODE (2026-07-16→) — trvalý mandát, GAME_CONTRACT.md je autorita
+
+Owner switched from numbered rounds to contract mode: audit → worst violation → fix/rebuild → click-proof → repeat, until playtester walks articles 1→10 clean twice (EN+CS), then owner confirms.
+
+**Iteration 1 audit** (playtester, real :8080, fresh world, ~90 min real waits — dev/tick is 403 on launcher stack): full table in `PLAYTEST_FINDINGS.md` § "CONTRACT AUDIT 2026-07-16 (iteration 1)", 111 screenshots in `reports/ui_review/playtest_20260716/`. Verdict: articles 1,2,4,6 partial-FAIL (D criterion), 3,5,7,8,9,10 hard-FAIL. Top severity queue:
+1. ✅ **Map physical click dead** (art. 3, blocks 5+7) — FIXED, slice 1 below.
+2. **Dungeon consumes key+squad, returns NOTHING** (art. 7) — no result, no report, no gear, no march back.
+3. **Scout→raid unlaunchable when outmatched** (art. 5) — no player-decides launch; "Raid again" CTA unstable; raid gate contradicts report's next-action copy.
+4. **Silent click drops across UI** (universal 2/3; art. 2,4,8,9) — rapid train clicks dropped, Build Marketplace inspector CTA dead, research start invisible, expedition choices lag a tick with no ack.
+5. **Research/Market/Kingdom nav display:none** (art. 8,9,10) — while onboarding step 6 sends the player to Kingdom; no season surface at all.
+6. Boot intermittently hangs on "Founding village…" + transient 502 bursts; entry discards chosen name (shows "Velitel" + guest id) (art. 1 D).
+
+**Slice 1 (CONTRACT-1): map physical click** — root cause: `map_interact.js` eager `setPointerCapture` on pointerdown retargeted mouseup/click to `.map-grid-wrap`, so `tileEl.onclick` never fired for a REAL mouse; synthetic `el.click()` bypasses pointers → 5 rounds of green tests + broken owner. Fix: capture deferred to PAN_THRESHOLD crossing + `dragstart`/`selectstart` suppression (native drag froze pan once eager capture was gone). Failing-first: `test_r17b_map_physical_click_opens_sheet_v1.py` drives Playwright `page.mouse` — RED before, GREEN after; drag guard GREEN. Article 3 re-proven by physical clicks on real :8080 (fresh stack, token b1784221515383): click→panel+CTA, pan, reselect, renderMap survival, close honored — 9/9 checks (see art3_verify). DECISIONS entry added.
+
+**Contract queue next**: violation 2 (dungeon sink) → 3 (raid launch) → 4 (silent drops) → 5 (hidden nav) → 6 (boot+entry name).
+
 ### Round 17 — Map selection FSM: replace S._selClosed coupling (owner-reported 5×)
 Full report: `FINAL_REPORT_17.md`. Commit: `7592c1a` (1 commit, focused single-slice round).
 

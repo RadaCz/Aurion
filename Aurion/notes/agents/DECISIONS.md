@@ -3,6 +3,37 @@
 
 # DECISIONS
 
+## Map physical-click root cause = eager setPointerCapture; capture now deferred to pan threshold (2026-07-16 CONTRACT slice 1)
+
+CLOSED. Contract audit (playtester, iteration 1, finding 1) proved with an
+event-capture log why the owner's mouse was dead on map tiles for 5 rounds
+while every test stayed green:
+
+- `map_interact.js` (R6 P1-3, commit 89013ca) called
+  `gridWrap.setPointerCapture()` on **pointerdown**. With capture active,
+  the browser retargets pointerup/mouseup to the capture element, and
+  Chrome computes the `click` target as the common ancestor of the
+  down/up targets — `.map-grid-wrap`, never the tile. `tileEl.onclick`
+  NEVER fired for a physical mouse click.
+- Synthetic `el.click()` bypasses the pointer pipeline entirely — which is
+  why 5 rounds of tests (R7 P1-4, R11-0, R15-B, R16, R17 FSM walk) were
+  green while the owner reported "tile nejde vybrat" each time.
+
+**Decision**: capture is taken only once PAN_THRESHOLD (5px) is crossed in
+pointermove; plain clicks never capture. Native HTML5 drag + text selection
+are suppressed via `dragstart`/`selectstart` preventDefault (without eager
+capture they would cancel the pointermove stream and freeze the pan).
+
+**Do**: any future map input change must keep
+`tests/test_r17b_map_physical_click_opens_sheet_v1.py` green — it drives
+Playwright `page.mouse` (the REAL input pipeline). Physical-input tests are
+the only proof that counts for pointer-level regressions; synthetic
+`el.click()` tests prove handler logic, not input delivery.
+
+**Do not**: reintroduce `setPointerCapture` before the pan threshold, and
+do not treat a green synthetic-click test as evidence that physical clicks
+work.
+
 ## Canonical tester packet = RELEASE/public_demo_latest.zip (2026-07-15 Round 13 R13-D)
 
 CLOSED. Owner directive: "kanonický tester packet je RELEASE/public_demo_latest.zip

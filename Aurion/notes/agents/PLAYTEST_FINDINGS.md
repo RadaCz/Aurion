@@ -9,6 +9,24 @@ follow-through.
 
 ---
 
+## 2026-07-16 . CONTRACT AUDIT iteration 1 (real launcher :8080, real-time ticks)
+
+Full backbone walk, articles 1-10, click-only via tools.ui_evidence_v1 against the REAL launcher stack (dev/tick = 403 dev_only, so ~90 min of real waits, tick 141 -> 1223). Full report with the article 1-10 x A/B/C/D table and 19 numbered findings: `Aurion/PLAYTEST_FINDINGS.md` (section "CONTRACT AUDIT 2026-07-16 (iteration 1)"). Screenshots: `reports/ui_review/playtest_20260716/`.
+
+Table summary: ENTRY PASS/PASS/PASS/FAIL - VILLAGE PASS/PASS/PASS/FAIL - MAP PASS/FAIL/PASS/PASS - ARMY PASS/PASS/PASS/FAIL - SCOUT-RAID PASS/FAIL/PASS/FAIL - EXPEDITION PASS/PASS/PASS/FAIL - DUNGEON FAIL/FAIL/PASS/FAIL - RESEARCH FAIL/FAIL/PASS/FAIL - MARKET FAIL x4 - SEASON FAIL x4.
+
+Top findings (blocks-loop):
+1. Map tile click dead for a real mouse: map_interact.js setPointerCapture on pointerdown retargets mouseup/click to .map-grid-wrap, tile onclick never fires (event log captured). Synthetic el.click() opens the panel fine; pan works.
+2. Dungeon run swallows the key AND ~9 militia with no result/report/gear/return after 60+ ticks (server dungeon_keys 1->0, troops 13->4, feed empty).
+3. Scout->raid chain not completable: outmatched attack modal offers NO launch (confirm becomes "Train militia"), report "Raid again" CTA flaps out of the DOM / intermittently dead, and the ~27-militia gate contradicts the report's own "Train 2 more militia" next-action.
+4. Silent click drops everywhere: 4x "Train +5" = 1 POST; "Build Marketplace" dropped; "Start research" queued but tree never shows progress; expedition choices advance only on next tick with zero ack.
+5. Research/Market/Kingdom display:none in More menu (vertical_slice.ui_hide) while tour step 6 tells the player to "Open Kingdom"; no unlock explanation anywhere; season goals/leaderboard/verdict invisible.
+6. Boot intermittently hangs forever on "Founding village..." (2x >35 s, zero failed requests, no retry) + 8x transient 502s.
+
+Also: entered commander name discarded (shows Velitel + guest_00003), taskmaster stuck on long-done tasks with a dead "Claim reward" link, warehouse "+250" delivers +200, raw ids in copy (guest_00003, npc_village_0, t2_found_village, tutorial_keyrun), 1280x800 resbar wraps over the village header, CS locale leaks EN quest titles ("Cil: Claim reward for Build Crop Field Level 1").
+
+---
+
 ## 2026-07-15 · R13-D real 20min arc
 
 Fresh guest boot via ephemeral game_api server + Playwright headless chromium (`tools.ui_evidence_v1`). Walked the 20-min arc as a real player would click through it. Verified R12-D1 chapter1-done overlay end-to-end. Wall-clock harness time = **45.5s** — I did NOT sit through real build/train/march timers (each is normally minutes); the harness drives clicks as fast as they resolve. Reaching a real DUNGEON_RESULT Victory would require the full arc's real-time waits, so the overlay was triggered by injecting a synthetic `DUNGEON_RESULT`/`Victory` item into `S.status.player_feed` and calling `chapter1MaybeShow()` — which is exactly the R12-D1 wiring, so the overlay path is honest end-to-end even without organic combat.
