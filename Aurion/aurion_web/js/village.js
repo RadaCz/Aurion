@@ -795,7 +795,18 @@ function buildingInspectorInnerHtml(id){
   const locked=action&&action.enabled===false;
   const lockReason=locked?(action.disabled_reason||action.reason||""):"";
   // Cost with per-resource affordability (icon, no "Need" word).
-  const cost=(action&&action.cost&&typeof action.cost==="object")?action.cost:null;
+  // CONTRACT art.2 D (audit 2026-07-16: "inspector shows NO cost/time"):
+  // the flow-action surface only carries cost/duration for the handful of
+  // RECOMMENDED actions, so most buildings rendered a cost-less inspector.
+  // building_projections (already in status, computed by the same engine
+  // preview as /quick/build) carry cost + duration_ticks for EVERY
+  // projectable building — fall back to them so the promise "klik na
+  // prázdný slot = postavit (cena, čas)" holds for all slots.
+  const actionCost=(action&&action.cost&&typeof action.cost==="object"
+    &&Object.keys(action.cost).length)?action.cost:null;
+  const projCost=(proj&&proj.cost&&typeof proj.cost==="object"
+    &&Object.keys(proj.cost).length)?proj.cost:null;
+  const cost=actionCost||projCost;
   let costHtml="";
   if(cost){
     const parts=Object.keys(cost).filter(k=>Number(cost[k])>0).map(k=>{
@@ -805,7 +816,10 @@ function buildingInspectorInnerHtml(id){
     });
     if(parts.length) costHtml=`<div class="inspector-row inspector-cost"><span>${t("village.costLabel")}</span><span class="insp-cost-row">${parts.join("")}</span></div>`;
   }
-  const durText=buildTimeText(action);
+  let durText=buildTimeText(action);
+  if(durText==null&&proj&&proj.duration_ticks!=null){
+    durText=buildTimeText({duration_ticks:proj.duration_ticks});
+  }
   const durHtml=durText!=null?`<div class="inspector-row"><span>${t("taskmaster.timeLabel")}</span><b>${escHtml(durText)}</b></div>`:"";
   const ctaLabel=lv>0?t("village.upgrade",{n:nextLv}):t("village.build",{name:name});
   const ctaHtml=locked
