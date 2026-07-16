@@ -2005,6 +2005,32 @@ def read_status_summary(workdir: str, player_id: str, active_village_id: str | N
                 "label_key": f"research.{rk}" if rk else "",
                 "title": rk,
             }]
+    if not research_active:
+        # CONTRACT art.8 (audit 2026-07-16 finding: "Start research returns
+        # 200/queued but the tree never shows progress"): the UI's
+        # doResearchStart sends payload {tech_id} with no village_id, which
+        # routes RESEARCH_START to the LEGACY player-scoped store
+        # (game/alpha/research.py research.json) — while this surface read
+        # ONLY the village-scoped research_state_v1. Write and read were two
+        # different stores, so an active research was invisible forever
+        # (same defect class as the dungeon report projection). Project the
+        # legacy active record here so the tree tells the truth.
+        try:
+            from game.alpha.research import get_research_state
+            _lst = get_research_state(str(wd), player_id)
+            _lact = _lst.get("active") if isinstance(_lst, dict) else None
+            if isinstance(_lact, dict) and str(_lact.get("tech_id") or "").strip():
+                research_active = True
+                _lrk = str(_lact.get("tech_id")).strip()
+                research_queue = [{
+                    "research_key": _lrk,
+                    "finish_tick": int(_lact.get("end_tick") or 0),
+                    "label_key": f"research.{_lrk}",
+                    "title": _lrk,
+                }]
+        except (OSError, ValueError, TypeError, KeyError, ImportError,
+                json.JSONDecodeError, UnicodeDecodeError, AssertionError):
+            research_active = False
     dungeon_keys = sum(int(v) for v in keys_owned.values()) if isinstance(keys_owned, dict) else 0
 
     gear_by_role: Dict[str, int] = {}
