@@ -24,6 +24,32 @@
 
 ## Round 5–9 closure ledger (owner-visible)
 
+### Round 17 — Map selection FSM: replace S._selClosed coupling (owner-reported 5×)
+Full report: `FINAL_REPORT_17.md`. Commit: `7592c1a` (1 commit, focused single-slice round).
+
+Owner reported the same map click bug 5× across R5, R11, R15, R16, today: click a tile, sheet appears transiently or CTAs don't fire. Every prior fix patched an implicit coupling (S.sel + S._selClosed boolean flag + openMapBottomSheet DOM lifecycle + periodic renderMap wipe of #view.innerHTML). R17 replaces the coupling with an explicit state machine.
+
+- **KROK 1** forensic: 19 world.js commits + 2 game_modal.js + 1 map_interact.js catalogued (intervention table in scratchpad + FINAL_REPORT_17). Brain DO-NOT-RETRY grep: no prior FSM attempt recorded.
+- **KROK 2** `aurion_web/js/map_selection_fsm_v1.js` — new module, single owner of tile selection + sheet lifecycle. States IDLE → SHEET_OPEN with `select()` / `close()` / `afterRender()` transitions. Legacy S.sel / S._selClosed kept as write-only mirrors for back-compat; FSM state is authoritative. `world.js::selectTile` and paintMapFromData's auto-reopen block delegate to FSM.
+- **KROK 3** `tests/test_r17_map_selection_fsm_acceptance_v1.py` — 5 hard-assertion tests: loaded+IDLE / select→SHEET_OPEN+CTA / renderMap wipe → afterRender re-projects (the recurring bug) / reselect updates FSM.tile / close → IDLE + no auto-reopen. **All 5 GREEN in 79s.** Un-quarantined R15-B (owner rule: no quarantine for owner-reported bugs); migrated R11-0 + P1-4 legacy guards from ui_harness_base_url → aged_world.
+- **KROK 4** real 8080 owner-path: 5-step DOM click walk on `:8099` preview verified in-browser (click A → renderMap wipe → reselect B → close × → renderMap after close), FSM transitions correctly at every step. 60-second checklist in report for owner.
+
+New standing rules this round:
+- **Owner-reported bugs NEVER go to quarantine.** Quarantine is only for infra noise.
+- **Map tests must RETURN from quarantine to verdict** — they are acceptance tests.
+- **Tests tell truth over solo-green** when they fail in parallel AND owner reports broken. Flake claim requires infra cause proof.
+
+**R17 does NOT close until Radek personally confirms in the browser** (per new R17 rule).
+
+Full-lane verdict at HEAD `7592c1a`: **21 failed, 4035 passed, 10 skipped in 18:34** (from R16's 24/19:48). Zero R17-caused failures; R17 acceptance suite 5/5 green inside the verdict, un-quarantined. 21 remaining = pre-existing map-render (12), meta-aggregators (4), Chromium timing (1), other pre-existing (3).
+
+**R17 pending follow-ups**:
+- Owner confirmation on `:8080` via 60-second checklist (BLOCKING R17 close)
+- aged_world fixture: strengthen scout-return wait so R11-0/P1-4 legacy guards don't soft-skip
+- Grep sweep to remove legacy S.sel / S._selClosed mirrors once no external reader exists
+- Map-tile "no_tile" cluster (12 tests) — R18 opener candidate per R16-C proposal T1 (contract helpers)
+- Continue R16-pending: monolith line-budget guard, aggregator thinning
+
 ### Round 16 — Fáze 0+1 verdict stabilization + village visual rules 2/3/5 + architecture review
 Full report: `FINAL_REPORT_16.md`. Commit range: `61e56ff…cda97a5` (9 commits).
 - **OPENER** `61e56ff` real launcher walk via AURION_PLAY.cmd — caught 2 real leaks (`interior-art-ghost` in lab preview + local_reverse_proxy_v1 didn't cache-bust rewrite). Both fixed same commit; boot token now `b<millis>` on :8080.
