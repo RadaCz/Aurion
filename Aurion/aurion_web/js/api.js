@@ -81,8 +81,25 @@ async function repairMissingVillage(){
   }
 }
 
+// CONTRACT std.1/2 (audit 2026-07-16 finding 4): ~12 action handlers guard
+// on the global S.busy mutex with a bare `return` — a click swallowed while
+// another action is in flight used to be a silent no-op, so players
+// re-clicked into the void ("4x Train +5 = 1 batch, nothing said why").
+// Every gated click now gives immediate visible feedback. Throttled so a
+// click burst produces one toast, not a stack.
+function busyGate(){
+  if(!S.busy) return false;
+  const now=Date.now();
+  if(!S._busyToastAt || (now - S._busyToastAt) > 1400){
+    S._busyToastAt = now;
+    if(typeof toast==="function") toast(t("common.busyWait"), true);
+  }
+  return true;
+}
+window.busyGate=busyGate;
+
 async function restartSessionFromUi(){
-  if(S.busy) return;
+  if(busyGate()) return;
   S.busy=true;
   try{
     await startFreshSession();

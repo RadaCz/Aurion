@@ -247,7 +247,7 @@ function openResearchHallModal(){
 async function doResearchStart(techId){
   const tid=String(techId||"").trim();
   if(!tid){ toast(t("research.startErr",{msg:"missing_tech_id"}),true); return; }
-  if(S.busy) return; S.busy=true;
+  if(busyGate()) return; S.busy=true;
   try{
     const r=await apiPost("/api/game/command",{
       type:"RESEARCH_START",

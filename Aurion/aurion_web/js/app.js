@@ -115,7 +115,8 @@ async function refresh(silent){
 // Multi-Village Phase 1 (2026-07-13): switch which owned village is active.
 async function switchActiveVillage(villageId){
   const current=(S.status&&S.status.village_id)||null;
-  if(S.busy||!villageId||villageId===current) return;
+  if(!villageId||villageId===current) return;
+  if(busyGate()) return;
   S.busy=true;
   try{
     S.activeVillageId=villageId;
@@ -140,7 +141,7 @@ async function doFlowAction(a){
   if(typeof interceptScoutFlowAction==="function") interceptScoutFlowAction(a);
   if(typeof interceptRaidFlowAction==="function"&&interceptRaidFlowAction(a)) return;
   if(typeof interceptDungeonEnterFlowAction==="function"&&interceptDungeonEnterFlowAction(a)) return;
-  if(S.busy) return; S.busy=true;
+  if(busyGate()) return; S.busy=true;
   const api=String(a.api||"");
   try{
     const q=a.query||{}; const qs=Object.keys(q).map(k=>encodeURIComponent(k)+"="+encodeURIComponent(q[k])).join("&");

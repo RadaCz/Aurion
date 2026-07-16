@@ -752,7 +752,7 @@ function renderArmy(){
   $("#view").innerHTML=""; $("#view").appendChild(root);
 }
 async function doRecruitHero(){
-  if(S.busy)return; S.busy=true;
+  if(busyGate()) return; S.busy=true;
   try{
     await apiPost("/api/game/command",{type:"HERO_CREATE",payload:{class:"warrior"}});
     toast(t("army.awakening"));
@@ -828,7 +828,7 @@ async function doTrain(unit,n,name){
     switchTab("village");
     return;
   }
-  if(S.busy)return; S.busy=true;
+  if(busyGate()) return; S.busy=true;
   try{
     const r=await apiPostConfirm("/api/game/quick/train?unit="+encodeURIComponent(unit)+"&n="+n,{});
     if(r.ok){

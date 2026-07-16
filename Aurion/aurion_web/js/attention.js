@@ -58,7 +58,7 @@ function renderRetentionSurface(){
   }catch(_e){}
 }
 async function claimDailyReward(){
-  if(S.busy) return; S.busy=true;
+  if(busyGate()) return; S.busy=true;
   try{
     const r=await apiPostConfirm("/api/game/daily/claim", {});
     if(r.ok) toast(t("daily.claimed"));

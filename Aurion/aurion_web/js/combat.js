@@ -614,7 +614,7 @@ async function openAttackModal(x,y,nMil){
   });
 }
 async function executeRaidWithTactic(x,y,mil,arch,tacticId){
-  if(S.busy) return; S.busy=true;
+  if(busyGate()) return; S.busy=true;
   try{
     const body={x:Number(x),y:Number(y),attacker_tactic:String(tacticId||"AGGRESSIVE_PUSH")};
     if(mil&&mil>0) body.militia=mil;
@@ -632,7 +632,7 @@ async function executeRaidWithTactic(x,y,mil,arch,tacticId){
   }finally{ S.busy=false; }
 }
 async function doSetDefaultDefenseTactic(tacticId){
-  if(S.busy) return; S.busy=true;
+  if(busyGate()) return; S.busy=true;
   try{
     await apiPost("/api/game/player/set_default_defense_tactic",{player_id:pid(),tactic:String(tacticId||"")});
     if(S.combatCatalog) S.combatCatalog.default_defense_tactic=String(tacticId||"");
@@ -1405,7 +1405,7 @@ function interceptDungeonEnterFlowAction(a){
   return false;
 }
 async function executeDungeonRaidWithTactic(x,y,mil,arch,tacticId){
-  if(S.busy) return; S.busy=true;
+  if(busyGate()) return; S.busy=true;
   try{
     const payloadTroops={militia:mil||0};
     if(arch&&arch>0) payloadTroops.archer=arch;

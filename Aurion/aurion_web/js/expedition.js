@@ -169,7 +169,7 @@ function renderExpeditionSidePanelHtml(tile, guide, opts){
 async function doExpeditionSend(expeditionKey){
   if(!statusHasVillage()){ toast(t("common.needVillageFirst"),true); return; }
   if(!heroRegisteredForExpedition()){ promptAwakenHeroForExpedition(); return; }
-  if(S.busy) return; S.busy=true;
+  if(busyGate()) return; S.busy=true;
   try{
     const key=String(expeditionKey||defaultExpeditionKey()).trim();
     const r=await apiPostConfirm("/api/game/command",{
@@ -215,7 +215,7 @@ async function doExpeditionStart(expeditionId){
     toast(t("expedition.startErr",{msg:rejectReasonLabel({reason:"missing_expedition_id"})}),true);
     return;
   }
-  if(S.busy) return; S.busy=true;
+  if(busyGate()) return; S.busy=true;
   try{
     const r=await apiPostConfirm("/api/game/command",{
       type:"EXPEDITION_START",
@@ -247,7 +247,7 @@ async function doExpeditionStart(expeditionId){
 }
 
 async function doExpeditionChoose(expeditionId, choiceId){
-  if(S.busy) return; S.busy=true;
+  if(busyGate()) return; S.busy=true;
   try{
     const r=await apiPostConfirm("/api/game/command",{
       type:"EXPEDITION_CHOOSE",

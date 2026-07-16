@@ -1369,6 +1369,7 @@ window.AURION_I18N_CS = {
   "combat.defenseErr": "Taktiku se nepodařilo nastavit: {msg}",
   "combat.defenseLoading": "Načítám taktiky…",
   "combat.attackLoading": "Průzkum cíle — připravuji plán útoku…",
+  "common.busyWait": "Ještě zpracovávám tvůj poslední rozkaz — okamžik…",
   "combat.launchAnyway": "Přesto zaútočit",
   "combat.trainFirst": "Nejdřív vycvičit armádu",
   "combat.replayTitle": "Přehrát bitvu",

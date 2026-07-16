@@ -50,7 +50,7 @@ function mafiaSuggestedTarget(){
   return "";
 }
 async function launchMafiaOp(opType){
-  if(S.busy) return;
+  if(busyGate()) return;
   const ms=mafiaSurface();
   if(!ms||!ms.has_hq){
     toast(t("mafia.needHq"), true);

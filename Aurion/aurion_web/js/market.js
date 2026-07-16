@@ -86,7 +86,7 @@ async function openMarketModal(){
 }
 
 async function doMarketCreateSuggested(){
-  if(S.busy) return; S.busy=true;
+  if(busyGate()) return; S.busy=true;
   try{
     await apiPostConfirm("/api/game/quick/market_create_suggested",{});
     toast(t("market.created"));
@@ -97,7 +97,7 @@ async function doMarketCreateSuggested(){
 }
 
 async function doMarketAcceptNpc(){
-  if(S.busy) return; S.busy=true;
+  if(busyGate()) return; S.busy=true;
   try{
     await apiPostConfirm("/api/game/quick/market_accept_npc",{});
     toast(t("market.accepted"));

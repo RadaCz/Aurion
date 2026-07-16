@@ -75,7 +75,7 @@ async function submitSpawnRegister(){
     toast(t("spawn.missingFields"),true);
     return;
   }
-  if(S.busy) return;
+  if(busyGate()) return;
   S.busy=true;
   const btn=ov&&ov.querySelector("#spawnSubmitBtn");
   if(btn) btn.disabled=true;

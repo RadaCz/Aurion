@@ -1423,7 +1423,7 @@ async function doBuild(id, slotIndex){
 
   }
 
-  if(S.busy) return; S.busy=true;
+  if(busyGate()) return; S.busy=true;
 
   try{
 

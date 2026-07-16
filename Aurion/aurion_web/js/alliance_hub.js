@@ -141,7 +141,7 @@ async function doAllianceCreate(){
   const tag=(document.getElementById("allianceCreateTag")||{}).value||"";
   const name=(document.getElementById("allianceCreateName")||{}).value||"";
   if(!tag.trim()||!name.trim()){ toast(t("alliance.missingFields"),true); return; }
-  if(S.busy) return; S.busy=true;
+  if(busyGate()) return; S.busy=true;
   try{
     await apiPostConfirm("/api/game/alliance/create",{tag:tag.trim(),name:name.trim()});
     toast(t("alliance.created"));
@@ -163,7 +163,7 @@ async function doAllianceJoin(allianceId){
 }
 
 async function doAllianceLeave(){
-  if(S.busy) return; S.busy=true;
+  if(busyGate()) return; S.busy=true;
   try{
     await apiPostConfirm("/api/game/alliances/leave",{});
     toast(t("alliance.left"));
@@ -179,7 +179,7 @@ async function doAllianceWarDeclare(){
   const defender_tag=String((tagEl&&tagEl.value)||"").trim();
   const goal=String((goalEl&&goalEl.value)||"raid_tribute");
   if(!defender_tag){ toast(t("alliance.warMissingTag"),true); return; }
-  if(S.busy) return; S.busy=true;
+  if(busyGate()) return; S.busy=true;
   try{
     await apiPostConfirm("/api/game/command",{type:"ALLIANCE_WAR_DECLARE",payload:{defender_tag,goal}});
     toast(t("alliance.warDeclared"));

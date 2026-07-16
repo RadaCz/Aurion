@@ -1011,7 +1011,7 @@ function sidePanel(tile, guide){
 }
 async function doClaimTile(x,y){
   if(!statusHasVillage()){ toast(t("common.needVillageFirst"),true); return; }
-  if(S.busy) return; S.busy=true;
+  if(busyGate()) return; S.busy=true;
   try{
     await apiPostConfirm("/api/game/command",{type:"CLAIM_TILE",payload:{x:x,y:y}});
     toast(t("map.claimOk",{x,y}));
@@ -1189,7 +1189,7 @@ async function doScout(x,y,count){
   }
   const n=Math.max(1,Math.min(5,Math.floor(Number(count)||3)));
   if(scoutHomeCount()<1){ goTrainScouts(); return; }
-  if(S.busy)return; S.busy=true;
+  if(busyGate()) return; S.busy=true;
   try{
     const r=await apiPostConfirm("/api/game/quick/scout",{x:x,y:y,count:n});
     if(handleTravelPostResult(r, ()=>doScout(x,y,n), "🔭 ("+x+","+y+")")){
@@ -1209,7 +1209,7 @@ async function doTravel(x,y){
     await repairMissingVillage();
     return;
   }
-  if(S.busy)return; S.busy=true;
+  if(busyGate()) return; S.busy=true;
   try{
     const r=await apiPostConfirm("/api/game/command",{type:"TRAVEL_START",payload:{to_x:x,to_y:y,mode:"walk"}});
     handleTravelPostResult(r, ()=>doTravel(x,y), "🚶 ("+x+","+y+")");
@@ -1226,7 +1226,7 @@ async function doAttackNpc(x,y,n){
     openAttackModal(x,y,n);
     return;
   }
-  if(S.busy)return; S.busy=true;
+  if(busyGate()) return; S.busy=true;
   try{
     const b={x:x,y:y};
     const troops=expeditionTroops();

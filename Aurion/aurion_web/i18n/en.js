@@ -1465,6 +1465,7 @@ window.AURION_I18N_EN = {
   "combat.defenseErr": "Could not set defense tactic: {msg}",
   "combat.defenseLoading": "Loading tactics…",
   "combat.attackLoading": "Scouting the target — preparing your attack plan…",
+  "common.busyWait": "Still working on your last order — one moment…",
   "combat.launchAnyway": "Launch raid anyway",
   "combat.trainFirst": "Train army first",
   "combat.replayTitle": "Battle replay",

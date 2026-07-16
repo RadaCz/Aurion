@@ -165,7 +165,7 @@ async function claimQuest(id){
   // as "claimed multiple times" to a player. Fix: hold S.busy across the
   // setTimeout so the lock releases only AFTER refresh removes the button.
   // Guarded by test_quest_claim_button_lock_v1.
-  if(S.busy) return; S.busy=true;
+  if(busyGate()) return; S.busy=true;
   try{
     await apiPostConfirm("/api/game/quests/claim", {quest_id: id});
   }catch(e){
