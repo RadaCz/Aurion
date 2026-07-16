@@ -35,6 +35,11 @@ function attachMapInteract(gridWrap, grid){
     scale=clamp(scale+delta,0.75,1.85);
     apply();
   },{passive:false});
+  // Without eager pointer capture (see below), a mousedown+move over a tile
+  // image would start a NATIVE HTML5 drag, which cancels the pointermove
+  // stream and freezes the pan. Kill native drag/selection at the source.
+  gridWrap.addEventListener("dragstart",(e)=>{ e.preventDefault(); });
+  gridWrap.addEventListener("selectstart",(e)=>{ e.preventDefault(); });
   gridWrap.addEventListener("pointerdown",(e)=>{
     // Don't hijack control-clicks (reset button, bottom sheet). Otherwise
     // ALWAYS start pointer-tracking — we decide pan-vs-click at pointermove.
@@ -47,7 +52,14 @@ function attachMapInteract(gridWrap, grid){
     startY=e.clientY;
     basePanX=panX;
     basePanY=panY;
-    gridWrap.setPointerCapture(e.pointerId);
+    // CONTRACT art.3 (audit 2026-07-16 finding 1, owner-reported 5x):
+    // do NOT setPointerCapture here. With capture active from pointerdown,
+    // the browser retargets pointerup/mouseup to gridWrap, and Chrome then
+    // computes the `click` target as the common ancestor of the down/up
+    // targets — gridWrap, never the tile — so tileEl.onclick NEVER fired
+    // for a physical mouse click (synthetic el.click() bypasses pointers,
+    // which is why tests stayed green while the owner's mouse was dead).
+    // Capture is taken only once PAN_THRESHOLD is crossed in pointermove.
   });
   gridWrap.addEventListener("pointermove",(e)=>{
     if(!dragging||e.pointerId!==ptrId) return;
@@ -57,6 +69,9 @@ function attachMapInteract(gridWrap, grid){
       if(Math.hypot(dx, dy) < PAN_THRESHOLD) return;
       panStarted = true;
       gridWrap.classList.add("map-dragging");
+      // Capture only now that this gesture is definitely a pan — keeps
+      // tracking smooth outside the grid without killing plain clicks.
+      try{ gridWrap.setPointerCapture(e.pointerId); }catch(_e){}
     }
     panX=basePanX+dx;
     panY=basePanY+dy;
