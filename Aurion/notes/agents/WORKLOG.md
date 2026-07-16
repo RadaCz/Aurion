@@ -478,3 +478,6 @@ Files:
 ## 2026-07-16 CONTRACT-6a 7366e45 fix(entry): display_name echo + persist
 - Verification: failing-first 2x RED->GREEN (HTTP: beta/start echo + players.json truth; UI: #meV pill po startFreshSession); freeze GOLD_0 regen + verify PASS; dev lane 1127 passed (stale manifest regen -> 5/5).
 - Root cause: jmeno zahozeno dvakrat — server ho persistoval ale nevracel; klient S.sess ho neukladal.
+
+## 2026-07-16 CONTRACT-7 9b9eab2 fix(village): inspector cost+time projection fallback
+- Verification: art2 test + slot-contract sourozenci 8/8; dev lane 1128 passed 0 failed; cisla z building_projections = stejny engine preview jako /quick/build (nemohou driftovat).
