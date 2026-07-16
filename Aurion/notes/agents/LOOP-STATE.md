@@ -24,6 +24,28 @@
 
 ## Round 5–9 closure ledger (owner-visible)
 
+### Round 16 — Fáze 0+1 verdict stabilization + village visual rules 2/3/5 + architecture review
+Full report: `FINAL_REPORT_16.md`. Commit range: `61e56ff…cda97a5` (9 commits).
+- **OPENER** `61e56ff` real launcher walk via AURION_PLAY.cmd — caught 2 real leaks (`interior-art-ghost` in lab preview + local_reverse_proxy_v1 didn't cache-bust rewrite). Both fixed same commit; boot token now `b<millis>` on :8080.
+- **A1+A2** `2f879f0` quarantine marker (assertions never soften, R15 skip-tolerance reverted) + pre-commit manifest hook (4th recidiva class closed).
+- **A3+A4** `f584544` test tiering runner (dev/ui-harness/full/quarantine) + gate cap 54 hard guard + first aggregator quarantined (opus_4_8, grep proof only test file references it).
+- **BLOK B** `3d99e30` village visual rules 2/3/5: removed broadcast `slot-build-hint` (rule 2 single highlight); verified tooltip max 1 via CSS gates (rule 3); 1280×800 no-clip floor check (rule 5).
+- **BLOK C** `0519772` architecture review READ-ONLY doc — 4 sections (monoliths / aurion_web/js / test architecture / gear-combat A3), scored proposals + "NOT this window" list. Owner picks R17 slices.
+- **END fixes** `cda97a5` closed 2 R16-caused test regressions (silent-fail guard regex + lab-preview comment); both preserve hard assertions.
+
+Full-lane verdict: **24 failed, 4032 passed, 4 skipped in 19:48** (down from R15's 34 in 32:14). 22 pre-existing map-render + meta-aggregator flakes (R14-C started, R17 continues); 2 R16-caused closed post-verdict.
+
+New hard rules adopted: **assertions never soften**; **gate tools cap 54** (new gate = replacement only).
+
+**R17 pending follow-ups** (from architecture review + verifier):
+- M1 monolith line-budget guard (priority 6, R17 opener)
+- T1 first contract helper (priority 20)
+- J2 DEV_MAP module boundaries table (priority 9)
+- Continue aggregator thinning: `test_export_proof_v2_contract_v1` next quarantine candidate
+- `auto_closed_alpha_candidate_v1.py:163` opus subprocess silent-no-op fix
+- Map-render "no_tile" cluster (~10 tests) via T1 + dedicated viewport-instantiation slice
+- Playtester arc-time re-baseline vs R13-D 45.5s
+
 ### Round 15 — owner playtests 15./16.7. consolidated + audit (cache + slot + silent-fail + entry + village + raw-ID)
 Full report: `FINAL_REPORT_15.md`. Commit range: `469dfac…d1874f0` (12 commits).
 - **KROK 0a** `469dfac` per-boot cache-bust token — root cause of "green tests, broken for owner" 3× recurring (browser JS-engine module cache across launcher restarts).
