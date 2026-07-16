@@ -3,6 +3,51 @@
 
 # DECISIONS
 
+## Dungeon entry routes to DUNGEON_RAID; march-based DUNGEON_ENTER is not a player surface (2026-07-16 CONTRACT slice 2)
+
+CLOSED. Contract audit finding 2: "Enter dungeon" consumed the squad
+(+key) and produced nothing — no result, no report, no gear, no
+returning march.
+
+Investigation found TWO parallel dungeon systems:
+- **DUNGEON_RAID** (KROK 69, `game/mvp/dungeon_raid.py`): combat-based,
+  instant per-room resolve, writes `reports/battle_<id>.json`
+  (schema `report_v0`, kind `dungeon`), full UI (combat.js
+  `openDungeonRaidModal` → squad → battle → report → replay → gear).
+- **DUNGEON_ENTER** (`game/alpha/dungeons.py`): march-based text
+  adventure — TRAVELING until arrival, then requires `DUNGEON_CHOOSE`
+  A/B/C steps. **No client surface for those choices exists** (0
+  references in aurion_web/js). Every UI path into it is a silent sink.
+
+Two independent defects made the sink total:
+1. `dungeon_hub.js::dungeonSuggestionAction` (next-action chip / shell
+   rail) POSTed `quick/dungeon_enter` and just toasted.
+2. Even the WORKING raid flow was invisible: `status_cli` projected
+   dungeon raid reports (schema `report_v0`) to `kind="other"`
+   (schema-name-only mapping) and `player_feed_v1` skips kinds other
+   than battle/dungeon; `/api/game/reports/recent` had the same hole.
+   Squad losses applied, report on disk, player saw NOTHING.
+
+**Do**: all player-facing dungeon entries go through
+`openDungeonRaidModal` — `interceptDungeonEnterFlowAction` (combat.js,
+wired in app.js doFlowAction) rewrites any `quick/dungeon_enter` flow
+action; dungeonSuggestionAction opens the raid modal directly. Read
+projections must map `schema=report_v0 AND kind=dungeon` → dungeon.
+
+**Do not**: add new UI that POSTs `quick/dungeon_enter` unless the
+DUNGEON_CHOOSE step UI ships with it; do not "fix" the feed by writing a
+second report file — the write side was always correct.
+
+Backend DUNGEON_ENTER/DUNGEON_CHOOSE stay (engine tests cover them);
+this decision only removes them as a PLAYER surface. Reversal path:
+implement the choose-step UI, then revert the interceptor.
+
+Guard tests: `test_contract_art7_dungeon_entry_routes_to_raid_v1.py`,
+`test_contract_art7_dungeon_report_projects_to_feed_v1.py`,
+`test_contract_art7_dungeon_run_returns_result_v1.py` (hard assertions —
+the old `test_dungeon_raid_produces_report` is conditional and proves
+nothing; kept for back-compat only).
+
 ## Map physical-click root cause = eager setPointerCapture; capture now deferred to pan threshold (2026-07-16 CONTRACT slice 1)
 
 CLOSED. Contract audit (playtester, iteration 1, finding 1) proved with an
