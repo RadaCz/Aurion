@@ -292,19 +292,24 @@ async function apiPostConfirm(path, body){
 
 async function boot(){
   try{
-    // Round 12 R12-D2: `?fresh=1` URL param clears the local session so
-    // the boot mints a NEW guest world — a tester link
-    // (…/play.html?fresh=1) produces a clean start every time. Owner:
-    // "jedno tlačítko reset světa pro nového testera".
-    // We intentionally DON'T clear aurion.entry_done: a returning
-    // tester has already seen the intro, so reset should drop straight
-    // into a fresh village. A truly first-time tester (no entry_done
-    // yet) still sees the intro naturally.
+    // Round 12 R12-D2 + R15 BLOK C (2026-07-16): `?fresh=1` URL param
+    // clears the local session so the boot mints a NEW guest world.
+    // R15 update per owner playtest 16.7. ("hráč vhozen rovnou jako
+    // guest_N — žádné jméno, žádná frakce"): also clear
+    // `aurion.entry_done` so the entry flow (identity + faction +
+    // doctrine + founding) shows on a fresh reset. Previously R12-D2
+    // preserved entry_done under the assumption a returning tester
+    // wanted a shortcut into a village — but owner reports that led
+    // to guests never seeing the entry flow. `?fresh=1` = "wipe
+    // everything, show me the first-time experience"; if a tester
+    // wants a fast village they use the returning-session path
+    // (localStorage sess restored on boot).
     try {
       const params = new URLSearchParams(location.search);
       if (params.get("fresh") === "1" || params.get("reset") === "1") {
         try { localStorage.removeItem(SKEY); } catch(_e){}
         try { localStorage.removeItem("aurion_onboard_step"); } catch(_e){}
+        try { localStorage.removeItem("aurion.entry_done"); } catch(_e){}
       }
     } catch(_e){}
     let s=null; try{ s=JSON.parse(localStorage.getItem(SKEY)||"null"); }catch(_e){}

@@ -129,12 +129,26 @@
     if(typeof window.aurionRerender === "function"){ try{ window.aurionRerender(); }catch(_e){} }
   }
   function initLocale(){
-    // priority: ?lang=xx  ->  localStorage aurion.locale  ->  EN default.
+    // R15 BLOK C (2026-07-16): honor browser locale when the player has
+    // no saved preference. Owner reported fresh world starting EN even
+    // for a CS-locale browser — the ?lang=xx URL override still wins,
+    // and once the player toggles the locale switcher it's saved to
+    // localStorage.aurion.locale which wins over navigator.
+    // Priority: ?lang=xx -> localStorage.aurion.locale -> navigator.language -> EN
     let l = "en";
     try{
       const q = new URLSearchParams(location.search).get("lang");
-      if(q){ l = q; }
-      else { const s = localStorage.getItem("aurion.locale"); if(s){ l = s; } }
+      if(q){
+        l = q;
+      } else {
+        const saved = localStorage.getItem("aurion.locale");
+        if(saved){
+          l = saved;
+        } else if(typeof navigator !== "undefined" && navigator.language){
+          const nav = String(navigator.language).toLowerCase();
+          if(nav.startsWith("cs") || nav.startsWith("sk")) l = "cs";  // sk is close enough for now
+        }
+      }
     }catch(_e){}
     _applyPack(l);
     _updateSwitchUI();
