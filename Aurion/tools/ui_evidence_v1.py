@@ -117,7 +117,16 @@ class UIEvidence:
     def __enter__(self) -> "UIEvidence":
         self._pw = sync_playwright().start()
         self._browser = self._pw.chromium.launch(headless=self.headless)
-        self._context = self._browser.new_context(viewport={"width": self.viewport[0], "height": self.viewport[1]})
+        # Force a deterministic EN locale for the harness: the app picks its
+        # locale from navigator.language when no ?lang/localStorage override is
+        # present (aurion_web/js/i18n.js), so without this the context inherits
+        # the OS locale (cs-CZ here) and renders nav labels in Czech ("Mapa"),
+        # which breaks tests that find buttons by English text. English is the
+        # i18n SSOT; CS-specific tests still override via localStorage.aurion.locale.
+        self._context = self._browser.new_context(
+            viewport={"width": self.viewport[0], "height": self.viewport[1]},
+            locale="en-US",
+        )
         self.page = self._context.new_page()
         self.page.set_default_timeout(self.default_timeout_ms)
         self.page.on("console", self._on_console)

@@ -47,8 +47,12 @@ def test_battle_preview_is_two_sided():
         assert tid in src, f"combat.js missing two-sided preview testid {tid}"
     # The versus block is actually rendered inside the attack modal.
     assert "battlePreviewVersusHtml" in src, "versus builder missing"
+    # The versus block is rendered inside openAttackModal — scope the check to
+    # the actual function body (up to the next top-level function) rather than a
+    # fixed byte window, which drifts as the modal template grows.
     mstart = src.index("async function openAttackModal")
-    mbody = src[mstart: mstart + 2600]
+    nxt = src.index("\nasync function executeRaidWithTactic", mstart)
+    mbody = src[mstart:nxt]
     assert "battlePreviewVersusHtml(" in mbody, "openAttackModal must render the versus preview"
     # Both sides carry aggregated strength from the mirrored UNIT_STATS truth.
     assert "preview-strength-atk" in src, "my side must show aggregated strength"
