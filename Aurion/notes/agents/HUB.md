@@ -2,3 +2,4 @@
 <!-- Source of truth: Aurion/.agents/fable/HUB.md (gitignored) -->
 
 - 2026-07-17 · CONTRACT checkpoint 4 · 2d4fa3e..0e042e4 · Iterace 2 re-walk (4 fixy CONFIRMED); CONTRACT-8 Act-1-unlock při rezoluci (lag 0) + CONTRACT-9a market accept na živou routu; další: CONTRACT-9b trader self-heal.
+- 2026-07-17 · CONTRACT-9b · d81c419 · Trh obchoduje klikem: expiry-aware re-seed + trader záznamy pod lockem (tick clobber), OPEN listing bez mrtvých nabídek.

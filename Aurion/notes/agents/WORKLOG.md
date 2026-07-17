@@ -493,3 +493,8 @@ Files:
 - Klik-dukaz na :8080: Prijmout POSTuje /api/game/market/accept; error path poctivy (400 offer_expired / missing_village + toast "Trh: nejdriv zaloz vesnici" pro missing_village pripad). REALNA vymena na launcher svete stale blokovana -> CONTRACT-9b.
 - CONTRACT-9b nalez (dalsi slice): seedovana npc_trader nabidka expiruje na ticku 202 a nic ji nereseeduje (find_npc_open_offer nekontroluje expiry); trader village/player zaznamy (v_npc_trader) zmizely — route-side zapisy villages/players.json prepsal tick-runner persist (stejna trida zavady jako camp-refill hazard fixnuty v CONTRACT-8). Engine e2e test dokazuje, ze vymena funguje, kdyz trader stav existuje.
 - Staging proof: market.js + market_session_route.py + test; foreign netknuto.
+
+## 2026-07-17 CONTRACT-9b d81c419 fix(market): trader offer self-heal pod workdir lockem
+- Verification: failing-first 3/3 RED->GREEN; market/npc_offer cluster 86/86; dev lane 1127 passed (jediny fail = stale manifest, regen -> 5/5); klik-dukaz na :8080 po restartu: Prijmout -> POST market/accept 200 -> toast "Obchod dokoncen" -> clay +30/wood -50 (server before/after), 0 console errors. PRVNI funkcni obchod klikem na zivem svete.
+- Root cause kaskada: expirovana nabidka drzi status OPEN (find ji recyklovala navzdy); trader zaznamy clobbernuty tick persistem (route zapis bez locku); OPEN listing ukazoval mrtve nabidky.
+- Staging proof: market_npc_offer_v1 + market.py + test + manifest (hook); foreign netknuto.
