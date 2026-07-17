@@ -32,47 +32,31 @@ def test_fresh_url_param_clean_start_no_errors_v1(ui_harness_base_url) -> None:
             "localStorage.setItem('aurion.play.session.v1', JSON.stringify({player_id: 'guest_BOGUS_r12d2', session_token: 'r12d2-fake-token'}));"
             "localStorage.setItem('aurion.entry_done','1'); localStorage.setItem('aurion_onboard_step','done');"
         )
-        # Now visit ?fresh=1 — should clear session + onboard_step but keep entry_done
+        # Now visit ?fresh=1. R15 BLOK C (shell.js ~309): ?fresh=1 clears the
+        # session AND aurion.entry_done, then shows the full first-time entry
+        # flow (identity → faction → doctrine → founding) — it does NOT
+        # auto-mint a session anymore (owner: "?fresh=1 = wipe everything, show
+        # me the first-time experience"). Verified live 2026-07-17.
         ev.goto("/play.html?fresh=1")
         ev.wait_load(extra_wait_ms=6000)
-        # Poll for the fresh session to appear (boot flow is async)
+        # Poll for the entry-flow overlay to appear (boot is async).
         for _ in range(20):
             ev.eval("new Promise(r=>setTimeout(r,400))")
-            if ev.eval("!!localStorage.getItem('aurion.play.session.v1')"):
+            if ev.eval("!!document.querySelector('[data-testid=\"entry-overlay\"], [data-testid=\"entry-step-identity\"]')"):
                 break
 
-        # After boot, entry_done + onboard_step get re-set by the fresh
-        # boot flow (entry_flow.js writes them when the intro runs).
-        # What we care about: the SESSION key now points to a NEW
-        # player_id (proving the old localStorage session was cleared
-        # and a new one minted).
-        new_sess = ev.eval("(function(){try{return JSON.parse(localStorage.getItem('aurion.play.session.v1'));}catch(e){return null;}})()")
-        assert new_sess and new_sess.get("player_id"), (
-            f"R12-D2 STEP 1 FAIL: no fresh guest session minted after ?fresh=1. new_sess={new_sess!r}"
-        )
-        # In the ephemeral test server, the workdir is fresh so pid always
-        # increments from guest_00001 — so old pid can equal new pid. What
-        # DOES change on every fresh boot is the session_token. Assert that
-        # to prove the boot minted a genuinely new session (not just
-        # re-read the old localStorage).
-        # We seeded a BOGUS session; after ?fresh=1 the boot must have
-        # cleared it and minted a real one from the server. Real pid !=
-        # bogus pid.
-        assert new_sess.get("player_id") != "guest_BOGUS_r12d2", (
-            f"R12-D2 STEP 2 FAIL: ?fresh=1 kept the BOGUS session — reset didn't run. "
-            f"new_sess={new_sess!r}"
-        )
-        assert new_sess.get("session_token") and new_sess.get("session_token") != "r12d2-fake-token", (
-            f"R12-D2 STEP 3 FAIL: ?fresh=1 kept the BOGUS session_token — reset didn't mint. "
-            f"new_sess={new_sess!r}"
+        # The BOGUS session must be gone (either cleared, or not the bogus one).
+        cur_sess = ev.eval("(function(){try{return JSON.parse(localStorage.getItem('aurion.play.session.v1'));}catch(e){return null;}})()")
+        assert not (cur_sess and cur_sess.get("player_id") == "guest_BOGUS_r12d2"), (
+            f"R15-BLOK-C STEP 1 FAIL: ?fresh=1 kept the BOGUS session — reset didn't run. sess={cur_sess!r}"
         )
 
-        # Onboard overlay should be active for a fresh player
-        onboard_visible = ev.eval(
-            "!!document.querySelector('[data-testid^=\"onboard-step\"], .onboard-card')"
+        # The first-time entry flow must be showing (locale-independent testids).
+        entry_visible = ev.eval(
+            "!!document.querySelector('[data-testid=\"entry-overlay\"], [data-testid=\"entry-step-identity\"], .onboard-card')"
         )
-        assert onboard_visible, (
-            "R12-D2 STEP 4 FAIL: fresh guest has no onboard overlay — first-run flow broken"
+        assert entry_visible, (
+            "R15-BLOK-C STEP 2 FAIL: fresh guest has no entry-flow overlay — first-run experience broken"
         )
 
         # No console pageerror during boot
