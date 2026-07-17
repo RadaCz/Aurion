@@ -14612,6 +14612,16 @@ def _run_tick_locked(workdir: str, contract_path: str) -> Dict[str, Any]:
 
     save_state(workdir, world, players, villages)
 
+    # CONTRACT-19b: bound the per-tick production_applied report artifacts so
+    # reports/ stops growing unboundedly with world age (it does not feed the
+    # deterministic proof; hud reads only the current tick's report). Prune is a
+    # pure function of tick numbers -> deterministic across identical runs.
+    try:
+        from game.mvp.reports_retention_v1 import prune_production_applied_reports
+        prune_production_applied_reports(reports_dir, current_tick=int(tick))
+    except (OSError, ValueError, TypeError, ImportError) as e:
+        _ = e  # retention is best-effort; never fail a tick over report cleanup
+
     post_state = canonical_dumps({"world":world,"players":players,"villages":villages}).encode("utf-8")
     post_hash = _sha256_bytes(post_state)
 
