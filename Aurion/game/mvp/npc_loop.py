@@ -140,10 +140,18 @@ def save_npc_state(workdir: str, st: Dict[str, Any]) -> None:
     _write_json_atomic(wd / "npc_state.json", st)
 
 
-def apply_npc_reward_if_needed(workdir: str, rep: Dict[str, Any]) -> Dict[str, Any]:
+def apply_npc_reward_if_needed(workdir: str, rep: Dict[str, Any],
+                               villages_doc: Dict[str, Any] | None = None) -> Dict[str, Any]:
     """Apply NPC camp cooldown/refill/score exactly once per battle report.
 
     Idempotent by report "rid" key stored in npc_state.json/applied_rewards.
+
+    villages_doc: when the caller (tick_runner at BATTLE_RESOLVE) holds the
+    villages document IN MEMORY, pass it here — the camp refill then mutates
+    that doc (the caller persists it at end of tick) instead of writing
+    villages.json directly, which the tick's own persist would overwrite.
+    Without it (report-route back-stop path) the file is read+written as
+    before.
     """
     try:
         if not isinstance(rep, dict) or rep.get("schema") != "battle_report_v1":
@@ -153,7 +161,7 @@ def apply_npc_reward_if_needed(workdir: str, rep: Dict[str, Any]) -> Dict[str, A
             return rep
 
         wd = Path(workdir)
-        vdoc = _read_json(wd / "villages.json", {"villages": {}})
+        vdoc = villages_doc if isinstance(villages_doc, dict) else _read_json(wd / "villages.json", {"villages": {}})
         vmap = vdoc.get("villages") if isinstance(vdoc, dict) else {}
         vdst = vmap.get(to_vid) if isinstance(vmap, dict) else None
         if not isinstance(vdst, dict):
@@ -213,7 +221,8 @@ def apply_npc_reward_if_needed(workdir: str, rep: Dict[str, Any]) -> Dict[str, A
         if isinstance(vmap, dict):
             vmap[to_vid] = vdst
             vdoc["villages"] = vmap
-        _write_json_atomic(wd / "villages.json", vdoc if isinstance(vdoc, dict) else {"villages": vmap})
+        if villages_doc is None:
+            _write_json_atomic(wd / "villages.json", vdoc if isinstance(vdoc, dict) else {"villages": vmap})
 
         camps = st.get("camps") if isinstance(st.get("camps"), dict) else {}
         camps[to_vid] = {"tier": int(tier), "cooldown_until_tick": int(cd_until), "last_tick": int(tick), "last_was_win": bool(win)}

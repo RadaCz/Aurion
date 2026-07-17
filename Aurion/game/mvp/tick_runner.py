@@ -11866,6 +11866,18 @@ def _resolve_battle(world, players, villages, ev: Dict[str, Any], reports_dir: P
             rep = apply_first_win_loot_floor_if_needed(str(reports_dir.parent), rep, villages=villages)
         except (OSError, ValueError, TypeError, KeyError, ImportError, json.JSONDecodeError, UnicodeDecodeError, AssertionError) as _e:
             print("[OPS_WARN] first_win_loot_floor_grant_failed:", str(_e))
+        # CONTRACT std.2 + arts.9/10 (2026-07-17): credit NPC-camp wins at
+        # RESOLUTION time. Lazy crediting (only on a /reports/recent read)
+        # left npc_tier1_wins at 0 for minutes -> quest_rail.first_combat_done
+        # false -> Act 1 suppression never lifted while the player kept
+        # playing. Idempotent by event_id, so the report-route back-stop
+        # stays a no-op. villages passed in-memory so the camp refill is not
+        # overwritten by this tick's own villages.json persist.
+        try:
+            from game.mvp.npc_loop import apply_npc_reward_if_needed
+            rep = apply_npc_reward_if_needed(str(reports_dir.parent), rep, villages_doc=villages)
+        except (OSError, ValueError, TypeError, KeyError, ImportError, json.JSONDecodeError, UnicodeDecodeError, AssertionError) as _e:
+            print("[OPS_WARN] npc_win_credit_at_resolve_failed:", str(_e))
 
     # Persist report and return it (caller expects a dict).
     reports_dir.mkdir(parents=True, exist_ok=True)

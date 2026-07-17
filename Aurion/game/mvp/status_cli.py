@@ -1544,11 +1544,22 @@ def read_status_summary(workdir: str, player_id: str, active_village_id: str | N
     try:
         from game.mvp.content_arc_v1 import build_content_arc
         _sm = (player_flow.get("session_moment") or {}) if isinstance(player_flow, dict) else {}
+        # Durable win counter (player_stats.json, written at battle
+        # resolution) — the rolling feed alone made stats.raids_won revert
+        # to 0 once the victory scrolled out (CONTRACT std.4, 2026-07-17).
+        _wins_durable = 0
+        try:
+            _ps = json.loads((wd / "player_stats.json").read_text(encoding="utf-8"))
+            _psrec = ((_ps.get("players") or {}) if isinstance(_ps, dict) else {}).get(str(player_id)) or {}
+            _wins_durable = int(_psrec.get("wins") or 0)
+        except (OSError, ValueError, TypeError, KeyError, json.JSONDecodeError, UnicodeDecodeError):
+            _wins_durable = 0
         content_arc = build_content_arc(
             session_phase=str(_sm.get("phase") or ""),
             quest_rail=quest_rail if isinstance(quest_rail, dict) else {},
             player_feed=player_feed if isinstance(player_feed, list) else [],
             tiles_claimed=int((claim_suggestion or {}).get("tiles_owned") or 0),
+            wins_durable=_wins_durable,
         )
     except (OSError, ValueError, TypeError, KeyError, ImportError, json.JSONDecodeError, UnicodeDecodeError, AssertionError):
         content_arc = {}

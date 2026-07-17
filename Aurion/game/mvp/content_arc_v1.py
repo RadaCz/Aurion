@@ -48,6 +48,7 @@ def build_content_arc(
     quest_rail: Optional[Dict[str, Any]] = None,
     player_feed: Optional[List[Dict[str, Any]]] = None,
     tiles_claimed: int = 0,
+    wins_durable: int = 0,
 ) -> Dict[str, Any]:
     qr = quest_rail if isinstance(quest_rail, dict) else {}
     feed = player_feed if isinstance(player_feed, list) else []
@@ -63,6 +64,11 @@ def build_content_arc(
                 raids_won += 1
         if str(it.get("kind") or "") == "DUNGEON_RESULT":
             dungeon_done = True
+    # CONTRACT std.4 (2026-07-17): the feed is a ROLLING window — a victory
+    # that scrolled out made raids_won revert to 0 (playtester iter-2,
+    # blocks-loop finding 2) and the act could regress. Never report fewer
+    # wins than the durable player_stats.json counter the caller passes in.
+    raids_won = max(raids_won, int(wins_durable or 0))
 
     first_combat = bool(qr.get("first_combat_done"))
     act = _resolve_act(

@@ -96,12 +96,17 @@ def test_npc_win_credits_quest_and_refills_camp(tmp_path, monkeypatch):
                 break
         assert won, "player never won against the weak starter NPC (balance regression?)"
 
-        # Before the natural-loop crediting path is hit, the win is uncredited.
-        assert _npc_tier1_wins(wd, pid) == 0
-        assert _quest_done(wd, pid, "t2_npc_win") is False
+        # CONTRACT std.2 (2026-07-17, supersedes the v661.1 lazy mechanism):
+        # the win is credited AT RESOLUTION — before any report endpoint is
+        # polled. The old `== 0` pre-poll assertion encoded the lazy
+        # mechanism (credit only on /reports/recent), which left Act 1
+        # suppression standing for minutes on the live launcher
+        # (playtester iter-2 finding 2; see DECISIONS.md).
+        assert _npc_tier1_wins(wd, pid) == 1
+        assert _quest_done(wd, pid, "t2_npc_win") is True
 
         # reports/recent is what the play client polls after combat. It must SURFACE the battle
-        # (candidate-selection fix) and CREDIT the win (apply_npc_reward_if_needed).
+        # (candidate-selection fix) and stay an idempotent back-stop for crediting.
         st, rr, _h = http_json("127.0.0.1", port, "GET", "/api/game/reports/recent?limit=10")
         assert st == 200
         items = rr.get("items") if isinstance(rr, dict) else None
