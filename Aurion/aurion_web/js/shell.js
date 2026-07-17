@@ -350,6 +350,13 @@ async function boot(){
     if(typeof applySceneChrome==="function") applySceneChrome(S.tab||"village");
     document.querySelectorAll("#tabs .tab[data-tab]").forEach(t=>t.classList.toggle("on", t.dataset.tab===S.tab));
     await refresh();
+    // CONTRACT-15 (iter-4 finding RB1): the refresh render path skips the
+    // reports scene in the Travian shell (poll-render would eat scroll), so
+    // a boot restored into tab=reports never replaced the founding spinner
+    // in #view — "Zakládám vesnici…" forever. Render it once explicitly.
+    if(S.tab==="reports"&&typeof renderReports==="function"&&typeof isTravianShell==="function"&&isTravianShell()){
+      try{ renderReports(); }catch(_e){}
+    }
     // R13-B: replace fixed 6000ms poll with a tick-aligned scheduler
     // (poll_scheduler_v1). Fires ~200ms after each estimated tick, backs
     // off on stall (no double-poll), and sleeps at 10s on background tabs.
