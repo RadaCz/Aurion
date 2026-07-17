@@ -216,3 +216,81 @@ None found in the strict sense (nothing that PASSED in iteration 1 now fails). T
 - CONTRACT-5b could not be exercised (research hidden by config); noted UNVERIFIABLE rather than fixed/broken.
 - The literal "Launch raid anyway" label of CONTRACT-3 was not captured (async modal fill); the outmatched-launch behavior itself is click-proven.
 - Iter-1 finding 10 (stored scout report mutates) was not re-tested this iteration; it remains open/unverified.
+
+## CONTRACT AUDIT 2026-07-17 (iteration 3 — full re-walk)
+
+Auditor: independent playtester subagent (Playwright / tools.ui_evidence_v1, physical mouse clicks only for verdicts).
+Stack: REAL launcher at http://127.0.0.1:8080. Three worlds consumed: world A (guest_00006, killed by stack degradation at ~15 min), world B (guest_00004, killed by degradation at ~60 min), world C (guest_00003 "AuditorTri", where the full combat chain and CONTRACT-8/9 verdicts were earned). dev/tick is 403 — all waits real (3 s tick). Locale: CS throughout (OS default). Evidence: reports/ui_review/playtest_20260717_iter3/*.png + run logs quoted inline.
+
+**Method note / honesty:** the stack degraded 3x during the audit (see finding S1) and an AURION.cmd play restart WIPES the world (finding S2), so articles 6 (expedition) and 7 (dungeon) could not be physically walked this iteration and are marked UNVERIFIED, and the EN-locale and mobile-390x844 passes were not completed. This is a partial re-walk of 8/10 articles; the un-walked parts are labeled, not guessed.
+
+### (a) Contract table — articles 1-10 x A/B/C/D
+
+| # | Article | A | B | C | D | One-line verdict |
+|---|---------|---|---|---|---|------------------|
+| 1 | ENTRY | PASS | PASS | PASS | FAIL | Name+faction+doctrine -> village in 4.4-6.2 s, #meV shows "AuditorTri", no raw guest id in body (improved) — but a returning session on a wiped world spins on "Zakládám vesnici…" forever with a stale "Ferrogoth" identity pill and no recovery CTA |
+| 2 | VILLAGE | PASS | PASS | PASS | FAIL | Empty-slot inspectors show cost+time (warehouse/barracks/field re-verified); builds queue server-side; but #buildQueueDock stays EMPTY during active builds, HQ upgrade inspector still has time (~7 ticků) and NO cost row, warehouse still promises "+250" |
+| 3 | MAP | PASS | PARTIAL | PASS | FAIL | Physical tile click opens the sheet and writes selection; BUT the secondary CTA row of the sheet (Scout/Cesta/farm list/blind attack) is UNCLICKABLE — covered by #aurionDock at 1280x800 and by the map-guide-card at 1920x1080 (elementFromPoint proof); unscouted camp offers Raid as primary (contract says Scout); camp raid POSTs quick/raid -> 404 "No village found at specified coordinates" |
+| 4 | ARMY | PASS | PASS | PASS | FAIL | Costs/times per unit, militia/scout training + hero awaken all work by click; but the train strip shows "Žádné jednotky ve výcviku" for seconds after a successful click, 2 of 3 rapid militia clicks vanished with NO busy toast this time, and marches dock says "Nic neběží" during every mission |
+| 5 | SCOUT-RAID | PASS | PARTIAL | PASS | FAIL | Full chain clicked on world C: scout (report in 3 ticks) -> intel report -> "Zaútočit znovu" -> honest outmatched modal -> "Přesto zaútočit" -> quick/raid 200 -> VICTORY (winner ATTACKER, -3 militia). BUT zero launch ack, attack modal fill 12-15.6 s on aged stack, and the battle report NEVER rendered in Reports ("Zatím žádné reporty" for 60+ s while reports/recent had battle_event winner=ATTACKER in 0.33 s) -> loot display + replay unreachable |
+| 6 | EXPEDITION | PASS* | n/a | n/a | n/a | UNVERIFIED this iteration (stack died before the walk); nav item "Výprava" present in More menu post-unlock (*A from menu dump only) |
+| 7 | DUNGEON | n/a | n/a | n/a | n/a | UNVERIFIED this iteration; dungeon POI visible on map, chain not walked |
+| 8 | RESEARCH | PASS | n/a | n/a | n/a | navResearchBtn flips to display:flex ~3 ticks after first combat (CONTRACT-8 side-effect works); tree/B/C/D not exercised before stack death |
+| 9 | MARKET | PASS | FAIL | PASS | FAIL | Marketplace buildable + modal opens from slot (9a OK); but no honest completable trade exists: offer-row "Přijmout" -> /api/game/market/accept 400 cannot_accept_own_offer (raw code in toast), "Vystavit doporučený obchod" silently mints duplicate OWN offers (0 POSTs observed, no toast, no feed event), "Přijmout obchodníka" -> quick/market_accept_npc 200 with no toast and no visible exchange |
+| 10 | SEASON | PARTIAL | FAIL | FAIL | FAIL | "Království" appears in More menu after unlock, but physically clicking it left the scene unchanged; #seasonHudPill is display:flex with EMPTY text; no season goals/leaderboard/verdict seen anywhere |
+
+### (b) Verdict per fix
+
+| Fix | Verdict | Evidence |
+|---|---|---|
+| CONTRACT-8 first-win unlock | **CONFIRMED FIXED** | Raid launched by click at tick 326 (quick/raid 200) -> first_combat_done at tick 328 -> content_arc act=2 (act_2_expand) -> navMarketBtn/navKingdomBtn/navResearchBtn all display:flex at tick 331 (about 2-3 ticks after victory). Troops 12->9 militia, server report winner=ATTACKER. Screens h12-h18, nav samples log |
+| CONTRACT-9a market build+open | **CONFIRMED FIXED** | Marketplace built via slot-inspector click (queue entry ready_tick 55, BUILD_FINISHED in feed), built slot -> "💱 Otevřít Tržiště" -> modal with offers (f1, g4 screens) |
+| CONTRACT-9b offer accept -> real exchange | **STILL BROKEN** | /api/game/market/accept is now mounted (progress vs iter-2 404 not_found), but the click path cannot complete an honest trade: the listed offer is the player OWN offer ("50 wood -> 30 clay") and accept returns 400 cannot_accept_own_offer surfaced as raw-code toast "Trh: Action rejected: cannot_accept_own_offer"; the NPC offer (30 clay -> 50 wood) was consumed by "Přijmout obchodníka" (quick/market_accept_npc 200) with NO toast, NO feed event and no player-visible exchange; "Vystavit doporučený obchod" is a silent CTA that stacks duplicate own-offers. g3/g4 logs + g4-g7 screens |
+| CONTRACT-10 selection survives refresh | **PARTIAL** | Select: physical click writes aurion.map.sel.v1 ({"x":1,"y":-4}) + S.sel + .tile.sel highlight; after reload the app returns to tab=map with S.sel restored and a .tile.sel element present (d3_after_reload) — but the SHEET was not observed re-opened after reload (map-tile-modal absent in probes), and the close->reload leg is weak evidence only (store cleared to null after close + S.sel null after reload, but that reload never finished booting on the degraded stack). Not a clean pass of "highlight + sheet" |
+
+### (c) Regressions vs iteration 2
+
+1. **Battle report rendering** (art. 5): iter-2 read defeat/victory reports and ran the replay; this iteration Reports showed the empty state "Zatím žádné reporty" for 60+ s after a won battle while /api/game/reports/recent returned the battle report in 0.33 s. Report/loot/replay leg now FAILS. (Possibly interacts with stack degradation, but the endpoint was fast while the UI lied.)
+2. **Busy-toast consistency** (CONTRACT-4, std 2): iter-2 saw zero silent drops; this iteration 2 of 3 rapid "Vycvičit +5" clicks produced no POST, no toast, no queue entry (militia 7 after 3 clicks = one batch). The busy toast still works elsewhere (awaken, market clicks).
+3. **Map sheet clickability** (art. 3): iter-2 reported 3/3 sheet CTAs clickable; this iteration the secondary CTA row is covered at both tested viewports (new overlap with map-guide-card at 1920x1080; dock overlap at 1280x800). Primary CTA remains clickable.
+
+### (d) Remaining findings by severity
+
+#### blocks-loop
+- **S1. Progressive /api/game/status degradation kills the game within ~1-2 h of world age.** Measured: 0.096 s (tick 30) -> 6.2-7.7 s (tick ~250-600) -> 36.6 s (tick ~800), reproduced on two consecutive worlds, while /api/health and /api/game/map stay <50 ms. Effects: page boot 30-90+ s behind a "Zakládám vesnici…" spinner, attack modal fill 12-15.6 s, scenes render stale/empty. Restart is the only cure and it wipes the world.
+- **S2. AURION.cmd play (and stop+play restart) WIPES the world** — after restart tick=16/30, villages=[], has_village:false for all prior players. Any persistent-strategy promise dies on the owner launcher restart.
+- **S3. Returning session on a wiped world = infinite founding spinner.** localStorage session + entry_done survive, UI shows "Zakládám vesnici…" forever with a stale identity pill ("Ferrogoth") and offers no re-entry/retry. Silent fail (std 3, 6). Screen b1_village_desktop (world B).
+- **S4. Battle report invisible in Reports** (see regression 1) — the core-loop payoff (loot + replay + "co dál") is unreachable; dock even shows a "Reporty !" badge while the scene claims there are no reports.
+- **S5. Map sheet secondary CTAs unclickable** (Scout/blind-attack/Cesta/farm-list): covered by #aurionDock at 1280x800 (hit-test: aurionDock) and by the "Doporučeno" map-guide-card at 1920x1080 (hit-test chain: map-guide-card -> map-tile-modal). The contract promise "Scout (primární) + Útok naslepo (s varováním)" cannot be clicked from the sheet; only the report-driven path works. e4/e6 logs, h1 screen.
+- **S6. Camp raid via sheet primary CTA is broken end-to-end**: "⚔️ Nájezd s 17 militií" on the unscouted camp "Raider Outpost" (2|-1) -> modal -> "Spustit nájezd" -> POST quick/raid **404** + EN toast "Nájezd: No village found at specified coordinates". Army stays home, no what-next. (The recommended-camp/report path succeeded, so the 404 is target-type-specific.) e8-e11 logs.
+- **S7. Market: no honest completable trade** (CONTRACT-9b above) — three CTAs, none produces a confirmed exchange; one silently mints own-offers, one 400s on them, one 200s with zero feedback.
+- **S8. Tour step 6 "Otevři Království" still impossible with a real mouse** (STANDS from iter-2): onboardBackdrop eats the More-button click (elementFromPoint=onboardBackdrop), navKingdomBtn stays display:none/rect 0x0 during the step. a7 logs.
+
+#### confusing
+- **C1. Invisible missions STAND**: marchesDock empty + Active Orders "Nic neběží. Začni: Stavět/Cvičit/Průzkum" during the scout mission and the raid (whole army out).
+- **C2. Attack modal overflows the viewport** (1920x1080): tactics row and the Počkat/Nejdřív vycvičit/Přesto zaútočit row render below the fold (y about 1115-1274), no scroll affordance; clicking a half-covered tactic hits the backdrop and CLOSES the modal, losing the setup. h15 log.
+- **C3. Build queue dock empty during active builds** — the only queue/ETA surface is the taskmaster card; contract promises a visible build queue with times.
+- **C4. Kingdom nav click does nothing visible** (scene stayed on Reports empty-state after physical click, 3 s wait). j5 screen.
+- **C5. Report CTAs say "Zaútočit znovu / Scoutnout znovu" ("again") on the FIRST scout report before any attack.**
+- **C6. Train ack lies for a beat**: after a successful "Vycvičit +5" click the strip renders "FRONTA VÝCVIKU | Žádné jednotky ve výcviku"; pending state arrives only with the next status poll (6+ s on aged stack).
+- **C7. Unexplained multi-resource drop**: -106 clay/-162 food/-137 iron/-69 wood within 7 ticks during the market test with zero feed events (upkeep + offer escrow suspected, nothing in UI explains it). UNVERIFIED cause — flagged, not asserted.
+- **C8. Unscouted camp primary is Raid, not Scout** (Raider Outpost sheet) — contradicts the art. 3 action hierarchy; the recommended camp correctly shows Scout primary.
+- **C9. Onboarding tour appears ~10 s after the village renders** — a fresh player gets a silent empty village first; tour step 2 still claims "Pole ve frontě" even when nothing was queued.
+- **C10. HQ upgrade inspector: time but no cost row** (STANDS from iter-2).
+
+#### cosmetic
+- **K1. i18n EN/raw leaks in CS** (STANDS, new instances): toast "Nájezd: No village found at specified coordinates", toast "Trh: Action rejected: cannot_accept_own_offer", market offers "50 wood -> 30 clay", map sheet footer "scout · 1 ticků cesty · unknown" (EN "unknown"/"medium" + wrong plural "1 ticků"), attack modal mixes "Riziko: medium" with Czech labels, button "⚡ Probud velitele" (missing ď).
+- **K2. Doubled emoji "🔭 🔭 Průzkum (5,0)"** (STANDS).
+- **K3. #seasonHudPill visible but empty** (STANDS).
+- **K4. Warehouse inspector still promises "+250"** (delta not re-measured this iteration; iter-1/2 measured +200).
+- **K5. "Reporty !" dock badge over an (incorrectly) empty reports scene** — badge and scene disagree.
+
+### Not re-tested this iteration (still open from iter-2, no new evidence)
+Expedition step-lag/claim-flap/EN scenes/missing report; dungeon key chain + headline-vs-body lie + empty tactic stat rows; research B/C/D (tree progress); auto-replay modal hijack (did NOT reproduce in 3 post-battle boots — weak signal it may be fixed, not asserted); commander state lag; mobile clipping; warehouse cap delta; EN full pass.
+
+### What improved since iteration 2 (for fairness)
+- CONTRACT-8 chain is real: first raid victory -> Act 2 + market/kingdom/research nav within ~2-3 ticks — the Act-1-forever trap (iter-2 finding 2) is gone.
+- /api/game/market/accept exists and own-offer rejection is at least surfaced in a toast (vs silent 404 before).
+- Entry is clean and fast; the raw guest id is gone from the fresh village header/body.
+- Scout report intel + the outmatched attack modal (recommended count, gate size, expected losses, "Přesto zaútočit" secondary) are honest and well-written.
+- The scout-report advice ("Natrénuj 2 milici", 12+2 >= gate 13) is now numerically consistent with the modal gate (iter-1/2 contradiction largely resolved).

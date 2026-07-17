@@ -85,3 +85,18 @@ Dev lane po každém slice: 0 failed (1127–1128 passed). Akceptace celku (play
 8. ⏳ i18n/honesty pack z iter-2 (EN scény expedice, CS plurály, dungeon report headline lže o porážce, seasonHudPill prázdný, guest id v identity stripu).
 
 Dev lane: 1128 passed, 0 failed (po obou slices). Golden 19/19. Akceptace celku zůstává otevřená.
+
+## Checkpoint 5 (2026-07-17 ráno) — iterace 3 + CONTRACT-10
+
+**Dev lane po CONTRACT-10:** 1128 passed, 0 failed. **Playtester iterace 3** (fresh svět, fyzické kliky, 8/10 článků — expedice+dungeon UNVERIFIED kvůli degradaci stacku): plná tabulka v PLAYTEST_FINDINGS.md § "iteration 3", screenshoty v reports/ui_review/playtest_20260717_iter3/.
+
+**Verdikty fixů:** CONTRACT-8 **CONFIRMED** (výhra tick 326 → Act 2 + nav flex tick 331). CONTRACT-9a CONFIRMED. CONTRACT-9b **STILL BROKEN** nově: jediná listovaná nabídka je hráčova VLASTNÍ → 400 cannot_accept_own_offer (raw kód v toastu); „Vystavit doporučený obchod" tiše duplikuje vlastní nabídky; „Přijmout obchodníka" 200 bez toastu a bez viditelné výměny. CONTRACT-10 **PARTIAL**: tab+výběr+highlight po reloadu ANO, sheet se znovu neotevřel (důkaz na degradovaném bootu — ověřit po fixu stacku).
+
+**Fronta (přeprioritizováno — blokátory páteře první):**
+1. ⏳ **CONTRACT-11 (S1+S2+S3, NEJVYŠŠÍ)**: /api/game/status progresivně degraduje s věkem světa (0.1 s → 6.3 s → 36.6 s; health i /map <50 ms — tzn. hot path ve status_cli, podezření: sken reports/ dir nebo feed roste O(n) per call); restart launcheru MAŽE svět (tick zpět ~16, villages=[] — koroboruje guest-id kolize z této noci); vracející se session po wipe visí navždy na „Zakládám vesnici…". Bez tohohle je hra do 1–2 h nehratelná a audity umírají v půlce.
+2. ⏳ CONTRACT-12 (S4): battle report se nevykreslí v Reportech („Zatím žádné reporty" 60+ s, server vrací report za 0.33 s) — REGRESE vs iterace 2, kořist+replay nedosažitelné (čl. 5 B).
+3. ⏳ CONTRACT-9c: market UX poctivost — vlastní nabídka nesmí nabízet „Přijmout" (Zrušit), accept_npc musí toastovat + ukázat výměnu, raw reject kódy do i18n (čl. 9 B/D).
+4. ⏳ S5/S6 mapa: sekundární CTA sheetu překryté (#aurionDock @1280, map-guide-card @1920); camp raid „Raider Outpost" → 404 no_village_at_coords (čl. 3 B/D).
+5. ⏳ S8 krok 6 tour fyzickou myší (std 5) + CONTRACT-10 dosheet po reloadu; pak zbytek (neviditelné mise, HQ cena, i18n pack).
+
+Akceptace (2× čistě EN+CS) neotevřena — iterace 3 = 8/10 článků s FAILy. Další slice: CONTRACT-11.
