@@ -68,6 +68,35 @@ class _Reuse(HTTPServer):
         HTTPServer.server_bind(self)
 
 
+def prepare_workdirs(workdir: Path) -> tuple[Path, Path, bool]:
+    """Prepare game_work + studio_work under `workdir`. Returns (gwd, swd, reused).
+
+    CONTRACT-11b (2026-07-17, playtester iter-3 finding S2): this tool
+    started life as an ephemeral smoke harness and wiped BOTH workdirs on
+    every start — but AURION.cmd play made it the product launcher, so
+    every restart erased the player's world (tick back to 1, villages
+    gone; restarts are routine because of stack degradation). A Travian
+    world is persistent by contract ("funguje na fresh i rozehraném
+    světě"). The game world is REUSED when it exists and looks valid
+    (world.json present); set AURION_FRESH_WORLD=1 (or pass --fresh) for
+    the old wipe. studio_work stays ephemeral (smoke-only surface).
+    """
+    from game.mvp.tick_runner import init_workdir
+
+    gwd, swd = workdir / "game_work", workdir / "studio_work"
+    fresh_env = str(os.environ.get("AURION_FRESH_WORLD") or "").strip() == "1"
+    reuse_game = (not fresh_env) and (gwd / "world.json").is_file()
+    for d in (gwd, swd):
+        if d == gwd and reuse_game:
+            continue
+        if d.exists():
+            shutil.rmtree(d)
+        d.mkdir(parents=True, exist_ok=True)
+    if not reuse_game:
+        init_workdir(str(gwd), seed=1, season_length_ticks=1000)
+    return gwd, swd, reuse_game
+
+
 def run(*, serve_port: int, base: str, ops_key: Optional[str], workdir: Path,
         report_path: Path, hold: bool = False, insecure: bool = False,
         ticker: bool = False, ticker_interval: float = 4.0,
@@ -80,12 +109,8 @@ def run(*, serve_port: int, base: str, ops_key: Optional[str], workdir: Path,
     import studio.http_api as smod
 
     key = ops_key or secrets.token_hex(32)
-    gwd, swd = workdir / "game_work", workdir / "studio_work"
-    for d in (gwd, swd):
-        if d.exists():
-            shutil.rmtree(d)
-        d.mkdir(parents=True, exist_ok=True)
-    init_workdir(str(gwd), seed=1, season_length_ticks=1000)
+    gwd, swd, reused = prepare_workdirs(workdir)
+    print(f"[serve_and_smoke] game_work: {'REUSED existing world' if reused else 'fresh init'} at {gwd}")
 
     # Live-demo world config: enable the PvE dungeon raid loop so players can
     # raid the dungeon POIs surfaced on the map (gate defaults off for golden
@@ -205,8 +230,12 @@ if __name__ == "__main__":
     p.add_argument("--ticker", action="store_true", help="run an in-process world ticker (passive resource growth + build completion)")
     p.add_argument("--ticker-interval", type=float, default=4.0, help="seconds between world ticks (with --ticker)")
     p.add_argument("--bind", default="127.0.0.1", help="host the PUBLIC proxy binds to (use 0.0.0.0 for LAN/public beta; backends stay loopback)")
+    p.add_argument("--fresh", action="store_true",
+                   help="wipe the game world before serving (default: reuse an existing valid world — CONTRACT-11b)")
     p.add_argument("--report", default=str(ROOT / "reports" / "aurion_online_smoke_tunnel.json"))
     a = p.parse_args()
+    if a.fresh:
+        os.environ["AURION_FRESH_WORLD"] = "1"
     out = run(
         serve_port=a.serve_port, base=a.base, ops_key=a.ops_key, hold=a.hold, insecure=a.insecure,
         ticker=a.ticker, ticker_interval=a.ticker_interval, bind=a.bind,
