@@ -340,7 +340,15 @@ async function boot(){
     betaPlayerFirstGoalStarted();
     if(typeof enableGamePlayMode==="function") enableGamePlayMode();
     if(typeof initChromeFabs==="function") initChromeFabs();
+    // CONTRACT art.3 (2026-07-17): restore the last scene tab so a refresh
+    // mid-map returns to the map (where the persisted tile selection
+    // re-projects). Only real scene tabs — modal pseudo-tabs never persist.
+    try{
+      const _lt=localStorage.getItem("aurion.tab.v1");
+      if(_lt&&["village","map","army","reports","research","expedition"].indexOf(_lt)>=0) S.tab=_lt;
+    }catch(_e){}
     if(typeof applySceneChrome==="function") applySceneChrome(S.tab||"village");
+    document.querySelectorAll("#tabs .tab[data-tab]").forEach(t=>t.classList.toggle("on", t.dataset.tab===S.tab));
     await refresh();
     // R13-B: replace fixed 6000ms poll with a tick-aligned scheduler
     // (poll_scheduler_v1). Fires ~200ms after each estimated tick, backs

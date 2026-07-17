@@ -37,9 +37,18 @@ const MapSelectionFSM = {
   get state() { return this._state; },
   get tile() { return this._tile; },
 
+  // CONTRACT art.3 (2026-07-17): "výběr je stabilní, přežije refresh" —
+  // the selection coords persist across a page reload. Written on select,
+  // cleared on close (a closed selection must NOT resurrect after refresh).
+  _STORE_KEY: "aurion.map.sel.v1",
+
   select(tile) {
     if (!tile) { this.close(); return; }
     this._tile = tile;
+    try {
+      localStorage.setItem(this._STORE_KEY,
+        JSON.stringify({ x: Number(tile.x), y: Number(tile.y) }));
+    } catch (_e) {}
     // Legacy mirrors — back-compat with world.js/village.js reads.
     if (typeof S !== "undefined") {
       S.sel = tile;
@@ -58,6 +67,7 @@ const MapSelectionFSM = {
 
   close() {
     if (typeof S !== "undefined") { S._selClosed = true; }
+    try { localStorage.removeItem(this._STORE_KEY); } catch (_e) {}
     this._detachSheet();
     this._state = "IDLE";
     // Keep this._tile and S.sel so any residual read (side panel) still
@@ -68,6 +78,17 @@ const MapSelectionFSM = {
     // Called by paintMapFromData after it wipes and rebuilds the grid.
     // Rehighlight the selected tile and, if the sheet was open, project
     // it again (the wipe destroyed the DOM node).
+    // Fresh page (IDLE, no tile yet): restore a selection persisted before
+    // the refresh — the map data now exists, so the coords resolve to a
+    // real tile object (CONTRACT art.3).
+    if (this._state === "IDLE" && !this._tile) {
+      let stored = null;
+      try { stored = JSON.parse(localStorage.getItem(this._STORE_KEY) || "null"); } catch (_e) {}
+      if (stored && typeof tileAtCoords === "function") {
+        const tl = tileAtCoords(Number(stored.x), Number(stored.y));
+        if (tl) { this.select(tl); return; }
+      }
+    }
     this._paintSelection(grid);
     if (this._state === "SHEET_OPEN" && this._tile) {
       this._openSheet();

@@ -221,6 +221,7 @@ function switchTab(name){
   }
   if(name==="reports"){
     S.tab=name;
+    try{ localStorage.setItem("aurion.tab.v1", name); }catch(_e){}
     resetSceneScroll();
     if(typeof applySceneChrome==="function") applySceneChrome(name);
     if(typeof closeGameModal==="function") closeGameModal();
@@ -234,6 +235,10 @@ function switchTab(name){
     return;
   }
   S.tab=name;
+  // CONTRACT art.3 (2026-07-17): the scene survives a page refresh — a
+  // refresh mid-map must land back on the map (where the persisted tile
+  // selection re-projects), not dump the player into the village.
+  try{ localStorage.setItem("aurion.tab.v1", name); }catch(_e){}
   resetSceneScroll();
   if(typeof applySceneChrome==="function") applySceneChrome(name);
   if(name!=="village") closeBuildingInspector();
