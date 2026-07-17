@@ -70,7 +70,11 @@ def handle_market_session_post(handler: Any, path: str) -> bool:
         offer_id = str((body or {}).get("offer_id") or "").strip()
         from game.mvp.market import accept_offer, MarketError
         from game.mvp.market_explain import explain_market_error, explain_market_trade_result
-        client_tx_id = str((body or {}).get("client_tx_id") or "").strip() or None
+        # The play client's apiPost injects client_request_id (not
+        # client_tx_id) — honor it so a retried accept replays instead of
+        # erroring on the already-taken offer (CONTRACT art.9, 2026-07-17).
+        client_tx_id = (str((body or {}).get("client_tx_id") or "").strip()
+                        or str((body or {}).get("client_request_id") or "").strip() or None)
         try:
             res = accept_offer(handler._get_workdir(), player_id=player_id, offer_id=offer_id,
                                client_tx_id=client_tx_id)

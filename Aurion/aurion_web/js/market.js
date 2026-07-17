@@ -110,7 +110,11 @@ async function doMarketAcceptNpc(){
 async function doMarketAccept(offerId){
   if(S.busy||!offerId) return; S.busy=true;
   try{
-    await apiPostConfirm("/api/game/market/accept_offer",{offer_id:offerId});
+    // CONTRACT art.9 (2026-07-17): /api/game/market/accept_offer is mounted
+    // on GET only (legacy) — a POST there 404s and the trade silently never
+    // happens (playtester iter-2, blocks-loop finding 1). POST the
+    // session-authed route instead.
+    await apiPostConfirm("/api/game/market/accept",{offer_id:offerId});
     toast(t("market.accepted"));
     await refresh(true);
     await openMarketModal();
