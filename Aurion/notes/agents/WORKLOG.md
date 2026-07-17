@@ -517,3 +517,7 @@ Files:
 - 9c: vlastni nabidka mela mrtve Prijmout — klient cetl seller_id||player_id, server posila creator_id (stejna trida: one-field write/read mismatch). + i18n reject.cannot_accept_own_offer/offer_expired/market_building_required (EN+CS). Klik-dukaz :8080: vlastni nabidka "Tvoje" chip BEZ Prijmout, trader nabidka drzi funkcni Prijmout, 0 console errors. Failing-first: i18n pin red (3 klice chybely).
 - 11b hardening: restart JESTE JEDNOU smazal svet — kill trefil atomicke tmp+replace okno world.json (degradovany stack ho natahuje), reuse check na world.json samotny selhal. Reuse ted bere JAKYKOLI artefakt sveta + dokonci preruseny replace. Test pinuje mid-write kill scenar.
 - Dev lane: bezel pred temito zmenami 1128/0; cilene clustery zelene (persistence 3/3, 9c 2/2, market/quests). Dalsi krok: playtester ITERACE 4 (3 slices od iterace 3: 11a, 11b(+hardening), 9c).
+
+## 2026-07-17 CONTRACT-18 9c81922 fix(research): unhide na launcher svete (OWNER rozhodnuti)
+- Verification: vs1/research clustery 101/101; zive :8080 fresh world: ui_hide.research=false + vsUiHidden('research')===false; persistentni svet se zhoji pri dalsim startu (forced, ne setdefault). Guard mechanismu (nav respektuje vsUiHidden) nedotcen.
+- NOVY NALEZ (fronta, CONTRACT-19): beta/start >30 s na zestarlem svete (tick ~2100) — novy hrac se nemuze pripojit; status po 11a drzi, ale beta/start ma vlastni O(n) cestu. + pozn.: rm -rf workdiru NEprojde pri bezicim stacku (launcher drzi soubory) — pro fresh svet nejdriv stop.
