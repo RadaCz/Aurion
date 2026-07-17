@@ -521,3 +521,8 @@ Files:
 ## 2026-07-17 CONTRACT-18 9c81922 fix(research): unhide na launcher svete (OWNER rozhodnuti)
 - Verification: vs1/research clustery 101/101; zive :8080 fresh world: ui_hide.research=false + vsUiHidden('research')===false; persistentni svet se zhoji pri dalsim startu (forced, ne setdefault). Guard mechanismu (nav respektuje vsUiHidden) nedotcen.
 - NOVY NALEZ (fronta, CONTRACT-19): beta/start >30 s na zestarlem svete (tick ~2100) — novy hrac se nemuze pripojit; status po 11a drzi, ale beta/start ma vlastni O(n) cestu. + pozn.: rm -rf workdiru NEprojde pri bezicim stacku (launcher drzi soubory) — pro fresh svet nejdriv stop.
+
+## 2026-07-17 CONTRACT-13 triage + CONTRACT-14 deba63a fix(combat): konec overlay stacku po vyhre
+- CONTRACT-13 (M1): NEREPRODUKOVANO na aktualnim kodu — trh postaven klikem na fresh svete (tick 70, 7 ticku, zadny reject, 2. nezavisly dukaz po OwnOfferProofF). Necham otevrene pro iteraci 5; pokud znovu, chytit last_rejected + build_q v momentu selhani.
+- CONTRACT-14: detectCombatVictoryReplay uz NIC neauto-otevira (victory karta vlastni moment, replay je klik daleko); march-return auto-replay preskakuje viditelnou victory kartu + dedupe v localStorage; victory karta dedupe pres reloady. Failing-first 4/4 red na HEAD; cluster 99 passed (r17b drag = znamy solo-green load flake); klik-dukaz: boot 2 bez auto-overlay a bez re-open karty, replay explicitnim klikem z Reportu. Mezera: proof bitva = porazka, victory-once staticky pin -> iterace 5.
+- Zbyva z fronty: CONTRACT-15 (boot do Reportu = spinner), 16 (vyzkum se vypari), 17 (sezona bez verdiktu), 19 (beta/start aging). Po 15 (3. slice od iterace 4: 18, 14, 15) -> playtester ITERACE 5.
