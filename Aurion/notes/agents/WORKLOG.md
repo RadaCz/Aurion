@@ -498,3 +498,8 @@ Files:
 - Verification: failing-first 3/3 RED->GREEN; market/npc_offer cluster 86/86; dev lane 1127 passed (jediny fail = stale manifest, regen -> 5/5); klik-dukaz na :8080 po restartu: Prijmout -> POST market/accept 200 -> toast "Obchod dokoncen" -> clay +30/wood -50 (server before/after), 0 console errors. PRVNI funkcni obchod klikem na zivem svete.
 - Root cause kaskada: expirovana nabidka drzi status OPEN (find ji recyklovala navzdy); trader zaznamy clobbernuty tick persistem (route zapis bez locku); OPEN listing ukazoval mrtve nabidky.
 - Staging proof: market_npc_offer_v1 + market.py + test + manifest (hook); foreign netknuto.
+
+## 2026-07-17 CONTRACT-10 8b0c923 fix(map): vyber prezije refresh
+- Verification: failing-first RED presne na after-refresh hranici -> GREEN; r17b+fsm cluster green (drag guard: pre-existujici load flake, sólo vzdy zeleny, nemekceno); klik-dukaz :8080: fyzicky klik (2,0) -> reload -> tab=map + vyber + highlight + sheet, 0 console errors. Dev lane bezi na pozadi ($TMP/devlane_c10.log) — vysledek zkontrolovat pri pristim probuzeni PRED dalsim slicem.
+- Pre-existujici nalezy (netknuto, do fronty): test_map_terrain_glyphs_v1 cerveny i na cistem HEAD (locale-dependent 'Map' button lookup od R15-C; ui-harness tier, dev lane ho nevidí); :8080 stack degradoval 2x behem noci (status 18 s) — CONTRACT-6b eskaluje na dalsi slice kandidat.
+- Staging proof: fsm + app.js + shell.js + test + manifest (hook); foreign netknuto.
