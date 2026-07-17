@@ -508,3 +508,7 @@ Files:
 - 11a Verification: profil na zivem aged workdiru (2433 reportu): ~5000 file opens/poll -> <=5; warm status 2.1s -> 0.32s; failing-first IO test RED na cistem HEAD worktree -> GREEN; quests/reports/feed clustery 245/245; dev lane 1128/0. Repin test_quest_claim_button_lock (busyGate premise z CONTRACT-4 — ui-tier test mimo dev lane).
 - 11b Verification: S2 reprodukovano zive (restart: reports 2433->1, tick->1, vesnice pryc) -> fix -> klik-dukaz: tick 71 -> restart -> tick 77 pokracuje, oba guesti drzi vesnice (prvni preziti restartu). Unit testy obe vetve (reuse default, AURION_FRESH_WORLD=1 wipe). POZOR pro vsechny agenty: fresh svet pro testy = smazat workdir NEBO env AURION_FRESH_WORLD=1 / --fresh; restart uz svet NEmaze.
 - Staging proof: 11a = cache modul + quests_v1 + reports_cli + 2 testy + manifest (hook); 11b = serve_and_smoke_v1 + test; hero_gear_* foreign soubory netknuty.
+
+## 2026-07-17 CONTRACT-12 triage (bez fixe — poctivy zapis)
+- S4 (battle report se nevykresli v Reportech) se NEPODARILO reprodukovat: triage probe na zdravem stacku nedotahl raid (quick/raid 400 na persistentnim svete — kemp po refillu / preflight; jina pre-podminka nez playtester). Hypoteza trva: S4 byl priznak S1 (render cekal na 36s status) a CONTRACT-11a ho zavrel — MUSI overit iterace 4 plnym klik retezem scout->raid->Reports.
+- Fronta dalsiho slice: CONTRACT-9c market UX poctivost (vlastni nabidka bez mrtveho Prijmout, accept_npc toast+vymena, raw reject kody do i18n); pak playtester iterace 4 (po 11a+11b+9c = 3 slices od iterace 3).
