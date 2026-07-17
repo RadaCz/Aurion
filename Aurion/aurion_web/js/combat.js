@@ -1213,9 +1213,11 @@ async function promptWatchReplay(forceId){
   const combat=feed.find(it=>isCombatFeedItem(it));
   const sig=replayPromptSig(combat)||rid;
   let seen=null;
-  try{ seen=sessionStorage.getItem(LAST_REPLAY_PROMPT_KEY); }catch(_e){}
+  // CONTRACT-14: dedupe persists across reloads (was sessionStorage — the
+  // auto-open re-fired on every new boot/tab after the first battle).
+  try{ seen=localStorage.getItem(LAST_REPLAY_PROMPT_KEY); }catch(_e){}
   if(seen===sig&&!forceId) return;
-  try{ sessionStorage.setItem(LAST_REPLAY_PROMPT_KEY,sig); }catch(_e){}
+  try{ localStorage.setItem(LAST_REPLAY_PROMPT_KEY,sig); }catch(_e){}
   await openReplayViewer(rid);
 }
 let _replayPollTimer=null;
@@ -1240,7 +1242,6 @@ function scheduleReplayPromptPoll(){
 function detectArrivedCombatReplay(){
   if(typeof isTravianShell!=="function"||!isTravianShell()) return;
   if(typeof promptWatchReplay!=="function") return;
-  detectCombatVictoryReplay();
   const travels=typeof activeTravels==="function"?activeTravels().length:0;
   const feed=(S.status&&S.status.player_feed)||[];
   const combat=feed.find(it=>typeof isCombatFeedItem==="function"&&isCombatFeedItem(it)&&(it.combat_outcome||it.kind==="RAID_RESULT"));
@@ -1248,10 +1249,17 @@ function detectArrivedCombatReplay(){
   const marchReturned=S._marchTravelCount>travels;
   S._marchTravelCount=travels;
   if(!combat||!marchReturned) return;
+  // CONTRACT-14: never auto-open the replay over the victory card — the
+  // card owns that moment; the replay stays one explicit click away.
+  const vm=document.getElementById("victoryMoment");
+  if(vm&&vm.style.display!=="none"&&vm.offsetWidth) return;
   const sig=replayPromptSig(combat);
   let seen=null;
-  try{ seen=sessionStorage.getItem(LAST_REPLAY_PROMPT_KEY); }catch(_e){}
+  // Dedupe persisted across reloads (localStorage) — the sessionStorage
+  // key re-fired the auto-open on every new boot/tab (iter-4 V1).
+  try{ seen=localStorage.getItem(LAST_REPLAY_PROMPT_KEY); }catch(_e){}
   if(seen===sig) return;
+  try{ localStorage.setItem(LAST_REPLAY_PROMPT_KEY,sig); }catch(_e){}
   setTimeout(async()=>{
     const rid=await resolveLatestBattleReplayId();
     if(rid){
@@ -1261,19 +1269,17 @@ function detectArrivedCombatReplay(){
   },600);
 }
 function detectCombatVictoryReplay(){
-  const feed=(S.status&&S.status.player_feed)||[];
-  const win=feed.find(it=>typeof isCombatFeedItem==="function"&&isCombatFeedItem(it)
-    &&((it.combat_outcome&&String(it.combat_outcome.verdict||"").toLowerCase()==="victory")||String(it.summary||"").toLowerCase().includes("victory")));
-  if(!win) return;
-  const sig=replayPromptSig(win);
-  let seen=null;
-  try{ seen=sessionStorage.getItem("aurion.victory_replay"); }catch(_e){}
-  if(seen===sig) return;
-  try{ sessionStorage.setItem("aurion.victory_replay",sig); }catch(_e){}
-  setTimeout(async()=>{
-    const rid=await resolveLatestBattleReplayId();
-    if(rid) await promptWatchReplay(rid);
-  },500);
+  // CONTRACT-14 (2026-07-17, playtester iter-4 finding V1): this used to
+  // AUTO-OPEN the replay viewer 500ms after any victory found in the feed,
+  // deduped only in sessionStorage — so every new boot/tab after the first
+  // win stacked the replay overlay (z=100, input-capturing) over the
+  // victory card (z=80): the first click anywhere went into invisible
+  // replay controls, and in EN the stack could not be closed at all.
+  // The victory card owns the victory moment (checkVictoryMoment) and the
+  // replay is one explicit click away (victory card -> report -> ▶, or the
+  // report row's ▶ button). Nothing auto-opens over it. Kept as an
+  // exported no-op for back-compat callers.
+  return;
 }
 window.detectCombatVictoryReplay=detectCombatVictoryReplay;
 window.detectArrivedCombatReplay=detectArrivedCombatReplay;

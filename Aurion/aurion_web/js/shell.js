@@ -402,6 +402,12 @@ function checkVictoryMoment(){
   const key=String(latest.tick||0)+":"+String(latest.id||latest.summary||"").slice(0,80);
   S._shownVictories=S._shownVictories||{};
   if(S._shownVictories[key]) return;
+  // CONTRACT-14 (iter-4 V1/C-B family): the in-memory dedupe reset on every
+  // page load, so the victory card (and its input-stealing scene bleed)
+  // re-opened on EVERY boot for as long as the victory stayed in the feed
+  // (600+ ticks observed). One victory = one card, ever.
+  try{ if(localStorage.getItem("aurion.victory_shown.v1")===key) return; }catch(_e){}
+  try{ localStorage.setItem("aurion.victory_shown.v1",key); }catch(_e){}
   S._shownVictories[key]=true;
   const co=latest.combat_outcome||{};
   const intel=latest.intel||{};
