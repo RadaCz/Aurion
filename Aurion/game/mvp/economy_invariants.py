@@ -15,8 +15,18 @@ Outputs a JSON report and exits non-zero if violations exist.
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 from typing import Any, Dict, List
+
+
+# CONTRACT-19: the four report schemas the consumption check below inspects are
+# each written under a fixed filename prefix at their only write sites
+# (tick_runner: craft_*, gear_transform_*, spell_*, salvage_*). Matching by
+# prefix lets the check skip the reports/ dir's unbounded bulk
+# (production_applied_* — ~12 new files per tick) without reading or even
+# stat-ing them.
+_CONSUMPTION_REPORT_PREFIXES = ("craft_", "gear_transform_", "spell_", "salvage_")
 
 
 RES_KEYS = ("wood", "clay", "iron", "food")
@@ -271,7 +281,28 @@ def check_workdir(workdir: str) -> Dict[str, Any]:
     # report consumption checks (v185)
     reports_dir = wd / "reports"
     if reports_dir.exists() and reports_dir.is_dir():
-        for rp in sorted(reports_dir.glob("*.json")):
+        # CONTRACT-19 (2026-07-17): reports/ grows unboundedly (~12
+        # production_applied_* files per tick), and this check runs every tick
+        # via the economy guardian. Globbing every *.json (then json-parsing it)
+        # made per-tick cost — and beta/start, which runs a tick synchronously —
+        # scale with world age until new players could no longer register
+        # ("Zakladam vesnici" hung forever). A single os.scandir pass keeping
+        # only the four consumption-report prefixes reads/stat-nothing for the
+        # bulk and enumerates the directory once. Byte-identical to the old
+        # scan: the excluded files can never carry these schemas (schema->prefix
+        # is enforced at the only write sites), and `sorted` restores the
+        # original by-name iteration order for the kept subset.
+        _consumption_names: List[str] = []
+        try:
+            with os.scandir(reports_dir) as _it:
+                for _ent in _it:
+                    _n = _ent.name
+                    if _n.endswith(".json") and _n.startswith(_CONSUMPTION_REPORT_PREFIXES):
+                        _consumption_names.append(_n)
+        except OSError:
+            _consumption_names = []
+        for _name in sorted(_consumption_names):
+            rp = reports_dir / _name
             rep = None
             try:
                 rep = json.loads(rp.read_text(encoding="utf-8"))
