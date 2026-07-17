@@ -5,3 +5,4 @@
 - 2026-07-17 · CONTRACT-9b · d81c419 · Trh obchoduje klikem: expiry-aware re-seed + trader záznamy pod lockem (tick clobber), OPEN listing bez mrtvých nabídek.
 - 2026-07-17 · CONTRACT-10 · 8b0c923 · Výběr tile přežije refresh (persist+restore FSM, tab restore v bootu); klik-důkaz na :8080.
 - 2026-07-17 · CONTRACT checkpoint 5 · iterace 3: C8 CONFIRMED, C9b still broken (own-offer UX), C10 partial; nový top blokátor = degradace status endpointu + restart maže svět (CONTRACT-11).
+- 2026-07-17 · CONTRACT-11a+b · a893274 · Status IO O(n)→O(1) (2.1s→0.32s na 2433 reportech) + svět přežívá restart launcheru (klik-důkaz tick 71→77).
