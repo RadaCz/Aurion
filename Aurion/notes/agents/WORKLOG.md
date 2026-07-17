@@ -512,3 +512,8 @@ Files:
 ## 2026-07-17 CONTRACT-12 triage (bez fixe — poctivy zapis)
 - S4 (battle report se nevykresli v Reportech) se NEPODARILO reprodukovat: triage probe na zdravem stacku nedotahl raid (quick/raid 400 na persistentnim svete — kemp po refillu / preflight; jina pre-podminka nez playtester). Hypoteza trva: S4 byl priznak S1 (render cekal na 36s status) a CONTRACT-11a ho zavrel — MUSI overit iterace 4 plnym klik retezem scout->raid->Reports.
 - Fronta dalsiho slice: CONTRACT-9c market UX poctivost (vlastni nabidka bez mrtveho Prijmout, accept_npc toast+vymena, raw reject kody do i18n); pak playtester iterace 4 (po 11a+11b+9c = 3 slices od iterace 3).
+
+## 2026-07-17 CONTRACT-9c + CONTRACT-11b hardening (commity ...6a8df0d)
+- 9c: vlastni nabidka mela mrtve Prijmout — klient cetl seller_id||player_id, server posila creator_id (stejna trida: one-field write/read mismatch). + i18n reject.cannot_accept_own_offer/offer_expired/market_building_required (EN+CS). Klik-dukaz :8080: vlastni nabidka "Tvoje" chip BEZ Prijmout, trader nabidka drzi funkcni Prijmout, 0 console errors. Failing-first: i18n pin red (3 klice chybely).
+- 11b hardening: restart JESTE JEDNOU smazal svet — kill trefil atomicke tmp+replace okno world.json (degradovany stack ho natahuje), reuse check na world.json samotny selhal. Reuse ted bere JAKYKOLI artefakt sveta + dokonci preruseny replace. Test pinuje mid-write kill scenar.
+- Dev lane: bezel pred temito zmenami 1128/0; cilene clustery zelene (persistence 3/3, 9c 2/2, market/quests). Dalsi krok: playtester ITERACE 4 (3 slices od iterace 3: 11a, 11b(+hardening), 9c).
