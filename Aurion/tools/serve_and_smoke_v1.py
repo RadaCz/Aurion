@@ -68,6 +68,82 @@ class _Reuse(HTTPServer):
         HTTPServer.server_bind(self)
 
 
+def _pid_alive(pid: int) -> bool:
+    if pid <= 0:
+        return False
+    if sys.platform == "win32":
+        # NEVER os.kill(pid, 0) here: on Windows any sig other than the two
+        # CTRL events calls TerminateProcess — the "liveness probe" would
+        # MURDER the running stack (caught live while proving this guard).
+        import ctypes
+        PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
+        h = ctypes.windll.kernel32.OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, False, int(pid))
+        if not h:
+            return False
+        try:
+            code = ctypes.c_ulong()
+            ok = ctypes.windll.kernel32.GetExitCodeProcess(h, ctypes.byref(code))
+            STILL_ACTIVE = 259
+            return bool(ok) and code.value == STILL_ACTIVE
+        finally:
+            ctypes.windll.kernel32.CloseHandle(h)
+    try:
+        os.kill(pid, 0)
+        return True
+    except PermissionError:
+        return True
+    except OSError:
+        return False
+
+
+def acquire_stack_lock(workdir: Path) -> Path:
+    """Cross-process single-instance guard for one game workdir (CONTRACT-20).
+
+    Playtester iter-5 finding FF1 (systemic): TWO serve_and_smoke stacks —
+    spawned ~1 s apart, the launcher's port-health check raced — ran their
+    own TICKERS over the SAME workdir. The per-process RLock cannot see the
+    other process, so the two tick loops alternately clobbered each other's
+    persists: dungeon keys flip-flopped 1->0->2->0, a started research
+    evaporated (R1), the HUD showed a false "world stalled" banner, and
+    latency spiked. One workdir = one stack: the lockfile holds the owning
+    PID; a second start REFUSES with an honest message; a stale lock (dead
+    PID, e.g. after a hard kill) is replaced silently.
+    """
+    workdir.mkdir(parents=True, exist_ok=True)
+    lock = workdir / ".stack.lock"
+    for _attempt in range(3):
+        try:
+            fd = os.open(str(lock), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            os.write(fd, str(os.getpid()).encode("ascii"))
+            os.close(fd)
+            import atexit
+
+            def _release(p=lock):
+                try:
+                    if p.is_file() and p.read_text(encoding="ascii").strip() == str(os.getpid()):
+                        p.unlink()
+                except OSError:
+                    pass
+            atexit.register(_release)
+            return lock
+        except FileExistsError:
+            try:
+                other = int((lock.read_text(encoding="ascii").strip() or "0"))
+            except (OSError, ValueError):
+                other = 0
+            if _pid_alive(other):
+                raise SystemExit(
+                    f"[serve_and_smoke] REFUSING to start: another stack (pid {other}) "
+                    f"already owns {workdir} — two tickers on one world corrupt it "
+                    f"(iter-5 FF1). Run AURION.cmd stop first."
+                ) from None
+            try:
+                lock.unlink()
+            except OSError:
+                pass
+    raise SystemExit(f"[serve_and_smoke] could not acquire stack lock at {lock}")
+
+
 def prepare_workdirs(workdir: Path) -> tuple[Path, Path, bool]:
     """Prepare game_work + studio_work under `workdir`. Returns (gwd, swd, reused).
 
@@ -119,6 +195,7 @@ def run(*, serve_port: int, base: str, ops_key: Optional[str], workdir: Path,
     import studio.http_api as smod
 
     key = ops_key or secrets.token_hex(32)
+    acquire_stack_lock(workdir)
     gwd, swd, reused = prepare_workdirs(workdir)
     print(f"[serve_and_smoke] game_work: {'REUSED existing world' if reused else 'fresh init'} at {gwd}")
 
