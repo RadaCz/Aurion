@@ -381,3 +381,99 @@ Console note: the recurring "404 Failed to load resource" console error in my lo
 - Scout/expedition launches now have explicit acks (odeslana, Expedice spustena, Velitel vyslan).
 - Research nav is no longer vs-hidden; the locked/forge/tree/start chain is walkable end-to-end by clicks.
 - Expedition article (6) walked end-to-end for the first time since iter-2: send/arrive/start/choices/claim/key all work by click.
+
+## CONTRACT AUDIT 2026-07-17 (iteration 5 — full re-walk)
+
+Auditor: independent playtester subagent (Playwright / tools.ui_evidence_v1, physical mouse clicks for all verdicts; toast element = #toast — see method notes for two retracted early probes).
+Stack: REAL launcher at http://127.0.0.1:8080, ONE fresh world for the entire audit (serve_and_smoke workdir deleted before start; player guest_00003 "AuditorPet", faction Sylvan, doctrine wind). World age at finish ~110 min / tick ~1060 — no stack restart needed. dev/tick 403 — all waits real (3 s tick). Locale: CS main pass + EN spot + mobile 390x844 spot + 1920x1080 spot. Evidence: reports/ui_review/playtest_20260717_iter5/*.png (163 screenshots, referenced inline) + run logs quoted inline. All 10 articles physically walked.
+
+### (a) Contract table — articles 1-10 x A/B/C/D
+
+| # | Article | A | B | C | D | One-line verdict |
+|---|---------|---|---|---|---|------------------|
+| 1 | ENTRY | PASS | PASS | PASS | FAIL | Name+faction+doctrine to own village in 5.3 s, "AuditorPet" in #meV, console clean; but raw "guest_00003 · Sylvan" still sits in the village identity strip and the Reports dock shows a "!" badge before the player has done anything |
+| 2 | VILLAGE | PASS | PASS | PASS | FAIL | Warehouse/market/barracks inspectors show cost+time+impact, build CTA acks in 0.19 s, market+barracks+kovarna all built by click; but HQ upgrade inspector STILL has no cost row, warehouse promises "+250" and delivers +200 (cap 1500 to 1700, re-measured), the build-queue dock element is absent during active builds ("Fronta ?" with a literal question mark), and a FALSE "Svet se nehybe (tick 123) — restartuj launcher" banner appeared while ticks were demonstrably advancing |
+| 3 | MAP | PASS | PASS | PASS | FAIL | Tile click opens the sheet 3/3, drag pans without deselecting, selection + re-opened sheet survive reload (CONTRACT-10 holds); but the secondary CTA row (Cesta/farm list/blind attack) is UNCLICKABLE at BOTH 1280x800 (hit: #aurionDock / tab icons) and 1920x1080 (hit: SUMMARY element), dungeon POI tiles render as a bare emoji with no label, footer "scout · 1 ticku cesty · unknown" EN+wrong plural, doubled telescope emoji |
+| 4 | ARMY | PASS | PASS | PASS | FAIL | Unit cards show per-unit cost+time ("2 Jil · 1 Jidlo · 1 Zelezo · 2 Drevo · vycvik 2 tiku"), train acks with toast, hero awaken works by click; but ~1 in 4 spaced physical clicks is SILENTLY swallowed (militia 4->3 POSTs twice, scout-train first click dead with clickable hit-test), toast says "Vycviceno" (past tense) for a queued batch, marches dock says "Zadne pochody — vesnice je v klidu" while the scout/army is out, "(⚡ Probud velitele" missing diacritics |
+| 5 | SCOUT-RAID | PASS | PASS | PASS | FAIL | FULL chain by click on one world: train scout -> scout (200) -> intel report ("Opevneny tabor — Ma stredni obranu · +2 Drevo") -> "Najezd na cil" -> honest modal (Doporuceno 16, Nizke riziko, 5 ticku cesty) -> wheel-scroll -> "Spustit najezd" -> VICTORY 27v11 (-1/-10) -> battle card with loot chips "+120 x4 · Vynosny najezd: +474" -> "▶ Prehrat replay" opens turn-by-turn replay and closes cleanly. D fails: launch row at y=1325 in the 800px viewport (no scroll affordance, only mouse wheel), report/victory bodies EN in CS, "Riziko: low" beside "Nizke riziko" |
+| 6 | EXPEDITION | PASS | PASS | PASS | FAIL | More -> Vyprava; hall lists key/reward/risk/travel per expedition; send -> arrive -> "Spustit expedici" ("Expedice spustena") -> 3 branching choices -> "Vyzvednout odmeny" -> "Expedice dokoncena" -> dungeon key 0->1 (HUD "🗝️ 1"), hero XP +4 — all by click, twice. D fails: scene text + all choice labels 100% EN in CS ("A merchant points you…", "Force the stone door"), raw id "tutorial_keyrun" in the modal header, send click has NO ack toast, choice clicks have no ack and stay stale-clickable (a re-click fires a SECOND game/command POST — duplicate-application risk, unverified), the arrival-banner "Spustit expedici" CTA is still buried UNDER the resbar (hit: res-need), and NO expedition report ever appears in Reports |
+| 7 | DUNGEON | PARTIAL | PASS | PASS | FAIL | FIRST DUNGEON WIN across all iterations: map POI (3,-5) sheet ("Najezd s 27 militii · Dungeon · Tier 1") -> tactic modal -> "Vstoupit do dungeonu" -> ack toast "(3,-5) Taktika: Agresivni natlak" -> room 1 CLEARED, 0 losses, honest report (headline matches body on a win). A partial: the always-visible key-HUD badge is UNCLICKABLE (covered by the locale switcher — hit "BUTTON.on"), and the hub's own "Prohledat mapu" CTA switches to the map but highlights NOTHING while the hub text lies "V dosahu neni dungeon" (7 dungeons in S.map, nearest 6 fields away). D fails: NO GEAR DROP after the win (hero inventory {} and gear_by_role {} — the gear->equip->stronger contract leg is still unproven after 5 iterations), dungeon_keys FLIP-FLOP 1->0->2->0 with no spend, tactic detail still renders raw empty "approach:/clash:/morale:", next_hint EN |
+| 8 | RESEARCH | PASS | FAIL | PASS | FAIL | CONTRACT-18 reachability works: More -> Vyzkum post-first-combat, honest locked state, panel's own "Postavit Kovarnu" CTA focuses the slot and the build lands, tree shows 10 nodes with tiers/deps/effect text, "Spustit vyzkum" -> research_active=true, finish_tick 536 (started 532). R1 STILL BROKEN: by tick 599 the research had VANISHED — active False, queue [], node back to "Dostupne", completed=null, no report, no visible effect anywhere |
+| 9 | MARKET | PASS | PASS | PASS | FAIL | CONTRACT-13 CONFIRMED FIXED on a fresh world: marketplace built via slot-inspector click (POST quick/build, CTA disabled in 0.19 s, slot renders "Trziste · Lv1"); "Otevrit Trziste" -> modal; "Prijmout obchodnika" -> 200 + toast "Obchod dokoncen" + REAL exchange (wood -~50, clay +30 net of production); "Vystavit doporuceny obchod" -> toast "Nabidka vystavena" + own offer listed with "Tvoje" chip (9c fixed). D residue: offer text "50 wood -> 30 clay" EN resource names in CS |
+| 10 | SEASON | PASS | PARTIAL | PASS | FAIL | "Kralovstvi" click now opens a REAL hub (iter-4 noop is gone): cards Sezona ("zbyva 949 ticku"), Poradi ("Tvoje pozice #1"), Dungeony, Rally, Ukoly, Trziste. B partial: season goals/score-growth/end-verdict not verifiable this iteration (949 ticks left; iter-4 saw a rollover with NO verdict — still unresolved). D: #seasonHudPill is still visible and EMPTY |
+
+### (b) Verdict per fix
+
+| Fix | Verdict | Evidence |
+|---|---|---|
+| CONTRACT-14 victory card once, no auto-replay | **CONFIRMED FIXED (boots), one live-moment nuance** | Correct-method test (ONE browser context, localStorage preserved): victory card shown once, all 3 card buttons clickable on FIRST physical click ("Vyzvednout odmenu" claim worked first click), after dismissal reloads 1+2 show victory vis:false + #replayModalOverlay exists:false, village-tab hit-test OK, first slot click opens the inspector ("Velitelstvi"). No invisible click-eater on any boot. Nuance: at LIVE battle resolution the replay viewer still auto-opens VISIBLY on top of the victory card (both vis:true simultaneously) — closeable via "Zavrit", but the first click at that moment goes to the replay, not the card. Boot behavior is clean; the resolution moment is not. (c14_reload1/2, a5c_after_battle logs) |
+| CONTRACT-15 boot on Reports tab | **CONFIRMED FIXED** | aurion.tab.v1=reports + boot: Reports scene rendered in 1.8 s (tab=reports, full filter bar + cards, no founding spinner). c15_boot_reports |
+| CONTRACT-18 research reachable | **CONFIRMED (reachability); R1 body still broken** | Research nav visible in More after first combat; tree + "Postavit Kovarnu" + "Spustit vyzkum" all work by click. But see R1 below — article 8 B still FAILS |
+| CONTRACT-13 market buildable on fresh world | **CONFIRMED FIXED** | Slot inspector shows cost ("Jil 5, Jidlo 2, Zelezo 5, Drevo 5, ~5 ticku") + enabled CTA; click -> POST quick/build?building=market, ack 0.19 s, queue entry ready_tick 127, slot renders "Trziste · Lv1"; trading then works end-to-end (see art. 9). a2_insp_market, a2_market_built |
+| R1 research evaporation | **STILL BROKEN** | Started by click at tick 532 (research_active=true, queue economy_craft_artisan finish_tick 536); at tick 599: research_active=False, research_queue=[], catalog node status back to "available", completed=null, NO completion report in Reports, no effect surfaced anywhere. a8_research_started vs a8_research_after_completion |
+| SE1 season verdict + kingdom noop | **PARTIAL** | Kingdom noop is FIXED: physical "Kralovstvi" click opens a hub modal with Sezona/Poradi/Dungeony/Rally/Ukoly/Trziste cards (a10_kingdom_hub_full). Season END verdict remains UNVERIFIED — 949 ticks left this audit; the iter-4 observation (rollover with no verdict) is neither cleared nor re-reproduced. #seasonHudPill still visible+empty |
+
+### (c) Regressions vs iteration 4
+
+1. **Status latency degradation is partially back (S1 family).** At world age ~105 min: /api/game/status 4.5-6.9 s on 3 consecutive samples, beta/start 7.8 s, while /api/health stays 10 ms — then a fourth status sample dropped to 0.23 s. Spiky, not monotonic (iter-4 measured a steady 0.19 s at the same age and called 11a fixed). A FALSE "Svet se nehybe — restartuj launcher" banner already fired at tick 123.
+2. **Server-state flip-flop on reads (NEW).** dungeon_keys oscillated 1 (tick 883) -> 0 (tick 951) -> 2 (tick 980) -> 0 (~tick 1050) with NO dungeon entered and no spend; keys_owned and salvage_shards flickered too; the dungeon entry at keys=0 still succeeded. research_active flickering False (R1) fits the same pattern. Player-visible effect: the key HUD, hub key counts and research progress cannot be trusted tick to tick.
+3. **Silent click drops got worse / better characterized.** Two independent surfaces, request-level evidence: militia "Vycvicit" 4 spaced clicks -> 3 POSTs (twice, 2.0-2.8 s gaps), scout-train first click dead (hit-test clickable:true, disabled:false, zero requests; identical retry click -> 200). No busy toast on the dropped clicks. Iter-4 saw 1-of-3 once; this iteration it is reproducible ~25% on first clicks.
+
+### (d) Remaining findings by severity
+
+#### blocks-loop
+- **R1. Research silently evaporates after start** (art. 8 B) — see fix table. The one article that cannot be completed by clicking.
+- **FF1. State flip-flop** (regression 2) — keys/research/shards oscillate between reads; economy state as shown to the player is untrustworthy. Likely shared root cause with R1 and possibly with the false "Svet se nehybe" banner.
+- **G1. No gear drop after a WON dungeon room** (art. 7 D) — hero inventory {} and gear_by_role {} after "Dungeon room cleared". The contract chain "gear drop -> nasadit -> viditelne silnejsi" has never been observed in 5 iterations (4x no win, 1x win with no drop). If drops only start in deeper rooms, no UI says so.
+- **K1. The only always-visible dungeon entry (key-HUD badge) is unclickable** — covered by the locale switcher at 1280x800 (elementFromPoint = locale "BUTTON.on"); synthetic click opens the hub fine. Std 1 dead CTA by overlap.
+- **K2. Dungeon hub misleads and its CTA is a visual no-op** — hub says "V dosahu neni dungeon — prohledej mapu" while 7 dungeon POIs exist in S.map (nearest 6 fields); "Prohledat mapu" switches to the map tab but selects/highlights nothing and POI tiles are unlabeled emoji — a new player cannot find a dungeon from here.
+- **C4. ~25% silent click drops** (regression 3) — std 2, hits every article.
+- **S1b. Latency spikes on aged world** (regression 1) — 5-8 s status/beta-start spikes at ~105 min.
+
+#### confusing
+- **C-A STANDS. Attack modal launch row below the fold** at 1280x800 (launch button y=1325; only mouse-wheel scroll reaches it).
+- **B-A STANDS (iter-2 #11). Expedition arrival banner CTA under the resbar** — "Spustit expedici" at y=24 hit-tests to res-need; 24 physical clicks did nothing (the duplicate hall CTA works when scrolled into view).
+- **C-C STANDS. Invisible missions** — marches dock "Zadne pochody — vesnice je v klidu" during both the scout mission and the raid march.
+- **E-1. Expedition send has no ack toast** (#toast stayed empty 5 s; POST fired); choice clicks have no ack, stay stale-clickable, and a re-click POSTs a second game/command (duplicate application unverified — needs an engine exactly-once test).
+- **E-2 STANDS. No expedition report in Reports** after two completed expeditions.
+- **Q-1. Quest-claim button re-fires** — "Vyzvednout odmenu" stayed clickable and POSTed game/quests/claim repeatedly; the feed shows "Odmena za ukol vyzvednuta ×7: t2_build_workshop" (duplicate-mint still unproven, exactly-once test needed — iter-4 C-I stands).
+- **V-1. Build queue dock element absent during active builds**; the rail shows "Fronta ?" with a literal question mark; taskmaster card is the only queue/ETA surface.
+- **T-1. Stale battle-loot toast re-fires on unrelated clicks** — clicking the expedition send button ~250 ticks after the battle popped "Korist: 120 clay…" (iter-4 C-B stands).
+- **S-5 STANDS (both viewports now). Map sheet secondary CTAs unclickable** — 1280x800 hit: #aurionDock/tab icons; 1920x1080 hit: SUMMARY.
+- **M-1. Dungeon/POI tiles unlabeled** — bare emoji, name appears only after opening the sheet; camps DO show names.
+- **W-1. False world-stalled banner** — "Svet se nehybe (tick 123) — restartuj launcher" while ticks advanced 123->148; also dev-speak ("restartuj launcher") in player copy.
+
+#### cosmetic
+- **K-A STANDS.** Raw "guest_00003 · Sylvan" identity strip (CS+EN, desktop+mobile).
+- **K-B STANDS, re-collected.** EN/raw leaks in CS: victory card + battle report bodies ("Ironfang Marauders broken · Losses: 1 militia…"), expedition scenes/choices, market offers ("50 wood -> 30 clay"), map footer ("scout · 1 ticku cesty · unknown"), "Riziko: low" beside "Nizke riziko", motto "Scout→Strike→Loot→Grow", raw ids tutorial_keyrun / t2_build_workshop / t2_hold_the_line / t2_npc_win, dungeon next_hint EN, empty "approach:/clash:/morale:" chips.
+- **K-C STANDS.** Doubled telescope emoji "🔭 🔭 Pruzkum (5,0)".
+- **K-D STANDS.** #seasonHudPill visible and empty.
+- **K-E CONFIRMED by measurement.** Warehouse promises "+250", caps moved 1500 -> 1700 (+200).
+- **K-F.** "⚡ Probud velitele" missing diacritics; "Vycviceno" past tense for a queued batch.
+- **Clean:** EN locale pass found no Czech leaks on village/reports; mobile 390x844 has no horizontal overflow and the map renders in 1.3 s; console clean across ~20 sessions (only a 400 on a 0-scout scout attempt and one transient 500 on expedition detail).
+
+### Not verified this iteration (honest gaps)
+- Season end verdict (SE1 core) — season had ~949 ticks left; not observable.
+- Gear equip + visible combat bonus — blocked by G1 (no drop).
+- Tour step 6 "Otevri Kralovstvi" with a real mouse (S8) — onboarding not re-run this iteration (session injected with tour done); iter-4 finding stands untested.
+- Dungeon defeat headline-vs-body lie (iter-4 C-D) — this run WON, so the defeat presentation was not exercised.
+- Duplicate application of expedition choices and quest claims — flagged, needs engine-level exactly-once tests, not click evidence.
+- beta/start latency at world start was not sampled (only at ~105 min: 7.8 s).
+
+### Method notes / retractions (for honesty)
+- Early ack probes read a nonexistent "#toastHost" element; the real toast host is "#toast". All "no ack toast" claims made before that discovery were retracted and re-tested; the surviving claims (expedition send, expedition choices) used the correct element.
+- Two long "dead CTA" episodes were HARNESS artifacts, not product bugs: 25x "Poslat velitele" clicks hit a button at y=1076 outside the 800px viewport, and 24x "Spustit expedici" clicks hit the COVERED arrival-banner clone instead of the working hall button. The covered banner itself is a real finding (B-A); the hall CTAs work when scrolled into view.
+- CONTRACT-14 initially looked broken because each fresh browser context wiped localStorage (aurion.victory_shown.v1); re-tested correctly in one context with reloads — fixed.
+- The p2c "barracks/warehouse CTA click produced no POST" observations are treated as unproven (listener timing); both buildings did get built. The militia and scout-train drops are request-level proven.
+
+### What improved since iteration 4 (for fairness)
+- Market article went from dead-end to fully working: build -> open -> NPC trade with real resource movement -> own offer with "Tvoje" chip. First honest trade across all iterations.
+- First dungeon WIN ever recorded: entry ack, tactic modal, room-1 clear, report headline consistent with the body.
+- The post-victory overlay stack (iter-4 V1) is gone on boots: victory card once, replay only by explicit click, first click lands where aimed.
+- Boot on the Reports tab renders Reports (RB1 fixed).
+- Kingdom is a real hub with season countdown and rank, not a no-op.
+- Research is reachable and startable by click (CONTRACT-18) — only the completion leg (R1) remains broken.
+- One world survived the whole ~110 min audit; no restart needed despite the latency spikes.
+
+### Acceptance status
+NOT PASSED. 9 of 10 articles are now walkable end-to-end by clicking (article 8 fails at B), but D (honesty) fails on every article and two systemic issues (state flip-flop FF1, silent click drops C4) violate the universal standard everywhere. The contract requires a zero-violation walk twice in a row, EN and CS.

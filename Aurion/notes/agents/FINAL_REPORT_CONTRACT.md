@@ -118,3 +118,17 @@ Akceptace (2× čistě EN+CS) neotevřena — iterace 3 = 8/10 článků s FAILy
 6. ⏳ zbytek: dungeon headline vs tělo + gear drop neověřen (obě runy prohrané), armáda 1/3 kliků tiše pryč, sekundární CTA sheetu překryté, i18n pack (EN volby expedice, „? ticků", raw id), C-I podezření na 7× duplicitní claim (UNVERIFIED — cílený engine test!).
 
 Akceptace neotevřena (D kritéria všude FAIL + 2× B FAIL). Další slice: CONTRACT-13.
+
+## Checkpoint 7 (2026-07-17 odpoledne) — iterace 5 + slices 18/14/15
+
+**Iterace 5** (jeden fresh svět, tick 40→1060, ~110 min, bez restartu, 163 screenshotů): **9/10 článků A/B/C PASS** — jediný B-FAIL je výzkum (R1). Dungeon poprvé VYHRÁN klikem (čl. 7 B PASS). Trh kompletně funguje (postavit → NPC výměna → vlastní nabídka s chipem „Tvoje") — CONTRACT-13 i 9c CONFIRMED FIXED. CONTRACT-14 CONFIRMED na bootech (nuance: v živém momentu rezoluce se replay stále auto-otevře nad kartou), CONTRACT-15 CONFIRMED, CONTRACT-18 CONFIRMED (dosažitelnost). SE1 PARTIAL (Království je reálný hub, konec sezóny neověřitelný — zbývalo 949 ticků). D kritéria stále FAIL napříč (honesty pack).
+
+**Fronta (přeprioritizováno z iterace 5):**
+1. ⏳ **CONTRACT-20 (FF1, systémový)**: stav se flip-flopuje mezi čteními (dungeon_keys 1→0→2→0 bez utracení, research_active bliká, falešný „Svět se nehýbe") — hypotéza: read race status čtení vs. tick persist (čtecí strana nebere workdir lock → torn reads přes více souborů). Pravděpodobný společný kořen R1. Vyšetřit první.
+2. ⏳ **CONTRACT-16 (R1)**: výzkum spuštěn (finish_tick 536) → tick 599 beze stopy (uzel Dostupné, žádný report/efekt) — čl. 8 B, jediný rozbitý článek.
+3. ⏳ **CONTRACT-21 (G1)**: vyhraný dungeon nedává gear (inventory prázdné) — slib čl. 7 „gear → nasadit → silnější" za 5 iterací nikdy nepozorován.
+4. ⏳ **CONTRACT-22 (C4)**: ~25 % fyzických kliků tiše ztraceno (request-level důkaz) bez busy toastu — std 2.
+5. ⏳ **CONTRACT-23 (K1/K2)**: dungeon nenajitelný (klíčový badge překrytý přepínačem jazyků, hub lže „V dosahu není dungeon" při 7 v S.map).
+6. ⏳ zbytek: status latence špičkuje 4,5–8 s na ~105min světě (11a-tail + CONTRACT-19 beta/start), replay auto-open v živém momentu rezoluce, D-pack (HQ cena, +250/+200, EN leaky, raw id, překryté CTA, neviditelné pochody).
+
+Dev lane po slices 18/14/15: 1128/0. Akceptace neotevřena, ale B-kritéria poprvé téměř kompletní (9/10).
