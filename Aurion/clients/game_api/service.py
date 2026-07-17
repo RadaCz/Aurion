@@ -7459,19 +7459,28 @@ class _GameAPIHandler(http.server.BaseHTTPRequestHandler):
                             if run_player_id != str(player_id):
                                 continue
                             status = str(run.get("status") or "")
-                            # Only include completed runs (CLEARED or FAILED)
-                            if status not in ("CLEARED", "FAILED"):
+                            # CONTRACT-21 (2026-07-17, iter-5 G1): ACTIVE runs are
+                            # included too — a room win mid-run was invisible here,
+                            # so the client could never offer "continue to room N"
+                            # and the 3-room CLEAR (where the gear drops) was
+                            # unreachable by clicking. ACTIVE items carry the room
+                            # the run is waiting on; a run with no battle yet
+                            # (event_id None, room 1 untouched) stays hidden.
+                            if status not in ("CLEARED", "FAILED", "ACTIVE"):
                                 continue
-                            
+
                             ended_tick = run.get("ended_tick")
-                            if ended_tick is None:
-                                continue  # Skip incomplete runs
-                            
+                            if status in ("CLEARED", "FAILED") and ended_tick is None:
+                                continue  # Skip incomplete terminal runs
+                            if status == "ACTIVE" and not run.get("event_id"):
+                                continue  # No room resolved yet — nothing to show
+
                             _gb = run.get("gear_bonus") if isinstance(run.get("gear_bonus"), dict) else {}
                             items.append({
                                 "run_id": str(run_id),
                                 "event_id": str(run.get("event_id") or run_id),
-                                "tick": int(ended_tick),
+                                "tick": int(ended_tick or run.get("started_tick") or 0),
+                                "status": status,
                                 "dungeon_tier": int(run.get("tier") or 0),
                                 "dungeon_room": int(run.get("room") or 0),
                                 "x": int(run.get("x") or 0),

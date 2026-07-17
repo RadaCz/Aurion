@@ -1042,7 +1042,35 @@ async function pollRaidResult(x,y,milBefore){
       if(run){
         const win = run.winner==="attacker" || String(run.outcome||"").toLowerCase()==="win";
         await refresh();
-        toast(win ? ("🏆 ("+x+","+y+")!") : ("💀 ("+x+","+y+")."), !win);
+        // CONTRACT-21 (iter-5 G1): the run is 3 rooms and the gear drops at
+        // the full CLEAR — but the client never offered room 2/3, so the
+        // clear (and any gear) was unreachable by clicking. A won room now
+        // opens an honest result step with "Continue — room N/3".
+        const st=String(run.status||"");
+        if(st==="ACTIVE"&&win&&typeof openGameModal==="function"){
+          const nextRoom=Math.max(2, Math.min(3, Number(run.dungeon_room||2)));
+          const tier=Number(run.dungeon_tier||1)||1;
+          openGameModal({
+            title:t("dungeon.roomWonTitle",{done:nextRoom-1}),
+            bodyHtml:`<div class="lead">${escHtml(t("dungeon.roomWonLead"))}</div>
+              <div class="game-modal-actions-row" style="margin-top:10px">
+                <button type="button" class="btn gold" data-testid="dungeon-continue-room">${escHtml(t("dungeon.continueRoom",{room:nextRoom}))}</button>
+                <button type="button" class="btn sm ghost-secondary" data-testid="dungeon-leave-run">${escHtml(t("dungeon.leaveRun"))}</button>
+              </div>`,
+            testId:"dungeon-room-won",
+            onOpen:(bodyEl)=>{
+              const go=bodyEl.querySelector('[data-testid="dungeon-continue-room"]');
+              if(go) go.onclick=()=>{ closeGameModal(); openDungeonRaidModal(Number(x),Number(y),tier); };
+              const leave=bodyEl.querySelector('[data-testid="dungeon-leave-run"]');
+              if(leave) leave.onclick=()=>closeGameModal();
+            }});
+        } else if(st==="CLEARED"){
+          toast("🏆 "+t("dungeon.clearedLoot"));
+        } else if(!win){
+          toast("💀 "+t("dungeon.failedRetry"), true);
+        } else {
+          toast(win ? ("🏆 ("+x+","+y+")!") : ("💀 ("+x+","+y+")."), !win);
+        }
         if(S.tab==="map") await renderMap();
         return;
       }
