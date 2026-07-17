@@ -924,6 +924,16 @@ def list_offers(workdir: str, *, status: str = "OPEN", limit: int = 0, player_id
     offers = doc.get("offers")
     if not isinstance(offers, dict):
         return []
+    # CONTRACT art.9 (2026-07-17): an offer past its TTL keeps status OPEN
+    # until an accept touches it — listing it under OPEN rendered a dead
+    # "Accept" card in the market modal (every click died offer_expired).
+    # OPEN listing is time-aware; EXPIRED/ALL still expose them.
+    current_tick = 0
+    try:
+        wdoc = _read_json(Path(workdir) / "world.json", {})
+        current_tick = int((wdoc.get("tick") or 0) if isinstance(wdoc, dict) else 0)
+    except (OSError, ValueError, TypeError, KeyError, json.JSONDecodeError, UnicodeDecodeError):
+        current_tick = 0
     out: List[Dict[str, Any]] = []
     # Deterministic sorting: primary by created_tick, secondary by offer_id
     sorted_items = sorted(
@@ -939,6 +949,13 @@ def list_offers(workdir: str, *, status: str = "OPEN", limit: int = 0, player_id
         # Status filter
         if status and status.upper() != "ALL" and str(off.get("status") or "") != str(status):
             continue
+        if status and status.upper() == "OPEN":
+            try:
+                _exp = int(off.get("expires_tick") or 0)
+            except (TypeError, ValueError):
+                _exp = 0
+            if _exp > 0 and current_tick >= _exp:
+                continue
         # Player filter
         if player_id and str(off.get("creator_id") or "") != str(player_id):
             continue

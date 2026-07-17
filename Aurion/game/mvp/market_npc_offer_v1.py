@@ -35,7 +35,7 @@ def suggest_player_create_offer(resources: Dict[str, Any]) -> Optional[Tuple[Dic
     return {"wood": int(give_w)}, {"clay": int(get_c)}
 
 
-def find_npc_open_offer(market_doc: Dict[str, Any]) -> Optional[str]:
+def find_npc_open_offer(market_doc: Dict[str, Any], *, current_tick: Optional[int] = None) -> Optional[str]:
     offers = market_doc.get("offers") if isinstance(market_doc, dict) else None
     if not isinstance(offers, dict):
         return None
@@ -47,6 +47,17 @@ def find_npc_open_offer(market_doc: Dict[str, Any]) -> Optional[str]:
             continue
         if str(off.get("status") or "") != "OPEN":
             continue
+        # CONTRACT art.9 (2026-07-17): an offer whose TTL has passed keeps
+        # status OPEN until an accept touches it — treating it as reusable
+        # meant ensure_npc_trader_offer never re-seeded after tick
+        # `expires_tick` and the market showed a dead offer forever.
+        if current_tick is not None:
+            try:
+                exp = int(off.get("expires_tick") or 0)
+            except (TypeError, ValueError):
+                exp = 0
+            if exp > 0 and int(current_tick) >= exp:
+                continue
         if dict(off.get("give") or {}) == npc_give and dict(off.get("get") or {}) == npc_want:
             return str(oid)
     return None
@@ -67,54 +78,83 @@ def _write_json_atomic(path: Path, doc: dict) -> None:
 
 
 def ensure_npc_trader_offer(workdir: str, *, world_seed: int = 1) -> str:
-    """Ensure NPC village + OPEN trader offer. Returns offer_id."""
+    """Ensure NPC village + player record + OPEN (non-expired) trader offer.
+
+    Self-healing + tick-safe (CONTRACT art.9, 2026-07-17): runs under the
+    per-workdir lock so its villages/players writes cannot be clobbered by
+    an in-flight tick's end-of-tick persist (on the live launcher that race
+    silently erased v_npc_trader and every accept died with
+    missing_village). The trader records are upserted on EVERY call — even
+    when an open offer already exists — so whatever clobbered them heals on
+    the next ensure. Expired offers are not reusable (see
+    find_npc_open_offer), so the tutorial trade re-seeds after its TTL.
+
+    Returns offer_id.
+    """
+    from game.persistence.workdir_persistence_v1 import get_workdir_lock
+
     wd = Path(str(workdir))
     give, want = npc_trade_rates(world_seed=int(world_seed))
 
-    mpath = wd / "market.json"
-    mdoc = _read_json(mpath, {"schema": "market_v0", "schema_version": 1, "seq": 1, "offers": {}})
-    existing = find_npc_open_offer(mdoc)
-    if existing:
-        return existing
+    with get_workdir_lock(str(workdir)):
+        world = _read_json(wd / "world.json", {})
+        try:
+            current_tick = int((world.get("tick") or 0) if isinstance(world, dict) else 0)
+        except (TypeError, ValueError):
+            current_tick = 0
 
-    vpath = wd / "villages.json"
-    vdoc = _read_json(vpath, {"schema": "villages_v0", "villages": {}})
-    vm = vdoc.setdefault("villages", {})
-    if not isinstance(vm, dict):
-        vm = {}
-        vdoc["villages"] = vm
-    if NPC_VILLAGE_ID not in vm:
-        vm[NPC_VILLAGE_ID] = {
-            "owner_id": NPC_TRADER_ID,
-            "x": 99,
-            "y": 99,
-            "resources": {"wood": 500, "clay": 500, "iron": 200, "food": 200},
-            # market:1 -- the NPC trader posts through the same create_offer
-            # gate a real player does (Village Depth Wave 1, 2026-07-12); the
-            # tutorial's whole point is a market interaction that always works.
-            "buildings": {"hq": 1, "market": 1},
-        }
-    else:
-        vrec = vm[NPC_VILLAGE_ID]
-        if isinstance(vrec, dict):
-            res = vrec.get("resources")
-            if not isinstance(res, dict):
-                res = {}
-                vrec["resources"] = res
-            for k, v in give.items():
-                res[k] = max(int(res.get(k) or 0), int(v) + 100)
-            vrec.setdefault("buildings", {})["market"] = 1
+        vpath = wd / "villages.json"
+        vdoc = _read_json(vpath, {"schema": "villages_v0", "villages": {}})
+        vm = vdoc.setdefault("villages", {})
+        if not isinstance(vm, dict):
+            vm = {}
+            vdoc["villages"] = vm
+        records_dirty = False
+        if NPC_VILLAGE_ID not in vm:
+            vm[NPC_VILLAGE_ID] = {
+                "owner_id": NPC_TRADER_ID,
+                "x": 99,
+                "y": 99,
+                "resources": {"wood": 500, "clay": 500, "iron": 200, "food": 200},
+                # market:1 -- the NPC trader posts through the same create_offer
+                # gate a real player does (Village Depth Wave 1, 2026-07-12); the
+                # tutorial's whole point is a market interaction that always works.
+                "buildings": {"hq": 1, "market": 1},
+            }
+            records_dirty = True
+        else:
+            vrec = vm[NPC_VILLAGE_ID]
+            if isinstance(vrec, dict):
+                res = vrec.get("resources")
+                if not isinstance(res, dict):
+                    res = {}
+                    vrec["resources"] = res
+                for k, v in give.items():
+                    if int(res.get(k) or 0) < int(v) + 100:
+                        res[k] = int(v) + 100
+                        records_dirty = True
+                if int((vrec.get("buildings") or {}).get("market") or 0) < 1:
+                    vrec.setdefault("buildings", {})["market"] = 1
+                    records_dirty = True
 
-    ppath = wd / "players.json"
-    pdoc = _read_json(ppath, {"schema": "players_v0", "players": {}})
-    pm = pdoc.setdefault("players", {})
-    if isinstance(pm, dict) and NPC_TRADER_ID not in pm:
-        pm[NPC_TRADER_ID] = {"village_id": NPC_VILLAGE_ID}
+        ppath = wd / "players.json"
+        pdoc = _read_json(ppath, {"schema": "players_v0", "players": {}})
+        pm = pdoc.setdefault("players", {})
+        if isinstance(pm, dict) and NPC_TRADER_ID not in pm:
+            pm[NPC_TRADER_ID] = {"village_id": NPC_VILLAGE_ID}
+            records_dirty = True
 
-    _write_json_atomic(vpath, vdoc)
-    _write_json_atomic(ppath, pdoc)
+        if records_dirty:
+            _write_json_atomic(vpath, vdoc)
+            _write_json_atomic(ppath, pdoc)
 
-    from game.mvp.market import create_offer
+        mpath = wd / "market.json"
+        mdoc = _read_json(mpath, {"schema": "market_v0", "schema_version": 1, "seq": 1, "offers": {}})
+        existing = find_npc_open_offer(mdoc, current_tick=current_tick)
+        if existing:
+            return existing
 
-    created = create_offer(str(wd), player_id=NPC_TRADER_ID, give=give, get=want)
-    return str(created["offer_id"])
+        from game.mvp.market import create_offer
+
+        created = create_offer(str(wd), player_id=NPC_TRADER_ID, give=give, get=want)
+        return str(created["offer_id"])
