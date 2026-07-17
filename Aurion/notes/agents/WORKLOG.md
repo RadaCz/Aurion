@@ -530,3 +530,9 @@ Files:
 ## 2026-07-17 CONTRACT-15 8ab53c8 fix(shell): boot do Reportu renderuje scenu
 - Verification: failing-first RED na cistem HEAD (spinner navzdy, reportsScene=false) -> GREEN; klik-dukaz :8080: boot s aurion.tab.v1=reports = vykreslena scena Reporty, zadny spinner, 0 console errors. Dev lane po 18+14+15: 1128 passed, 0 failed (open_beta gate zeleny — driveji flake ze soubehu).
 - Playtester ITERACE 5 vypustena (3 slices od iterace 4: CONTRACT-18 research unhide, 14 overlay stack, 15 boot-reports). Overi navic: victory-once klikem (proof mel porazku), M1 znovu, R1 vyzkum evaporation, SE1 sezonu, dungeon gear drop.
+
+## 2026-07-17 CONTRACT-20 53ae38c fix(launcher): jeden svet, jeden stack (FF1 root cause)
+- Root cause FF1 potvrzen zive: DVA serve_and_smoke procesy (start 1 s po sobe, race port-health checku v play_launcheru) tikaly nad JEDNIM workdirem — per-process RLock je mezi procesy neviditelny -> stridave clobber persisty (klice flip-flop, vyzkum se vyparil = pravdepodobny koren R1, falesny "Svet se nehybe", latence). Fix: workdir lockfile s PID vlastnika; druha instance ODMITNE poctivou hlaskou; stale lock (mrtvy PID) se nahradi.
+- KRITICKA LEKCE: os.kill(pid, 0) na Windows NENI liveness probe — vola TerminateProcess a proces ZABIJE. Prvni draft guardu takhle zavrazdil bezici stack (chyceno pri zivem dukazu). Probe pres ctypes OpenProcess + GetExitCodeProcess==STILL_ACTIVE.
+- Receipts: 3 unit piny green; zivy dukaz: druha instance REFUSING (pid 17012), prvni stack zdravy. Manifest regen (hook).
+- Ocekavani: R1 (vyzkum evaporation) + latence spiky + cast C4 (ztracene kliky pod zatezi dvou tickeru) mohou byt symptomy FF1 — ITERACE 6 potvrdi. G1 (gear drop) je nezavisly engine gap, zustava ve fronte s C4/K1/K2/D-packem.
