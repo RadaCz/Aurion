@@ -41,7 +41,10 @@ def test_play_html_and_assets_served(tmp_path: Path, monkeypatch) -> None:
         st, html, _hdrs = http_text(host, port, "GET", "/play.html")
         assert st == 200
         assert "<html" in html.lower()
-        assert 'href="play.css"' in html
+        # play.css is linked with a cache-bust query (R15 KROK 0a, commit 469dfac:
+        # the server rewrites ?v=<static> to a per-boot token), so match the href
+        # prefix rather than the bare filename+quote.
+        assert 'href="play.css' in html
         for rel in JS_ORDER:
             assert rel.split("/")[-1] in html
 
