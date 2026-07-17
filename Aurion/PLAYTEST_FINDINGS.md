@@ -131,3 +131,88 @@ Universal-standard status: violations of (1) dead CTA, (2) immediate ack, (3) si
 ### Regresní pojistka
 
 Dev lane po všech 4 slicech: 1128→1127 passed, 0 failed (poslední běh 1127 + manifest regen). Map cluster + art5/7 contract testy zelené. Žádná regrese zaznamenána.
+
+## CONTRACT AUDIT 2026-07-16 (iteration 2 — full re-walk)
+
+Auditor: independent playtester subagent (Playwright / tools.ui_evidence_v1, physical clicks; page.mouse for map/village, trusted element clicks elsewhere).
+Stack: REAL launcher at http://127.0.0.1:8080. First half on the aged world (guest_00008, tick ~1000); mid-audit the stack degraded (status 4 s/call, page boot 13 s -> 19 s -> 45 s+ -> 90 s+ timeout) and was restarted per protocol — second half on a FRESH world (guest_00004 "Auditor Two", tick 25 -> ~1200, ~3 h of real-tick play; EN re-entry as guest "EnAuditor"). dev/tick is 403 — all waits real (3 s tick).
+Evidence: reports/ui_review/playtest_20260716_iter2/*.png (referenced inline). UI language: CS by default (headless Chromium inherits OS locale), explicit ?lang=cs and ?lang=en passes done.
+
+### (a) Contract table — articles 1-10 x A/B/C/D
+
+| # | Article | A | B | C | D | One-line verdict |
+|---|---------|---|---|---|---|------------------|
+| 1 | ENTRY | PASS | PASS | PASS | FAIL | Name+faction+doctrine in 2.8 s on fresh stack; #meV shows the chosen name (fix works) — but identity strip still shows raw "guest_00004 · Lidé", and on an aged stack boot degrades 13->90+ s behind a lying "Zakládám vesnici…" spinner |
+| 2 | VILLAGE | PASS | PASS | PASS | FAIL | Every slot (9/9 incl. fields+lab) now shows cost+time in the inspector; builds work; but warehouse still promises +250 and delivers +200, HQ upgrade shows no cost row, and a completed build can render as unbuilt in-scene for 8+ ticks |
+| 3 | MAP | PASS | PASS | PASS | FAIL | Physical tile click opens the sheet 3/3, drag pans without deselecting, close holds — but selection does NOT survive page refresh (tab->village, sel null), map takes ~8.6 s to populate, and a scouted camp fell back to "Scout" primary while intel was stale |
+| 4 | ARMY | PASS | PASS | PASS | FAIL | Per-unit cost/time, 13 ms train ack, busy toast on rapid clicks (fix works); but launched missions are invisible — marches dock empty + "Nic neběží" while your whole army is out |
+| 5 | SCOUT-RAID | PASS | PASS | PASS | FAIL | FULL chain completed by clicking for the first time: scout -> report+intel -> raid -> battle -> defeat/victory reports -> working turn-by-turn replay; but zero launch ack, no march shown, advice contradicts the gate (report "train 3" vs modal "recommended 9"), report bodies half-EN |
+| 6 | EXPEDITION | PASS | PASS | PASS | FAIL | send -> arrive -> start -> 4 choices -> key+XP all clickable; but every step lags 1-2 ticks with a stale scene, the claim state flaps away in <2 ticks, raw id "tutorial_keyrun" in the modal header, scenes/choices 100% EN in CS, the arrival banner CTA is buried UNDER the resbar, and a finished expedition leaves NO report in Reports |
+| 7 | DUNGEON | PASS | PASS | PASS | FAIL | Entry opens the dungeon-raid modal in 0.05 s (no silent POST), key burns exactly once, DUNGEON_RESULT lands in feed + Reports (fix works) — but the report headline says "Kobka pročištěna" with a green check while the body says the raid was REPELLED with 4 militia lost, and tactic stat rows are still empty |
+| 8 | RESEARCH | FAIL | FAIL | n/a | FAIL | vertical_slice.ui_hide.research=true on the launcher world — nav hidden, even openResearchPanel() renders nothing; CONTRACT-5b unverifiable by clicking |
+| 9 | MARKET | PARTIAL | FAIL | PASS | FAIL | Nav hidden, but marketplace IS buildable via the slot inspector and the market modal opens from the built slot — then BOTH trade CTAs POST /api/game/market/accept_offer which returns 404 not_found, swallowed silently; no trade is possible |
+| 10 | SEASON | FAIL | FAIL | FAIL | FAIL | Kingdom nav hidden; season S1 ended and rolled to S2 mid-audit with NO verdict anywhere; #seasonHudPill renders visible but EMPTY; API has "Season S2 · 931 ticks left · Rank #1" that no surface shows |
+
+### (b) Verdict per fix (re-tested with physical clicks)
+
+| Fix | Verdict | Evidence |
+|---|---|---|
+| CONTRACT-1 map click (art. 3) | PARTIAL | 3/3 page.mouse tile clicks open the bottom sheet with context CTAs (c1_tile_selected); drag pans without changing selection; close holds across ticks (open -> closed -> still closed 4.5 s later). BUT selection does not survive a page refresh: after reload tab=village, S.sel=null, FSM IDLE (c4_after_refresh) — the contract sentence "výběr přežije refresh" is still broken |
+| CONTRACT-2 dungeon sink (art. 7) | CONFIRMED FIXED | Map POI (3,-5) sheet primary -> dungeon-raid-modal in 0.05 s with tactics/cancel/confirm, zero POSTs before confirm (g3_dungeon_modal); confirm -> 1 POST, key 1->0, DUNGEON_RESULT in player_feed 2 ticks later, dungeon report under the Reports Dungeon filter (g6_dungeon_reports). New sub-finding: headline/body contradiction (below) |
+| CONTRACT-3 outmatched raid (art. 5) | CONFIRMED FIXED | Pending shell 0.02 s after CTA click: "Spustit nájezd — připravuji plán útoku…" (e7b_attack_modal_full); modal shows outmatched banner "Přesilují tě… brána se otevírá kolem 9" with 3v6 (e6_attack_modal); confirm still launches (quick/raid POST), battle resolves, defeat report + replay. Note: the literal "Launch raid anyway" label was not captured on screenshot (modal content fills async) — behavior (launch while outmatched) is proven, the label wording is not |
+| CONTRACT-4 swallowed clicks (std. 2) | CONFIRMED FIXED | Train x3 rapid burst: 0 silent drops — every gated click showed "Ještě zpracovávám tvůj poslední rozkaz — okamžik…" (d4_rapid_toast); same toast on expedition-choice re-clicks. First train click acks in 13 ms (button disabled + pending order) |
+| CONTRACT-5a tour step 6 Kingdom (std. 5) | PARTIAL — still not doable with a real mouse | At step 6 the kingdom button flips to display:flex (fix ran) — but it sits inside the CLOSED More dropdown (w=0), the spotlight falls back to #primaryScene, and the tour backdrop intercepts the physical click on the More button (elementFromPoint = onboardBackdrop; menu never opens — a4_step6_state). The guard test passes only because it clicks via JS eval, which bypasses pointer interception. A real player still cannot "Open Kingdom" at step 6 |
+| CONTRACT-5b research in-progress (art. 8) | UNVERIFIABLE BY CLICKING | vertical_slice.ui_hide.research=true on the launcher stack: navResearchBtn display:none, and even a synthetic openResearchPanel() renders no panel. The fix cannot be exercised on the product path this audit covers; art. 8 stays failed at A |
+| CONTRACT-6a entry name (art. 1) | CONFIRMED FIXED | ?fresh=1 entry with "Auditor Two" -> #meV pill shows "Auditor Two" (session stores display_name), survives reload; EN run with "EnAuditor" identical. Residual: village identity strip still shows raw "guest_00004 · Lidé" (a1_village_after_entry, k1_cs_village) |
+| CONTRACT-7 inspector cost+time (art. 2) | CONFIRMED FIXED for empty slots; gap on upgrades | 9/9 physically clicked slots (warehouse, granary, market, barracks, wall, lab/Kovárna, 3 field slots) show name + Cena (4 resources with affordability ticks) + Čas (~5 ticků) + enabled CTA (b6_insp_*). Gap: the built-slot upgrade inspector (HQ Lv1->Lv2) shows time (~7 ticků) but NO cost row |
+
+### (c) Regressions
+
+None found in the strict sense (nothing that PASSED in iteration 1 now fails). The boot/stack degradation (iter-1 finding 6) reproduced harder than before: after ~2 h uptime, /api/game/status latency reached 4 s/call and page boots went 13 s -> 19 s -> 45 s+ -> 90 s+ (timeout) until a launcher restart; on the fresh stack the same boots take 2-4 s.
+
+### (d) Remaining findings by severity
+
+#### blocks-loop
+1. [Art. 9] Market trading is impossible: both "Přijmout" and "Vystavit doporučený obchod" POST /api/game/market/accept_offer, which returns 404 not_found — and the UI swallows it (no toast, offer card stays, only a console 404). Two accepts produced zero resource exchange (deltas = pure production). Repro: build marketplace -> click slot -> Otevřít Tržiště -> Přijmout. Evidence: j11_market_modal, j14 response log ("Action rejected: not_found").
+2. [Art. 9/10, progression] Act 1 never ends, so market/alliance/season stay suppressed forever: after WINNING a raid (content_arc.stats.raids_won flashed 1 at tick 1030), stats reverted to raids_won:0 / first_combat_done:false by tick 1057 and the Act stayed 1. The only unlock path the code promises (first combat) does not fire even on victory — Kingdom/Season/Market nav can never be earned by playing. Evidence: phase-i logs, status probes at ticks 1030/1057.
+3. [Art. 8] Research is unreachable: vertical_slice.ui_hide.research=true on the shipped launcher world; nav hidden; synthetic open renders nothing. (Same class as iter-1 finding 5; still true after the fix slices.)
+4. [Std. 5, art. 10] Tour step 6 "Otevři Království" is still not doable with a real mouse (see CONTRACT-5a verdict): the backdrop eats the More-menu click and nothing clickable is highlighted. The promised next action is impossible.
+5. [Stability] Aged-stack degradation: after ~2 h of uptime the stack serves /api/health in 7 ms but /api/game/status in 4 s; sequential boot calls (me -> status -> ui/home -> defense -> map) push page boot beyond 90 s with only the (false) "Zakládám vesnici…" spinner. Launcher restart fixed it. Evidence: phase_b8b boot log, curl timings.
+
+#### confusing
+6. [Art. 5, std. 2] A launched raid is invisible: confirm closes the modal with no toast; marches dock stays empty and Active Orders says "Nic neběží. Začni: Stavět/Cvičit/Průzkum" for the WHOLE outbound+battle+return while the entire army is away (troops home 0). Same for scout missions and the dungeon squad. Evidence: e8/e9 logs.
+7. [Art. 6] Expedition step lag + claim flap (iter-1 finding 9 stands): choice clicks POST but the scene stays stale for 1-2 ticks (re-click = busy toast); the hall "claim" state existed <2 ticks before flapping back to "ready" — rewards (key, XP) were auto-applied without the player ever clicking a claim. No expedition report appears in Reports afterwards. Evidence: f8 loop log (keys 0->1 at t=752, hall claim->ready), f6 screenshots.
+8. [Art. 7] The dungeon report lies: headline "Kobka pročištěna" + green check while the body says "Dungeon raid repelled (room 1). Losses: 4 militia" — a defeat presented as success. Evidence: g6_dungeon_reports.
+9. [Art. 1/5] An auto-replay modal opens UNINVITED ~2 s after every page load (fresh browser context) since the first battle — full-screen, pointer-events:auto, blocks every interaction until "Zavřít" is clicked. It hijacked two later map/village sessions mid-audit. Evidence: j7 overlay probe (rect 0,0,1280,800), phase_c3 interception log.
+10. [Std. 2/3] Quest claim gives nothing visible: the persistent "Bitva vyřešena — Vyzvednout odměnu" notification button POSTs /api/game/quests/claim, resources delta 0 after 1.5 s+, no toast, button stays. (Iter-1 finding 8 family stands.) Evidence: l1_after_claim, L1 log.
+11. [Art. 6] Expedition arrival banner CTA is rendered UNDER the resource bar at 1280x800: #expeditionArrivalBanner sits at y=8-39 behind the res cards (elementFromPoint = res-need), so its "Spustit expedici" button is unclickable where shown. Evidence: f5_floating_start probe.
+12. [Art. 3] Stale-intel fallback is invisible: a camp scouted 100+ ticks ago silently reverts to "Scout" primary with no hint that intel expired; after re-scouting, the same sheet correctly shows "Nájezd s 10 militií" + defenders + last-scout tick. Evidence: i1 vs i19 sheet dumps.
+13. [Art. 5] Advice still contradicts the gate: scout report next-action says "Natrénuj 3 milici" (3+3=6) while the attack modal says the gate opens "kolem 9" and recommends 9. (Iter-1 finding 3b stands, numbers updated.) Evidence: e5 report dump + e6 modal.
+14. [Art. 2] In-session scene staleness: after the market build completed server-side (buildings.market=1), the village slot still rendered "+ Tržiště" 8+ ticks later in the same session; correct after reload. Build clicks also produce no queue-dock entry within 4 s (CTA disable is the only ack). Evidence: j8 vs j10 logs, b7 sampling.
+15. [Art. 3] Map tab takes ~8.6 s to show tiles on a warm session (sequential me/status/ui-home/defense/map calls); honest labeled skeleton, but far beyond the 1-tick standard. Evidence: c2_maploader log.
+16. [Art. 5] Scout CTA enabled with 0 scouts: POST fires, server 400s (console error), toast says "nemáš průzkumníky" but no "co dál" and the button stays enabled. Evidence: e4 log.
+
+#### cosmetic
+17. [Std. 4] Raw ids/dev copy in player surfaces: "guest_00004 · Lidé" (village identity strip + mobile header), "tutorial_keyrun" (expedition modal header, every scene), awaken toast "…případně posuň tick" (dev tick language). Evidence: k1_cs_village, f6 modal dumps.
+18. [Std. 6, CS] EN leaks in CS locale: expedition scenes+choices fully EN ("A merchant points you…", "Force the stone door"); battle report bodies EN ("defenders held at Ironfang Marauders", "Losses: 3 militia", "Dungeon raid repelled… See Reports."); market offers "30 clay -> 50 wood"; map footers "unknown"/"medium"; identity strip "Cíl: Build Crop Field Level 1"; offer titles "Tutorial: The First Key". Czech pluralization "1 ticků"/"3 milici". Evidence: k1/k2 leak scans, f6/e5/g6 dumps.
+19. [Std. 4] Warehouse promises "+250", caps move 1500 -> 1700 (+200). (Iter-1 finding 14 stands, re-measured.) Evidence: b6_insp_warehouse (promise) vs b8b resbar (1700).
+20. [Art. 7] Dungeon tactic detail still renders empty stat rows "approach: / clash: / morale:". (Iter-1 finding 17 stands.) Evidence: g3_dungeon_modal.
+21. [Art. 3] "Mimo aktuální dosah" (out of range) shown while the same sheet offers an enabled raid CTA. (Iter-1 finding 19 stands.) Evidence: g2_dungeon_sheet.
+22. [Art. 5] Doubled emoji in the scout CTA label: "🔭 🔭 Průzkum (0,0)". Evidence: e3 sheet dump.
+23. [Std. 6] Mobile 390x844: top resource row clipped at the viewport top edge, 4th card clipped right; no horizontal overflow. (Iter-1 finding 15 mobile part stands.) Desktop 1920x1080 renders clean. Evidence: k3_mobile_village, k4_hd_village.
+24. [Art. 10] #seasonHudPill is display:flex but contains empty text — a visible empty pill in the HUD while the API carries "Season S2 · 931 ticks left · Rank #1". Evidence: j3 season surface dump.
+
+### What improved since iteration 1 (for fairness)
+- The core combat loop is now completable end-to-end by clicking: scout -> report -> raid -> battle -> reports -> turn-by-turn replay (with pause/step). This was fully blocked in iteration 1.
+- The dungeon silent sink is closed and key economics are exactly-once (key burns once, result lands in feed+reports).
+- Map interaction (click/pan/sheet/close) feels correct; the tile sheet content (terrain, distance, per-resource yields, defenders after scouting, farm-list toggle) is genuinely good.
+- The busy toast killed the "click into the void" class of bugs everywhere it was tested.
+- Defense against NPC raids produced honest reports both ways (defense held / defense broken with looted amounts), with replays.
+- Entry (CS+EN) is fast and clean on a fresh stack, and the chosen name finally sticks in the HUD.
+
+### Method notes / blockages
+- The tour backdrop blocks all physical clicks outside spotlighted elements; early village probes were re-run after clicking Skip (which works).
+- The mid-audit stack restart (sanctioned by the brief) reset the world; articles 2-10 were walked on the fresh world, entry evidence exists for both worlds.
+- CONTRACT-5b could not be exercised (research hidden by config); noted UNVERIFIABLE rather than fixed/broken.
+- The literal "Launch raid anyway" label of CONTRACT-3 was not captured (async modal fill); the outmatched-launch behavior itself is click-proven.
+- Iter-1 finding 10 (stored scout report mutates) was not re-tested this iteration; it remains open/unverified.

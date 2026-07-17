@@ -63,3 +63,25 @@ Vzorec kola: **write/read store mismatch** zavřel 2 nálezy (dungeon reporty CO
 **Dluhy před akceptací**: (1) plný nezávislý playtester re-walk — subagent 5× spadl na API 529 (server-side; main loop běží normálně), zkoušeno s backoffem; (2) CONTRACT-6b boot/stack degradace :8080 po ~2 h (beta/start timeout, vyřešitelné restartem — server-side vyšetření); (3) zbytek iter1: inspektor bez ceny/času + warehouse +250/+200, commander lag, expedice kroky bez acku + síň lže L0 + Claim mizí + raw id, market build silent drop (možná zavřeno busyGate — ověří re-walk), season povrch (odemyká se hraním po CONTRACT-3, ověří re-walk).
 
 Dev lane po každém slice: 0 failed (1127–1128 passed). Akceptace celku (playtester 2× čistě EN+CS → owner) zůstává otevřená.
+
+## Checkpoint 4 (2026-07-17 ráno) — playtester iterace 2 + slices 8–9a
+
+**Playtester plný re-walk (iterace 2)** dokončen — zapsán v `Aurion/PLAYTEST_FINDINGS.md` sekce "CONTRACT AUDIT 2026-07-16 (iteration 2 — full re-walk)", 85 screenshotů v `reports/ui_review/playtest_20260716_iter2/`. Verdikty fixů: CONTRACT-2/3/4/6a **CONFIRMED**, CONTRACT-1 PARTIAL (výběr nepřežije refresh), CONTRACT-5a PARTIAL (krok 6 pořád nejde fyzickou myší — backdrop žere klik na More), CONTRACT-5b UNVERIFIABLE (research vs-hidden), CONTRACT-7 CONFIRMED pro prázdné sloty (mezera: HQ upgrade bez ceny). Žádné regrese proti iteraci 1.
+
+**Slices tohoto checkpointu** (commity `2d4fa3e`, `0e042e4`, pushnuto):
+- **CONTRACT-8** (nejzávažnější nález iterace 2): výhra se kreditovala jen při čtení /reports/recent — na launcheru dorazila 4m15s po bitvě → first_combat_done false, Act 1 suppression nikdy neskončila (čl. 9/10 nezískatelné hraním). Fix: kreditace v tick_runner BATTLE_RESOLVE (idempotentní, villages doc in-memory proti clobberu) + content_arc.raids_won nikdy méně než durable player_stats čítač (rolling feed dělal revert 1→0). Klik-důkaz: victory tick == unlock tick (lag 0), act 2, market/kingdom nav flex.
+- **CONTRACT-9a**: obě tržní CTA POSTovaly /api/game/market/accept_offer — mounted jen v GET → tichá 404, obchod nemožný. Fix: klient POSTuje živou session routu /api/game/market/accept (+ client_request_id jako replay klíč). Klik-důkaz: POST 200/400 s poctivým reason kódem + toast.
+
+**Tabulka po checkpointu 4:** čl. 9 A 🔧 (nav se odemkne výhrou + reload), čl. 9 B částečně 🔧 (routa žije, ale viz 9b), čl. 10 A 🔧 (kingdom nav flex po odemčení), std 2 🔧 (výhra = okamžitý unlock).
+
+**Fronta (podle závažnosti):**
+1. ⏳ **CONTRACT-9b**: reálná výměna na launcher světě stále mrtvá — seedovaná npc_trader nabídka expiruje (tick 202) a nic ji nereseeduje (`find_npc_open_offer` nekontroluje expiry); trader village/player záznamy zmizely, protože route-side zápisy villages/players.json přepisuje tick-runner persist (stejná třída jako camp-refill hazard). Fix: self-heal v `ensure_npc_trader_offer` (expiry check + upsert záznamů) + modal nesmí listovat expirované nabídky.
+2. ⏳ CONTRACT-1 zbytek: výběr tile nepřežije refresh (čl. 3 kontraktní věta).
+3. ⏳ CONTRACT-5a znovu: krok 6 fyzickou myší (spotlight musí otevřít More menu, backdrop nesmí žrát klik).
+4. ⏳ Village sloty fyzicky klikatelné mimo tour už OK (iter-2 art. 2 A PASS) — ale HQ upgrade inspektor bez ceny (čl. 2 D zbytek: warehouse +250/+200).
+5. ⏳ Neviditelné mise (čl. 4/5 D: "Nic neběží" zatímco armáda venku) + auto-replay modal únos vstupu (std 2).
+6. ⏳ CONTRACT-6b: degradace stacku (~2h → status 4 s, boot 90 s+; reprodukováno 3× tuto noc, restart pomáhá).
+7. ⏳ Research vs-hidden (čl. 8 A) — vertical_slice.ui_hide.research=true na launcher světě; rozhodnout unhide vs. contract-level výjimku (owner otázka? kontrakt čl. 8 říká dosažitelný).
+8. ⏳ i18n/honesty pack z iter-2 (EN scény expedice, CS plurály, dungeon report headline lže o porážce, seasonHudPill prázdný, guest id v identity stripu).
+
+Dev lane: 1128 passed, 0 failed (po obou slices). Golden 19/19. Akceptace celku zůstává otevřená.

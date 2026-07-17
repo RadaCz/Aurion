@@ -481,3 +481,15 @@ Files:
 
 ## 2026-07-16 CONTRACT-7 9b9eab2 fix(village): inspector cost+time projection fallback
 - Verification: art2 test + slot-contract sourozenci 8/8; dev lane 1128 passed 0 failed; cisla z building_projections = stejny engine preview jako /quick/build (nemohou driftovat).
+
+## 2026-07-17 CONTRACT-8 2d4fa3e fix(progression): win credit v resolution, ne pri cteni reportu
+- Verification: failing-first 2x RED (npc_tier1_wins==0 v resolution; TypeError wins_durable) -> GREEN; golden 19/19; npc/arc/market cluster 104/104; dev lane 1128 passed 0 failed; klik-dukaz na :8080 fresh world: victory tick 92 == first_combat_done tick 92 (lag 0 ticku), act 2, market+kingdom nav flex po reloadu (2 nezavisle behy: lag 0 a lag 0-1).
+- Repin: test_npc_win_credits_quest_v1 pre-poll `==0` asserce kodovala lazy mechanismus (v661.1) — prepinuto na resolution-time kontrakt, viz DECISIONS.
+- Root cause: (1) kreditace jen na GET /reports/recent (na launcheru dorazila 4m15s po bitve — mtime dukaz); (2) content_arc.raids_won z rolling feedu -> revert 1->0.
+- Staging proof: 4 engine/mvp soubory + 2 testy + manifest (pre-commit hook, purita overena: jen me 2 nove testy + repin entry); hero_gear_* a ostatni foreign soubory netknuty.
+
+## 2026-07-17 CONTRACT-9a 0e042e4 fix(market): accept POSTuje zivou session routu
+- Verification: failing-first red-proof s legacy cestou (2 failed, 404 v server logu) -> GREEN 2/2; POZOR: prvni verze statickeho pinu chytala doMarketAcceptNpc prefixem a byla vakuozne zelena — odhaleno red-proof behem, regex ukotven (chyba c. 13 znovu).
+- Klik-dukaz na :8080: Prijmout POSTuje /api/game/market/accept; error path poctivy (400 offer_expired / missing_village + toast "Trh: nejdriv zaloz vesnici" pro missing_village pripad). REALNA vymena na launcher svete stale blokovana -> CONTRACT-9b.
+- CONTRACT-9b nalez (dalsi slice): seedovana npc_trader nabidka expiruje na ticku 202 a nic ji nereseeduje (find_npc_open_offer nekontroluje expiry); trader village/player zaznamy (v_npc_trader) zmizely — route-side zapisy villages/players.json prepsal tick-runner persist (stejna trida zavady jako camp-refill hazard fixnuty v CONTRACT-8). Engine e2e test dokazuje, ze vymena funguje, kdyz trader stav existuje.
+- Staging proof: market.js + market_session_route.py + test; foreign netknuto.

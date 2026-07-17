@@ -287,4 +287,16 @@ Cluster verify: 12 tests exercised = 12 passed + 2 xfailed in 209.13s. No unexpe
 13. False confidence from a green test — re-derive at the boundary a real player hits
 14. Adding systems instead of finishing — audit loop derives work from player-visible symptoms, not from "what a developer might build"
 
-_Last updated: 2026-07-14, Round 10 night session start._
+## CONTRACT MODE — stav po checkpointu 4 (2026-07-17 ráno)
+
+**Hotovo a pushnuto:** CONTRACT-1..7 (viz FINAL_REPORT_CONTRACT.md checkpointy 1–3) + **CONTRACT-8** `2d4fa3e` (win credit při BATTLE_RESOLVE místo lazy při čtení reportů; content_arc.raids_won durable — Act 1 teď končí výhrou okamžitě, lag 0 ticků klik-ověřeno) + **CONTRACT-9a** `0e042e4` (market accept POSTuje živou routu /api/game/market/accept místo GET-only legacy 404).
+
+**Playtester iterace 2** (plný re-walk, fyzické kliky): tabulka + verdikty v PLAYTEST_FINDINGS.md § "iteration 2". CONFIRMED: dungeon, outmatched raid, busy toast, entry name, inspektor (prázdné sloty). PARTIAL: mapa (výběr nepřežije refresh), krok 6 tour (backdrop žere fyzický klik na More). UNVERIFIABLE: research (vs-hidden).
+
+**Další slice = CONTRACT-9b** (čl. 9 B, poslední blokátor obchodu): `ensure_npc_trader_offer` self-heal — (a) `find_npc_open_offer` musí odmítnout expirované nabídky (seed umírá na ticku 202 a nic ho neobnoví), (b) upsert trader village/player záznamů vždy (route-side zápisy villages/players.json přepisuje tick persist — stejná třída jako camp-refill hazard, viz DECISIONS 2026-07-17), (c) modal nesmí listovat expirované nabídky. Pak fronta viz FINAL_REPORT_CONTRACT checkpoint 4 (výběr přes refresh, krok 6 myší, neviditelné mise + auto-replay únos, CONTRACT-6b degradace stacku, research unhide otázka, i18n/honesty pack).
+
+**Akceptace celku:** playtester 2× po sobě čistě (EN+CS) → teprve pak owner průchod. Neuzavřeno.
+
+**Lekce noci:** (1) route-side zápisy do tick-owned souborů se ztrácejí — předávat in-memory doc nebo psát v ticku; (2) rolling feed není zdroj pravdy pro čítače — durable store; (3) další vakuózní test chycen red-proofem (regex prefix match) — red-proof běh je povinný i pro "jasné" testy; (4) launcher stack degraduje ~po 2 h nebo pod harness zátěží (boot 90 s+) — restart pomáhá, CONTRACT-6b ve frontě.
+
+_Last updated: 2026-07-17, contract mode checkpoint 4._

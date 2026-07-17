@@ -440,3 +440,8 @@ Owner-requested inventory of every "player has exactly one village" assumption, 
 3. A1 (`FOUND_VILLAGE` reject) only if settler-founded 2nd villages are in scope — confirm with owner first (conquest-only ships without touching A1 at all).
 4. B7 (player-level x/y + travel singleton) — flag as its own design pass, likely NOT in Phase 1 scope; blocks per-village independent marches, not the read/switcher UI itself.
 5. (D) client rewiring — mechanical once (B)/(C) land.
+
+## 2026-07-17 — NPC win crediting: at battle RESOLUTION, not on report reads (CONTRACT-8)
+**Decision:** `apply_npc_reward_if_needed` runs from tick_runner's BATTLE_RESOLVE (idempotent by event_id, villages doc passed in-memory). The /reports/recent hook stays as an idempotent back-stop. `test_npc_win_credits_quest_v1`'s pre-poll `npc_tier1_wins == 0` assertion (v661.1) encoded the lazy mechanism, not a product decision — re-pinned to assert crediting HAS happened by resolution time.
+**Why:** On the live launcher the credit landed 4m15s (~85 ticks) after the battle (mtime evidence), so quest_rail.first_combat_done stayed false and Act 1 suppression (market/alliance/season) never lifted while the player kept playing — arts 9/10 could never be earned. Universal standard 2 (immediate visible effect) wins over the crediting-on-read implementation detail.
+**Scope guard:** route-side writes into tick-owned truth files (villages.json/players.json) race the ticker and get clobbered — the same class broke the npc_trader village (CONTRACT-9b). New engine-adjacent state writes go through the tick, or pass the in-memory doc.
