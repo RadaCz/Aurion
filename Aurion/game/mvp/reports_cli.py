@@ -91,41 +91,43 @@ def list_reports_for_player(workdir: str, player_id: str):
     except (OSError, ValueError, TypeError, KeyError, json.JSONDecodeError, UnicodeDecodeError, AssertionError):
         owned = set()
 
+    # CONTRACT-11 (2026-07-17): this used to json-load EVERY report file on
+    # every call — the second half of the aged-world /status collapse. The
+    # filter now runs over the slim scan cache (one incremental disk pass
+    # per directory change); the matching rules are unchanged.
+    from game.mvp.reports_scan_cache_v1 import scan_reports
+
     out = []
-    for p in sorted(rd.glob("*.json")):
-        try:
-            r = json.loads(p.read_text(encoding="utf-8"))
-        except (OSError, ValueError, TypeError, KeyError, json.JSONDecodeError, UnicodeDecodeError, AssertionError) as e:
-            raise AssertionError("REPORTS_CLI_PARSE_FAILED") from e
+    for name, r in scan_reports(str(wd)):
         schema = r.get("schema")
         if schema == "season_end_report_v0":
-            out.append(p.name)
+            out.append(name)
             continue
         # PvP / NPC battles
         if schema == "battle_report_v1":
             if str(r.get("attacker_id") or "") == str(player_id):
-                out.append(p.name)
+                out.append(name)
                 continue
             if owned and ((r.get("from") in owned) or (r.get("to") in owned)):
-                out.append(p.name)
+                out.append(name)
                 continue
         # Legacy alias (kept for compatibility)
         if schema == "report_v0" and str(r.get("attacker_id") or "") == str(player_id):
-            out.append(p.name)
+            out.append(name)
             continue
 
-        if schema == "expedition_report_v0" and ((r.get("owner_id") == player_id) or ((r.get("payload") or {}).get("player_id") == player_id)):
-            out.append(p.name)
-        elif schema == "scout_report_v0" and (r.get("payload") or {}).get("player_id") == player_id:
-            out.append(p.name)
-        elif schema == "dungeon_report_v0" and (r.get("payload") or {}).get("player_id") == player_id:
-            out.append(p.name)
+        if schema == "expedition_report_v0" and ((r.get("owner_id") == player_id) or (r.get("payload_player_id") == player_id)):
+            out.append(name)
+        elif schema == "scout_report_v0" and r.get("payload_player_id") == player_id:
+            out.append(name)
+        elif schema == "dungeon_report_v0" and r.get("payload_player_id") == player_id:
+            out.append(name)
 
         elif schema == "build_report_v1" and str(r.get("owner_id") or "") == str(player_id):
-            out.append(p.name)
+            out.append(name)
 
         elif schema == "threat_report_v1" and str(r.get("player_id") or "") == str(player_id):
-            out.append(p.name)
+            out.append(name)
     return out
 
 

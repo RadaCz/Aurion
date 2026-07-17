@@ -52,8 +52,11 @@ def _claim_body() -> str:
 def test_claim_quest_still_has_busy_guard_v1() -> None:
     """Premise-guard: the fix depends on S.busy still being the outer lock."""
     body = _claim_body()
-    assert re.search(r"if\s*\(\s*S\.busy\s*\)\s*return", body), (
-        "claimQuest() no longer guards on S.busy — this test's premise is stale"
+    # CONTRACT-4 (46fcd2d) replaced the silent `if(S.busy) return` with
+    # busyGate() — same outer S.busy lock, plus a toast instead of a silent
+    # drop. Either form satisfies this premise.
+    assert re.search(r"if\s*\(\s*(S\.busy|busyGate\(\))\s*\)\s*return", body), (
+        "claimQuest() no longer guards on S.busy/busyGate — premise stale"
     )
     assert "S.busy=true" in body.replace(" ", ""), (
         "claimQuest() no longer sets S.busy=true — premise stale"

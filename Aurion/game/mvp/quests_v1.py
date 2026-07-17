@@ -54,27 +54,14 @@ def _count_reports_by_schema(
     player_id: str,
     limit: int = 500,
 ) -> int:
-    reports_dir = wd / "reports"
-    if (not reports_dir.exists()) or (not reports_dir.is_dir()):
-        return 0
-    files = sorted(reports_dir.glob("*.json"))
-    candidates = files[-int(limit):] if len(files) > int(limit) else files
-    have = 0
-    pid = str(player_id)
-    for rp in candidates:
-        r = None
-        try:
-            r = json.loads(rp.read_text(encoding="utf-8"))
-        except (OSError, ValueError, TypeError, KeyError, json.JSONDecodeError, UnicodeDecodeError, AssertionError):
-            r = None
-        if r is None or not isinstance(r, dict):
-            continue
-        if str(r.get("schema") or "") != str(schema):
-            continue
-        if str(r.get("player_id") or "") != pid:
-            continue
-        have += 1
-    return int(have)
+    # CONTRACT-11 (2026-07-17): this used to re-read the newest 500 report
+    # FILES once per counting quest condition (4x per status poll) — the
+    # single biggest reason /api/game/status degraded to 36 s on an aged
+    # world. Delegates to the signature-keyed slim scan cache; semantics
+    # (newest `limit` files by name, schema + player_id match) unchanged.
+    from game.mvp.reports_scan_cache_v1 import count_reports_by_schema
+    return count_reports_by_schema(str(wd), schema=schema,
+                                   player_id=player_id, limit=limit)
 
 
 def _find_owned_village(villages_doc: Dict[str, Any], *, player_id: str) -> Optional[Tuple[str, Dict[str, Any]]]:
