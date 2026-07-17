@@ -56,6 +56,30 @@ def test_launcher_reuses_existing_world_by_default_v1(tmp_path, monkeypatch):
     )
 
 
+def test_launcher_reuses_world_killed_mid_write_v1(tmp_path, monkeypatch):
+    """A kill inside the atomic world.json tmp+replace window must NOT turn
+    a played world into a wipe — the reuse check accepts any world artifact
+    and finishes the interrupted replace."""
+    from tools.serve_and_smoke_v1 import prepare_workdirs
+
+    monkeypatch.delenv("AURION_FRESH_WORLD", raising=False)
+    base = tmp_path / "w"
+    gwd = _make_played_world(base)
+    tick_before = json.loads((gwd / "world.json").read_text(encoding="utf-8")).get("tick")
+    # Simulate the mid-replace kill: world.json gone, world.json.tmp pending.
+    (gwd / "world.json").replace(gwd / "world.json.tmp")
+
+    gwd2, _swd, reused = prepare_workdirs(base)
+    assert reused is True, (
+        "CONTRACT std.6 FAIL: a played world whose world.json was caught "
+        "mid-atomic-write got wiped on restart."
+    )
+    assert (gwd2 / "world.json").is_file(), "interrupted atomic write not finished"
+    tick_after = json.loads((gwd2 / "world.json").read_text(encoding="utf-8")).get("tick")
+    assert tick_after == tick_before
+    assert (gwd2 / "reports" / "marker_played_world.json").is_file()
+
+
 def test_launcher_fresh_flag_still_wipes_v1(tmp_path, monkeypatch):
     from tools.serve_and_smoke_v1 import prepare_workdirs
 

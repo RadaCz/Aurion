@@ -85,7 +85,17 @@ def prepare_workdirs(workdir: Path) -> tuple[Path, Path, bool]:
 
     gwd, swd = workdir / "game_work", workdir / "studio_work"
     fresh_env = str(os.environ.get("AURION_FRESH_WORLD") or "").strip() == "1"
-    reuse_game = (not fresh_env) and (gwd / "world.json").is_file()
+    # A kill can land inside the atomic world.json tmp+replace window (the
+    # degraded stack makes that window long), leaving a played world whose
+    # world.json is momentarily absent — checking world.json alone would
+    # then silently erase the player's villages. ANY world artifact marks
+    # the dir as a played world; never wipe it unless --fresh asked.
+    _artifacts = ("world.json", "world.json.tmp", "villages.json", "players.json")
+    reuse_game = (not fresh_env) and any((gwd / a).is_file() for a in _artifacts)
+    if reuse_game and not (gwd / "world.json").is_file():
+        tmp = gwd / "world.json.tmp"
+        if tmp.is_file():
+            tmp.replace(gwd / "world.json")  # finish the interrupted atomic write
     for d in (gwd, swd):
         if d == gwd and reuse_game:
             continue
