@@ -60,7 +60,11 @@ async function renderMarketBodyHtml(){
       const oid=String(o.offer_id||o.id||"");
       const give=o.give||o.offer||{};
       const want=o.get||o.price||o.want||{};
-      const mine=String(o.seller_id||o.player_id||"")===String(pid());
+      // CONTRACT-9c (2026-07-17, iter-3): the server's offer field is
+      // creator_id — seller_id/player_id never matched, so the player's OWN
+      // offer rendered a dead "Accept" that died with
+      // cannot_accept_own_offer (raw code in the toast).
+      const mine=String(o.creator_id||o.seller_id||o.player_id||"")===String(pid());
       // R15 BLOK E (2026-07-16, owner playtest): raw offer_id like
       // "m_000001" was leaking as the offer HEADLINE — player rule:
       // no raw IDs in player copy. The trade summary IS the headline;
