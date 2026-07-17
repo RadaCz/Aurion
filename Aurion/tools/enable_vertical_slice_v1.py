@@ -49,7 +49,14 @@ def enable_vs1(workdir: str) -> Path:
     ui_hide.setdefault("dao", True)
     ui_hide.setdefault("wallet", True)
     ui_hide.setdefault("shop", True)
-    ui_hide.setdefault("research", True)
+    # Owner decision 2026-07-17 ("research unhide ano, kontrakt čl. 8
+    # platí"): research is a backbone article (GAME_CONTRACT.md art. 8) and
+    # must be reachable on the launcher world — VS1 hid it, which made
+    # art. 8 A unverifiable for three audit iterations. Forced (not
+    # setdefault) so existing persistent worlds heal on the next launcher
+    # start. Act-based progression gating (unlocks after first combat)
+    # still applies.
+    ui_hide["research"] = False
     ui_hide.setdefault("mafia", True)
     vs["ui_hide"] = ui_hide
     cfg["vertical_slice"] = vs
