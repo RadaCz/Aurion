@@ -100,3 +100,21 @@ Dev lane: 1128 passed, 0 failed (po obou slices). Golden 19/19. Akceptace celku 
 5. ⏳ S8 krok 6 tour fyzickou myší (std 5) + CONTRACT-10 dosheet po reloadu; pak zbytek (neviditelné mise, HQ cena, i18n pack).
 
 Akceptace (2× čistě EN+CS) neotevřena — iterace 3 = 8/10 článků s FAILy. Další slice: CONTRACT-11.
+
+## Checkpoint 6 (2026-07-17 dopoledne) — iterace 4 + slices 11a/11b/9c/10
+
+**Milník:** iterace 4 poprvé prošla VŠECH 10 článků fyzicky na JEDNOM fresh světě (~75 min, tick 1050, nula vynucených restartů) — infra fixy drží. Tabulka v PLAYTEST_FINDINGS.md § "iteration 4", screenshoty reports/ui_review/playtest_20260717_iter4/.
+
+**Fix verdikty iterace 4:** CONTRACT-11a CONFIRMED (status 0.005→0.19–0.39 s za 75 min, žádná degradace), CONTRACT-11b CONFIRMED (tick 1029→1034 přes restart, vše drží), CONTRACT-10 CONFIRMED (výběr + sheet po reloadu do ~1 s), S4 CONFIRMED (battle report + kořist + replay do 3 s). CONTRACT-9c STILL BROKEN — blokováno dřív v řetězu (M1).
+
+**Commity checkpointu:** reports_scan_cache (11a), launcher persistence + mid-write hardening (11b), market own-offer honest + i18n reject (9c), selection/tab restore (10). Dev lane 1128/0 (2×); poslední lane 1127/1 — open_beta browser gate flake při souběhu s playtesterem, ověřit sólo.
+
+**Fronta (podle závažnosti, z iterace 4):**
+1. ⏳ **CONTRACT-13 (M1)**: tržiště NELZE postavit na fresh světě — modal CTA → prázdný inspektor → smyčka; i engine build (queued 200) se nezmaterializuje (tick reject? zjistit last_rejected). REGRESE vs iter-3; čl. 9 mrtvý.
+2. ⏳ **CONTRACT-14 (V1)**: neviditelný replay viewer (z=100) se po výhře otevírá při KAŽDÉM bootu přes victory kartu (z=80) — první klik jde do neviditelných ovladačů; v EN nešlo zavřít vůbec. + C-B stale toast „Bitva vyřešena" při každém bootu.
+3. ⏳ **CONTRACT-15 (RB1)**: boot s obnovenou záložkou Reporty = věčné „Zakládám vesnici…" (interakce s tab-restore z CONTRACT-10 — můj follow-up).
+4. ⏳ **CONTRACT-16 (R1)**: spuštěný výzkum se po ~25 ticích tiše vypaří (uzel zpět Dostupné, žádný efekt/report) — čl. 8 B.
+5. ⏳ **CONTRACT-17 (SE1)**: sezóna skončila bez verdiktu (čítač tiše reset na 997); kingdom scéna neexistuje — čl. 10.
+6. ⏳ zbytek: dungeon headline vs tělo + gear drop neověřen (obě runy prohrané), armáda 1/3 kliků tiše pryč, sekundární CTA sheetu překryté, i18n pack (EN volby expedice, „? ticků", raw id), C-I podezření na 7× duplicitní claim (UNVERIFIED — cílený engine test!).
+
+Akceptace neotevřena (D kritéria všude FAIL + 2× B FAIL). Další slice: CONTRACT-13.

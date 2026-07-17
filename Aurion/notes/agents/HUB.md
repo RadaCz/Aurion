@@ -6,3 +6,4 @@
 - 2026-07-17 · CONTRACT-10 · 8b0c923 · Výběr tile přežije refresh (persist+restore FSM, tab restore v bootu); klik-důkaz na :8080.
 - 2026-07-17 · CONTRACT checkpoint 5 · iterace 3: C8 CONFIRMED, C9b still broken (own-offer UX), C10 partial; nový top blokátor = degradace status endpointu + restart maže svět (CONTRACT-11).
 - 2026-07-17 · CONTRACT-11a+b · a893274 · Status IO O(n)→O(1) (2.1s→0.32s na 2433 reportech) + svět přežívá restart launcheru (klik-důkaz tick 71→77).
+- 2026-07-17 · CONTRACT checkpoint 6 · iterace 4: poprvé všech 10 článků na jednom světě; 11a/11b/10/S4 CONFIRMED; nové blokátory M1 (trh nepostavitelný) + V1 (neviditelný overlay po výhře).
