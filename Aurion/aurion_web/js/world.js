@@ -413,19 +413,29 @@ async function renderMap(){
       return JSON.parse(txt);
     }), mapTimer]);
     S.map=d;
+    // CONTRACT art.3 / TCF "map is never a blank spinner" (2026-07-18, playtest F3):
+    // /api/game/map carries the tiles (measured 115 ms); /api/game/ui/world is an
+    // OVERLAY enrichment (measured 2208 ms). Awaiting it before the first paint kept
+    // the "Loading map…" skeleton up for the whole round-trip. Paint what we already
+    // have, then enrich — the cached path above already paints with a null uiWorld,
+    // so this shape is supported.
+    if(typeof performance!=="undefined") S._mapFirstPaintMs=Math.round(performance.now()-mapFetchStart);
+    ensureMapCenteredOnMission();
+    paintMapFromData(d, S.uiWorld||null, {refreshing:false});
     if(statusHasVillage()){
       try{ uiWorld=await fetchUiWorldWithTimeout(MAP_FETCH_TIMEOUT_MS); }catch(_e){ uiWorld=null; }
     }
-    if(uiWorld) S.uiWorld=uiWorld;
+    if(uiWorld){
+      S.uiWorld=uiWorld;
+      ensureMapCenteredOnMission();
+      paintMapFromData(d, uiWorld, {refreshing:false});
+    }
   }
   catch(e){
     if(hadCache) paintMapFromData(S.map, S.uiWorld||null, {refreshing:false, stale:true});
     else renderMapPanelState("error", t("map.unavailable",{msg:e.message}));
     return;
   }
-  if(typeof performance!=="undefined") S._mapFirstPaintMs=Math.round(performance.now()-mapFetchStart);
-  ensureMapCenteredOnMission();
-  paintMapFromData(d, uiWorld, {refreshing:false});
 }
 function paintMapFromData(d, uiWorld, opts){
   const o=opts||{};
