@@ -65,7 +65,7 @@
           "id": "t2_threat_noticed",
           "title": "You Are Being Noticed",
           "description": "Raiding draws attention — an enemy is preparing to strike back.",
-          "complete_when": {"type": "THREAT_AT_LEAST", "gte": 60},
+          "complete_when": {"type": "THREAT_AT_LEAST", "gte": 35},
           "reward": {"wood": 60, "clay": 60},
           "cta": {"label": "Check the Map", "action": "tab:map"}
         },
