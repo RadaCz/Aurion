@@ -277,7 +277,13 @@ function renderVillageIdentityStrip(){
   if(!v||!(typeof statusHasVillage==="function"?statusHasVillage():v.id)) return null;
   const strip=el("div","village-identity");
   strip.dataset.testid="village-identity";
-  const nick=(S.sess&&(S.sess.nickname||S.sess.player_id))||"";
+  // CONTRACT art.1/2 D (2026-07-18, playtest F1+F2): the entry flow persists the
+  // chosen commander name as `display_name` (not `nickname`), so this used to fall
+  // through to `player_id` and render the raw internal id ("guest_00010 · Humans")
+  // as the village headline — while the name the player typed was never shown
+  // anywhere. Same contract as the me-pill in shell.js (R15 BLOK E): prefer the
+  // chosen name, never expose the raw id, fall back to a neutral label.
+  const nick=String((S.sess&&(S.sess.display_name||S.sess.desired_name||S.sess.nickname))||"").trim()||(typeof t==="function"?t("common.anonymous"):"Commander");
   const fid=s.faction_id||"";
   const fac=fid&&typeof factionLabel==="function"?factionLabel(fid):"";
   const hx=Number(v.x), hy=Number(v.y);
