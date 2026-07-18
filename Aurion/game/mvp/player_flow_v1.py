@@ -38,10 +38,23 @@ def _quest_guidance(cta: str, label: str) -> Dict[str, Any] | None:
     if "market" in cta:
         return {"id": "guide_market", "label": "🛒 Open Market and create/accept an offer", "api": None,
                 "query": {}, "payload": {}, "enabled": False, "reason": "Next system: Market"}
+    if cta.startswith("craft:"):
+        return {"id": "guide_craft", "label": "⚒️ Open Crafting — turn shards into gear", "api": None,
+                "query": {}, "payload": {}, "enabled": False, "reason": "Next system: Crafting"}
+    if cta.startswith("map:attack"):
+        return {"id": "guide_attack", "label": "⚔️ Open Map and raid an NPC camp", "api": None,
+                "query": {}, "payload": {}, "enabled": False, "reason": "Next step in the quest chain"}
+    # CONTRACT std. "no dead CTA / no silent fail" (2026-07-18): every quest CTA in the live
+    # chain must yield a guidance card. tab:army / tab:village were uncovered, so when the
+    # objective had no drivable action (e.g. t2_arm_villager needs equipped gear but the
+    # inventory is empty) the flow showed only "build farm" and the real objective became
+    # invisible — the rail asked for one thing while the board pointed somewhere else.
     _tab = {"tab:season_meta": ("📈 Open Season and complete the next quest", "season_meta"),
             "tab:more": ("⋯ Open More — unlock the next system", "more"),
             "tab:inventory": ("🎒 Open Inventory (hero/shards)", "inventory"),
             "tab:quests": ("📜 Open Quests", "quests"),
+            "tab:army": ("🛡️ Open Army — equip your commander", "army"),
+            "tab:village": ("🏘️ Open Village — build the next step", "village"),
             "tab:map": ("🗺️ Open Map", "map")}.get(cta)
     if _tab:
         return {"id": f"guide_{_tab[1]}", "label": _tab[0], "api": None, "query": {}, "payload": {},
