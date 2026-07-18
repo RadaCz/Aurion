@@ -93,6 +93,12 @@ body.game-play .foot{display:none!important}
 body.game-play .aurion-hud .resbar{
   flex:1;
   display:flex;
+  /* playtest F5 (2026-07-18): play.css sets `.resbar{flex-wrap:wrap}` and this rule
+     overrode display/gap/flex/overflow but never flex-wrap, so on desktop the bar
+     wrapped to two rows (128px) inside the fixed-height HUD and spilled ABOVE the
+     viewport (measured top:-38px @1280). The nowrap fix existed only inside
+     @media(max-width:720px). Intended design is one row + horizontal scroll. */
+  flex-wrap:nowrap;
   gap:6px;
   overflow-x:auto;
   scrollbar-width:none;
@@ -101,7 +107,9 @@ body.game-play .aurion-hud .resbar{
 body.game-play .aurion-hud .resbar::-webkit-scrollbar{display:none}
 body.game-play .aurion-hud .res{
   min-width:88px;
-  padding:4px 10px;
+  /* F5: the HUD's 54px height includes its 2px bottom border, so the usable band
+     is 52px — keep the chip inside it. */
+  padding:3px 10px;
   border-radius:999px;
   background:rgba(0,0,0,.28);
   border:1px solid rgba(200,168,96,.3);
@@ -109,6 +117,18 @@ body.game-play .aurion-hud .res{
 }
 body.game-play .aurion-hud .res .v{font-size:13px;color:#fff}
 body.game-play .aurion-hud .res .sub{display:none}
+/* playtest F5 (2026-07-18): the chip stacked FOUR rows inside .res-body
+   (value 22px + need 14+2 + eta 14+1 + storage bar 3+3 = 59px), so the chip was
+   69px tall inside a 54px fixed-height HUD and spilled above the viewport.
+   The two 10px hint rows carry little text — putting them side by side on one
+   line reclaims ~15px and drops NO information. */
+body.game-play .aurion-hud .res .res-body{ white-space:nowrap; }
+body.game-play .aurion-hud .res .res-need,
+body.game-play .aurion-hud .res .res-eta{
+  display:inline-block; margin-top:1px; vertical-align:middle; line-height:1.1;
+}
+body.game-play .aurion-hud .res .res-eta{ margin-left:6px; }
+body.game-play .aurion-hud .res .res-storage-bar{ margin-top:1px; }
 body.game-play .aurion-hud .pill{
   background:rgba(0,0,0,.25);
   border-color:rgba(200,168,96,.28);
