@@ -29,11 +29,17 @@ SUPPORTED = {
     "DAILY_CLAIMED", "SCOUT_COMPLETED", "RESEARCH_COMPLETED", "GEAR_EQUIPPED",
 }
 
+# NOTE (2026-07-18, owner-approved first-hour reorder): `t2_hold_the_line`
+# (THREAT_BELOW) was REMOVED from the vs1 spine. With t2_threat_noticed at
+# THREAT_AT_LEAST 35 and threat_gain_raid=35, threat lands exactly on 35, so a
+# `THREAT_BELOW <= 40` step completed simultaneously with the step before it —
+# and retaliation only fires at threat >= 60, so it had no content to teach. It
+# is to come back later anchored on a REAL defensive signal (a repelled
+# retaliation), not on a threat threshold. See DECISIONS.md.
 NEW_STEPS = {
     "t2_train_scout": "TROOP_COUNT",
     "t2_build_workshop": "BUILDING_LEVEL",
     "t2_threat_noticed": "THREAT_AT_LEAST",
-    "t2_hold_the_line": "THREAT_BELOW",
     "t2_dd_expedition": "DD_EXPEDITION_COMPLETED",
 }
 
