@@ -71,8 +71,16 @@ function deckActionButtonHtml(tgt,opts){
   const style=(opts&&opts.style)||"width:100%;margin-top:8px";
   const testid=(opts&&opts.testid)||"deck-action-btn";
   const reason=disabled&&rawAction.reason?` title="${escHtml(resolveActionReason(rawAction))}"`:"";
-  const onclick=disabled?"":` onclick='doFlowAction(${JSON.stringify(act).replace(/'/g,"&#39;")})'`;
-  return `<button type="button" class="${cls}" style="${style}" data-testid="${testid}"${reason}${disabled?" disabled":""}${onclick}>${ic} ${escHtml(act.label||t("shell.do"))}</button>`;
+  // CONTRACT std.2 (2026-07-18, playtest F4): this fired doFlowAction bare, so a
+  // Scout/Raid click produced no spinner, no disable, no toast — the modal stayed
+  // byte-identical and the player re-dispatched. Acknowledge like build/train/
+  // expedition/research already do.
+  const onclick=disabled?"":` onclick='wrapPendingAck(this,()=>doFlowAction(${JSON.stringify(act).replace(/'/g,"&#39;")}))'`;
+  // CONTRACT D (playtest F9): player_flow already ships labels carrying their own
+  // icon ("🔭 Scout (3,0)"), so prefixing unconditionally rendered "🔭 🔭 Scout".
+  const label=String(act.label||t("shell.do"));
+  const prefix=label.startsWith(ic)?"":(ic+" ");
+  return `<button type="button" class="${cls}" style="${style}" data-testid="${testid}"${reason}${disabled?" disabled":""}${onclick}>${prefix}${escHtml(label)}</button>`;
 }
 function feedItemIcon(it){
   if(!it||typeof it!=="object") return "📋";
