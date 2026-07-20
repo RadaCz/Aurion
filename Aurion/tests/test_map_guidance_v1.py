@@ -271,3 +271,56 @@ def test_map_guidance_deterministic(tmp_path: Path) -> None:
         bounds=50,
     )
     assert mg1 == mg2
+
+
+def test_map_guidance_reads_engine_string_tile_format_v1(tmp_path: Path) -> None:
+    """REGRESSION (2026-07-20): the engine stores seen_tiles/scanned_tiles as
+    "x,y" STRINGS (tick_runner SCAN_AREA), but _parse_xy only accepted dicts —
+    so against every REAL world, guidance saw zero scanned tiles and the whole
+    "scanned dungeon" priority was dead code. The sibling tests above pass
+    because they feed [{"x": ..}] dicts the engine never writes (named
+    mistake 13). This pin uses the stored format verbatim."""
+    wd = tmp_path
+    seed_demo(str(wd))
+    meta = _read_json(wd / "world_meta.json")
+    seed = str(meta.get("world_seed", "1"))
+
+    dx, dy = _find_scanned_dungeon(seed)
+
+    players = _read_json(wd / "players.json")
+    p = players["players"]["tg_1"]
+    p["x"] = 0
+    p["y"] = 0
+    # The ENGINE format: plain "x,y" strings, exactly as tick_runner writes them.
+    p["seen_tiles"] = ["0,0", f"{dx},{dy}"]
+    p["scanned_tiles"] = [f"{dx},{dy}"]
+    _write_json(wd / "players.json", players)
+
+    # Key holder + require_key world: the scanned dungeon must win.
+    cfg = load_world_config(str(wd))
+    pve = cfg.get("pve") if isinstance(cfg, dict) else None
+    if not isinstance(pve, dict):
+        pve = {}
+        cfg["pve"] = pve
+    pve["require_dungeon_key"] = True
+    save_world_config(str(wd), cfg)
+    _write_json(wd / "items.json", {
+        "schema": "items_v1",
+        "players": {"tg_1": {"fungible": {"key/dungeon_t1": 1}}},
+    })
+
+    mg = compute_map_guidance_v1(
+        workdir=str(wd),
+        player_id="tg_1",
+        player_doc=p,
+        world_seed=seed,
+        get_tile=lambda x, y: get_tile(int(x), int(y), seed),
+        bounds=50,
+    )
+    rt = mg["recommended_target"]
+    assert rt is not None, "guidance returned nothing for a scanned dungeon + key"
+    assert rt["kind"] == "dungeon", (
+        f"a SCANNED dungeon (engine string format) with a key in hand must be "
+        f"recommended; got {rt!r}"
+    )
+    assert rt["tile"] == {"x": dx, "y": dy}

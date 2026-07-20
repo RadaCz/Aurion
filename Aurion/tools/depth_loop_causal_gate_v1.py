@@ -338,7 +338,12 @@ def run_causal_gate(base_dir: Path, seed: int = SEED) -> Dict[str, Any]:
     init_workdir(str(wd), seed=int(seed), season_length_ticks=400)
     (wd / "world_config.json").write_text(json.dumps({
         "schema": "world_config_v1",
-        "dungeon": {"run_enabled": True},
+        # squad_cap opt-out (2026-07-20, same pattern as depth_loop_gate_v1):
+        # this gate's subject is the causal key -> dungeon -> gear chain and
+        # its exactly-once guarantees, not party size — it deliberately raids
+        # with the full trained militia stack, which the honest live cap (8)
+        # would reject before the key could ever be consumed.
+        "dungeon": {"run_enabled": True, "squad_cap": 100000},
         "pve": {"require_dungeon_key": True},
     }, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
     (wd / "ux_config.json").write_text(json.dumps({
@@ -386,17 +391,17 @@ def run_causal_gate(base_dir: Path, seed: int = SEED) -> Dict[str, Any]:
                 and int(r.get("iron") or 0) >= 1 and int(r.get("food") or 0) >= 1):
             break
         w.tick(1)
-    w.cmd("VILLAGE_BUILD_START", {"village_id": vid, "building": "farm"}, "causal_farm")
+    w.cmd("VILLAGE_BUILD_START", {"village_id": vid, "building": "crop_field"}, "causal_farm")
     # 2026-07-13 Round 3 friction rebase: build_duration_ticks(1) = 5 (was 4).
     # Poll for completion instead of fixed tick to keep the downstream state
     # count-invariant (extra ticks re-triggered onboarding rewards).
     for _ in range(10):
         w.tick(1)
         _, vv = w.village()
-        if int((vv.get("buildings") or {}).get("farm") or 0) >= 1:
+        if int((vv.get("buildings") or {}).get("crop_field") or 0) >= 1:
             break
     _, vv = w.village()
-    _check(int((vv.get("buildings") or {}).get("farm") or 0) >= 1,
+    _check(int((vv.get("buildings") or {}).get("crop_field") or 0) >= 1,
            "no_production_squad_path", "farm build failed")
     # 2026-07-13 Round 3: militia now costs 2/2/1/1 per unit. Top up before TRAIN.
     import json as _json

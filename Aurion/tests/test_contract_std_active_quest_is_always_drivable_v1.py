@@ -70,6 +70,16 @@ PRECONDITIONS = {
         "player_create": {"give": {"wood": 20}, "get": {"clay": 12}}}},
     "t2_accept_market_offer": {"market_suggestion": {
         "npc_give": {"clay": 12}, "npc_want": {"wood": 20}, "offer_id": "o1"}},
+    # Dungeon loop (restored 2026-07-20). Intel present -> the door (and, with
+    # unitgear stock in reserve, gearing up first). The no-intel sub-state
+    # (dungeon_scan_suggestion -> scout_dungeon) is exercised separately below.
+    "t2_spend_dungeon_key": {"dungeon_suggestion": {"x": 6, "y": 0}},
+    "t2_complete_dungeon_run": {"dungeon_suggestion": {"x": 6, "y": 0}},
+    "t2_salvage_hero_gear": {"salvage_suggestion": {
+        "hero_id": "hero_p1", "item_id": "x1", "label": "Salvage Rusty Blade"}},
+    "t2_craft_from_shards": {"craft_suggestion": {
+        "hero_id": "hero_p1", "rarity": "common",
+        "label": "Forge common gear from shards", "have": 10, "need": 10}},
 }
 
 
@@ -118,6 +128,13 @@ EXPECTED_ACTION = {
     "t2_build_market": {"build_market"},
     "t2_create_market_offer": {"market_create_suggested"},
     "t2_accept_market_offer": {"market_accept_npc"},
+    # Dungeon loop: entering advances spend_key (entry burns the key) and, room
+    # by room, complete_run; dungeon_gear_up is the rail's arm-first step when
+    # spear stock is in reserve; scout_dungeon is the no-intel scan step.
+    "t2_spend_dungeon_key": {"dungeon_enter", "dungeon_gear_up", "scout_dungeon"},
+    "t2_complete_dungeon_run": {"dungeon_enter", "dungeon_gear_up", "scout_dungeon"},
+    "t2_salvage_hero_gear": {"salvage_item"},
+    "t2_craft_from_shards": {"craft_shards"},
 }
 
 

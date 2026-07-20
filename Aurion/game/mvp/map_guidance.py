@@ -36,6 +36,19 @@ def _as_int(x: Any, *, default: int = 0) -> int:
 
 
 def _parse_xy(obj: Any) -> Optional[Tuple[int, int]]:
+    # Engine format first: tick_runner stores seen_tiles/scanned_tiles as
+    # plain "x,y" strings. Until 2026-07-20 only the dict form parsed, so
+    # guidance saw ZERO scanned tiles against every real world and the
+    # "scanned dungeon" priority never fired (regression pin:
+    # test_map_guidance_reads_engine_string_tile_format_v1).
+    if isinstance(obj, str):
+        parts = obj.split(",")
+        if len(parts) != 2:
+            return None
+        try:
+            return (int(parts[0].strip()), int(parts[1].strip()))
+        except ValueError:
+            return None
     if not isinstance(obj, dict):
         return None
     if "x" not in obj or "y" not in obj:

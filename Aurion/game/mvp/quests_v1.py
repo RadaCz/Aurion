@@ -630,7 +630,12 @@ def _compute_progress(
             stats = world.get("stats") if isinstance(world, dict) else {}
             if not isinstance(stats, dict):
                 stats = {}
-            have = int(stats.get("dungeon_runs_completed_total") or stats.get("dungeon_runs_total") or stats.get("dungeons_completed_total") or 0)
+            # dungeon_runs_total counts ATTEMPTS (bumped once per resolved room
+            # battle, win or lose — dungeon_raid.py:1621), so it must never
+            # satisfy a "run completed" quest. dungeon_runs_won_total is bumped
+            # iff the run reached CLEARED (regression: clearing room 1 of 3
+            # used to complete the quest and strand the run mid-dungeon).
+            have = int(stats.get("dungeon_runs_completed_total") or stats.get("dungeon_runs_won_total") or stats.get("dungeons_completed_total") or 0)
             
             # Fallback 1: count from dungeon_runs.json (SSOT)
             if have == 0:
@@ -999,7 +1004,32 @@ def _eval_complete(
             stats = world.get("stats") if isinstance(world, dict) else {}
             if not isinstance(stats, dict):
                 stats = {}
-            have = int(stats.get("dungeon_runs_completed_total") or stats.get("dungeon_runs_total") or stats.get("dungeons_completed_total") or 0)
+            # dungeon_runs_total counts ATTEMPTS (bumped once per resolved room
+            # battle, win or lose — dungeon_raid.py:1621), so it must never
+            # satisfy a "run completed" quest. dungeon_runs_won_total is bumped
+            # iff the run reached CLEARED (regression: clearing room 1 of 3
+            # used to complete the quest and strand the run mid-dungeon).
+            have = int(stats.get("dungeon_runs_completed_total") or stats.get("dungeon_runs_won_total") or stats.get("dungeons_completed_total") or 0)
+            # Fallback 1 (same as the progress evaluator above): CLEARED runs in
+            # dungeon_runs.json are the run-state SSOT; reports are a weaker,
+            # bounded heuristic and stay as the last resort.
+            if have == 0:
+                runs_file = wd / "dungeon_runs.json"
+                if runs_file.exists():
+                    try:
+                        runs_doc = json.loads(runs_file.read_text(encoding="utf-8"))
+                    except (OSError, ValueError, TypeError, json.JSONDecodeError, UnicodeDecodeError):
+                        runs_doc = None
+                    runs = runs_doc.get("runs") if isinstance(runs_doc, dict) else {}
+                    if not isinstance(runs, dict):
+                        runs = {}
+                    for _rid, run in sorted(runs.items(), key=lambda kv: str(kv[0])):
+                        if (isinstance(run, dict)
+                                and str(run.get("player_id") or "") == pid
+                                and str(run.get("status") or "") == "CLEARED"):
+                            have += 1
+                            if have >= gte:
+                                break
             if have == 0:
                 reports_dir = wd / "reports"
                 if reports_dir.exists() and reports_dir.is_dir():

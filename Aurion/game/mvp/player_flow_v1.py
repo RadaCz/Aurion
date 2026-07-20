@@ -515,10 +515,58 @@ def build_player_flow(status: Dict[str, Any], *, player_id: str) -> Dict[str, An
 
     # Dungeon second loop: one-click enter on scouted dungeon POI.
     _dungeon_quests = {"t2_spend_dungeon_key", "t2_complete_dungeon_run"}
-    if (active_id_str in _dungeon_quests or active_cta.startswith("dungeon:")) and dungeon_sugg:
+    _scan_sugg = s.get("dungeon_scan_suggestion") if isinstance(s.get("dungeon_scan_suggestion"), dict) else None
+    if (active_id_str in _dungeon_quests or active_cta.startswith("dungeon:")) and not dungeon_sugg and _scan_sugg:
+        # P5: nothing scanned yet — the rail's next step is the SCOUT, aimed at
+        # the nearest dungeon POI the server computed deterministically.
+        _sx, _sy = int(_scan_sugg.get("x") or 0), int(_scan_sugg.get("y") or 0)
+        actions = [a for a in actions if not str(a.get("id", "")).startswith("target_")]
+        # /quick/scan drives SCAN_AREA — the only command that writes the
+        # scanned_tiles map_guidance reads. (/quick/scout is SCOUT_SEND, village
+        # espionage: its report never scans the tile, so routing here would loop.)
+        actions.insert(0, {
+            "id": "scout_dungeon", "label": f"🔎 Scan the ruins ({_sx},{_sy})",
+            "label_key": "flow.scout_dungeon", "label_params": {"x": _sx, "y": _sy},
+            "api": "/api/game/quick/scan", "query": {},
+            "payload": {"x": _sx, "y": _sy}, "enabled": True, "primary": True,
+        })
+        phase = "dungeon"
+        goal = {"id": active_id_str or "scout_dungeon", "label": active_label or "Find the ruins",
+                "reason": active_desc or "Scout the ruins before spending your key."}
+    elif (active_id_str in _dungeon_quests or active_cta.startswith("dungeon:")) and dungeon_sugg:
         dx, dy = int(dungeon_sugg.get("x") or 0), int(dungeon_sugg.get("y") or 0)
         actions = [a for a in actions if not str(a.get("id", "")).startswith("target_")]
-        actions.insert(0, {
+        # Gear up BEFORE entering (art. 7 calibration, 2026-07-20): the rooms
+        # are tuned so a bare-militia party loses room 1 and a party that fills
+        # its command capacity with gear bodies clears the run. Equipping gear
+        # the player already owns is a mechanical step, so while unitgear stock
+        # exists and the capacity has room for more gear bodies, arming is the
+        # primary action and the dungeon door comes second.
+        _fung_d = s.get("items_fungible") if isinstance(s.get("items_fungible"), dict) else {}
+        _stock_id = next((str(k) for k in sorted(_fung_d or {})
+                          if str(k).startswith("unitgear/") and int(_fung_d.get(k) or 0) > 0), None)
+        _mg_d = village.get("militia_gear") if isinstance(village.get("militia_gear"), dict) else {}
+        _gear_bodies_d = sum(max(0, int(v or 0)) for v in _mg_d.values())
+        # Base command capacity (8 at hero L1). The flow has no workdir, so it
+        # stops arming at the L1 floor — never above capacity (an over-capacity
+        # party is rejected at the door). A leveled hero's extra slots are
+        # filled with militia by the quick route, which computes the real cap.
+        _cap_d = 8
+        _vid_d = str(s.get("village_id") or village.get("id") or "")
+        if _stock_id and _vid_d and _gear_bodies_d < _cap_d:
+            # id carries the dungeon_ prefix ON PURPOSE: the phase sort at the
+            # end of this function fronts dungeon_-prefixed actions (stable
+            # sort), so gearing up stays ahead of the door it prepares for.
+            actions.insert(0, {
+                "id": "dungeon_gear_up",
+                "label": "🛡️ Arm villagers for the dungeon",
+                "label_key": "flow.equip_for_dungeon", "label_params": {},
+                "api": "/api/game/command", "query": {},
+                "payload": {"type": "EQUIP_VILLAGERS",
+                            "payload": {"village_id": _vid_d, "unitgear_id": _stock_id, "count": 1}},
+                "enabled": True, "primary": True,
+            })
+        actions.insert(0 if not (_stock_id and _vid_d and _gear_bodies_d < _cap_d) else 1, {
             "id": "dungeon_enter", "label": f"🏰 Enter dungeon ({dx},{dy})",
             "api": "/api/game/quick/dungeon_enter", "query": {},
             "payload": {"x": dx, "y": dy}, "enabled": True,

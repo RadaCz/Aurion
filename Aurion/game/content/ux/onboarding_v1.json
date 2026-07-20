@@ -2,7 +2,7 @@
   "schema": "onboarding_v1",
   "steps": [
     { "id": "step_register", "title": "Join the world", "type": "auto" },
-    { "id": "step_build_farm", "title": "Build a Farm (lvl 1)", "requires": { "building": { "farm": 1 } } },
+    { "id": "step_build_farm", "title": "Build a Farm (lvl 1)", "requires": { "building": { "crop_field": 1 } } },
     { "id": "step_train_militia", "title": "Train 5 militia", "requires": { "troops": { "militia": 5 } } },
     { "id": "step_first_expedition", "title": "Complete an expedition", "requires": { "stats": { "expeditions_resolved": 1 } } },
     { "id": "step_first_trade", "title": "Complete a market trade", "requires": { "stats": { "market_trades": 1 } } },

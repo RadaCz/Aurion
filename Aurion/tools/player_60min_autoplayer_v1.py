@@ -69,8 +69,24 @@ def run_autoplayer(
     cfg = load_world_config(str(gwd))
     dng = cfg.get("dungeon") if isinstance(cfg.get("dungeon"), dict) else {}
     dng["run_enabled"] = True
+    # P10 (2026-07-20): the autoplayer simulates the PLAYED world, whose
+    # profile (serve_and_smoke) runs the transplanted hero model — without it
+    # the calibrated boss is unbeatable at L1 and the corridor cannot finish.
+    dng["hero_model_enabled"] = True
     cfg["dungeon"] = dng
+    # Article 7 accessibility (2026-07-20), mirroring the played profile
+    # (serve_and_smoke): dungeon entry burns key/dungeon_t{tier} exactly once
+    # (-> keys_spent_total, the store t2_spend_dungeon_key counts) ...
+    pve = cfg.get("pve") if isinstance(cfg.get("pve"), dict) else {}
+    pve["require_dungeon_key"] = True
+    cfg["pve"] = pve
     save_world_config(str(gwd), cfg)
+    # ... and the onboarding reward machine mints the t1 key on the first
+    # expedition (ux_rewards_v1 step_first_expedition, exactly-once).
+    (gwd / "ux_config.json").write_text(json.dumps({
+        "schema": "ux_config_v1",
+        "enable": {"onboarding_objectives": True, "quest_rewards": True},
+    }, sort_keys=True) + "\n", encoding="utf-8")
 
     def tick(n: int) -> None:
         for _ in range(int(n)):

@@ -282,6 +282,21 @@ def handle_quick_post(handler: Any, path: str, u: Any, body: dict) -> None:
             return
         cmd_type = "ATTACK"
         payload = {"from_village_id": str(from_village_id), "to_village_id": str(to_village_id), "troops": {"militia": 1}}
+    elif path == "/api/game/quick/scan":
+        # P5 (2026-07-20): SCAN_AREA had no player-reachable surface beyond the
+        # one-shot spawn scan (radius 5) — a dungeon POI farther out could never
+        # become "scanned", so map_guidance could never recommend it and the
+        # key->dungeon rail dead-ended. (/quick/scout is SCOUT_SEND — village
+        # espionage; its report never touches scanned_tiles.) Payload mirrors
+        # the tile CTA the API already advertises: {x, y, radius 2}.
+        try:
+            x = int(body.get("x"))
+            y = int(body.get("y"))
+        except (OSError, UnicodeDecodeError, ValueError, TypeError):
+            handler._send_json(400, {"error": "bad_coords"})
+            return
+        cmd_type = "SCAN_AREA"
+        payload = {"x": x, "y": y, "radius": 2}
     elif path == "/api/game/quick/dungeon_enter":
         try:
             x = int(body.get("x"))
@@ -289,8 +304,33 @@ def handle_quick_post(handler: Any, path: str, u: Any, body: dict) -> None:
         except (OSError, UnicodeDecodeError, ValueError, TypeError):
             handler._send_json(400, {"error": "bad_coords"})
             return
-        cmd_type = "DUNGEON_ENTER"
-        payload = {"x": x, "y": y}
+        # P10 (2026-07-20): this used to send DUNGEON_ENTER — the ALPHA door,
+        # which requires physical travel and has no continuation UI; the client
+        # intercepts it to the raid modal, but API callers (autoplayer, bots)
+        # fell into the dead path. The quick route now drives the LIVE system
+        # directly with a deterministic default party: fill command capacity
+        # with militia alongside the gear-derived bodies, choice "hold" (the
+        # modal's own default). The modal remains the place to pick a custom
+        # squad/tactic.
+        try:
+            from game.mvp.dungeon_hero_model_v1 import (
+                dungeon_cfg as _dhm_cfg, load_hero_level as _dhm_level,
+                squad_capacity as _dhm_capacity)
+            _wd0 = str(handler._get_workdir())
+            _cap0 = int(_dhm_capacity(_dhm_cfg(_wd0), _dhm_level(_wd0, str(player_id))))
+            import json as _json
+            from pathlib import Path as _Path
+            _vdoc0 = _json.loads((_Path(_wd0) / "villages.json").read_text(encoding="utf-8"))
+            _vsrc0 = next((v for v in (_vdoc0.get("villages") or {}).values()
+                           if isinstance(v, dict) and str(v.get("owner_id") or "") == str(player_id)), {})
+            _mg0 = _vsrc0.get("militia_gear") if isinstance(_vsrc0.get("militia_gear"), dict) else {}
+            _gear_bodies = sum(max(0, int(v or 0)) for v in _mg0.values())
+            _have_mil = int((_vsrc0.get("troops") or {}).get("militia") or 0)
+            _send_mil = max(0, min(_have_mil, _cap0 - _gear_bodies))
+        except (OSError, ValueError, TypeError, KeyError, ImportError, AttributeError):
+            _send_mil = 3  # conservative fallback; the engine cap still binds
+        cmd_type = "DUNGEON_RAID"
+        payload = {"x": x, "y": y, "troops": {"militia": _send_mil}, "choice": "hold"}
     else:
         handler._send_json(404, {"error": "not_found", "path": path})
         return

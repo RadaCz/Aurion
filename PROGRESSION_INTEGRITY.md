@@ -394,6 +394,63 @@ Nothing here was changed. This is a map, not a fix.
   Whether the create path writes that same file is UNVERIFIED — the gate fired first, so the
   store was never exercised. Check before assuming the counting is sound.
 
+## P12 — the intel chain to the dungeon was dead end-to-end (found 2026-07-20, fixed)
+
+Three independent breaks, each alone fatal to article 7's "scan the dungeon, then enter":
+
+1. **No player-reachable SCAN surface.** `scanned_tiles` is written ONLY by the
+   `SCAN_AREA` command (tick_runner:9992), and the only live sender was the one-shot
+   spawn scan (radius 5). The nearest dungeon (seed 1: (6,0), distance 6) sits outside
+   it. `/quick/scout` is `SCOUT_SEND` — village espionage; its report never scans the
+   tile. Fixed: new `/api/game/quick/scan` -> `SCAN_AREA {x,y,radius:2}` (mirrors the
+   tile CTA the API already advertised), and the guided rail's scan action posts there.
+2. **map_guidance could not read the engine's tile format.** The engine stores
+   seen/scanned tiles as `"x,y"` strings; `map_guidance._parse_xy` accepted only
+   `{"x":..,"y":..}` dicts, so against every REAL world guidance saw ZERO scanned
+   tiles — the whole "scanned dungeon" priority was dead code since it was written.
+   Its sibling tests passed because they feed dict-shaped stores the engine never
+   writes (named mistake 13). Fixed + pinned on the stored format
+   (test_map_guidance_reads_engine_string_tile_format_v1; failing-first: red).
+3. **The designed t1-key source ran only inside a gate's synthetic world.** The
+   onboarding reward machine (`ux_rewards_v1`, step_first_expedition ->
+   {bp/unit_spear_t1, key/dungeon_t1} exactly once, pinned by
+   depth_loop_causal_gate_v1) is gated on a workdir `ux_config.json` that only that
+   gate ever wrote. Players never got the t1 key; the tutorial keyrun expedition
+   grants key/dungeon_t2 deliberately (gate-encoded: t2 key targets a t2 dungeon —
+   an earlier attempt to "fix" it to t1 was reverted on reading the gate). And with
+   `pve.require_dungeon_key` defaulting False, no key was ever BURNED, so the
+   t2_spend_dungeon_key quest (KEYS_SPENT >= 1) was unsatisfiable in the played
+   world. Fixed profile-only (serve_and_smoke + autoplayer, never baseline):
+   `require_dungeon_key=true` + `ux_config.json` enabling the reward machine.
+
+Corollary fixed the same day: the guided rail arms owned unitgear before the dungeon
+door (player_flow dungeon branch) — the calibrated rooms assume a capacity-filled
+geared party, and the quest chain only teaches equipping ONE villager.
+
+## P13 — the craft quest walls the rail behind a 12-run grind (found 2026-07-20, OWNER DECISION)
+
+With the whole dungeon loop finally live, the corridor advanced 13 quests and
+measured the wall: `t2_craft_from_shards` (HERO_SHARD_RECIPE_CRAFTED >= 1) needs
+shards the gear law prices at 10x uncommon_shard (common craft) / 12x rare_shard
+(uncommon craft), while ONE full dungeon clear + salvage yields 1-2 shards
+(salvage:recipe = 2:10 / 1:12 — measured via gear_law hero_salvage_yield_* and
+hero_shard_recipe_required). First-hour reality: the craft quest sits ~10 clears
+away, and because the rail is sequential, every quest behind it (research,
+market, ...) is walled too. The article-7 ACCEPTANCE (gear drops -> equip ->
+measurably stronger) does NOT need the craft, so it is unaffected.
+
+Owner options (deliberately NOT decided by the agent — economy contract):
+  a) cheapen the first craft (recipe cost or a first-craft discount),
+  b) raise early salvage yields,
+  c) move t2_craft_from_shards later in the chain (it stops walling
+     research/market but stays a long-horizon goal),
+  d) change the quest condition to something first-hour-satisfiable.
+
+Fixed the mechanical half the same day: the craft SUGGESTION used to fire at
+>= 1 shard, so the guided rail pushed an always-rejected primary CTA
+(shard_recipe_missing_shards x289 in one corridor run). It now gates on the
+gear-law price (test_first_loot_salvage_flow_v1 pins both directions).
+
 ## Method that finds these
 
 Reading one system never reveals them. They only appear when you take a requirement

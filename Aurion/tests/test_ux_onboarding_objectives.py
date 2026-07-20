@@ -64,7 +64,7 @@ def test_ux_onboarding_and_objectives_progress_and_daily_reset(tmp_path: Path) -
 
     # Satisfy onboarding building+troops requirements.
     vmap[p1_vid].setdefault("buildings", {})
-    vmap[p1_vid]["buildings"]["farm"] = 1
+    vmap[p1_vid]["buildings"]["crop_field"] = 1
     vmap[p1_vid].setdefault("troops", {})
     vmap[p1_vid]["troops"]["militia"] = 5
     villages["villages"] = vmap

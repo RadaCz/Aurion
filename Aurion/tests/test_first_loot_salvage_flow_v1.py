@@ -32,8 +32,25 @@ def test_salvage_flow_produces_shards(tmp_path):
     write_command(str(wd), "p1", "SALVAGE_ITEM",
                   {"hero_id": sugg["hero_id"], "item_id": sugg["item_id"]}, client_request_id="salv")
     run_tick(str(wd), contract_path=str(contract))
+    # One salvage yields 1-2 shards; the gear-law recipe needs 10-12. The
+    # suggestion must stay silent until the craft can actually succeed
+    # (2026-07-20: an always-on suggestion produced an always-rejected primary
+    # CTA — shard_recipe_missing_shards x289 in one corridor run).
+    assert compute_craft_shard_suggestion(workdir=str(wd), player_id="p1") is None
+    # Top the hero up to the real recipe cost -> the suggestion appears.
+    import json as _json
+    from pathlib import Path as _Path
+    from game.gear.gear_law import load_gear_law_contract, hero_shard_recipe_required
+    law = load_gear_law_contract(repo_root=_Path(__file__).resolve().parents[1])
+    need = int(hero_shard_recipe_required(law=law, token="uncommon_shard"))
+    hdoc = _json.loads((wd / "heroes.json").read_text(encoding="utf-8"))
+    for h in hdoc.get("items") or []:
+        if str(h.get("owner_id") or "") == "p1":
+            h.setdefault("rarity_shards", {})["uncommon_shard"] = int(need)
+    (wd / "heroes.json").write_text(_json.dumps(hdoc, sort_keys=True) + "\n", encoding="utf-8")
     craft = compute_craft_shard_suggestion(workdir=str(wd), player_id="p1")
     assert craft is not None
+    assert craft["rarity"] == "common" and craft["need"] == need
 
 
 def test_player_flow_salvage_action():

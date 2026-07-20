@@ -1537,8 +1537,21 @@ def read_status_summary(workdir: str, player_id: str, active_village_id: str | N
         _req_key = bool(_pve.get("require_dungeon_key", False))
         dungeon_suggestion = compute_dungeon_suggestion(
             map_guidance=map_guidance, keys_owned=_keys_early, require_key=_req_key)
+        # P5 (2026-07-20): with a key in hand and NO scanned dungeon, guidance
+        # used to fall through to "explore" and the player was never routed.
+        # Offer the scan target instead so the rail can send the scout.
+        if dungeon_suggestion is None and _keys_early:
+            from game.mvp.dungeon_suggestion_v1 import nearest_dungeon_tile
+            _seed0 = str((_read_json_safe(wd / "world.json", {}) or {}).get("seed") or "1")
+            _pdoc0 = _read_json_safe(wd / "players.json", {}) or {}
+            _me0 = ((_pdoc0.get("players") or {}).get(str(player_id)) or {})
+            dungeon_scan_suggestion = nearest_dungeon_tile(
+                _seed0, int(_me0.get("x") or 0), int(_me0.get("y") or 0))
+        else:
+            dungeon_scan_suggestion = None
     except (OSError, ValueError, TypeError, KeyError, ImportError, json.JSONDecodeError, UnicodeDecodeError, AssertionError):
         dungeon_suggestion = None
+        dungeon_scan_suggestion = None
 
     salvage_suggestion = None
     try:
@@ -1593,6 +1606,7 @@ def read_status_summary(workdir: str, player_id: str, active_village_id: str | N
             "claim_suggestion": claim_suggestion,
             "market_suggestion": market_suggestion,
             "dungeon_suggestion": dungeon_suggestion,
+            "dungeon_scan_suggestion": dungeon_scan_suggestion,
             "salvage_suggestion": salvage_suggestion,
             "craft_suggestion": craft_suggestion,
             "vertical_slice": vs_cfg,
