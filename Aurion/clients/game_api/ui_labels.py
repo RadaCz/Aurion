@@ -25,7 +25,6 @@ QUEST_TITLE_KEYS: Dict[str, str] = {
     "t2_claim_three_tiles": "quest.t2_claim_three_tiles",
     "t2_claim_five_tiles": "quest.t2_claim_five_tiles",
     "t2_pressure_reaches_wary": "quest.t2_pressure_reaches_wary",
-    "t2_hold_the_line": "quest.t2_hold_the_line",
     "t2_npc_win": "quest.t2_npc_win",
     "t2_create_market_offer": "quest.t2_create_market_offer",
     "t2_accept_market_offer": "quest.t2_accept_market_offer",
@@ -484,7 +483,7 @@ def enrich_status_labels(status: Dict[str, Any]) -> Dict[str, Any]:
 TUTORIAL_QUEST_COPY_IDS = frozenset({
     "t2_found_village", "t2_build_farm", "t2_build_barracks", "t2_train_militia",
     "t2_train_scout", "t2_scout_target", "t2_build_workshop", "t2_arm_villager",
-    "t2_research", "t2_threat_noticed", "t2_hold_the_line", "t2_dd_expedition",
+    "t2_research", "t2_threat_noticed", "t2_dd_expedition",
     "t2_npc_win", "t2_salvage_hero_gear", "t2_craft_from_shards",
     "t2_create_market_offer", "t2_accept_market_offer", "t2_spend_dungeon_key",
     "t2_complete_dungeon_run",
