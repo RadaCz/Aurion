@@ -25,6 +25,23 @@ _Last updated: 2026-07-20_
 - Fix options (owner decision): raise/remove the cap · lower the tier-1 room-1 base ·
   make the cap a config value so it is tunable at all. Likely all three.
 
+#### P1 numbers for the rescale (measured 2026-07-20, all three in hand)
+Real `DUNGEON_RAID` at tier 1 / room 1, squad of 8, from the battle report's own
+`squad` block:
+
+| squad | base atk/def | gear_delta | final atk/def | outcome |
+|---|---|---|---|---|
+| 8 bare militia | 16 / 8 | 0 / 0 | **16 / 8** | wiped: lost 8/8, defender lost 1 |
+| 8 with `unitgear/spear_t1` | 16 / 8 | +8 / +8 | **24 / 16** | lost 4 militia, 0 spear_t1; defender lost 4; survivors `{militia 4, spear_t1 8}` |
+
+- Gear is worth **+50% attack, +100% defense** at this scale, and it flips a total
+  wipe into a survivable fight — but **still not a clear**: defenders are 9 militia +
+  4 archers = 13, and only 4 died.
+- So the rescale target is bounded on both sides and now fully specified:
+  **beat 16/8, lose to 24/16.** Today's room 1 beats both.
+- Equipping is via `EQUIP_VILLAGERS` (unitgear/* -> `village.militia_gear`); the geared
+  units appear in the report as a distinct `spear_t1` role alongside the militia.
+
 ### P2 — The gear branch sits entirely behind that unwinnable gate
 - Hero gear drops **only** from `dungeon_raid.resolve_hero_gear_drop`. No other source exists.
 - `t2_salvage_hero_gear` and `t2_craft_from_shards` consume hero gear → both are unreachable
@@ -60,9 +77,20 @@ _Last updated: 2026-07-20_
   live (2026-07-20): the rail offered `market_create_suggested`, the autoplayer fired it
   **306 times**, and `market.json` was never created in the workdir — every call failed the
   gate. The quest sat at have=0.
-- Same class as P2/P5: a chain demanding a resource whose source sits outside it. Note the
-  standing task "CONTRACT-13: marketplace unbuildable on fresh world" — verify whether the
-  building can even be built before adding the step.
+- Same class as P2/P5: a chain demanding a resource whose source sits outside it.
+- **Resolved 2026-07-20.** The standing task "CONTRACT-13: marketplace unbuildable on fresh
+  world" is STALE — measured on a fresh world:
+  `VILLAGE_BUILD_START {village_id, building: "market"} -> buildings.market = 1`.
+  (The legacy `BUILD` command is disabled — "BUILD legacy command disabled; use
+  VILLAGE_BUILD_START" — which is likely what the old task actually hit.)
+  So this was a missing chain step, not a bug. Added `t2_build_market` before both trade
+  quests, with copy in ui_labels + en.js + cs.js, and `market` added to the flow's
+  `_KNOWN_BUILDINGS` so the generic `t2_build_*` branch can actually drive it — without
+  that the new step was offered as `guide_market` (no api) and stalled, i.e. a dead step.
+- **Naming smell, not yet a hole:** `VILLAGE_BUILD_START` accepted BOTH `"market"` and
+  `"marketplace"` and produced two separate buildings (`{market: 1, marketplace: 1}`). The
+  trade gate reads `market`. Unverified whether `marketplace` is reachable from the UI; if it
+  is, a player can build the wrong one and stay gated. Worth one measurement.
 
 ### P7 — NPC camps under-provision the quest, but do NOT lock the player out
 - Answering the open question "is the raid gate the same class as P1?" — **no**, and the
