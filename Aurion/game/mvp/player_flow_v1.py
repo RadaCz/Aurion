@@ -11,7 +11,9 @@ build_player_flow(status, player_id) -> dict  (schema "player_flow_v1")
 
 from __future__ import annotations
 
-from typing import Any, Dict, List
+import json
+from pathlib import Path
+from typing import Any, Dict, List, Optional
 
 from game.mvp.quests_v1 import building_level
 
@@ -119,6 +121,134 @@ def _near_future_unlocks(
         unlocks.append({"id": "first_blood", "label": "🩸 First blood",
                         "hint": "First NPC win = bonus loot + hero XP."})
     return unlocks[:4]
+
+
+_EXPEDITION_CONTENT_DIR = Path(__file__).resolve().parents[2] / "game" / "content" / "expeditions"
+_GUIDED_EXPEDITION_CACHE: Dict[str, Any] = {}
+
+
+def _guided_expedition_key() -> Optional[str]:
+    """The expedition the tutorial sends you on, as DECLARED by the catalog.
+
+    index.json marks it `difficulty: 0` and tags it "tutorial" — resolve on that,
+    never on the key's name, so renaming or replacing the tutorial route stays a
+    content edit. Ties break on key order for determinism. Returns None if the
+    catalog declares no tutorial route or its template is missing from disk — the
+    caller then offers no action rather than a broken one.
+    """
+    if "key" not in _GUIDED_EXPEDITION_CACHE:
+        key: Optional[str] = None
+        try:
+            idx = json.loads((_EXPEDITION_CONTENT_DIR / "index.json").read_text(encoding="utf-8"))
+            cands = []
+            for it in ((idx or {}).get("items") or []):
+                if not isinstance(it, dict):
+                    continue
+                k = str(it.get("key") or "").strip()
+                tags = [str(t) for t in (it.get("tags") or [])]
+                if not k or "tutorial" not in tags:
+                    continue
+                try:
+                    diff = int(it.get("difficulty"))
+                except (TypeError, ValueError):
+                    continue
+                if diff == 0 and (_EXPEDITION_CONTENT_DIR / f"{k}.json").is_file():
+                    cands.append(k)
+            key = sorted(cands)[0] if cands else None
+        except (OSError, ValueError, TypeError) as e:
+            _ = e  # missing/broken content must not take the whole flow down
+        _GUIDED_EXPEDITION_CACHE["key"] = key
+    return _GUIDED_EXPEDITION_CACHE["key"]
+
+
+def _guided_expedition_first_choice(step_id: str) -> Optional[str]:
+    """First choice of a step in the guided template, for the one-click rail."""
+    key = _guided_expedition_key()
+    if not key or not step_id:
+        return None
+    cache_key = f"steps:{key}"
+    if cache_key not in _GUIDED_EXPEDITION_CACHE:
+        steps: Dict[str, Any] = {}
+        try:
+            doc = json.loads((_EXPEDITION_CONTENT_DIR / f"{key}.json").read_text(encoding="utf-8"))
+            for st in (doc.get("steps") or []):
+                if isinstance(st, dict) and st.get("id"):
+                    steps[str(st["id"])] = st
+        except (OSError, ValueError, TypeError) as e:
+            _ = e
+        _GUIDED_EXPEDITION_CACHE[cache_key] = steps
+    step = (_GUIDED_EXPEDITION_CACHE[cache_key] or {}).get(str(step_id))
+    choices = (step or {}).get("choices") or []
+    first = choices[0] if choices and isinstance(choices[0], dict) else None
+    cid = str((first or {}).get("id") or "").strip()
+    return cid or None
+
+
+def _guided_expedition_action(s: Dict[str, Any], *, player_id: str) -> Optional[Dict[str, Any]]:
+    """One click for whatever the guided first expedition needs next.
+
+    The Expedition Hall keeps its full route selection — this drives ONLY the
+    tutorial's own run, and only while that quest is active. States, in order:
+    no commander -> awaken; nothing sent -> send; arrived -> start; at a node ->
+    take the first choice; travelling -> nothing (the player waits a tick).
+    """
+    hero = s.get("hero") if isinstance(s.get("hero"), dict) else {}
+    surface = s.get("active_expeditions") if isinstance(s.get("active_expeditions"), dict) else {}
+    items = [e for e in (surface.get("items") or []) if isinstance(e, dict)]
+    live = next((e for e in items
+                 if str(e.get("status") or "") in ("SENT", "TRAVELING", "ARRIVED", "IN_PROGRESS")), None)
+
+    if live:
+        eid = str(live.get("expedition_id") or "")
+        phase = str(live.get("phase") or "")
+        if not eid:
+            return None
+        if phase == "NODE":
+            choice = _guided_expedition_first_choice(str(live.get("current_step_id") or ""))
+            if not choice:
+                return None
+            return {
+                "id": "expedition_choose",
+                "label": "🗺️ Press on",
+                "api": "/api/game/command", "query": {},
+                "payload": {"type": "EXPEDITION_CHOOSE",
+                            "payload": {"expedition_id": eid, "choice_id": choice}},
+                "enabled": True, "primary": True,
+            }
+        if str(live.get("status") or "") == "ARRIVED":
+            return {
+                "id": "expedition_start",
+                "label": "🗺️ Begin the expedition",
+                "api": "/api/game/command", "query": {},
+                "payload": {"type": "EXPEDITION_START", "payload": {"expedition_id": eid}},
+                "enabled": True, "primary": True,
+            }
+        return None  # still travelling — the honest answer is "wait"
+
+    if not bool(hero.get("registered")):
+        # No dead CTA and no silent fail: say why, and offer the step that unblocks it.
+        return {
+            "id": "awaken_commander",
+            "label": "🧭 Wake your commander first",
+            "api": "/api/game/command", "query": {},
+            "payload": {"type": "HERO_CREATE", "payload": {}},
+            "enabled": True, "primary": True,
+        }
+
+    key = _guided_expedition_key()
+    village = s.get("village") if isinstance(s.get("village"), dict) else {}
+    vid = str(s.get("village_id") or village.get("id") or "")
+    if not key or not vid:
+        return None
+    return {
+        "id": "expedition_send",
+        "label": "🗺️ Send your commander out",
+        "api": "/api/game/command", "query": {},
+        "payload": {"type": "EXPEDITION_SEND",
+                    "payload": {"hero_id": str(hero.get("id") or f"hero_{player_id}"),
+                                "expedition_key": key, "from_village_id": vid}},
+        "enabled": True, "primary": True,
+    }
 
 
 def build_player_flow(status: Dict[str, Any], *, player_id: str) -> Dict[str, Any]:
@@ -402,16 +532,20 @@ def build_player_flow(status: Dict[str, Any], *, player_id: str) -> Dict[str, An
     # showed only the unrelated build/train fallback: the expedition, equipping gear
     # and research. Same one-click shape as dungeon_enter / market_accept_npc.
 
-    # Expedition (art. 6) is NOT wired here on purpose: the quest counts DD
-    # expedition sessions (world.stats.dd_expeditions_completed_total /
-    # expeditions.json items), which are driven by EXPEDITION_SEND
-    # {hero_id, expedition_key, from_village_id} — not by the parameterless
-    # /api/game/quick/expedition (that fires the simple pve EXPEDITION and never
-    # touches those counters). Offering the quick route here would be a CTA that
-    # promises a quest it cannot complete. Needs a real one-click DD entry point
-    # (hero + key selection) before it belongs in the flow.
+    # Expedition (art. 6): guided ONE-CLICK first run. Route choice stays a real
+    # player decision in the Expedition Hall — this only drives the tutorial's own
+    # run, whose key is declared by content (index.json guided_entry).
+    if active_id_str == "t2_dd_expedition":
+        _exp = _guided_expedition_action(s, player_id=player_id)
+        if _exp:
+            actions = [a for a in actions if not str(a.get("id", "")).startswith("target_")]
+            actions.insert(0, _exp)
+            phase = "expedition"
+            goal = {"id": active_id_str, "label": active_label or "Run an expedition",
+                    "reason": active_desc or "Send your commander out to bring back a dungeon key."}
+
     # Equip gear (art. 7 tail): first unequipped equipment item in the stash.
-    if active_id_str == "t2_arm_villager":
+    elif active_id_str == "t2_arm_villager":
         _stash = (s.get("inventory") or {}).get("stash") if isinstance(s.get("inventory"), dict) else None
         _item = next((it for it in (_stash or [])
                       if isinstance(it, dict) and str(it.get("type") or "") == "equipment"

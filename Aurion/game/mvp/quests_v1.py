@@ -257,6 +257,37 @@ def enrich_quest_flavor(quest_item: Dict[str, Any]) -> Dict[str, str]:
     return out
 
 
+def _count_completed_expeditions(wd: Path, *, player_id: str) -> int:
+    """Expeditions this player has actually finished, across BOTH surfaces.
+
+    EXPEDITION_START routes by payload shape (tick_runner.py:8066-8090): the DD
+    branch (`dd_mode`) writes items carrying `node_id`/`player_id`, while the
+    template branch the Expedition Hall actually uses (expedition.js
+    doExpeditionStart -> {expedition_id}) writes items carrying
+    `expedition_key`/`owner_id`. Counting only the DD shape made the quest
+    unsatisfiable by any real player action. Count both.
+    """
+    doc = _read_json(wd / "expeditions.json", {"schema": "expeditions_v1", "items": []})
+    items = doc.get("items") if isinstance(doc, dict) else []
+    if not isinstance(items, list):
+        items = []
+    pid = str(player_id)
+    have = 0
+    for exp_item in items:
+        if not isinstance(exp_item, dict):
+            continue
+        if str(exp_item.get("status") or "") != "RESOLVED":
+            continue
+        owner = str(exp_item.get("player_id") or exp_item.get("owner_id") or "")
+        if owner != pid:
+            continue
+        # A finished run of either surface. Anything else in this file is an
+        # in-flight job, not a completed expedition.
+        if ("node_id" in exp_item) or ("expedition_key" in exp_item):
+            have += 1
+    return have
+
+
 def _compute_progress(
     cond: Dict[str, Any],
     *,
@@ -435,19 +466,7 @@ def _compute_progress(
                 have = int(stats.get("dd_expeditions_completed_total") or 0)
             else:
                 # Fallback: scan expeditions.json
-                expeditions_doc = _read_json(wd / "expeditions.json", {"schema": "expeditions_v1", "items": []})
-                items = expeditions_doc.get("items") if isinstance(expeditions_doc, dict) else []
-                if not isinstance(items, list):
-                    items = []
-                have = 0
-                for exp_item in items:
-                    if isinstance(exp_item, dict):
-                        if str(exp_item.get("status") or "") == "RESOLVED":
-                            # Check if it's a DD expedition (has node_id field)
-                            if "node_id" in exp_item:
-                                exp_pid = str(exp_item.get("player_id") or "")
-                                if exp_pid == pid:
-                                    have += 1
+                have = _count_completed_expeditions(wd, player_id=pid)
             return {"have": int(have), "need": int(gte)}
 
         if ctype == "KEYS_MINTED":
@@ -811,19 +830,7 @@ def _eval_complete(
             if isinstance(stats, dict) and "dd_expeditions_completed_total" in stats:
                 have = int(stats.get("dd_expeditions_completed_total") or 0)
             else:
-                expeditions_doc = _read_json(wd / "expeditions.json", {"schema": "expeditions_v1", "items": []})
-                items = expeditions_doc.get("items") if isinstance(expeditions_doc, dict) else []
-                if not isinstance(items, list):
-                    items = []
-                have = 0
-                for exp_item in items:
-                    if isinstance(exp_item, dict):
-                        if str(exp_item.get("status") or "") == "RESOLVED" and "node_id" in exp_item:
-                            exp_pid = str(exp_item.get("player_id") or "")
-                            if exp_pid == pid:
-                                have += 1
-                                if have >= gte:
-                                    break
+                have = _count_completed_expeditions(wd, player_id=pid)
             return bool(have >= gte)
 
         if ctype == "KEYS_MINTED":

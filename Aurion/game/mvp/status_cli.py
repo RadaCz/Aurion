@@ -1492,6 +1492,13 @@ def read_status_summary(workdir: str, player_id: str, active_village_id: str | N
 
     # Unified player flow: ONE decision-oriented player state (phase / goal / actions / results /
     # warnings / quest rail) so the client renders next-step directly instead of stitching sources.
+    # Hero + inventory are loaded here, ABOVE player_flow, because the flow needs
+    # them to decide its guided actions (2026-07-20: the expedition and equip
+    # actions read `hero`/`inventory`, and silently offered nothing — or the wrong
+    # step — while these keys were absent from the dict below).
+    hero_summary = _load_hero_for_player(wd, player_id=player_id, tick=int(tick))
+    inventory_summary = _load_inventory_for_player(wd, player_id=player_id)
+
     player_flow: dict = {}
     try:
         from game.mvp.player_flow_v1 import build_player_flow
@@ -1502,6 +1509,9 @@ def read_status_summary(workdir: str, player_id: str, active_village_id: str | N
             "troops": troops, "queues": queues, "economy_pressure": economy_pressure,
             "player_feed": player_feed, "last_rejected": last_rejected, "map_guidance": map_guidance,
             "quest_rail": quest_rail, "world_progress": world_progress, "target_deck": target_deck,
+            "hero": hero_summary,
+            "inventory": inventory_summary,
+            "active_expeditions": active_expeditions,
             "claim_suggestion": claim_suggestion,
             "market_suggestion": market_suggestion,
             "dungeon_suggestion": dungeon_suggestion,
@@ -1639,11 +1649,6 @@ def read_status_summary(workdir: str, player_id: str, active_village_id: str | N
     except (OSError, ValueError, TypeError, KeyError, ImportError, json.JSONDecodeError, UnicodeDecodeError, AssertionError):
         governance_surface = {}
 
-    # Hero summary (UI-facing)
-    hero_summary = _load_hero_for_player(wd, player_id=player_id, tick=int(tick))
-
-    # Player inventories (UI-facing)
-    inventory_summary = _load_inventory_for_player(wd, player_id=player_id)
     fungible = _load_items_fungible_for_player(wd, player_id=player_id)
     shards = _load_salvage_shards_for_player(wd, player_id=player_id)
 

@@ -116,13 +116,7 @@ def test_every_live_quest_is_covered_by_flow_or_generic_build_v1() -> None:
     ENGINE_DRIVEN = {"t2_found_village"}          # created at registration
     GENERIC_BUILD = "t2_build_"                    # startswith branch in the flow
     AUTO_ON_STATE = {"t2_threat_noticed"}          # satisfied by the raid the chain already asks for
-    # Documented, deliberate gap — NOT silently tolerated. t2_dd_expedition counts DD
-    # expedition sessions (world.stats.dd_expeditions_completed_total / expeditions.json
-    # items), driven by EXPEDITION_SEND {hero_id, expedition_key, from_village_id}. The
-    # parameterless /api/game/quick/expedition fires the simple pve EXPEDITION and never
-    # touches those counters, so wiring it here would promise a quest it cannot complete.
-    # Needs a real one-click DD entry point (hero + key selection) first.
-    KNOWN_GAPS = {"t2_dd_expedition"}
+    KNOWN_GAPS: set = set()   # every live quest objective is now drivable
     uncovered = []
     for q in quests:
         qid = q["id"]
@@ -136,6 +130,52 @@ def test_every_live_quest_is_covered_by_flow_or_generic_build_v1() -> None:
         f"objective has no drivable action: {unexpected}"
     )
     assert set(uncovered) == KNOWN_GAPS, (
-        f"the documented flow gap changed: expected {sorted(KNOWN_GAPS)}, found {sorted(uncovered)} — "
-        f"if the expedition got wired, delete it from KNOWN_GAPS."
+        f"the documented flow gap changed: expected {sorted(KNOWN_GAPS)}, found {sorted(uncovered)}"
+    )
+
+
+@pytest.mark.slow_io
+def test_flow_actually_receives_the_surfaces_its_actions_read_v1(tmp_path) -> None:
+    """The flow's guided actions must not read keys the real caller never passes.
+
+    2026-07-20: equip_gear/research_start/the expedition chain were verified only
+    against a synthesised status dict, so they passed while being dead in
+    production — status_cli built player_flow from a dict with no `hero`,
+    `inventory` or `active_expeditions`, and the expedition rail sat on
+    "Wake your commander" forever with the commander already awake
+    (autoplayer: 173 steps on t2_dd_expedition, hero registered=True).
+
+    Capture the dict the REAL status path hands to build_player_flow.
+    """
+    import game.mvp.player_flow_v1 as flow_mod
+    from game.client_writer import write_command
+    from game.mvp.status_cli import read_status_summary
+    from game.mvp.tick_runner import init_workdir, run_tick
+
+    wd = str(tmp_path)
+    init_workdir(wd, seed=1, season_length_ticks=1000)
+    write_command(wd, "p1", "REGISTER",
+                  {"nickname": "P", "village_name": "V", "x": 0, "y": 0}, "reg")
+    run_tick(wd, contract_path=str(REPO / "game" / "contracts" / "game_contract_v0.json"))
+
+    seen: dict = {}
+    original = flow_mod.build_player_flow
+
+    def _capture(status, *, player_id):
+        seen["keys"] = set((status or {}).keys())
+        return original(status, player_id=player_id)
+
+    flow_mod.build_player_flow = _capture
+    try:
+        read_status_summary(wd, "p1")
+    finally:
+        flow_mod.build_player_flow = original
+
+    assert seen.get("keys"), "build_player_flow was never called by the real status path"
+    required = {"hero", "inventory", "active_expeditions"}
+    missing = sorted(required - seen["keys"])
+    assert not missing, (
+        f"CONTRACT FAIL: player_flow actions read {missing}, but the real status path "
+        f"does not pass those keys — every action depending on them is dead in "
+        f"production while unit tests on a synthesised status stay green."
     )
