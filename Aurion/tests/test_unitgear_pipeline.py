@@ -53,6 +53,11 @@ def test_units_schema_valid():
         assert isinstance(unit_data, dict), f"unit {unit_id} must be dict"
         assert "unit_id" in unit_data, f"unit {unit_id} must have unit_id"
         assert "base_stats_milli" in unit_data, f"unit {unit_id} must have base_stats_milli"
+        if str(unit_data.get("role") or "") == "core":
+            # 2026-07-20 (3ac7c7a): militia/archer/scout live in content as the
+            # BASE BODIES gear transforms — they are not gear-derived and have
+            # no unitgear_id by design.
+            continue
         assert "unitgear_id" in unit_data, f"unit {unit_id} must have unitgear_id"
         assert unit_data["unitgear_id"].startswith("unitgear/"), f"unit {unit_id} unitgear_id must start with unitgear/"
 

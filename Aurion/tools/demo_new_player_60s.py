@@ -63,6 +63,9 @@ def _enable_dungeon_runs(workdir: Path) -> None:
         cfg = {"schema": "world_config_v1"}
     d = cfg.get("dungeon") if isinstance(cfg.get("dungeon"), dict) else {}
     d["run_enabled"] = True
+    # squad_cap opt-out (2026-07-20): the demo predates the P10 cap and drives
+    # mass parties; its subject is the 60s gear loop, not party size.
+    d["squad_cap"] = 100000
     cfg["dungeon"] = d
     cfg.setdefault("schema", "world_config_v1")
     save_world_config(str(workdir), cfg)

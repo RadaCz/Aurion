@@ -179,9 +179,11 @@ def test_preview_selection_is_server_computed_and_capped_v1(tmp_path: Path) -> N
     assert proj["loadout"]["quantity"] == 5
     assert proj["loadout"]["unit_type"] == "spear_t1"
     assert proj["loadout"]["role"] == "infantry"
-    assert proj["loadout"]["weapon"] == {"item_id": "unitgear/spear_t1", "attack_delta": 5}
-    assert proj["loadout"]["armor"] == {"item_id": "unitgear/spear_t1", "defense_delta": 5}
-    assert proj["preview"]["gear_delta"] == {"attack": 5, "defense": 5}
+    # 2026-07-20 calibration: spear_t1 2200 milli -> integer projection atk 2,
+    # so five of them project +10 (was +5 at the old rounded-to-1 value).
+    assert proj["loadout"]["weapon"] == {"item_id": "unitgear/spear_t1", "attack_delta": 10}
+    assert proj["loadout"]["armor"] == {"item_id": "unitgear/spear_t1", "defense_delta": 15}  # 2800 milli -> integer 3 x5 after calibration
+    assert proj["preview"]["gear_delta"] == {"attack": 10, "defense": 15}  # 2026-07-20 calibration: spear_t1 2200/2800 -> integer 2/3 x5
     # Unknown selection contributes nothing.
     proj2 = squad_gear_projection(workdir=str(wd), player_id="pA",
                                   selected_gear="unitgear/ghost_t9",
@@ -235,7 +237,7 @@ def test_preview_matches_actual_battle_report_v1(tmp_path: Path) -> None:
     _tick(wd)
 
     proj = squad_gear_projection(workdir=str(wd), player_id="pA")
-    assert proj["preview"]["gear_delta"] == {"attack": 5, "defense": 5}
+    assert proj["preview"]["gear_delta"] == {"attack": 10, "defense": 15}  # 2026-07-20 calibration: spear_t1 2200/2800 -> integer 2/3 x5
 
     write_command(str(wd), "pA", "DUNGEON_RAID",
                   {"x": 6, "y": 0, "troops": {"militia": 16},

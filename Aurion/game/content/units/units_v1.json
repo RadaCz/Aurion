@@ -48,8 +48,8 @@
       "tier": 1,
       "role": "infantry",
       "base_stats_milli": {
-        "attack": 900,
-        "defense": 1250,
+        "attack": 2200,
+        "defense": 2800,
         "speed": 900,
         "power": 12,
         "upkeep_food": 2

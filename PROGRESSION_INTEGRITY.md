@@ -112,6 +112,27 @@ together. Owner decision reserved; nothing changed.
 - What P9 still needs: the gear VALUE calibration (step 4) — spear_t1 at authored 900
   atk is still below militia 2000 per slot; now it is finally measurable at full
   resolution instead of being rounded into a lie.
+- **Step 4 DONE (2026-07-20), measured both sides on the real milli engine:**
+  - `spear_t1` **2200/2800** — strictly beats a militia slot (2000/1000) in both stats.
+  - Tier-1 rooms **(6m,2a) / (7m,2a) / (8m,2a)**; formula `militia = 3+2t+r`,
+    `archer = 1+t` is now the SINGLE authority — the old formula × content-template
+    multipliers (×1.2/×1.5) double-applied pacing into rooms no legal party could beat.
+  - `hero_xp_per_room_base` **100**: within-run growth carries the boss (L1 takes r1,
+    L2 takes r2, L3 takes the boss) — the transplanted hero model is the mechanism, as
+    designed. Measured control: at base 50 the boss needs a SECOND run (fail-then-learn);
+    100 gives the single-pass tutorial clear.
+  - Laws pinned on real content (`test_contract_art7_calibration_v1`): bare-8 fails r1 ·
+    corridor party (3 militia + 5 expedition spears) clears all three in one pass ·
+    the clear mints hero gear · hero ends at exactly 300 XP.
+  - Impact wave: 12 stale pins/scenarios adapted, each with the reason in-line; the most
+    valuable find — kill counts and damage SUMS are non-monotone under milli (a boosted
+    attacker routs the defender earlier: fewer dead, shorter fight). The honest monotone
+    observable for "gear makes you stronger" is the FIRST STRIKE (pinned).
+- **KNOWN INCOHERENCE for the owner's family pass (deliberate, documented in the milli
+  pin):** only spear_t1 was calibrated (first-hour scope). spear_t2 (1050) and spear_t3
+  (1250) now sit BELOW t1 — unreachable in the first hour, but the family-wide content
+  pass must restore t1 < t2 < t3 on the militia-2000 baseline, and resolve the
+  identity-low-attack units (rams) the "worse in none" rule deliberately does not cover.
 
 ## P10 — TWO DUNGEON IMPLEMENTATIONS. This supersedes every other dungeon item.
 

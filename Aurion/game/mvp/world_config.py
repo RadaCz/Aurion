@@ -163,7 +163,7 @@ DEFAULTS: Dict[str, Any] = {
         "hero_model_enabled": False,
         "squad_cap_per_level": 1,
         "hero_damage_milli_per_level": 250,
-        "hero_xp_per_room_base": 10,
+        "hero_xp_per_room_base": 100,  # calibrated 2026-07-20: within-run L1->L2->L3 carries the boss
     },
     "wallet": {
         # Wallet ledger invariants (premium economy).

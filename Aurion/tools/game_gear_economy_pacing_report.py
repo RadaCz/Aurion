@@ -239,7 +239,9 @@ def export_game_gear_economy_pacing_report(
     # Enable dungeon loop (default is fail-closed OFF).
     (game_wd / "world_config.json").write_text(
         json.dumps(
-            {"schema": "world_config_v1", "dungeon": {"run_enabled": True}},
+            # squad_cap 100000 = explicit cap opt-out: the pacing scenario predates
+            # the P10 cap and its subject is gear economy flow, not party size.
+            {"schema": "world_config_v1", "dungeon": {"run_enabled": True, "squad_cap": 100000}},
             sort_keys=True,
             ensure_ascii=False,
         )

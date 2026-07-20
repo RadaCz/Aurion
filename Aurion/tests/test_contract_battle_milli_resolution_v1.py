@@ -37,13 +37,20 @@ def test_milli_stats_keep_authored_resolution_v1() -> None:
     from game.mvp.squad_combat_v1 import load_units_data, unit_battle_stats_milli
 
     stats = unit_battle_stats_milli(load_units_data())
-    assert stats["spear_t1"]["atk"] == 900, "authored milli must survive, not round to 1000"
+    # spear_t1 carries the 2026-07-20 CALIBRATED value (2200 — strictly beats a
+    # militia slot); the point of this pin is that the AUTHORED milli reaches
+    # battle unrounded, whatever the authored number is.
+    assert stats["spear_t1"]["atk"] == 2200, "authored milli must survive, not round"
     assert stats["militia"]["atk"] == 2000 and stats["militia"]["def"] == 1000
     assert stats["militia"]["hp"] == 10000 and stats["archer"]["hp"] == 8000
-    # the tier ladder is distinct again
-    spears = [stats[u]["atk"] for u in ("spear_t1", "spear_t2", "spear_t3")]
-    assert spears == sorted(spears) and len(set(spears)) == 3, (
-        f"tier steps must stay distinct in milli: {spears}"
+    # KNOWN INCOHERENCE, deliberate: t1 was calibrated alone (first-hour scope);
+    # t2 (1050) and t3 (1250) still sit on the old baseline and are BELOW t1
+    # until the owner's family-wide content pass (explicitly reserved for the
+    # owner's eyes — PROGRESSION_INTEGRITY P9). Pin only what is true: t2 < t3
+    # stay distinct at authored resolution.
+    assert stats["spear_t2"]["atk"] == 1050 and stats["spear_t3"]["atk"] == 1250, (
+        "t2/t3 changed — if the family pass landed, restore the full "
+        "t1 < t2 < t3 ladder pin here"
     )
 
 

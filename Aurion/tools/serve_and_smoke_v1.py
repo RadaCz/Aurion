@@ -205,6 +205,11 @@ def run(*, serve_port: int, base: str, ops_key: Optional[str], workdir: Path,
     _cfg = load_world_config(str(gwd))
     _dng = _cfg.get("dungeon") if isinstance(_cfg.get("dungeon"), dict) else {}
     _dng["run_enabled"] = True
+    # P10 step 5 (2026-07-20): the transplanted hero model goes live in the
+    # PLAYED world only (same pattern as run_enabled; baseline + goldens stay
+    # untouched). Command capacity grows with hero level, tier 2+ gates behind
+    # hero level or equipment, rooms feed hero XP.
+    _dng["hero_model_enabled"] = True
     _cfg["dungeon"] = _dng
     save_world_config(str(gwd), _cfg)
     # Fun Sprint demo slice: first-blood + VS1 UI gating (does not touch golden baseline init).

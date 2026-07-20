@@ -438,59 +438,27 @@ def get_room_flavor_text(room: int, archetype: str = "ruins", repo_root: Optiona
 
 
 def create_dungeon_enemy_squad(tier: int, room: int, archetype: str = "ruins", repo_root: Optional[Path] = None) -> Dict[str, int]:
-    """KROK 84: Create enemy squad for dungeon room based on tier, room, and archetype.
-    
-    KROK 109: Room pacing - room 1=low, room 2=medium/pressure, room 3=boss.
+    """Enemy squad for a dungeon room — calibrated 2026-07-20 (P10 step 4).
+
+    Measured against the milli battle engine, bounded from both sides:
+      - 8 bare militia FAIL room 1 (gear decides, article 7's promise);
+      - the honest capped corridor party (3 militia + 5 spear_t1 from the
+        tutorial expedition) clears rooms as it levels the hero within the run
+        (L1 -> r1, L2 -> r2, L3 -> boss with hero_xp_per_room_base 100);
+      - tier >= 2 sits behind the hero/tier gate.
+
+    Tier-1 finals: r1 (6m,2a) · r2 (7m,2a) · r3 (8m,2a) — rising pacing.
+    The old formula (5+2t+2r / 2+t+r) PLUS content-template multipliers
+    (x1.2 medium, x1.5 boss) double-applied pacing and produced rooms no legal
+    party could beat (P1). This formula is now the single authority for counts;
+    room templates keep selecting flavor, not numbers.
     """
-    # Base squad size increases with tier and room
-    base_militia = 5 + (tier * 2) + (room * 2)
-    base_archer = 2 + tier + room
-    
-    # KROK 109: Room pacing - select room template based on room number (1-3)
-    # room 1: low risk
-    # room 2: medium / pressure
-    # room 3: boss
-    room_num = int(room)
-    if room_num <= 1:
-        target_difficulty = "low"
-    elif room_num == 2:
-        target_difficulty = "medium"
-    else:  # room_num >= 3
-        target_difficulty = "boss"
-    
-    # KROK 84: Archetype modifiers from content registry
-    if repo_root:
-        config = _load_dungeon_rooms_config(repo_root)
-        rooms = config.get("rooms") or {}
-        # Try to find room matching target difficulty for this room number
-        # Format: {archetype}_r{room_num:02d}
-        room_id = f"{archetype}_r{room_num:02d}"
-        room_data = rooms.get(room_id)
-        
-        # If exact match not found, try to find any room with matching difficulty
-        if not isinstance(room_data, dict) or str(room_data.get("difficulty") or "") != target_difficulty:
-            # Search for room with matching difficulty
-            for rid, rdata in rooms.items():
-                if isinstance(rdata, dict):
-                    r_arch = str(rdata.get("archetype") or "")
-                    r_diff = str(rdata.get("difficulty") or "")
-                    r_num = int(rdata.get("room_number") or 0)
-                    if r_arch == archetype and r_diff == target_difficulty and r_num == room_num:
-                        room_data = rdata
-                        break
-        
-        if isinstance(room_data, dict):
-            difficulty = str(room_data.get("difficulty") or "")
-            if difficulty == "boss":
-                base_militia = int(base_militia * 1.5)
-                base_archer = int(base_archer * 1.5)
-            elif difficulty == "medium":
-                base_militia = int(base_militia * 1.2)
-                base_archer = int(base_archer * 1.2)
-    
+    room_num = max(1, int(room))
+    base_militia = 3 + (int(tier) * 2) + room_num
+    base_archer = 1 + int(tier)
     return {
         "militia": int(base_militia),
-        "archer": int(base_archer)
+        "archer": int(base_archer),
     }
 
 

@@ -64,6 +64,11 @@ def _world(tmp_path, *, hero_model: bool, hero_xp: int = 0, gear: int = 0):
     cfg.setdefault("dungeon", {})["run_enabled"] = True
     if hero_model:
         cfg["dungeon"]["hero_model_enabled"] = True
+        # Capacity pins must not level the hero mid-test: after the 2026-07-20
+        # room calibration a probe raid can WIN, and the calibrated default of
+        # 100 XP/room would raise capacity between two probes. The XP test
+        # overrides this back to the real default and owns that pin.
+        cfg["dungeon"]["hero_xp_per_room_base"] = 0
     save("world_config.json", cfg)
 
     vdoc = load("villages.json")
@@ -173,14 +178,18 @@ def test_won_room_credits_hero_xp_exactly_once_v1(tmp_path, monkeypatch) -> None
 
     wd, vid, write_command, tick, load = _world(tmp_path, hero_model=True,
                                                 hero_xp=100)
+    cfg = load("world_config.json")
+    cfg["dungeon"]["hero_xp_per_room_base"] = 100  # the calibrated default; this test IS the XP pin
+    (tmp_path / "world_config.json").write_text(
+        json.dumps(cfg, sort_keys=True) + "\n", encoding="utf-8")
     _raid(write_command, wd, {"militia": 8}, cmd_id="rxp")
     tick()
     hero = get_hero(wd, "p1") or {}
     xp_after = int(hero.get("xp") or 0)
     rejects = [str(r.get("code") or "") for r in _rejects(tmp_path)]
-    assert xp_after == 110, (
-        f"a won tier-1 room must credit exactly base*tier = 10 XP once "
-        f"(100 -> 110); got {xp_after}; rejects={rejects}"
+    assert xp_after == 200, (
+        f"a won tier-1 room must credit exactly base*tier = 100 XP once "
+        f"(100 -> 200); got {xp_after}; rejects={rejects}"
     )
     # duplicate command id must not double-credit (commands ledger dedup)
     _raid(write_command, wd, {"militia": 8}, cmd_id="rxp")

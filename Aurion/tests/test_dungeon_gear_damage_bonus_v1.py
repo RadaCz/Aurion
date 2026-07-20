@@ -106,11 +106,36 @@ def test_no_gear_parity_and_equipped_damage_delta_v1(tmp_path: Path) -> None:
     assert gb.get("damage_bonus_pct") == 8
     assert [i.get("item_id") for i in gb.get("items") or []] == ["it_sword"]
 
-    # The bonus changes the actual battle outcome (defender losses increase).
+    # The bonus changes the actual battle, measured where it is MONOTONE: the
+    # attacker's dealt damage in the replay. Kill counts stopped being monotone
+    # on 2026-07-20: under milli resolution + the recalibrated (smaller) rooms
+    # this 16-militia scenario saturates (0 attacker losses either way), and
+    # more damage can rout the defender EARLIER, leaving fewer dead (measured:
+    # 7 -> 6 with +8%). Sparing enemies by beating them faster is coherent
+    # game behavior, not a missing bonus — so pin the damage itself.
     assert repG["winner"] == "attacker" and repN["winner"] == "attacker"
-    defN = sum(int(v) for v in (repN.get("defender_losses") or {}).values())
-    defG = sum(int(v) for v in (repG.get("defender_losses") or {}).values())
-    assert defG > defN, f"equipped damage_boost must increase defender losses ({defN} -> {defG})"
+
+    # The SUM over the whole fight is not monotone either — a boosted attacker
+    # ends the fight in fewer phases, so the total can drop (measured 66 -> 51
+    # while per-phase damage rose). The clean monotone observable is the FIRST
+    # attacker strike: identical starting conditions, only the multiplier
+    # differs.
+    def _first_strike(wd: Path, rep: dict) -> int:
+        ref = str(rep.get("replay_ref") or "")
+        replay = _rj(wd / "reports" / ref)
+        for ph in (replay.get("phases") or []):
+            for e in (ph.get("events") or []):
+                if (str(e.get("type") or "") == "damage"
+                        and str(e.get("side") or "") == "attacker"):
+                    return int(e.get("amount") or 0)
+        return 0
+
+    dmgN = _first_strike(wdN, repN)
+    dmgG = _first_strike(wdG, repG)
+    assert dmgG > dmgN, (
+        f"equipped damage_boost must increase the attacker's first strike "
+        f"({dmgN} -> {dmgG})"
+    )
 
 
 def test_unequip_restores_exact_no_gear_outcome_v1(tmp_path: Path) -> None:
