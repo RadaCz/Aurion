@@ -78,7 +78,13 @@ def _setup(wd: Path, *, militia: int = 20, t1_keys: int = 1) -> str:
     init_workdir(str(wd), seed=1, season_length_ticks=100)
     (wd / "world_config.json").write_text(json.dumps({
         "schema": "world_config_v1",
-        "dungeon": {"run_enabled": True},
+        "dungeon": {"run_enabled": True,
+                    # 2026-07-20: the live path now enforces the squad cap (P10
+                    # transplant). These pins predate the cap and their subject is
+                    # keys/gear/determinism, not party size — with a legal party they
+                    # could not win room 1 at all (P1). Opt out explicitly via config;
+                    # the cap itself is pinned by test_contract_art7_* tests.
+                    "squad_cap": 99},
         "pve": {"require_dungeon_key": True},
     }, sort_keys=True) + "\n", encoding="utf-8")
     write_command(str(wd), PID, "REGISTER",

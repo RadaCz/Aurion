@@ -47,7 +47,7 @@ def _sword(owner: str = PID) -> dict:
 def _setup(wd: Path) -> str:
     init_workdir(str(wd), seed=1, season_length_ticks=100)
     (wd / "world_config.json").write_text(json.dumps(
-        {"schema": "world_config_v1", "dungeon": {"run_enabled": True}},
+        {"schema": "world_config_v1", "dungeon": {"run_enabled": True, "squad_cap": 99}},  # cap opt-out: pin predates P10 cap; subject is gear damage parity
         sort_keys=True) + "\n", encoding="utf-8")
     write_command(str(wd), PID, "REGISTER",
                   {"nickname": "P1", "village_name": "V1", "x": 0, "y": 0},

@@ -30,7 +30,9 @@ def test_dungeon_reward_mints_hero_gear_with_rarity_v1(tmp_path: Path) -> None:
     init_workdir(str(wd), seed=123, season_length_ticks=100)
     # Enable dungeon raid loop for this test (default is fail-closed OFF).
     (wd / "world_config.json").write_text(
-        json.dumps({"schema": "world_config_v1", "dungeon": {"run_enabled": True}}, sort_keys=True) + "\n",
+        # squad_cap 100000 = explicit cap opt-out (this pin sends a 2000-unit mass party): this pin predates the P10 cap and
+        # its subject is gear minting, not party size.
+        json.dumps({"schema": "world_config_v1", "dungeon": {"run_enabled": True, "squad_cap": 100000}}, sort_keys=True) + "\n",
         encoding="utf-8",
     )
     (wd / "contract.json").write_text(json.dumps({"schema": "contract_v0", "world_seed": "123"}, indent=2) + "\n", encoding="utf-8")

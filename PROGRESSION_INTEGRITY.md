@@ -128,6 +128,29 @@ which the server turns into `DUNGEON_ENTER`) and re-routes it to `DUNGEON_RAID`
 a real dead end — but the effect is that **the owner's dungeon design has been unreachable
 ever since, and every number tuned since then was tuned on its replacement.**
 
+**Owner decision + transplant status (2026-07-20):** neither implementation survives
+whole — the brain moves, the player does not. `dungeon_hero_model_v1.py` now holds the
+transplanted rules and BOTH doors read it:
+
+  - command capacity: `squad_cap` is the L1 value (+`squad_cap_per_level` per hero level
+    when `hero_model_enabled`); enforced on the LIVE `DUNGEON_RAID` path, which had **no
+    cap at all** before (measured — "small elite party" existed only on the alpha path
+    the client bypasses), and on `DUNGEON_ENTER` via the same helper;
+  - availability outranks capacity (asking for troops you do not own still answers
+    `not_enough_troops`);
+  - hero damage rides the same milli-multiplier channel as hero gear (alpha `_party_power`
+    pattern; L1/off composes exactly 1000 — byte-identical);
+  - tier >= 2 locks behind `hero_level >= 2 OR equipment`, checked BEFORE key consumption;
+  - a won room credits `base * tier` XP exactly once per applied command (ledger dedup,
+    duplicate-application test);
+  - `hero_model_enabled` defaults OFF; the base cap is NOT behind the flag (standing
+    decision). Legacy mass-party dungeon pins opt out explicitly via `squad_cap` config
+    with a stated reason — their subject is keys/gear/determinism, not party size.
+
+Still deliberately NOT done: room recalibration (step 3 — needs the resolution decision
+from the P9 addendum), fatigue/wounds as a risk sink (alpha :780-782, considered, deferred),
+and the deliberate retirement of the alpha dungeon path (step 4).
+
 **Consequence for P1 / P9:** do not tune `dungeon_raid.py`'s room formula or `spear_t1`'s
 stats until this is decided. Either the designed model gets its missing continuation UI
 (`DUNGEON_CHOOSE` has zero client references) and becomes the live path, or it is retired

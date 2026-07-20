@@ -10248,9 +10248,17 @@ def apply_command(world, players, villages, cmd: Dict[str, Any], cmd_index: int,
                 # DUNGEON_RAID accepts arbitrary unit keys, so role units bypassed the
                 # cap entirely. Count everything, and take the limit from config.
                 try:
-                    _dcfg = (load_world_config(str(workdir)) or {}).get("dungeon") or {}
-                    _cap = int(_dcfg.get("squad_cap") or 8)
-                except (OSError, ValueError, TypeError, KeyError) as e:
+                    # P10: capacity comes from the SAME helper the live
+                    # DUNGEON_RAID path uses (base cap at hero L1, rising with
+                    # level when the hero model is on) — one truth, two doors.
+                    from game.mvp.dungeon_hero_model_v1 import (
+                        dungeon_cfg as _dhm_cfg,
+                        load_hero_level as _dhm_level,
+                        squad_capacity as _dhm_capacity,
+                    )
+                    _cap = int(_dhm_capacity(_dhm_cfg(str(workdir)),
+                                             _dhm_level(str(workdir), str(pid))))
+                except (OSError, ValueError, TypeError, KeyError, ImportError) as e:
                     _ = e
                     _cap = 8
                 # The battle does not fight the payload: battle_v1 merges gear-derived

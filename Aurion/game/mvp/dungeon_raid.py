@@ -775,6 +775,59 @@ def apply_dungeon_raid(
             "detail": "Dungeon runs are disabled (world_config.dungeon.run_enabled = False)"
         }
 
+    # P10 transplant (2026-07-20): command capacity + tier gating on the LIVE
+    # path. Before this, DUNGEON_RAID had NO cap at all — "small elite party"
+    # existed only on the alpha path the client bypasses (combat.js re-route).
+    # The cap counts the party that actually FIGHTS (troops + gear-derived
+    # units, same normalisation the battle uses), and both checks run BEFORE
+    # any key is consumed. Capacity is command capacity: base at hero L1,
+    # rising with hero level when the hero model is enabled.
+    try:
+        from game.mvp.dungeon_hero_model_v1 import (
+            load_hero_level as _dhm_level,
+            squad_capacity as _dhm_capacity,
+            tier_locked as _dhm_tier_locked,
+        )
+        from game.mvp.squad_combat_v1 import (
+            load_units_data as _dhm_units,
+            normalize_stack as _dhm_norm,
+        )
+        _hero_lvl = _dhm_level(str(workdir), str(player_id))
+        _vdoc0 = _read_json(Path(workdir) / "villages.json")
+        _vmap0 = _vdoc0.get("villages") if isinstance(_vdoc0.get("villages"), dict) else {}
+        _vsrc0 = next((v for v in _vmap0.values()
+                       if isinstance(v, dict) and str(v.get("owner_id") or "") == str(player_id)), {})
+        _mg0 = _vsrc0.get("militia_gear") if isinstance(_vsrc0.get("militia_gear"), dict) else {}
+        # Availability outranks capacity: asking for troops you do not own must
+        # keep answering not_enough_troops (the downstream validator), not
+        # squad_too_large — the cap judges only parties you could really field.
+        _own0 = _vsrc0.get("troops") if isinstance(_vsrc0.get("troops"), dict) else {}
+        _short0 = any(int(v or 0) > int(_own0.get(str(k), 0) or 0)
+                      for k, v in sorted((troops or {}).items(), key=lambda kv: str(kv[0]))
+                      if isinstance(v, (int, str)) and str(v).lstrip("-").isdigit() and int(v) > 0)
+        _fight0 = {} if _short0 else (_dhm_norm(troops, _mg0, _dhm_units(repo_root)) or {})
+        _total0 = sum(max(0, int(v or 0)) for v in _fight0.values())
+        _cap0 = _dhm_capacity(_dungeon_cfg, _hero_lvl)
+        if _total0 > _cap0:
+            return {"applied": False, "error": "squad_too_large",
+                    "detail": f"max {_cap0} units (fighting party {_total0})"}
+        _equip_probe_milli = 1000
+        try:
+            from game.gear.hero_gear_combat_v1 import dungeon_damage_summary as _dhm_gear
+            if repo_root is not None:
+                _equip_probe_milli = int((_dhm_gear(workdir=str(workdir),
+                                                    player_id=str(player_id),
+                                                    repo_root=repo_root) or {}).get("mult_milli") or 1000)
+        except (OSError, ValueError, TypeError, KeyError, ImportError) as e:
+            _ = e  # no gear surface -> no equipment; the lock decides on 1000
+        if _dhm_tier_locked(_dungeon_cfg, tier=int(tier), hero_level=_hero_lvl,
+                            equip_mult_milli=_equip_probe_milli):
+            return {"applied": False, "error": "DUNGEON_TIER_LOCKED",
+                    "detail": {"tier": int(tier),
+                               "requires": "hero_level>=2 OR equipment"}}
+    except (OSError, ValueError, TypeError, KeyError, ImportError) as e:
+        raise AssertionError("DUNGEON_HERO_MODEL_GATE_FAILED") from e
+
     
     # D1.2C: resolve the attacker village and validate the requested squad BEFORE
     # any key consumption or run creation — a rejected raid must never burn a key.
@@ -931,6 +984,17 @@ def apply_dungeon_raid(
             modifiers.get("player_damage_multiplier", 1000),
             int(gear_bonus.get("mult_milli") or 1000),
         )
+    # P10 transplant: hero level contributes damage on the same multiplier
+    # channel gear uses (alpha _party_power pattern, additive per level).
+    # L1 or model-off composes exactly 1000 -> byte-identical battle math.
+    try:
+        from game.mvp.dungeon_hero_model_v1 import hero_damage_mult_milli as _dhm_mult
+        _hero_mult = int(_dhm_mult(_dungeon_cfg, _hero_lvl))
+    except (ImportError, OSError, ValueError, TypeError, KeyError) as e:
+        raise AssertionError("DUNGEON_HERO_MULT_FAILED") from e
+    if _hero_mult != 1000:
+        modifiers["player_damage_multiplier"] = compose_mult_milli(
+            modifiers.get("player_damage_multiplier", 1000), _hero_mult)
     # 2026-07-13 D2 close: mark the sentinel so the tick_runner ATTACK bridge
     # cannot double-apply if this attack_cmd is ever re-routed through it.
     modifiers["_hero_gear_applied"] = True
@@ -1145,6 +1209,16 @@ def apply_dungeon_raid(
     # Advance room or mark CLEARED
     winner = battle_result.get("winner", "")
     if winner == "attacker":
+        # P10 transplant: a won room feeds the hero (alpha :776-782 pattern).
+        # Deterministic amount, credited once per applied command — the commands
+        # ledger dedups by command id, and the duplicate-application test pins it.
+        try:
+            from game.mvp.dungeon_hero_model_v1 import credit_hero_xp as _dhm_credit,                 xp_for_cleared_room as _dhm_xp
+            _xp_gain = _dhm_xp(_dungeon_cfg, tier=int(tier))
+            if _xp_gain > 0:
+                _dhm_credit(str(workdir), str(player_id), _xp_gain)
+        except (ImportError, OSError, ValueError, TypeError, KeyError) as e:
+            raise AssertionError("DUNGEON_HERO_XP_FAILED") from e
         next_room = current_room + 1
         if next_room > 3:
             # Fail-closed: validate hero gear drop contract before any CLEARED commit.

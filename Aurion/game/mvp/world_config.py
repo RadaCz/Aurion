@@ -146,6 +146,17 @@ DEFAULTS: Dict[str, Any] = {
         # profile can tune it. Counted across EVERY unit in the squad, not just militia
         # and archer — role units are real (a cleared room returns spear_t1 survivors).
         "squad_cap": 8,
+        # P10 transplant (owner decision 2026-07-20): the designed hero model from
+        # game/alpha/dungeons.py moves into the LIVE DUNGEON_RAID path, behind this
+        # flag (default off = byte-identical behavior, goldens untouched).
+        # squad_cap is the LEVEL-1 command capacity, not a constant: capacity rises
+        # by squad_cap_per_level per hero level. Hero damage rides the same milli
+        # multiplier channel as hero gear. Tier >= 2 locks behind hero_level >= 2
+        # OR equipment (alpha :516-527). XP per cleared room = base * tier.
+        "hero_model_enabled": False,
+        "squad_cap_per_level": 1,
+        "hero_damage_milli_per_level": 250,
+        "hero_xp_per_room_base": 10,
     },
     "wallet": {
         # Wallet ledger invariants (premium economy).

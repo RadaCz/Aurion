@@ -53,7 +53,13 @@ def test_dungeon_clear_not_committed_on_invalid_gear_contract(tmp_path: Path, mo
     init_workdir(str(tmp_path), seed=1, season_length_ticks=100)
     (tmp_path / "world_config.json").write_text(json.dumps({
         "schema": "world_config_v1",
-        "dungeon": {"run_enabled": True},
+        "dungeon": {"run_enabled": True,
+                    # 2026-07-20: the live path now enforces the squad cap (P10
+                    # transplant). These pins predate the cap and their subject is
+                    # keys/gear/determinism, not party size — with a legal party they
+                    # could not win room 1 at all (P1). Opt out explicitly via config;
+                    # the cap itself is pinned by test_contract_art7_* tests.
+                    "squad_cap": 99},
         "pve": {"require_dungeon_key": True},
     }, sort_keys=True) + "\n", encoding="utf-8")
 
@@ -124,7 +130,13 @@ def test_gear_contract_fix_and_retry_clears_run_once(tmp_path: Path, monkeypatch
     init_workdir(str(tmp_path), seed=1, season_length_ticks=100)
     (tmp_path / "world_config.json").write_text(json.dumps({
         "schema": "world_config_v1",
-        "dungeon": {"run_enabled": True},
+        "dungeon": {"run_enabled": True,
+                    # 2026-07-20: the live path now enforces the squad cap (P10
+                    # transplant). These pins predate the cap and their subject is
+                    # keys/gear/determinism, not party size — with a legal party they
+                    # could not win room 1 at all (P1). Opt out explicitly via config;
+                    # the cap itself is pinned by test_contract_art7_* tests.
+                    "squad_cap": 99},
         "pve": {"require_dungeon_key": True},
     }, sort_keys=True) + "\n", encoding="utf-8")
 
