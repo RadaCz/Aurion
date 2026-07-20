@@ -1,0 +1,104 @@
+# AURION — PROGRESSION INTEGRITY (durable findings)
+
+> **Covers:** numeric/structural contradictions BETWEEN systems — where one system demands
+> something another system cannot deliver. These are not bugs in a handler; they are design
+> holes that only appear when you measure two systems against each other.
+> Kept here because they must survive sessions. Verified findings carry file:line.
+> Companion to `GAME_CONTRACT.md` (what the game must do) — this file records where it can't.
+
+_Last updated: 2026-07-20_
+
+## Verified holes (measured, with citations)
+
+### P1 — The easiest dungeon room is unwinnable by design
+> **Owner decision 2026-07-20:** the cap of 8 stays — a dungeon is a small elite party, not a
+> mass raid. The defender formula is what is wrong. Rescale tier 1 / room 1 so 8 BARE militia
+> lose and 8 GEARED units win, making gear the deciding factor (article 7's promise); scale
+> higher tiers consistently from that; move the cap out of the monolith into config.
+- Defender formula, `Aurion/game/mvp/dungeon_raid.py:446-447`:
+  `base_militia = 5 + (tier*2) + (room*2)` · `base_archer = 2 + tier + room`
+  → **tier 1, room 1 = 9 militia + 4 archers = 13 defenders.**
+- Player squad cap: **8 units**, hardcoded `Aurion/game/mvp/tick_runner.py:10249` ("P50.5"), not config.
+- 8 attackers vs 13 defenders with defender advantage = guaranteed wipe. Measured live
+  (2026-07-17): 8 militia → 8/8 lost, defender lost 1. Same for 8 archers.
+- **No gear tuning fixes this** — the cap and the formula contradict each other numerically.
+- Fix options (owner decision): raise/remove the cap · lower the tier-1 room-1 base ·
+  make the cap a config value so it is tunable at all. Likely all three.
+
+### P2 — The gear branch sits entirely behind that unwinnable gate
+- Hero gear drops **only** from `dungeon_raid.resolve_hero_gear_drop`. No other source exists.
+- `t2_salvage_hero_gear` and `t2_craft_from_shards` consume hero gear → both are unreachable
+  while P1 stands. Circular: you need gear to clear the dungeon, gear only comes from the dungeon.
+- Consequence: **GAME_CONTRACT article 7 (dungeon → gear → visibly stronger in combat) is not
+  playable at all today** — and it is the stated differentiator vs. a plain Travian-like.
+
+### P3 — Two dungeon entry paths count units differently
+- `DUNGEON_ENTER` cap counts **only** `militia` + `archer` (`tick_runner.py:10247-10248`).
+- `DUNGEON_RAID` accepts arbitrary unit keys in `troops` (`dungeon_raid.py:619-635`).
+- So geared/role units are uncapped on one path and absent from the other's accounting.
+
+### P4 — Dungeon runs are disabled by default
+- `world_config.py:143` `"run_enabled": False` ("default off for baseline stability").
+- Even with P1-P3 fixed, fresh worlds cannot run a dungeon until this is enabled
+  **per world profile** (never the global baseline — goldens depend on it).
+
+### P5 — Guided chain never routes the player to a dungeon
+- `map_guidance.py:126-127`: a dungeon target requires an already-scanned dungeon POI.
+  With a key in hand and no scan, guidance falls through to "explore nearest unexplored".
+- The corridor therefore needs an explicit "scout the dungeon" + "travel there" step before
+  any quest that demands spending a key. (`DUNGEON_ENTER` also requires the hero to be
+  physically on the tile — `travel_required_not_at_location`.)
+
+### P6 — The corridor's market steps need a building the corridor never asks for
+- `market.py:64-78` `_assert_player_has_marketplace`: creating OR accepting a trade needs
+  `village.buildings.market >= 1` ("Build a Marketplace to trade"). It is a progression
+  gate, explicitly not the ops kill-switch.
+- The live chain builds **farm, barracks, workshop** — measured:
+  `[q['id'] for q in quests if 'build' in q['id']] -> ['t2_build_farm', 't2_build_barracks',
+  't2_build_workshop']`. No marketplace step exists anywhere in it.
+- So `t2_create_market_offer` and `t2_accept_market_offer` are both unreachable. Measured
+  live (2026-07-20): the rail offered `market_create_suggested`, the autoplayer fired it
+  **306 times**, and `market.json` was never created in the workdir — every call failed the
+  gate. The quest sat at have=0.
+- Same class as P2/P5: a chain demanding a resource whose source sits outside it. Note the
+  standing task "CONTRACT-13: marketplace unbuildable on fresh world" — verify whether the
+  building can even be built before adding the step.
+
+### P7 — NPC camps under-provision the quest, but do NOT lock the player out
+- Answering the open question "is the raid gate the same class as P1?" — **no**, and the
+  reason is the cap.
+- Tier-1 camps hold 5-6 militia (`game/content/npc/npc_camps_v1.json`, `refill_troops`),
+  while `t2_train_militia` only asks for **3**. So the quest under-provisions its own fight.
+- It is not a lockout because raids have **no squad cap**: the 8-unit limit lives only in
+  the `DUNGEON_ENTER` branch (`tick_runner.py:10245-10258`, counting militia+archer). The
+  player simply trains more and out-scales.
+- Measured live: entered `t2_npc_win` with `{militia: 3, scout: 1}`, won with
+  `{militia: 7, scout: 1}` — 4 steps, winner ATTACKER vs `npc_0`.
+- **This is the sharpest statement of P1**: identical numeric mismatch, opposite outcome,
+  purely because one path is capped and the other is not. Any dungeon rescale must make the
+  capped squad able to do what the uncapped one can.
+
+
+## Open questions (not yet measured — do NOT assume)
+
+- **Is 8 the right squad cap at all?** It is a hardcoded monolith constant with no stated
+  rationale. It must be justified against: dungeon room formula, NPC camp strength, the
+  villager/gear economy, and what the corridor can actually field by that point.
+- Are there other quest conditions that read a surface no player action writes?
+  (Two were already found: `DD_EXPEDITION_COMPLETED` counted a store nothing wrote;
+  `GEAR_EQUIPPED` counts `village.militia_gear`, not hero stash.)
+- ~~Do NPC camp strengths scale coherently…~~ **Answered: P7.** Same mismatch, no lockout,
+  because raids are uncapped.
+- ~~Does any other content chain demand a resource whose only source sits later…~~
+  **Answered: P6** (marketplace building) in addition to P2 (hero gear).
+- Does the market chain work at all once a Marketplace exists? Not measured — P6 was found
+  at the gate, so everything behind it is still unverified.
+- `MARKET_CREATED`/`MARKET_ACCEPTED` read `market.json` offers (`quests_v1.py:132-146,1067`).
+  Whether the create path writes that same file is UNVERIFIED — the gate fired first, so the
+  store was never exercised. Check before assuming the counting is sound.
+
+## Method that finds these
+
+Reading one system never reveals them. They only appear when you take a requirement
+(quest condition, gate, cap) and trace it to the system that must satisfy it, then compare
+the two with real numbers. Every hole above was found that way; none was visible in review.
