@@ -73,6 +73,11 @@ def _enable_dungeon_runs(wd: Path) -> None:
         cfg = {"schema": "world_config_v1"}
     d = cfg.get("dungeon") if isinstance(cfg.get("dungeon"), dict) else {}
     d["run_enabled"] = True
+    # 2026-07-20: the live path enforces the squad cap (P10). This gate's
+    # subject is the depth loop (dungeon -> gear -> salvage -> craft), not
+    # party size, and it predates the cap with a 2000-unit mass party.
+    # Explicit opt-out; the cap itself is pinned by test_contract_art7_*.
+    d["squad_cap"] = 100000
     cfg["dungeon"] = d
     cfg.setdefault("schema", "world_config_v1")
     save_world_config(str(wd), cfg)

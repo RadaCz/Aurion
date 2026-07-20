@@ -138,6 +138,13 @@ DEFAULTS: Dict[str, Any] = {
             },
         }
     },
+    # Owner decision 2026-07-20 (P9 resolution): battle stats resolve in milli —
+    # the fixed-point currency the engine already uses for loot multipliers and
+    # basis points. ON by default (deliberate, goldens regenerated with it);
+    # the flag exists as a reversibility valve, not as a soft launch.
+    "combat": {
+        "milli_stats_enabled": True,
+    },
     "dungeon": {
         "entry_fee": {},
         "run_enabled": False,  # Gate for dungeon run execution (default off for baseline stability)

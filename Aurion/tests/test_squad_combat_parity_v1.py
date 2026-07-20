@@ -43,7 +43,11 @@ def _tick(wd: Path, n: int = 1) -> None:
 def _setup(wd: Path, *, militia: int, militia_gear: dict) -> str:
     init_workdir(str(wd), seed=1, season_length_ticks=200)
     (wd / "world_config.json").write_text(json.dumps(
-        {"schema": "world_config_v1", "dungeon": {"run_enabled": True}},
+        {"schema": "world_config_v1",
+         # squad_cap opt-out (2026-07-20): the live path enforces the P10 cap and
+         # this scenario predates it with a mass party; its subject is squad-gear
+         # parity/determinism, not party size. Cap pinned by test_contract_art7_*.
+         "dungeon": {"run_enabled": True, "squad_cap": 100000}},
         sort_keys=True) + "\n", encoding="utf-8")
     write_command(str(wd), PID, "REGISTER",
                   {"nickname": "P1", "village_name": "V1", "x": 0, "y": 0},

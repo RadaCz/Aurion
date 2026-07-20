@@ -92,6 +92,27 @@ together. Owner decision reserved; nothing changed.
 - Also note for the transplant: `alpha/dungeons.py:_party_power` is a THIRD scale
   (militia=1, archer=2, hero level ×2, equip_bonus flat). The transplant must pick ONE.
 
+#### P9 RESOLVED in the engine (2026-07-20, owner decision: option a — milli battle math)
+- Battles resolve in milli — the fixed-point currency the engine already used for loot
+  multipliers and basis points. `combat.milli_stats_enabled` defaults ON (deliberate);
+  the flag is a reversibility valve with a proven escape test.
+- ONE power currency now exists: unit stats (authored milli), hero contribution
+  (`hero_damage_milli_per_level`), and equip bonus (gear `mult_milli`) all compose in
+  milli. The third scale (`alpha _party_power`) dies with the alpha path retirement.
+- The authored tier ladder survives: spear t1 900 < t2 1050 < t3 1250 stay DISTINCT
+  (the integer scale collapsed all three to 1).
+- Display stays human-scale at two declared boundaries: the squad snapshot block
+  (reports/UI preview, integer stats) and `_OUT` on persisted damage amounts. The player
+  never sees "attack 24000".
+- Verified: 19/19 goldens green with ZERO golden bytes changed (baseline worlds contain
+  no battles — nothing to regenerate, reported rather than assumed); corridor passes all
+  13 quests under milli incl. t2_npc_win; combat clusters 457/0; parity family (preview
+  == report, identical-worlds replay) passes with UNCHANGED assertions; dev lane 1221;
+  RC gate x2 verdict-identical.
+- What P9 still needs: the gear VALUE calibration (step 4) — spear_t1 at authored 900
+  atk is still below militia 2000 per slot; now it is finally measurable at full
+  resolution instead of being rounded into a lie.
+
 ## P10 — TWO DUNGEON IMPLEMENTATIONS. This supersedes every other dungeon item.
 
 **Everything measured in this file was measured against the replacement system, not the

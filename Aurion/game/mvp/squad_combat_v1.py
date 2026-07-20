@@ -70,6 +70,37 @@ def unit_battle_stats(units_data: Dict[str, Any]) -> Dict[str, Dict[str, int]]:
     return stats
 
 
+def unit_battle_stats_milli(units_data: Dict[str, Any]) -> Dict[str, Dict[str, int]]:
+    """hp/atk/def per unit id in MILLI — the authored resolution, not rounded.
+
+    Owner decision 2026-07-20 (P9): battle math runs in milli, the fixed-point
+    currency the engine already uses everywhere else (loot multipliers, basis
+    points). The integer variant above collapsed the content family's 5-15%
+    tier steps to one point (spear t1 900 -> 1, t2 1050 -> 1, t3 1250 -> 1);
+    this variant keeps them. Same keys as unit_battle_stats so battle code is
+    source-agnostic; only magnitudes differ (x1000).
+    """
+    stats: Dict[str, Dict[str, int]] = {
+        k: {"hp": int(v.get("hp", 10)) * 1000,
+            "atk": int(v.get("atk", 1)) * 1000,
+            "def": int(v.get("def", 1)) * 1000}
+        for k, v in BASE_UNIT_STATS.items()
+    }
+    for unit_id, unit_data in sorted((units_data or {}).items()):
+        if isinstance(unit_data, dict):
+            base_stats = unit_data.get("base_stats_milli", {})
+            try:
+                _hp = int(unit_data.get("hp") or 10)
+            except (TypeError, ValueError):
+                _hp = 10
+            stats[str(unit_id)] = {
+                "hp": _hp * 1000,
+                "atk": int(base_stats.get("attack", 1000) or 1000),
+                "def": int(base_stats.get("defense", 1000) or 1000),
+            }
+    return stats
+
+
 def normalize_stack(troops: Optional[Dict[str, Any]],
                     militia_gear: Optional[Dict[str, Any]],
                     units_data: Dict[str, Any]) -> Dict[str, int]:

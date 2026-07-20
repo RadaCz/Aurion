@@ -219,7 +219,11 @@ def test_preview_matches_actual_battle_report_v1(tmp_path: Path) -> None:
     wd.mkdir()
     vids = _setup(wd)
     (wd / "world_config.json").write_text(json.dumps(
-        {"schema": "world_config_v1", "dungeon": {"run_enabled": True}},
+        {"schema": "world_config_v1",
+         # squad_cap opt-out (2026-07-20): the live path enforces the P10 cap and
+         # this scenario predates it with a mass party; its subject is squad-gear
+         # parity/determinism, not party size. Cap pinned by test_contract_art7_*.
+         "dungeon": {"run_enabled": True, "squad_cap": 100000}},
         sort_keys=True) + "\n", encoding="utf-8")
     v = _rj(wd / "villages.json")
     v["villages"][vids["pA"]]["troops"] = {"militia": 16, "archer": 0}

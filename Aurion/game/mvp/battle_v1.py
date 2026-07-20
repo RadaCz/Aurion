@@ -325,7 +325,30 @@ def resolve_battle_v1(
     # byte-identical extraction of the previous inline derivation — preview and
     # battle can never diverge because both call the same functions.
     from game.mvp.squad_combat_v1 import unit_battle_stats as _sq_stats, normalize_stack as _sq_norm
-    STATS = _sq_stats(units_data)
+    # Owner decision 2026-07-20 (P9): battle math in MILLI so the authored 5-15%
+    # tier steps survive (the integer scale crushed spear t1/t2/t3 to one
+    # point). Reversible via world_config.combat.milli_stats_enabled. All
+    # downstream math is ratio- or multiplier-based, so only two absolute
+    # terms scale with _K (wall bonus, ram reduction) and persisted damage
+    # amounts convert back through _OUT at the event boundary — reports and
+    # replays keep human-scale numbers, one conversion point.
+    _milli_stats = True
+    try:
+        from game.mvp.world_config import load_world_config as _lwc_combat, DEFAULTS as _WC_DEFAULTS
+        _combat_cfg = ((_lwc_combat(str(workdir)) if workdir else _WC_DEFAULTS) or {}).get("combat") or {}
+        _milli_stats = bool(_combat_cfg.get("milli_stats_enabled", True))
+    except (ImportError, OSError, ValueError, TypeError, KeyError):
+        _milli_stats = True
+    _K = 1000 if _milli_stats else 1
+
+    def _OUT(x: int) -> int:
+        return (int(x) + _K // 2) // _K
+
+    if _milli_stats:
+        from game.mvp.squad_combat_v1 import unit_battle_stats_milli as _sq_stats_m
+        STATS = _sq_stats_m(units_data)
+    else:
+        STATS = _sq_stats(units_data)
 
     def _norm_troops(t: dict, militia_gear: dict = None) -> dict[str, int]:
         """Normalize troops dict, including unitgear-based units from militia_gear."""
@@ -384,9 +407,9 @@ def resolve_battle_v1(
     
     # Wall defense bonus (with optional siege tool reductions).
     wall_lvl = int(((vdst.get("buildings") or {}).get("wall", 0)) or 0) if isinstance(vdst.get("buildings"), dict) else 0
-    wall_bonus_raw = int(wall_lvl) * 2
+    wall_bonus_raw = int(wall_lvl) * 2 * _K
     # Rams reduce effective wall bonus deterministically. Each ram reduces 2 points.
-    wall_reduction = min(int(wall_bonus_raw), int(siege_rams) * 2) if siege_rams > 0 else 0
+    wall_reduction = min(int(wall_bonus_raw), int(siege_rams) * 2 * _K) if siege_rams > 0 else 0
     wall_bonus = int(wall_bonus_raw) - int(wall_reduction)
     def_def_base += int(wall_bonus)
 
@@ -842,7 +865,7 @@ def resolve_battle_v1(
         phase_events.append({
             "type": "damage",
             "side": "attacker",
-            "amount": dmg_a,
+            "amount": _OUT(dmg_a),
             "defender_hp_after": def_hp,
             "defender_morale_loss": morale_loss_def,
             "defender_morale_after": def_morale,
@@ -869,7 +892,7 @@ def resolve_battle_v1(
         phase_events.append({
             "type": "damage",
             "side": "defender",
-            "amount": dmg_d,
+            "amount": _OUT(dmg_d),
             "attacker_hp_after": atk_hp,
             "attacker_morale_loss": morale_loss_atk,
             "attacker_morale_after": atk_morale,
