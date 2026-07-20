@@ -136,6 +136,37 @@ Real `DUNGEON_RAID` at tier 1 / room 1, squad of 8, from the battle report's own
   phantom building and (apparently) spends resources for nothing. Severity: low today,
   trivial to fix with a whitelist, dangerous the day someone adds a building picker.
 
+#### Tactical choices measured — they work, and they are not enough
+My calibration above sent `choice: "breach"` on every raid — the ×1.2 losses option
+(`dungeon_raid.py:513-527`: breach ×1.2 losses, hold ×0.8, gamble ×1.5). That was grinding
+the party down on purpose. Re-measured on TODAY'S UNCHANGED formula, 8 geared:
+
+| strategy | result |
+|---|---|
+| breach ×3 | r1 clear, **r2 fails** |
+| hold ×3 | r1 clear, **r2 fails** |
+| hold/hold/gamble | r1 clear, **r2 fails** |
+| hold/hold/breach | r1 clear, **r2 fails** |
+| hold ×3, 8 BARE (control) | **r1 fails** — gear still decides room 1 |
+
+The choices are NOT decorative — room-1 losses scale exactly as the multipliers say:
+`hold 3 · breach 4 · gamble 6` militia lost, and gamble kills more defenders (7 vs 3-4).
+But the best available play still cannot take room 2.
+
+**The detail that points at the fix:** `spear_t1` units take **zero** losses in every run —
+only the bare militia die. The party that reaches room 2 is `5 militia + 8 spear_t1`
+(after hold). Attrition falls entirely on the ungeared half, so "bring more gear" is
+already the game's own answer — it just runs out because the squad cap is 8 and only 8
+pieces of gear were available. That is the thread to pull, not the room's size.
+
+**Verdict:** a real hole — rising rooms with no attrition counterweight that a capped party
+can actually apply. Per owner direction the fix keeps the rising pacing and adds the
+counterweight instead: (a) hero contribution to the squad (existing system, fits "small
+elite party", and creates the progression loop hero gear → deeper dungeons), then
+(b) partial regeneration between rooms. Making room 2 weaker than room 1 is rejected —
+it fights the symptom and breaks the stated pacing.
+
+
 ## The write↔read map (the root of P1-P8)
 
 Every wall found today had one shape: **the action writes to one store, the condition reads

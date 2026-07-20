@@ -10244,18 +10244,31 @@ def apply_command(world, players, villages, cmd: Dict[str, Any], cmd_index: int,
         try:
             sq = payload.get("squad") if isinstance(payload, dict) else None
             if isinstance(sq, dict):
-                mil = int(sq.get("militia") or 0)
-                arch = int(sq.get("archer") or 0)
-                if (mil + arch) > 8:
+                # P3 (2026-07-20): this used to count only militia+archer while
+                # DUNGEON_RAID accepts arbitrary unit keys, so role units bypassed the
+                # cap entirely. Count everything, and take the limit from config.
+                try:
+                    _dcfg = (load_world_config(str(workdir)) or {}).get("dungeon") or {}
+                    _cap = int(_dcfg.get("squad_cap") or 8)
+                except (OSError, ValueError, TypeError, KeyError) as e:
+                    _ = e
+                    _cap = 8
+                _total = 0
+                for _uk in sorted(sq.keys(), key=lambda x: str(x)):
+                    try:
+                        _total += max(0, int(sq.get(_uk) or 0))
+                    except (TypeError, ValueError) as e:
+                        _ = e
+                if _total > _cap:
                     eid = _new_id("event", _seed_as_int(world), tick, 150350 + int(cmd_index))
                     events_out.append({
                         "schema": "event_v0",
                         "id": eid,
                         "execute_tick": int(tick),
                         "type": "DUNGEON_REJECTED",
-                        "payload": {"player_id": pid, "code": "squad_too_large", "detail": "max 8 units"},
+                        "payload": {"player_id": pid, "code": "squad_too_large", "detail": f"max {_cap} units"},
                     })
-                    return _ret({"applied": False, "event_id": eid, "error": "squad_too_large", "detail": "max 8 units"})
+                    return _ret({"applied": False, "event_id": eid, "error": "squad_too_large", "detail": f"max {_cap} units"})
         except (OSError, ValueError, TypeError, KeyError, json.JSONDecodeError, UnicodeDecodeError, AssertionError) as e:
             raise AssertionError("TICK_RUNNER_DUNGEON_ENTER_PAYLOAD_FAILED") from e
         poi = None

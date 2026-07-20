@@ -27,6 +27,11 @@ _DEV_GLOBS = (
     "tests/test_release_candidate_gate_v1.py",
     "tests/test_cmd_root_budget_v1.py",
     "tests/test_suite_tiers_v1.py",
+    # 2026-07-20: the CONTRACT guards were never in this lane, so every guard written
+    # against GAME_CONTRACT (and every write/read guard from the progression sweep) only
+    # ran when someone invoked it by hand. A guard that does not run is not a guard.
+    # 35 files / 80 tests / ~3 min, all green when added.
+    "tests/test_contract*.py",
     "tests/test_docs_truth_milestones_v1.py",
     "tests/test_version_truth.py",
     "tests/test_docs_current_version.py",

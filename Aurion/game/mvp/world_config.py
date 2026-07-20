@@ -141,6 +141,11 @@ DEFAULTS: Dict[str, Any] = {
     "dungeon": {
         "entry_fee": {},
         "run_enabled": False,  # Gate for dungeon run execution (default off for baseline stability)
+        # Owner decision 2026-07-20: a dungeon is a small elite party, not a mass raid.
+        # The number was a bare literal in tick_runner ("P50.5"); it lives here so a world
+        # profile can tune it. Counted across EVERY unit in the squad, not just militia
+        # and archer — role units are real (a cleared room returns spear_t1 survivors).
+        "squad_cap": 8,
     },
     "wallet": {
         # Wallet ledger invariants (premium economy).
