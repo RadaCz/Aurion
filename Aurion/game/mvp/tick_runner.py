@@ -10253,10 +10253,39 @@ def apply_command(world, players, villages, cmd: Dict[str, Any], cmd_index: int,
                 except (OSError, ValueError, TypeError, KeyError) as e:
                     _ = e
                     _cap = 8
+                # The battle does not fight the payload: battle_v1 merges gear-derived
+                # units INTO the stack via squad_combat_v1.normalize_stack(troops,
+                # militia_gear, units). So {militia: 8} with 8 equipped unitgear fights
+                # as 16. Counting the payload capped nothing and silently invalidated
+                # every measurement taken through it. Count what will actually fight,
+                # with the same normaliser, so the two can never drift apart again.
+                _fight = dict(sq)
+                try:
+                    from game.mvp.squad_combat_v1 import normalize_stack as _cap_norm
+                    _vid_cap = str((payload or {}).get("village_id") or "")
+                    _vdoc_cap = _read_json(Path(str(workdir)) / "villages.json") or {}
+                    _vmap = _vdoc_cap.get("villages") if isinstance(_vdoc_cap.get("villages"), dict) else {}
+                    _vsrc = _vmap.get(_vid_cap) if isinstance(_vmap.get(_vid_cap), dict) else None
+                    if _vsrc is None:  # fall back to this player's only village
+                        _vsrc = next((v for v in _vmap.values()
+                                      if isinstance(v, dict) and str(v.get("owner_id") or "") == str(pid)), {})
+                    _mg = _vsrc.get("militia_gear") if isinstance(_vsrc.get("militia_gear"), dict) else {}
+                    # normalize_stack maps unitgear_id -> unit_id through units_v1, so it
+                    # needs the same content the battle loads; with None it silently
+                    # counts no gear at all, which is the bug this is fixing.
+                    _units_cap: Dict[str, Any] = {}
+                    _upath = Path(__file__).resolve().parents[2] / "game" / "content" / "units" / "units_v1.json"
+                    if _upath.exists():
+                        _udoc = _read_json(_upath) or {}
+                        if _udoc.get("schema") == "units_v1":
+                            _units_cap = _udoc.get("units") or {}
+                    _fight = _cap_norm(sq, _mg, _units_cap) or dict(sq)
+                except (ImportError, OSError, ValueError, TypeError, KeyError, AttributeError) as e:
+                    _ = e  # fall back to the payload rather than letting entry crash
                 _total = 0
-                for _uk in sorted(sq.keys(), key=lambda x: str(x)):
+                for _uk in sorted(_fight.keys(), key=lambda x: str(x)):
                     try:
-                        _total += max(0, int(sq.get(_uk) or 0))
+                        _total += max(0, int(_fight.get(_uk) or 0))
                     except (TypeError, ValueError) as e:
                         _ = e
                 if _total > _cap:

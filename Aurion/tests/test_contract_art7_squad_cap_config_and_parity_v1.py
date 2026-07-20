@@ -6,12 +6,12 @@ P3 + the cap half of P1 (PROGRESSION_INTEGRITY.md):
   stated rationale and no way to tune it. Owner decision 2026-07-20: the cap STAYS at 8
   (a dungeon is a small elite party, not a mass raid) — but it must live in world_config
   so it is a knob, not a magic number.
-- P3: the two entry paths counted units differently. `DUNGEON_ENTER` summed only
-  `militia` + `archer`; `DUNGEON_RAID` accepts arbitrary unit keys. So geared/role units
-  (e.g. `spear_t1`, which real runs DO field — measured: a cleared room 1 returns
-  `survivors {militia 4, spear_t1 8}`) were uncapped on one path and invisible to the
-  other's accounting. Two doors into one system with different rules is how a cap gets
-  bypassed by accident.
+- P3, corrected 2026-07-20: the first version of this test claimed role units in the
+  PAYLOAD slipped past the cap. Re-measured, that is false — `squad_combat_v1.normalize_stack`
+  reads only `militia`/`archer`/`scout` from the payload, so a payload `spear_t1` never
+  fights at all; it is dropped, not smuggled. The real bypass is the opposite direction and
+  is covered by the third test here: gear-derived units are ADDED to the fight and the cap
+  did not see them.
 
 Pin: the cap comes from config, defaults to 8, and counts every unit in the squad.
 """
@@ -90,13 +90,71 @@ def test_cap_counts_every_unit_not_just_militia_and_archer_v1(tmp_path) -> None:
     write_command(wd, "p1", "HERO_CREATE", {}, "h1")
     run_tick(wd, contract_path=CONTRACT)
 
-    # Control: militia+archer over the cap is rejected today.
+    # Over the cap on the units that actually fight -> rejected.
     assert _reject_reason(wd, {"militia": 7, "archer": 3}) == "squad_too_large", (
-        "premise broken — the militia/archer cap no longer rejects an oversized squad"
+        "premise broken — the cap no longer rejects an oversized squad"
     )
-    # P3: the same total made of role units must be rejected too.
-    assert _reject_reason(wd, {"militia": 2, "spear_t1": 8}) == "squad_too_large", (
-        "CONTRACT FAIL: 10 units slipped past the cap because they were not militia or "
-        "archer. DUNGEON_ENTER counts only militia+archer while DUNGEON_RAID accepts any "
-        "unit key, so role units — which real runs field — bypass the cap entirely."
+    # Unknown/role keys in the payload are dropped by normalize_stack, so they must not
+    # count toward the cap either: 2 real units, not 10. Pinning it so nobody "fixes" the
+    # cap by counting bodies that never reach the battle.
+    assert _reject_reason(wd, {"militia": 2, "spear_t1": 8}) != "squad_too_large", (
+        "the cap is counting payload keys the battle ignores — normalize_stack drops "
+        "anything outside militia/archer/scout, so those units never fight"
+    )
+
+
+@pytest.mark.slow_io
+def test_cap_counts_the_party_that_actually_fights_v1(tmp_path) -> None:
+    """The cap must see what the BATTLE sees, not what the payload says.
+
+    Found 2026-07-20 after the first cap fix, and it invalidated two calibration
+    tables before anyone noticed. `EQUIP_VILLAGERS` gear does not upgrade the units
+    you send — `battle_v1` merges gear-derived units INTO the stack
+    (`squad_combat_v1.normalize_stack(troops_sent, militia_gear, units_data)`,
+    battle_v1.py:327-339), so they are extra bodies:
+
+        send {militia: 8}, gear 0 -> fights {militia: 8}                =  8
+        send {militia: 8}, gear 5 -> fights {militia: 8, spear_t1: 5}   = 13
+        send {militia: 8}, gear 8 -> fights {militia: 8, spear_t1: 8}   = 16
+
+    Capping the payload therefore caps nothing: a "squad of 8" fought as 16, and
+    every measurement taken that way was of a party twice the legal size.
+
+    Pin: the cap counts payload units PLUS gear-derived units, using the same
+    normalisation the battle uses.
+    """
+    from game.client_writer import write_command
+    from game.mvp.tick_runner import init_workdir, run_tick
+
+    wd = str(tmp_path)
+    init_workdir(wd, seed=1, season_length_ticks=1000)
+    write_command(wd, "p1", "REGISTER",
+                  {"nickname": "P", "village_name": "V", "x": 0, "y": 0}, "reg")
+    run_tick(wd, contract_path=CONTRACT)
+
+    cfg_path = tmp_path / "world_config.json"
+    cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+    cfg.setdefault("dungeon", {})["run_enabled"] = True
+    cfg_path.write_text(json.dumps(cfg, sort_keys=True) + "\n", encoding="utf-8")
+
+    vpath = tmp_path / "villages.json"
+    vdoc = json.loads(vpath.read_text(encoding="utf-8"))
+    vid = next(k for k, v in (vdoc.get("villages") or {}).items()
+               if str(v.get("owner_id") or "") == "p1")
+    vdoc["villages"][vid]["troops"] = {"militia": 40, "archer": 20}
+    vdoc["villages"][vid]["militia_gear"] = {"unitgear/spear_t1": 8}
+    vpath.write_text(json.dumps(vdoc, sort_keys=True) + "\n", encoding="utf-8")
+    write_command(wd, "p1", "HERO_CREATE", {}, "h1")
+    run_tick(wd, contract_path=CONTRACT)
+
+    # 8 militia + 8 gear-derived spear_t1 = 16 units in the fight, cap is 8.
+    assert _reject_reason(wd, {"militia": 8}) == "squad_too_large", (
+        "CONTRACT FAIL: a squad of 8 militia with 8 equipped unitgear fights as 16 units "
+        "and the cap let it through, because the cap counts the payload while the battle "
+        "counts payload + militia_gear. Every dungeon measurement taken this way is of a "
+        "party twice the legal size."
+    )
+    # A party that is legal once gear is counted must still be accepted.
+    assert _reject_reason(wd, {"militia": 0}) != "squad_too_large", (
+        "the cap now rejects a party of exactly 8 (0 militia + 8 gear) — it is over-counting"
     )
