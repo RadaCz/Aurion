@@ -10,22 +10,41 @@ _Last updated: 2026-07-20 (write↔read map added)_
 
 ## Verified holes (measured, with citations)
 
-### P1 — The easiest dungeon room is unwinnable by design
-> **Owner decision 2026-07-20:** the cap of 8 stays — a dungeon is a small elite party, not a
-> mass raid. The defender formula is what is wrong. Rescale tier 1 / room 1 so 8 BARE militia
-> lose and 8 GEARED units win, making gear the deciding factor (article 7's promise); scale
-> higher tiers consistently from that; move the cap out of the monolith into config.
-- Defender formula, `Aurion/game/mvp/dungeon_raid.py:446-447`:
-  `base_militia = 5 + (tier*2) + (room*2)` · `base_archer = 2 + tier + room`
-  → **tier 1, room 1 = 9 militia + 4 archers = 13 defenders.**
-- Player squad cap: **8 units**, hardcoded `Aurion/game/mvp/tick_runner.py:10249` ("P50.5"), not config.
-- 8 attackers vs 13 defenders with defender advantage = guaranteed wipe. Measured live
-  (2026-07-17): 8 militia → 8/8 lost, defender lost 1. Same for 8 archers.
-- **No gear tuning fixes this** — the cap and the formula contradict each other numerically.
-- Fix options (owner decision): raise/remove the cap · lower the tier-1 room-1 base ·
-  make the cap a config value so it is tunable at all. Likely all three.
+### P1 — CORRECTED 2026-07-20: room 1 is fine; the wall is room 2 and attrition
+> **This finding was wrong as originally written, and I wrote it.** The claim "the easiest
+> dungeon room is unwinnable by design" came from reading defender LOSSES in the battle
+> report instead of the room's own status. Re-measured against the real, unpatched formula:
 
-#### P1 numbers for the rescale (measured 2026-07-20, all three in hand)
+    8 bare militia   -> r1:FAILED  r1:FAILED  r1:FAILED  r1:FAILED       (never advances)
+    8 geared units   -> r1:ACTIVE  r2:FAILED  r1:ACTIVE  r2:FAILED       (room 1 CLEARED)
+
+- So **room 1 already does exactly what the owner asked for**: 8 bare militia lose, 8 geared
+  win, and gear is the deciding factor — article 7's promise holds at room 1 today.
+  The defender formula at tier 1 / room 1 needs **no change**.
+- The real wall is **room 2** (`5 + tier*2 + room*2 = 11` militia, `2 + tier + room = 5`
+  archers = 16 defenders) and, behind it, **attrition**: what reaches room 3 depends on
+  losses in rooms 1-2, so the rooms cannot be tuned independently.
+
+**Calibration for the full 3-room run** (real battles, 8 geared vs 8 bare, tier 1):
+
+| rooms 1/2/3 defenders | 8 geared | 8 bare |
+|---|---|---|
+| (9,4) (11,5) (13,6) — today | r1 clear, **r2 fails** | r1 fails |
+| (9,4) (10,5) (11,6) | r1 clear, **r2 fails** | r1 fails |
+| (9,4) (9,5) (9,6) | r1, r2 clear, **r3 fails** | r1 fails |
+| (8,4) (9,4) (10,5) | r1, r2 clear, **r3 fails** | r1 fails |
+| (9,4) (8,4) (10,5) — rooms 2-3 x0.75 | **r1, r2, r3 CLEARED** | r1 fails |
+
+Only the last clears the run. Note it makes room 2 *weaker* than room 1, which contradicts
+the stated pacing intent (`room 1 low / room 2 pressure / room 3 boss`,
+`dungeon_raid.py:444-452`). **That trade-off is a balance decision, not a mechanical fix** —
+either the pacing intent changes, or the party must arrive at room 2 stronger (more gear,
+hero contribution, or healing between rooms). Escalated rather than silently picked.
+
+Still open and unchanged: the squad cap 8 is hardcoded at `tick_runner.py:10245-10258`
+(should be config), and P3 — the two entry paths count units differently.
+
+#### Gear delta (measured 2026-07-20) — why room 1 works
 Real `DUNGEON_RAID` at tier 1 / room 1, squad of 8, from the battle report's own
 `squad` block:
 
@@ -34,11 +53,9 @@ Real `DUNGEON_RAID` at tier 1 / room 1, squad of 8, from the battle report's own
 | 8 bare militia | 16 / 8 | 0 / 0 | **16 / 8** | wiped: lost 8/8, defender lost 1 |
 | 8 with `unitgear/spear_t1` | 16 / 8 | +8 / +8 | **24 / 16** | lost 4 militia, 0 spear_t1; defender lost 4; survivors `{militia 4, spear_t1 8}` |
 
-- Gear is worth **+50% attack, +100% defense** at this scale, and it flips a total
-  wipe into a survivable fight — but **still not a clear**: defenders are 9 militia +
-  4 archers = 13, and only 4 died.
-- So the rescale target is bounded on both sides and now fully specified:
-  **beat 16/8, lose to 24/16.** Today's room 1 beats both.
+- Gear is worth **+50% attack, +100% defense** at this scale — and that is exactly enough
+  to turn room 1 from a guaranteed wipe into a clear. (The "still not a clear" line that
+  stood here was my misreading of defender losses; the room status says otherwise.)
 - Equipping is via `EQUIP_VILLAGERS` (unitgear/* -> `village.militia_gear`); the geared
   units appear in the report as a distinct `spear_t1` role alongside the militia.
 
