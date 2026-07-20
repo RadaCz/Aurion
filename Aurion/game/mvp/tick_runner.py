@@ -9783,7 +9783,12 @@ def apply_command(world, players, villages, cmd: Dict[str, Any], cmd_index: int,
             loss_pct = float(out.get("loss_pct") or 0.0)
             cur = int(v.get("troops", {}).get("militia", 0) or 0)
             if cur > 0 and loss_pct > 0:
-                loss = max(1, int(Decimal(cur) * Decimal(str(loss_pct))).to_integral_value(rounding=ROUND_CEILING))
+                # 2026-07-18: the closing paren sat after int(...), so
+                # .to_integral_value() was called on an int and this branch raised
+                # AttributeError EVERY time — taking the whole tick down, not just
+                # this player's command. It stayed hidden while the expedition was
+                # unreachable from the guided flow. Round the Decimal up, then cast.
+                loss = max(1, int((Decimal(cur) * Decimal(str(loss_pct))).to_integral_value(rounding=ROUND_CEILING)))
                 v["troops"]["militia"] = max(0, cur - int(loss))
 
         eid = _new_id("event", _seed_as_int(world), tick, 90000 + int(cmd_index))

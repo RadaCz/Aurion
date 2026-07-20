@@ -396,6 +396,60 @@ def build_player_flow(status: Dict[str, Any], *, player_id: str) -> Dict[str, An
         goal = {"id": active_id_str or "dungeon_enter", "label": active_label or "Dungeon expedition",
                 "reason": active_desc or "Send a party into the ruins — loot and a report."}
 
+    # --- objectives that had NO drivable action (audit 2026-07-18) ---------------
+    # An audit of player_flow against all 18 live quests found three objectives the
+    # flow never offered an action for, so the rail asked for them while the board
+    # showed only the unrelated build/train fallback: the expedition, equipping gear
+    # and research. Same one-click shape as dungeon_enter / market_accept_npc.
+
+    # Expedition (art. 6) is NOT wired here on purpose: the quest counts DD
+    # expedition sessions (world.stats.dd_expeditions_completed_total /
+    # expeditions.json items), which are driven by EXPEDITION_SEND
+    # {hero_id, expedition_key, from_village_id} — not by the parameterless
+    # /api/game/quick/expedition (that fires the simple pve EXPEDITION and never
+    # touches those counters). Offering the quick route here would be a CTA that
+    # promises a quest it cannot complete. Needs a real one-click DD entry point
+    # (hero + key selection) before it belongs in the flow.
+    # Equip gear (art. 7 tail): first unequipped equipment item in the stash.
+    if active_id_str == "t2_arm_villager":
+        _stash = (s.get("inventory") or {}).get("stash") if isinstance(s.get("inventory"), dict) else None
+        _item = next((it for it in (_stash or [])
+                      if isinstance(it, dict) and str(it.get("type") or "") == "equipment"
+                      and not it.get("equipped") and it.get("id") and it.get("slot")), None)
+        if _item:
+            actions = [a for a in actions if not str(a.get("id", "")).startswith("target_")]
+            actions.insert(0, {
+                "id": "equip_gear",
+                "label": f"🛡️ Equip {str(_item.get('name') or _item.get('id'))}",
+                "api": "/api/game/command", "query": {},
+                "payload": {"type": "EQUIP_GEAR",
+                            "payload": {"item_id": str(_item.get("id")), "slot": str(_item.get("slot"))}},
+                "enabled": True, "primary": True,
+            })
+            phase = "arming"
+            goal = {"id": active_id_str, "label": active_label or "Arm a villager",
+                    "reason": active_desc or "Equip looted gear to field a stronger unit."}
+
+    # Research (art. 8): first node the tree reports as available.
+    elif active_id_str == "t2_research":
+        _tree = (s.get("research_surface") or {}).get("tree") if isinstance(s.get("research_surface"), dict) else None
+        _node = next((n for n in (_tree or [])
+                      if isinstance(n, dict) and str(n.get("status") or "") == "available"
+                      and n.get("research_key")), None)
+        if _node:
+            _key = str(_node.get("research_key"))
+            actions = [a for a in actions if not str(a.get("id", "")).startswith("target_")]
+            actions.insert(0, {
+                "id": "research_start",
+                "label": f"🔬 Research {str(_node.get('name') or _key)}",
+                "api": "/api/game/command", "query": {},
+                "payload": {"type": "RESEARCH_START", "payload": {"tech_id": _key}},
+                "enabled": True, "primary": True,
+            })
+            phase = "research"
+            goal = {"id": active_id_str, "label": active_label or "Research an upgrade",
+                    "reason": active_desc or "Research unlocks permanent upgrades."}
+
     # Salvage / craft hook (loot loop after dungeon).
     if active_id_str == "t2_salvage_hero_gear" and salvage_sugg:
         actions = [a for a in actions if not str(a.get("id", "")).startswith("target_")]
