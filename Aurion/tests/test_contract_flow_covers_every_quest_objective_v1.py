@@ -10,6 +10,10 @@ rail asked for something else:
 
     t2_dd_expedition  (DD_EXPEDITION_COMPLETED)  -> no expedition action
     t2_arm_villager   (GEAR_EQUIPPED)            -> no equip action
+
+2026-07-20: the equip action first shipped as EQUIP_GEAR on the hero stash.
+Wrong system — GEAR_EQUIPPED counts village.militia_gear (quests_v1.py:340-347),
+which EQUIP_VILLAGERS fills from unitgear/* fungibles. Repointed.
     t2_research       (RESEARCH_COMPLETED)       -> no research action
 
 Measured before the fix (build_player_flow with each quest active):
@@ -72,10 +76,8 @@ CASES = [
     # (quest id, cta, extra status data, expected action id)
     (
         "t2_arm_villager", "tab:army",
-        {"inventory": {"schema": "inventory_v0", "equipped": {},
-                       "stash": [{"id": "gear_axe_1", "type": "equipment",
-                                  "slot": "weapon", "equipped": False, "name": "Iron Axe"}]}},
-        "equip_gear",
+        {"items_fungible": {"unitgear/spear_t1": 5, "bp/unit_spear_t1": 1}},
+        "equip_villagers",
     ),
     (
         "t2_research", "tab:village",
@@ -172,10 +174,20 @@ def test_flow_actually_receives_the_surfaces_its_actions_read_v1(tmp_path) -> No
         flow_mod.build_player_flow = original
 
     assert seen.get("keys"), "build_player_flow was never called by the real status path"
-    required = {"hero", "inventory", "active_expeditions"}
+    required = {"hero", "inventory", "active_expeditions", "items_fungible"}
     missing = sorted(required - seen["keys"])
     assert not missing, (
         f"CONTRACT FAIL: player_flow actions read {missing}, but the real status path "
         f"does not pass those keys — every action depending on them is dead in "
         f"production while unit tests on a synthesised status stay green."
+    )
+    # Documented, measured gap. research_start reads `research_surface`, which
+    # status_cli computes ~500 lines BELOW this call and which depends on
+    # keys_owned/unitgear_owned (themselves derived from `fungible`, also below).
+    # Hoisting it is a chain of moves inside a 2000-line function, so it gets its
+    # own slice. Until then the corridor stops at t2_research: measured, the rail
+    # offers ['guide_village', 'build_farm'] with no drivable research action.
+    assert "research_surface" not in seen["keys"], (
+        "research_surface is now passed — delete this assertion and the KNOWN_GAPS "
+        "entry for t2_research; the corridor should reach the market steps."
     )

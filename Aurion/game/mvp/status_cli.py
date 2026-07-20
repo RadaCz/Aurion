@@ -1510,6 +1510,8 @@ def read_status_summary(workdir: str, player_id: str, active_village_id: str | N
             "player_feed": player_feed, "last_rejected": last_rejected, "map_guidance": map_guidance,
             "quest_rail": quest_rail, "world_progress": world_progress, "target_deck": target_deck,
             "hero": hero_summary,
+            # unitgear the expedition granted; the arm-a-villager action needs it
+            "items_fungible": _load_items_fungible_for_player(wd, player_id=player_id),
             "inventory": inventory_summary,
             "active_expeditions": active_expeditions,
             "claim_suggestion": claim_suggestion,

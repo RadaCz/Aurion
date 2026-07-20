@@ -86,44 +86,12 @@
           "cta": {"label": "Send Expedition", "action": "tab:season_meta"}
         },
         {
-          "id": "t2_spend_dungeon_key",
-          "title": "Enter a Dungeon",
-          "description": "Use a dungeon key and enter tier 1 ruins.",
-          "complete_when": {"type": "KEYS_SPENT", "gte": 1},
-          "reward": {"iron": 40, "food": 40},
-          "cta": {"label": "Enter Dungeon", "action": "dungeon:raid:safe"}
-        },
-        {
-          "id": "t2_complete_dungeon_run",
-          "title": "Finish a Dungeon Run",
-          "description": "Clear the dungeon and read the report.",
-          "complete_when": {"type": "DUNGEON_RUN_COMPLETED", "gte": 1},
-          "reward": {"wood": 50, "clay": 50, "iron": 50},
-          "cta": {"label": "Continue Dungeon", "action": "dungeon:raid:safe"}
-        },
-        {
           "id": "t2_arm_villager",
           "title": "Arm a Villager",
           "description": "Craft gear in the Forge and equip a villager into a stronger role unit.",
           "complete_when": {"type": "GEAR_EQUIPPED", "gte": 1},
           "reward": {"iron": 60, "wood": 40},
           "cta": {"label": "Open the Forge", "action": "tab:army"}
-        },
-        {
-          "id": "t2_salvage_hero_gear",
-          "title": "Salvage Loot",
-          "description": "Salvage gear from your raid loot into crafting shards.",
-          "complete_when": {"type": "HERO_SALVAGE_COMPLETED", "gte": 1},
-          "reward": {"food": 40},
-          "cta": {"label": "Salvage Gear", "action": "tab:inventory"}
-        },
-        {
-          "id": "t2_craft_from_shards",
-          "title": "Craft an Upgrade",
-          "description": "Use shards to craft a simple gear upgrade.",
-          "complete_when": {"type": "HERO_SHARD_RECIPE_CRAFTED", "gte": 1},
-          "reward": {"wood": 30, "clay": 30, "iron": 30},
-          "cta": {"label": "Craft from Shards", "action": "craft:shards"}
         },
         {
           "id": "t2_research",

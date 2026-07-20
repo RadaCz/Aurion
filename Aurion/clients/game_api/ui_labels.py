@@ -31,10 +31,6 @@ QUEST_TITLE_KEYS: Dict[str, str] = {
     "t2_claim_quest_reward": "quest.t2_claim_quest_reward",
     "t2_dd_expedition": "quest.t2_dd_expedition",
     "t2_keys_minted": "quest.t2_keys_minted",
-    "t2_spend_dungeon_key": "quest.t2_spend_dungeon_key",
-    "t2_complete_dungeon_run": "quest.t2_complete_dungeon_run",
-    "t2_salvage_hero_gear": "quest.t2_salvage_hero_gear",
-    "t2_craft_from_shards": "quest.t2_craft_from_shards",
     "t2_join_alliance": "quest.t2_join_alliance",
     "t2_alliance_war_action": "quest.t2_alliance_war_action",
     "t2_view_season": "quest.t2_view_season",
@@ -214,7 +210,7 @@ def enrich_goal(goal: Dict[str, Any], *, buildings: Optional[Dict[str, Any]] = N
         _set_label_fields(goal, key="flow.claim_tile_goal", params={})
     elif gid in ("t2_create_market_offer", "t2_accept_market_offer"):
         _set_label_fields(goal, key="flow.market_goal", params={})
-    elif gid in ("t2_spend_dungeon_key", "t2_complete_dungeon_run", "dungeon_enter"):
+    elif gid in ("dungeon_enter"):
         _set_label_fields(goal, key="flow.dungeon_goal", params={})
     elif gid == "t2_salvage_hero_gear":
         _set_label_fields(goal, key="flow.salvage_goal", params={})
@@ -484,9 +480,8 @@ TUTORIAL_QUEST_COPY_IDS = frozenset({
     "t2_found_village", "t2_build_farm", "t2_build_barracks", "t2_train_militia",
     "t2_train_scout", "t2_scout_target", "t2_build_workshop", "t2_arm_villager",
     "t2_research", "t2_threat_noticed", "t2_dd_expedition",
-    "t2_npc_win", "t2_salvage_hero_gear", "t2_craft_from_shards",
-    "t2_create_market_offer", "t2_accept_market_offer", "t2_spend_dungeon_key",
-    "t2_complete_dungeon_run",
+    "t2_npc_win",
+    "t2_create_market_offer", "t2_accept_market_offer",
 })
 
 

@@ -150,8 +150,9 @@ def _guided_expedition_key() -> Optional[str]:
                     continue
                 try:
                     diff = int(it.get("difficulty"))
-                except (TypeError, ValueError):
-                    continue
+                except (TypeError, ValueError) as e:
+                    _ = e  # a malformed difficulty just means "not the guided route"
+                    diff = -1
                 if diff == 0 and (_EXPEDITION_CONTENT_DIR / f"{k}.json").is_file():
                     cands.append(k)
             key = sorted(cands)[0] if cands else None
@@ -544,25 +545,28 @@ def build_player_flow(status: Dict[str, Any], *, player_id: str) -> Dict[str, An
             goal = {"id": active_id_str, "label": active_label or "Run an expedition",
                     "reason": active_desc or "Send your commander out to bring back a dungeon key."}
 
-    # Equip gear (art. 7 tail): first unequipped equipment item in the stash.
+    # Arm a villager (art. 7 tail). GEAR_EQUIPPED counts village.militia_gear
+    # (quests_v1.py:340-347) — villagers armed with unit gear, NOT hero equipment.
+    # The tutorial expedition already grants unitgear/spear_t1, so this is
+    # reachable without the dungeon.
     elif active_id_str == "t2_arm_villager":
-        _stash = (s.get("inventory") or {}).get("stash") if isinstance(s.get("inventory"), dict) else None
-        _item = next((it for it in (_stash or [])
-                      if isinstance(it, dict) and str(it.get("type") or "") == "equipment"
-                      and not it.get("equipped") and it.get("id") and it.get("slot")), None)
-        if _item:
+        _fung = s.get("items_fungible") if isinstance(s.get("items_fungible"), dict) else {}
+        _gear_id = next((str(k) for k in sorted(_fung or {})
+                         if str(k).startswith("unitgear/") and int(_fung.get(k) or 0) > 0), None)
+        _vid = str(s.get("village_id") or village.get("id") or "")
+        if _gear_id and _vid:
             actions = [a for a in actions if not str(a.get("id", "")).startswith("target_")]
             actions.insert(0, {
-                "id": "equip_gear",
-                "label": f"🛡️ Equip {str(_item.get('name') or _item.get('id'))}",
+                "id": "equip_villagers",
+                "label": "🛡️ Arm a villager",
                 "api": "/api/game/command", "query": {},
-                "payload": {"type": "EQUIP_GEAR",
-                            "payload": {"item_id": str(_item.get("id")), "slot": str(_item.get("slot"))}},
+                "payload": {"type": "EQUIP_VILLAGERS",
+                            "payload": {"village_id": _vid, "unitgear_id": _gear_id, "count": 1}},
                 "enabled": True, "primary": True,
             })
             phase = "arming"
             goal = {"id": active_id_str, "label": active_label or "Arm a villager",
-                    "reason": active_desc or "Equip looted gear to field a stronger unit."}
+                    "reason": active_desc or "Give a villager the gear your expedition brought back."}
 
     # Research (art. 8): first node the tree reports as available.
     elif active_id_str == "t2_research":
