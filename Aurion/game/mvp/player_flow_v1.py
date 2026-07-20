@@ -369,7 +369,7 @@ def build_player_flow(status: Dict[str, Any], *, player_id: str) -> Dict[str, An
     # barracks). The economy heuristic alone builds one producer then trains, so quests 3-4 stall forever.
     # Build exactly what the active quest wants so the chain advances.
     _KNOWN_BUILDINGS = {"farm", "warehouse", "barracks", "lumberyard", "clay_pit", "iron_mine",
-                        "wall", "crop_field", "workshop"}
+                        "wall", "crop_field", "workshop", "market"}
     if active_id_str.startswith("t2_build_"):
         _qb = active_id_str[len("t2_build_"):]
         if _qb in _KNOWN_BUILDINGS and building_level(buildings, _qb) < 1:

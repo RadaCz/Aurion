@@ -102,6 +102,14 @@
           "cta": {"label": "Open Research", "action": "tab:village"}
         },
         {
+          "id": "t2_build_market",
+          "title": "Build the Marketplace",
+          "description": "A Marketplace lets you trade surplus for what you lack.",
+          "complete_when": {"type": "BUILDING_LEVEL", "building": "market", "gte": 1},
+          "reward": {"wood": 40, "clay": 40},
+          "cta": {"label": "Build Marketplace", "action": "build:market"}
+        },
+        {
           "id": "t2_create_market_offer",
           "title": "Post a Market Offer",
           "description": "Trade surplus resources at the market.",

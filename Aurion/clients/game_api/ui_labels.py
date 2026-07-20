@@ -18,6 +18,7 @@ QUEST_TITLE_KEYS: Dict[str, str] = {
     "t2_train_scout": "quest.t2_train_scout",
     "t2_scout_target": "quest.t2_scout_target",
     "t2_build_workshop": "quest.t2_build_workshop",
+    "t2_build_market": "quest.t2_build_market",
     "t2_arm_villager": "quest.t2_arm_villager",
     "t2_research": "quest.t2_research",
     "t2_threat_noticed": "quest.t2_threat_noticed",
@@ -478,7 +479,7 @@ def enrich_status_labels(status: Dict[str, Any]) -> Dict[str, Any]:
 # localize via QUEST_TITLE_KEYS.
 TUTORIAL_QUEST_COPY_IDS = frozenset({
     "t2_found_village", "t2_build_farm", "t2_build_barracks", "t2_train_militia",
-    "t2_train_scout", "t2_scout_target", "t2_build_workshop", "t2_arm_villager",
+    "t2_train_scout", "t2_scout_target", "t2_build_workshop", "t2_build_market", "t2_arm_villager",
     "t2_research", "t2_threat_noticed", "t2_dd_expedition",
     "t2_npc_win",
     "t2_create_market_offer", "t2_accept_market_offer",
