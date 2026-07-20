@@ -6,58 +6,110 @@
 > Kept here because they must survive sessions. Verified findings carry file:line.
 > Companion to `GAME_CONTRACT.md` (what the game must do) — this file records where it can't.
 
-_Last updated: 2026-07-20 (write↔read map added)_
+_Last updated: 2026-07-20 (P1 re-established, P9 added; earlier dungeon tables INVALID)_
 
 ## Verified holes (measured, with citations)
 
-### P1 — CORRECTED 2026-07-20: room 1 is fine; the wall is room 2 and attrition
-> **This finding was wrong as originally written, and I wrote it.** The claim "the easiest
-> dungeon room is unwinnable by design" came from reading defender LOSSES in the battle
-> report instead of the room's own status. Re-measured against the real, unpatched formula:
+### P1 — RE-ESTABLISHED. Both earlier calibration tables in this file were invalid.
+> **Read this before trusting any dungeon number.** P1 was written correctly, then I
+> "corrected" it to "room 1 already works", and that correction was an artefact of a
+> bypassed cap. Both of my calibration tables measured a party of 13-16 units against a
+> cap of 8. They are deleted, not amended — do not build on them.
 
-    8 bare militia   -> r1:FAILED  r1:FAILED  r1:FAILED  r1:FAILED       (never advances)
-    8 geared units   -> r1:ACTIVE  r2:FAILED  r1:ACTIVE  r2:FAILED       (room 1 CLEARED)
+**Why they were invalid.** `EQUIP_VILLAGERS` gear does not upgrade the units you send;
+`battle_v1` merges gear-derived units INTO the stack
+(`squad_combat_v1.normalize_stack(troops, militia_gear, units)`, battle_v1.py:327-339):
 
-- So **room 1 already does exactly what the owner asked for**: 8 bare militia lose, 8 geared
-  win, and gear is the deciding factor — article 7's promise holds at room 1 today.
-  The defender formula at tier 1 / room 1 needs **no change**.
-- The real wall is **room 2** (`5 + tier*2 + room*2 = 11` militia, `2 + tier + room = 5`
-  archers = 16 defenders) and, behind it, **attrition**: what reaches room 3 depends on
-  losses in rooms 1-2, so the rooms cannot be tuned independently.
+    send {militia: 8}, gear 0 -> fights {militia: 8}               =  8
+    send {militia: 8}, gear 5 -> fights {militia: 8, spear_t1: 5}  = 13
+    send {militia: 8}, gear 8 -> fights {militia: 8, spear_t1: 8}  = 16
 
-**Calibration for the full 3-room run** (real battles, 8 geared vs 8 bare, tier 1):
+The cap counted the payload, so "8 geared" fought as 16. Closed 2026-07-20: the cap now
+counts the normalised party, with a guard that pins it.
 
-| rooms 1/2/3 defenders | 8 geared | 8 bare |
+**Re-measured honestly (8 units total, unchanged formula, choice=hold):**
+
+| party | units | attack / defense | room 1 |
+|---|---|---|---|
+| 8 bare militia | 8 | 16 / 8 | FAILED |
+| 5 geared + 3 bare (what the corridor gives) | 8 | 11 / 8 | FAILED |
+| 8 geared + 1 bare (max gear) | 9 | 10 / 9 | FAILED |
+
+So the original finding stands: **tier 1 / room 1 (9 militia + 4 archers = 13 defenders)
+is not winnable by any honest 8-unit party.** And gear currently makes it *worse* — see P9.
+
+**Gear-value calibration (1 militia + 7 geared = 8 units, room 1, hold):**
+
+| spear_t1 atk/def | party attack / defense | room 1 |
 |---|---|---|
-| (9,4) (11,5) (13,6) — today | r1 clear, **r2 fails** | r1 fails |
-| (9,4) (10,5) (11,6) | r1 clear, **r2 fails** | r1 fails |
-| (9,4) (9,5) (9,6) | r1, r2 clear, **r3 fails** | r1 fails |
-| (8,4) (9,4) (10,5) | r1, r2 clear, **r3 fails** | r1 fails |
-| (9,4) (8,4) (10,5) — rooms 2-3 x0.75 | **r1, r2, r3 CLEARED** | r1 fails |
+| 1/1 (today) | 9 / 8 | FAILED |
+| 2/1 (= militia) | 16 / 8 | FAILED |
+| 2/2 | 16 / 15 | FAILED |
+| 3/2 | 23 / 15 | FAILED |
+| 3/3 | 23 / 22 | FAILED |
+| 4/3 | 30 / 22 | FAILED |
 
-Only the last clears the run. Note it makes room 2 *weaker* than room 1, which contradicts
-the stated pacing intent (`room 1 low / room 2 pressure / room 3 boss`,
-`dungeon_raid.py:444-452`). **That trade-off is a balance decision, not a mechanical fix** —
-either the pacing intent changes, or the party must arrive at room 2 stronger (more gear,
-hero contribution, or healing between rooms). Escalated rather than silently picked.
+Even at nearly double a bare party's attack, room 1 holds. **Gear value alone cannot fix
+this** — the cap, the gear value, and the room formula are three numbers that must be set
+together. Owner decision reserved; nothing changed.
 
-Still open and unchanged: the squad cap 8 is hardcoded at `tick_runner.py:10245-10258`
-(should be config), and P3 — the two entry paths count units differently.
+### P9 — Gear is a DOWNGRADE per slot (the most serious finding in this file)
+- Hardcoded base units (`squad_combat_v1.py:26-30`): `militia 2 atk / 1 def`,
+  `archer 3/1`, `scout 1/1` — plain integers.
+- Content units (`game/content/units/units_v1.json`) are authored in *milli* on a
+  different baseline: `spear_t1` is `attack 900, defense 1250`, and
+  `unit_battle_stats` converts with `(milli + 500) // 1000` → **1 atk / 1 def**.
+- So a geared slot has **half the attack of a bare militia**, and the two scales never
+  agreed: content is written against a baseline of 1.0, the hardcoded units against 2.0.
+- Consequence: under an honest cap, replacing militia with geared units makes the party
+  weaker (measured: 16/8 bare → 11/8 with 5 gear → 10/9 with 8 gear).
+- **GAME_CONTRACT article 7 promises "dungeon → gear → visibly stronger in combat". The
+  game currently delivers the opposite.** Gear only ever helped by adding bodies past a
+  cap that was not being enforced — which is exactly how P1 got mis-measured twice.
+- This is one number in content, not a rescale. But it must be set together with the room
+  formula (see the calibration above), so it is owner-gated too.
 
-#### Gear delta (measured 2026-07-20) — why room 1 works
-Real `DUNGEON_RAID` at tier 1 / room 1, squad of 8, from the battle report's own
-`squad` block:
+## P10 — TWO DUNGEON IMPLEMENTATIONS. This supersedes every other dungeon item.
 
-| squad | base atk/def | gear_delta | final atk/def | outcome |
-|---|---|---|---|---|
-| 8 bare militia | 16 / 8 | 0 / 0 | **16 / 8** | wiped: lost 8/8, defender lost 1 |
-| 8 with `unitgear/spear_t1` | 16 / 8 | +8 / +8 | **24 / 16** | lost 4 militia, 0 spear_t1; defender lost 4; survivors `{militia 4, spear_t1 8}` |
+**Everything measured in this file was measured against the replacement system, not the
+designed one.** Both are live, wired to different commands, in the same dispatcher:
 
-- Gear is worth **+50% attack, +100% defense** at this scale — and that is exactly enough
-  to turn room 1 from a guaranteed wipe into a clear. (The "still not a clear" line that
-  stood here was my misreading of defender losses; the room status says otherwise.)
-- Equipping is via `EQUIP_VILLAGERS` (unitgear/* -> `village.militia_gear`); the geared
-  units appear in the report as a distinct `spear_t1` role alongside the militia.
+    tick_runner.py:73  from game.alpha.dungeons import apply_dungeon_enter, apply_dungeon_choose
+    tick_runner.py:74  from game.mvp.dungeon_raid import apply_dungeon_raid
+
+| | `game/alpha/dungeons.py` (designed) | `game/mvp/dungeon_raid.py` (measured) |
+|---|---|---|
+| commands | `DUNGEON_ENTER` (:10315), `DUNGEON_CHOOSE` (:10442) | `DUNGEON_RAID` (:10472) |
+| party power | `_party_power(squad, hero_level, equip_bonus)` (:384) — `militia*1 + archer*2 + (lvl-1)*2 + equip_bonus` | flat per-unit stats, **no hero term at all** |
+| hero | levels from XP (:776-782), fatigue + wounds as a risk sink | absent |
+| progression gate | tier ≥ 2 requires `hero_level >= 2 OR equip_bonus > 0` (:516-527), else `DUNGEON_TIER_LOCKED` | none — every tier open |
+| squad cap | none in this path | hardcoded 8 (now config) |
+
+**The designed model already contains the progression loop this file kept proposing:**
+hero levels and equipment are what unlock deeper tiers, and gear is *additive to party
+power* rather than a separate weak unit. P9's "gear is a downgrade" does not exist here —
+`equip_bonus` is added, not substituted.
+
+**Why the player never reaches it — stated in the client, verbatim
+(`aurion_web/js/combat.js:1394-1400`):**
+
+> the march-based DUNGEON_ENTER flow has NO continuation UI — after arrival the run waits
+> for DUNGEON_CHOOSE steps that no client surface offers (0 references in aurion_web/js).
+> Entering it silently locks the squad (+key) into a run that never produces a report,
+> gear, or a returning march. Route every dungeon entry to the combat-based DUNGEON_RAID
+> modal instead.
+
+So the UI **intercepts** the flow's own `dungeon_enter` action (`/quick/dungeon_enter`,
+which the server turns into `DUNGEON_ENTER`) and re-routes it to `DUNGEON_RAID`
+(combat.js:1399-1419, `choice` hardcoded to `"hold"`). A 2026-07-16 audit did this to fix
+a real dead end — but the effect is that **the owner's dungeon design has been unreachable
+ever since, and every number tuned since then was tuned on its replacement.**
+
+**Consequence for P1 / P9:** do not tune `dungeon_raid.py`'s room formula or `spear_t1`'s
+stats until this is decided. Either the designed model gets its missing continuation UI
+(`DUNGEON_CHOOSE` has zero client references) and becomes the live path, or it is retired
+deliberately and its hero/tier/XP design is ported into the replacement. Tuning numbers
+first would harden the accident.
 
 ### P2 — The gear branch sits entirely behind that unwinnable gate
 - Hero gear drops **only** from `dungeon_raid.resolve_hero_gear_drop`. No other source exists.
@@ -205,6 +257,35 @@ three of today's walls presented exactly as "a guide_* is offered and nothing ad
 
 **Score: 3 of 15 conditions were broken this way, 2 more are unverified.** All three broken ones
 were invisible in code review and only appeared when the two stores were compared with real data.
+
+## P11 — The parallel-implementation map (the root under everything in this file)
+
+Every hole in this document is a symptom of the same structural fact: **`game/alpha/` and
+`game/mvp/` are two generations of the same game model, and both are live in the same
+dispatcher.** Nothing is behind a feature flag; they are wired to different commands, or
+to different payload shapes of the SAME command, and which one a player reaches depends on
+what the client happens to send.
+
+All four alpha modules are imported by production code (verified by import search):
+
+| domain | designed (`game/alpha/`) | replacement (`game/mvp/`) | how they split | recorded as |
+|---|---|---|---|---|
+| dungeon | `dungeons.py` — `DUNGEON_ENTER`, `DUNGEON_CHOOSE` (tick_runner:73) | `dungeon_raid.py` — `DUNGEON_RAID` (tick_runner:74) | different commands; the **client re-routes** the flow's own dungeon_enter to DUNGEON_RAID (combat.js:1394-1419) | **P10** |
+| expedition | `expeditions.py` — `apply_expedition_send/start/choose` (tick_runner:68-72) | `expedition_dd_v1.py` — `dd_start_run`, `dd_apply_choice` (tick_runner:8077, 8316) | SAME command `EXPEDITION_START`, routed by payload shape: `dd_mode` → dd, `expedition_id` → alpha, `x/y` → a third "session" schema (tick_runner:8066-8090) | the quest counted the dd store while the Hall drives the alpha one — fixed cbeaeec |
+| research | `research.py` — player-scoped store, `apply_research_start` (tick_runner:75) | village-scoped `research_state_v1` in the village doc | SAME command `RESEARCH_START`, routed by whether `village_id` is present; the UI omits it, so the UI writes the player store | write/read split — fixed a12a338 |
+| hero | `heroes.py` — create/equip/perks/spells/fatigue (tick_runner:55-62), plus `_party_power(hero_level, equip_bonus)` in `dungeons.py` | no replacement; `dungeon_raid.py` simply has **no hero term** | the hero model exists and is live for its own commands, but the dungeon the player actually plays ignores it | **P10** |
+
+Also found: `game/mvp/dungeon.py` exists with **no production importer** — a third dungeon
+module, apparently dead. Not deleted, not verified; flagged only.
+
+**Why this matters more than any single number.** Three separate holes fixed today
+(`t2_dd_expedition`, `t2_research`, and the P9 gear inversion) were all the same shape: a
+quest condition or a UI action bound to one generation while the other generation was the
+one doing the work. Tuning numbers inside `mvp/` hardens whichever generation the client
+happens to hit today. The decision this file needs first is not a formula — it is, per
+domain: **which generation is the product?** Then port or retire the other one deliberately.
+
+Nothing here was changed. This is a map, not a fix.
 
 
 ## Open questions (not yet measured — do NOT assume)
