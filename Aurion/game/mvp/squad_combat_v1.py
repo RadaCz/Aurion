@@ -23,6 +23,10 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 # Legacy base units (battle_v1 fallback stats — byte-identical values).
+# Fail-closed FALLBACK only (content file missing/corrupt). The single source of
+# truth is game/content/units/units_v1.json — militia/archer/scout are declared
+# there since 2026-07-20 (P9 scale unification) and MUST stay byte-identical to
+# these values; test_contract_unit_stats_single_source_v1 pins both directions.
 BASE_UNIT_STATS: Dict[str, Dict[str, int]] = {
     "militia": {"hp": 10, "atk": 2, "def": 1},
     "archer": {"hp": 8, "atk": 3, "def": 1},
@@ -54,8 +58,12 @@ def unit_battle_stats(units_data: Dict[str, Any]) -> Dict[str, Dict[str, int]]:
             base_stats = unit_data.get("base_stats_milli", {})
             atk_milli = int(base_stats.get("attack", 1000) or 1000)
             def_milli = int(base_stats.get("defense", 1000) or 1000)
+            try:
+                _hp = int(unit_data.get("hp") or 10)
+            except (TypeError, ValueError):
+                _hp = 10
             stats[str(unit_id)] = {
-                "hp": 10,
+                "hp": _hp,
                 "atk": (atk_milli + 500) // 1000,
                 "def": (def_milli + 500) // 1000,
             }

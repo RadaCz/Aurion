@@ -117,7 +117,11 @@ def test_battle_stats_match_battle_engine_derivation_v1() -> None:
         b = unit["base_stats_milli"]
         assert stats[unit_id]["atk"] == (int(b["attack"]) + 500) // 1000
         assert stats[unit_id]["def"] == (int(b["defense"]) + 500) // 1000
-        assert stats[unit_id]["hp"] == 10
+        # 2026-07-20 (P9 scale unification): core units live in content now and
+        # DECLARE their hp (militia 10, archer 8, scout 6); everything else
+        # defaults to 10 as before. The parity invariant is "hp comes from the
+        # declared field", not "every content unit is hp 10".
+        assert stats[unit_id]["hp"] == int(unit.get("hp") or 10)
     stack = normalize_stack({"militia": 3, "archer": 0}, {"unitgear/sword_t1": 2}, ud)
     assert stack == {"militia": 3, "sword_t1": 2}
 

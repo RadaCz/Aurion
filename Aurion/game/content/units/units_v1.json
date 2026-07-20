@@ -1,6 +1,48 @@
 {
   "schema": "units_v1",
   "units": {
+    "militia": {
+      "unit_id": "militia",
+      "tier": 0,
+      "role": "core",
+      "hp": 10,
+      "base_stats_milli": {
+        "attack": 2000,
+        "defense": 1000,
+        "speed": 1000,
+        "power": 10,
+        "upkeep_food": 1
+      },
+      "tags": ["core", "untrained"]
+    },
+    "archer": {
+      "unit_id": "archer",
+      "tier": 0,
+      "role": "core",
+      "hp": 8,
+      "base_stats_milli": {
+        "attack": 3000,
+        "defense": 1000,
+        "speed": 1000,
+        "power": 11,
+        "upkeep_food": 1
+      },
+      "tags": ["core", "ranged"]
+    },
+    "scout": {
+      "unit_id": "scout",
+      "tier": 0,
+      "role": "core",
+      "hp": 6,
+      "base_stats_milli": {
+        "attack": 1000,
+        "defense": 1000,
+        "speed": 1000,
+        "power": 4,
+        "upkeep_food": 1
+      },
+      "tags": ["core", "recon"]
+    },
     "spear_t1": {
       "unit_id": "spear_t1",
       "tier": 1,

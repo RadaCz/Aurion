@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, Optional
 
-from game.mvp.squad_combat_v1 import BASE_UNIT_STATS
+from game.mvp.squad_combat_v1 import load_units_data, unit_battle_stats
 
 
 def _count(value: Any) -> int:
@@ -47,9 +47,12 @@ def build_army_mission(*, status: Dict[str, Any], x: int, y: int,
     gear_items = squad.get("gear_items") if isinstance(squad.get("gear_items"), list) else []
     gear_attack = sum(_count(item.get("attack")) for item in gear_items if isinstance(item, dict))
     gear_defense = sum(_count(item.get("defense")) for item in gear_items if isinstance(item, dict))
-    base_attack = sum(selected[unit] * int(BASE_UNIT_STATS[unit]["atk"])
+    # Same source of truth the battle uses (units_v1.json via squad_combat_v1);
+    # this screen used to read the hardcoded fallback directly.
+    _stats = unit_battle_stats(load_units_data())
+    base_attack = sum(selected[unit] * int(_stats.get(unit, {}).get("atk", 0))
                       for unit in ("militia", "archer"))
-    base_defense = sum(selected[unit] * int(BASE_UNIT_STATS[unit]["def"])
+    base_defense = sum(selected[unit] * int(_stats.get(unit, {}).get("def", 0))
                        for unit in ("militia", "archer"))
     attack = base_attack + gear_attack
     defense = base_defense + gear_defense

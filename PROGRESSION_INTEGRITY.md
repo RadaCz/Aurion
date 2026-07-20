@@ -69,6 +69,29 @@ together. Owner decision reserved; nothing changed.
 - This is one number in content, not a rescale. But it must be set together with the room
   formula (see the calibration above), so it is owner-gated too.
 
+#### P9 progress (2026-07-20, step 1 of the owner's order — DONE) and a deeper measurement
+- **Single source of truth shipped:** militia/archer/scout are now declared in
+  `units_v1.json` in milli (2000/1000 hp10, 3000/1000 hp8, 1000/1000 hp6 — byte-identical
+  to their old hardcoded values, pinned by `test_contract_unit_stats_single_source_v1`).
+  `BASE_UNIT_STATS` is documented as the fail-closed fallback only and must stay equal to
+  content. `army_mission_v1` (which read the fallback directly) now reads the same source
+  as battle. No number changed anywhere — this slice moves the source, goldens prove it.
+- **The deeper hole, measured:** the battle conversion `(milli + 500) // 1000` does not
+  just misalign militia vs content — it CRUSHES the content family's own ladder:
+
+      spear  t1 900 → 1   t2 1050 → 1   t3 1250 → 1     (three tiers, one number)
+      sword  t1 1100 → 1  t2 1350 → 1   t3 1700 → 2
+      archer_t1 1050 → 1  t2 1300 → 1   t3 1650 → 2
+
+  The content is authored at 5-15% granularity; the battle integer scale has ~100%
+  granularity at these magnitudes. **No global multiplier fixes this** — at ×2 or ×2.5,
+  t1 and t2 still collapse to the same integer. Fixing the P9 inversion properly means
+  choosing a battle-stat resolution (e.g. battle math in milli, or integer stats one
+  order of magnitude larger), which changes every report number and golden baseline —
+  an owner decision that belongs to the transplant (step 2), not to this slice.
+- Also note for the transplant: `alpha/dungeons.py:_party_power` is a THIRD scale
+  (militia=1, archer=2, hero level ×2, equip_bonus flat). The transplant must pick ONE.
+
 ## P10 — TWO DUNGEON IMPLEMENTATIONS. This supersedes every other dungeon item.
 
 **Everything measured in this file was measured against the replacement system, not the
