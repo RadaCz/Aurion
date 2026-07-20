@@ -257,6 +257,31 @@ def enrich_quest_flavor(quest_item: Dict[str, Any]) -> Dict[str, str]:
     return out
 
 
+def _count_completed_research(wd: Path, v: Any, *, player_id: str) -> int:
+    """Research this player has finished, across BOTH stores.
+
+    RESEARCH_START routes by payload shape: with a village_id it writes the
+    village-scoped list (village.research_done); with only {tech_id} — the shape
+    aurion_web/js doResearchStart sends, and therefore the shape the guided rail
+    sends — it writes the LEGACY player-scoped store (game/alpha/research.py).
+    Counting only the village list made the quest unsatisfiable by the action the
+    UI actually performs. status_cli already projects the legacy *active* record
+    for the same reason; this is the completion half of that fix.
+    """
+    done = v.get("research_done") if isinstance(v, dict) else None
+    have = len(done) if isinstance(done, list) else 0
+    try:
+        from game.alpha.research import get_research_state
+        legacy = get_research_state(str(wd), str(player_id))
+        completed = legacy.get("completed") if isinstance(legacy, dict) else None
+        if isinstance(completed, list):
+            seen = {str(x) for x in (done or []) if isinstance(done, list)}
+            have += sum(1 for x in completed if str(x) not in seen)
+    except (OSError, ValueError, TypeError, KeyError, ImportError) as e:
+        _ = e  # legacy store is optional; the village list still counts
+    return int(have)
+
+
 def _count_completed_expeditions(wd: Path, *, player_id: str) -> int:
     """Expeditions this player has actually finished, across BOTH surfaces.
 
@@ -334,8 +359,13 @@ def _compute_progress(
     if ctype == "RESEARCH_COMPLETED":
         # A finished research node (village.research_done). Read-only.
         gte = int(cond.get("gte") or 0)
-        rd = v.get("research_done") if isinstance(v.get("research_done"), list) else []
-        return {"have": len(rd), "need": int(gte)}
+        # `wd`/`pid` are bound further down this function; use the parameters.
+        if not workdir:
+            _rd = v.get("research_done") if isinstance(v.get("research_done"), list) else []
+            return {"have": len(_rd), "need": int(gte)}
+        return {"have": _count_completed_research(Path(workdir), v,
+                                                  player_id=str(player_id or "")),
+                "need": int(gte)}
 
     if ctype == "GEAR_EQUIPPED":
         # Villagers armed with crafted gear (village.militia_gear). Equip does not
@@ -712,8 +742,12 @@ def _eval_complete(
 
     if ctype == "RESEARCH_COMPLETED":
         gte = int(cond.get("gte") or 0)
-        rd = v.get("research_done") if isinstance(v.get("research_done"), list) else []
-        return len(rd) >= gte
+        # `wd`/`pid` are bound further down this function; use the parameters.
+        if not workdir:
+            _rd = v.get("research_done") if isinstance(v.get("research_done"), list) else []
+            return len(_rd) >= gte
+        return _count_completed_research(
+            Path(workdir), v, player_id=str(player_id or "")) >= gte
 
     if ctype == "GEAR_EQUIPPED":
         gte = int(cond.get("gte") or 0)

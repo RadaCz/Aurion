@@ -174,20 +174,20 @@ def test_flow_actually_receives_the_surfaces_its_actions_read_v1(tmp_path) -> No
         flow_mod.build_player_flow = original
 
     assert seen.get("keys"), "build_player_flow was never called by the real status path"
-    required = {"hero", "inventory", "active_expeditions", "items_fungible"}
+    required = {"hero", "inventory", "active_expeditions", "items_fungible",
+                "research_surface"}
     missing = sorted(required - seen["keys"])
     assert not missing, (
         f"CONTRACT FAIL: player_flow actions read {missing}, but the real status path "
         f"does not pass those keys — every action depending on them is dead in "
         f"production while unit tests on a synthesised status stay green."
     )
-    # Documented, measured gap. research_start reads `research_surface`, which
-    # status_cli computes ~500 lines BELOW this call and which depends on
-    # keys_owned/unitgear_owned (themselves derived from `fungible`, also below).
-    # Hoisting it is a chain of moves inside a 2000-line function, so it gets its
-    # own slice. Until then the corridor stops at t2_research: measured, the rail
-    # offers ['guide_village', 'build_farm'] with no drivable research action.
-    assert "research_surface" not in seen["keys"], (
-        "research_surface is now passed — delete this assertion and the KNOWN_GAPS "
-        "entry for t2_research; the corridor should reach the market steps."
+    # research_start reads `research_surface`. It is computed from `v`, `wd`,
+    # `player_id` and `tick` only — NOT from keys_owned/unitgear_owned, which
+    # merely sit between the derivation and the call (that adjacency is what
+    # broke an earlier attempt to hoist it). One helper, called once above the
+    # flow, consumed by both.
+    assert "research_surface" in seen["keys"], (
+        "CONTRACT FAIL: research_start is dead in production — the real status path "
+        "does not pass research_surface, so the guided corridor stalls at t2_research."
     )

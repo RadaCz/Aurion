@@ -669,6 +669,79 @@ def _load_hero_for_player(wd: Path, *, player_id: str, tick: int) -> Dict[str, A
                 "awakened": False, "registered": False, "spell_cooldowns": {}}
 
 
+def _load_research_surface(wd: Path, v: Any, *, player_id: str,
+                           tick: int) -> Tuple[Dict[str, Any], bool, List[dict]]:
+    """Research tree for one village — for BOTH player_flow and the status body.
+
+    Returns (surface, active, queue): the status body publishes the latter two,
+    so they must come from the same derivation the surface was built from.
+
+    Depends only on the village doc, workdir, player and tick. It used to be
+    computed far BELOW the player_flow call, so the guided research action read a
+    key the flow was never handed and sat dead in production while its unit test
+    (on a synthesised status) stayed green. One helper, one call site, so the two
+    surfaces cannot disagree. NOTE: dungeon_keys/gear_by_role used to sit between
+    these two halves — unrelated neighbours, not dependencies.
+    """
+    _vrs = v.get("research") if isinstance(v, dict) else {}
+    research_active = False
+    research_queue: List[dict] = []
+    if isinstance(_vrs, dict) and str(_vrs.get("schema") or "") == "research_state_v1":
+        research_active = bool(_vrs.get("active"))
+        if research_active:
+            rk = str(_vrs.get("research_key") or "")
+            research_queue = [{
+                "research_key": rk,
+                "finish_tick": int(_vrs.get("finish_tick") or 0),
+                "label_key": f"research.{rk}" if rk else "",
+                "title": rk,
+            }]
+    if not research_active:
+        # CONTRACT art.8 (audit 2026-07-16 finding: "Start research returns
+        # 200/queued but the tree never shows progress"): the UI's
+        # doResearchStart sends payload {tech_id} with no village_id, which
+        # routes RESEARCH_START to the LEGACY player-scoped store
+        # (game/alpha/research.py research.json) — while this surface read
+        # ONLY the village-scoped research_state_v1. Write and read were two
+        # different stores, so an active research was invisible forever
+        # (same defect class as the dungeon report projection). Project the
+        # legacy active record here so the tree tells the truth.
+        try:
+            from game.alpha.research import get_research_state
+            _lst = get_research_state(str(wd), player_id)
+            _lact = _lst.get("active") if isinstance(_lst, dict) else None
+            if isinstance(_lact, dict) and str(_lact.get("tech_id") or "").strip():
+                research_active = True
+                _lrk = str(_lact.get("tech_id")).strip()
+                research_queue = [{
+                    "research_key": _lrk,
+                    "finish_tick": int(_lact.get("end_tick") or 0),
+                    "label_key": f"research.{_lrk}",
+                    "title": _lrk,
+                }]
+        except (OSError, ValueError, TypeError, KeyError, ImportError,
+                json.JSONDecodeError, UnicodeDecodeError, AssertionError):
+            research_active = False
+
+    _research_done = v.get("research_done") if isinstance(v, dict) else []
+    if not isinstance(_research_done, list):
+        _research_done = []
+    research_surface: dict = {}
+    try:
+        from game.mvp.research_surface_v1 import build_research_surface
+        _blds_rs = _as_int_map(v.get("buildings") if isinstance(v, dict) else {})
+        research_surface = build_research_surface(
+            village_buildings=_blds_rs,
+            research_done=_research_done,
+            research_active=research_active,
+            research_queue=research_queue,
+            tick=int(tick),
+        )
+    except (OSError, ValueError, TypeError, KeyError, ImportError, json.JSONDecodeError, UnicodeDecodeError, AssertionError):
+        research_surface = {}
+    return research_surface, bool(research_active), list(research_queue)
+
+
 def read_status_summary(workdir: str, player_id: str, active_village_id: str | None = None) -> dict:
     """Return a stable UI-oriented status envelope (SSOT for MiniApp cockpit).
 
@@ -1497,6 +1570,8 @@ def read_status_summary(workdir: str, player_id: str, active_village_id: str | N
     # actions read `hero`/`inventory`, and silently offered nothing — or the wrong
     # step — while these keys were absent from the dict below).
     hero_summary = _load_hero_for_player(wd, player_id=player_id, tick=int(tick))
+    research_surface, research_active, research_queue = _load_research_surface(
+        wd, v, player_id=str(player_id), tick=int(tick))
     inventory_summary = _load_inventory_for_player(wd, player_id=player_id)
 
     player_flow: dict = {}
@@ -1512,6 +1587,7 @@ def read_status_summary(workdir: str, player_id: str, active_village_id: str | N
             "hero": hero_summary,
             # unitgear the expedition granted; the arm-a-villager action needs it
             "items_fungible": _load_items_fungible_for_player(wd, player_id=player_id),
+            "research_surface": research_surface,
             "inventory": inventory_summary,
             "active_expeditions": active_expeditions,
             "claim_suggestion": claim_suggestion,
@@ -2010,45 +2086,6 @@ def read_status_summary(workdir: str, player_id: str, active_village_id: str | N
 
     faction_id = str(player_doc.get("faction_id") or "").strip() or "ferrogoth"
 
-    _vrs = v.get("research") if isinstance(v, dict) else {}
-    research_active = False
-    research_queue: List[dict] = []
-    if isinstance(_vrs, dict) and str(_vrs.get("schema") or "") == "research_state_v1":
-        research_active = bool(_vrs.get("active"))
-        if research_active:
-            rk = str(_vrs.get("research_key") or "")
-            research_queue = [{
-                "research_key": rk,
-                "finish_tick": int(_vrs.get("finish_tick") or 0),
-                "label_key": f"research.{rk}" if rk else "",
-                "title": rk,
-            }]
-    if not research_active:
-        # CONTRACT art.8 (audit 2026-07-16 finding: "Start research returns
-        # 200/queued but the tree never shows progress"): the UI's
-        # doResearchStart sends payload {tech_id} with no village_id, which
-        # routes RESEARCH_START to the LEGACY player-scoped store
-        # (game/alpha/research.py research.json) — while this surface read
-        # ONLY the village-scoped research_state_v1. Write and read were two
-        # different stores, so an active research was invisible forever
-        # (same defect class as the dungeon report projection). Project the
-        # legacy active record here so the tree tells the truth.
-        try:
-            from game.alpha.research import get_research_state
-            _lst = get_research_state(str(wd), player_id)
-            _lact = _lst.get("active") if isinstance(_lst, dict) else None
-            if isinstance(_lact, dict) and str(_lact.get("tech_id") or "").strip():
-                research_active = True
-                _lrk = str(_lact.get("tech_id")).strip()
-                research_queue = [{
-                    "research_key": _lrk,
-                    "finish_tick": int(_lact.get("end_tick") or 0),
-                    "label_key": f"research.{_lrk}",
-                    "title": _lrk,
-                }]
-        except (OSError, ValueError, TypeError, KeyError, ImportError,
-                json.JSONDecodeError, UnicodeDecodeError, AssertionError):
-            research_active = False
     dungeon_keys = sum(int(v) for v in keys_owned.values()) if isinstance(keys_owned, dict) else 0
 
     gear_by_role: Dict[str, int] = {}
@@ -2058,22 +2095,6 @@ def read_status_summary(workdir: str, player_id: str, active_village_id: str | N
     except (OSError, ValueError, TypeError, KeyError, ImportError, json.JSONDecodeError, UnicodeDecodeError, AssertionError):
         gear_by_role = {}
 
-    _research_done = v.get("research_done") if isinstance(v, dict) else []
-    if not isinstance(_research_done, list):
-        _research_done = []
-    research_surface: dict = {}
-    try:
-        from game.mvp.research_surface_v1 import build_research_surface
-        _blds_rs = _as_int_map(v.get("buildings") if isinstance(v, dict) else {})
-        research_surface = build_research_surface(
-            village_buildings=_blds_rs,
-            research_done=_research_done,
-            research_active=research_active,
-            research_queue=research_queue,
-            tick=int(tick),
-        )
-    except (OSError, ValueError, TypeError, KeyError, ImportError, json.JSONDecodeError, UnicodeDecodeError, AssertionError):
-        research_surface = {}
 
     return {
         # Legacy/compat fields (keep tests and older clients working)
