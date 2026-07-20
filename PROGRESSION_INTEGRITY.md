@@ -6,7 +6,7 @@
 > Kept here because they must survive sessions. Verified findings carry file:line.
 > Companion to `GAME_CONTRACT.md` (what the game must do) — this file records where it can't.
 
-_Last updated: 2026-07-20_
+_Last updated: 2026-07-20 (write↔read map added)_
 
 ## Verified holes (measured, with citations)
 
@@ -105,6 +105,58 @@ Real `DUNGEON_RAID` at tier 1 / room 1, squad of 8, from the battle report's own
 - **This is the sharpest statement of P1**: identical numeric mismatch, opposite outcome,
   purely because one path is capped and the other is not. Any dungeon rescale must make the
   capped squad able to do what the uncapped one can.
+
+
+### P8 — `VILLAGE_BUILD_START` accepts any string as a building
+- Measured: `VILLAGE_BUILD_START {building: "totally_not_a_building"}` produced
+  `buildings["totally_not_a_building"] = 1`. There is no whitelist.
+- It also accepts BOTH `"market"` and `"marketplace"` and creates two distinct buildings,
+  while the trade gate (`market.py:64-78`) reads only `market`.
+- **Not a player trap today:** `aurion_web/js/village.js` only ever sends `"market"`, and
+  `_quick_build_id` (`player_flow_v1.py:82-85`) passes ids through unchanged except
+  `farm -> crop_field`. So the UI cannot reach the wrong one.
+- It stays a real hole for any other client, a bot, or a future UI edit: a typo mints a
+  phantom building and (apparently) spends resources for nothing. Severity: low today,
+  trivial to fix with a whitelist, dangerous the day someone adds a building picker.
+
+## The write↔read map (the root of P1-P8)
+
+Every wall found today had one shape: **the action writes to one store, the condition reads
+another.** This is the full map, so the next one is found by reading, not by hitting it.
+
+Method: for each live quest, the store its `complete_when` READS; for the flow action that is
+supposed to satisfy it, the store that action WRITES. Mismatch = hole.
+
+| # | Quest | Condition reads | Driving action writes | Match |
+|---|---|---|---|---|
+| 1 | t2_found_village | `villages.json` (owned village exists) | REGISTER → `villages.json` | OK |
+| 2 | t2_build_farm | `village.buildings` | `quick/build` → `village.buildings` | OK |
+| 3 | t2_build_barracks | `village.buildings` | `quick/build` → `village.buildings` | OK |
+| 4 | t2_train_militia | `village.troops` | `quick/train` → `village.troops` | OK |
+| 5 | t2_train_scout | `village.troops` | `quick/train` → `village.troops` | OK |
+| 6 | t2_scout_target | **`events.jsonl`** (SCOUT_REPORT events, `quests_v1.py:428-435`) | `quick/scout` → scout job → event | OK, but the only condition reading the event log |
+| 7 | t2_npc_win | **`player_stats.json`** (`stats.npc_tier1_wins`, `quests_v1.py:1077`) | `quick/scout`+raid → battle → stats | OK |
+| 8 | t2_threat_noticed | **`world.json`** `threat.by_player` | raid side effect → world threat | OK |
+| 9 | t2_build_workshop | `village.buildings` | `quick/build` → `village.buildings` | OK |
+| 10 | t2_dd_expedition | `expeditions.json` items **+ world.stats** | EXPEDITION_SEND/START/CHOOSE → `expeditions.json` | **WAS A HOLE — fixed cbeaeec** (counted only the `node_id` shape; `world.stats.dd_expeditions_completed_total` is read in 4 places and written in 0) |
+| 11 | t2_arm_villager | `village.militia_gear` (`quests_v1.py:340-347`) | EQUIP_VILLAGERS → `village.militia_gear` | **WAS A HOLE — fixed 7300b73** (the action first sent EQUIP_GEAR, which writes the hero stash, a different store) |
+| 12 | t2_research | `village.research_done` **+ legacy `research.json`** | RESEARCH_START `{tech_id}` → **legacy player-scoped store** | **WAS A HOLE — fixed a12a338** (village-scoped read vs player-scoped write) |
+| 13 | t2_build_market | `village.buildings.market` | `quick/build?building=market` → `village.buildings` | OK (step itself was missing — P6) |
+| 14 | t2_create_market_offer | `market.json` `offers[].creator_id` | `quick/market_create_suggested` → `market.create_offer` | **UNVERIFIED** — the marketplace gate fired first, so the store was never exercised. Verify the file it writes IS `market.json`. |
+| 15 | t2_accept_market_offer | `market.json` `offers[].taken_by` + `status == TAKEN` | `quick/market_accept_npc` | **UNVERIFIED** — same reason |
+
+Flow actions with no quest that reads them (not holes, but unpaired — nothing verifies them):
+`claim_tile` (CLAIM_TILE), `dungeon_enter`, `salvage_item`, `craft_shards`, `expedition_choose`,
+`awaken_commander` (HERO_CREATE). The dungeon/salvage/craft three are the quests deferred with
+the dungeon block; when article 7 comes back, re-run this map for them FIRST.
+
+Guidance-only entries (`api: None` — deliberately not drivable): `guide_dungeon`, `guide_market`,
+`guide_craft`, `guide_attack`, `guide_<tab>`, `wait`. These are safe by design, but note that
+three of today's walls presented exactly as "a guide_* is offered and nothing advances" — a
+`guide_*` on an ACTIVE quest is the symptom of this class, and worth an automated check.
+
+**Score: 3 of 15 conditions were broken this way, 2 more are unverified.** All three broken ones
+were invisible in code review and only appeared when the two stores were compared with real data.
 
 
 ## Open questions (not yet measured — do NOT assume)
