@@ -1,12 +1,28 @@
 from __future__ import annotations
 
 import json
+import os
+import threading
 from pathlib import Path
 from typing import Any, Dict, Mapping, Optional
 
 
 ITEMS_SCHEMA = "items_v1"
 ITEMS_SCHEMA_VERSION = 1
+
+# items.json is a shared side-file that MANY code paths read-modify-write in the
+# same process — the world ticker thread, per-request HTTP handler threads
+# (beta/start REGISTER, dungeon/expedition reward mints, key spends, equips).
+# The write was a plain (non-atomic) write_text and each mutator did an
+# independent read -> modify -> write with no serialization, so two overlapping
+# writers lost-updated each other: the second writer's stale base clobbered the
+# first, and a reader catching a half-written file fell back to the empty
+# default and then PERSISTED it — wiping every player's blueprints, unitgear and
+# keys. On a busy multi-guest world items.json degraded to {"players": {}},
+# which locked the Forge (no unlocked recipes) and stranded the whole
+# blueprint -> recipe -> kit -> equipped-squad chain. Reentrant so a mutator may
+# call ensure_items_doc() while already holding it.
+_ITEMS_LOCK = threading.RLock()
 
 
 def _append_keys_audit(workdir: str, *, rec: Dict[str, Any], keep_last: int = 4000) -> None:
@@ -48,7 +64,14 @@ def _write_json(path: Path, obj: Dict[str, Any]) -> None:
     obj.setdefault("schema_version", ITEMS_SCHEMA_VERSION)
     from aurion_core.canonical_json import canonical_dumps
 
-    path.write_text(canonical_dumps(obj) + "\n", encoding="utf-8")
+    # Atomic write: a reader must never observe a half-written items.json (which
+    # would parse-fail and fall back to the empty default). Write a temp file on
+    # the same directory, then os.replace() it into place — replace is atomic on
+    # the filesystem, so every read sees either the whole old doc or the whole
+    # new one.
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(canonical_dumps(obj) + "\n", encoding="utf-8")
+    os.replace(str(tmp), str(path))
 
 
 def _items_path(workdir: str) -> Path:
@@ -57,37 +80,46 @@ def _items_path(workdir: str) -> Path:
 
 def ensure_items_doc(workdir: str) -> Dict[str, Any]:
     """Ensure items.json exists and has the required shape."""
-    p = _items_path(workdir)
-    doc = _read_json(p, {"schema": ITEMS_SCHEMA, "schema_version": ITEMS_SCHEMA_VERSION, "players": {}})
+    with _ITEMS_LOCK:
+        p = _items_path(workdir)
+        existed = p.exists()
+        doc = _read_json(p, {"schema": ITEMS_SCHEMA, "schema_version": ITEMS_SCHEMA_VERSION, "players": {}})
+        changed = False
 
-    # Backward-compat migration:
-    # Legacy tests and older builds may write:
-    #   {"schema":"items_v1","items": {"p1": {"voucher/x": 11}}}
-    # New SSOT shape is:
-    #   {"schema":"items_v1","players": {"p1": {"fungible": {"voucher/x": 11}}}}
-    if isinstance(doc, dict) and "players" not in doc and isinstance(doc.get("items"), dict):
-        legacy = doc.get("items")
-        players2: Dict[str, Any] = {}
-        for pid, inv in sorted(legacy.items(), key=lambda it: str(it[0])):
-            if not isinstance(inv, dict):
-                continue
-            fung: Dict[str, int] = {}
-            for item_id, qty in sorted(inv.items(), key=lambda it: str(it[0])):
-                try:
-                    q = int(qty or 0)
-                except (ValueError, TypeError):
-                    q = 0
-                if q > 0:
-                    fung[str(item_id)] = q
-            players2[str(pid)] = {"fungible": fung}
-        doc.pop("items", None)
-        doc["players"] = players2
-    players = doc.get("players")
-    if not isinstance(players, dict):
-        players = {}
-        doc["players"] = players
-    _write_json(p, doc)
-    return doc
+        # Backward-compat migration:
+        # Legacy tests and older builds may write:
+        #   {"schema":"items_v1","items": {"p1": {"voucher/x": 11}}}
+        # New SSOT shape is:
+        #   {"schema":"items_v1","players": {"p1": {"fungible": {"voucher/x": 11}}}}
+        if isinstance(doc, dict) and "players" not in doc and isinstance(doc.get("items"), dict):
+            legacy = doc.get("items")
+            players2: Dict[str, Any] = {}
+            for pid, inv in sorted(legacy.items(), key=lambda it: str(it[0])):
+                if not isinstance(inv, dict):
+                    continue
+                fung: Dict[str, int] = {}
+                for item_id, qty in sorted(inv.items(), key=lambda it: str(it[0])):
+                    try:
+                        q = int(qty or 0)
+                    except (ValueError, TypeError):
+                        q = 0
+                    if q > 0:
+                        fung[str(item_id)] = q
+                players2[str(pid)] = {"fungible": fung}
+            doc.pop("items", None)
+            doc["players"] = players2
+            changed = True
+        players = doc.get("players")
+        if not isinstance(players, dict):
+            players = {}
+            doc["players"] = players
+            changed = True
+        # A pure read must NOT rewrite items.json — the old unconditional write
+        # made every reader a writer, multiplying the concurrent-write surface
+        # that lost-updated inventories. Persist only when we created or migrated.
+        if changed or not existed:
+            _write_json(p, doc)
+        return doc
 
 
 def _ensure_player(doc: Dict[str, Any], player_id: str) -> Dict[str, Any]:
@@ -124,15 +156,16 @@ def is_blueprint_unlocked(*, workdir: str, player_id: str, blueprint_id: str) ->
 
 def unlock_blueprint(*, workdir: str, player_id: str, blueprint_id: str) -> None:
     """Mark blueprint as permanently unlocked for the player. Deterministic write."""
-    doc = ensure_items_doc(workdir)
-    st = _ensure_player(doc, str(player_id))
-    bps = st.get("unlocked_blueprints")
-    if not isinstance(bps, dict):
-        bps = {}
-        st["unlocked_blueprints"] = bps
-    bps[str(blueprint_id)] = 1
-    p = Path(str(workdir)) / "items.json"
-    _write_json(p, doc)
+    with _ITEMS_LOCK:
+        doc = ensure_items_doc(workdir)
+        st = _ensure_player(doc, str(player_id))
+        bps = st.get("unlocked_blueprints")
+        if not isinstance(bps, dict):
+            bps = {}
+            st["unlocked_blueprints"] = bps
+        bps[str(blueprint_id)] = 1
+        p = Path(str(workdir)) / "items.json"
+        _write_json(p, doc)
 
 
 def add_items(*, workdir: str, player_id: str, items: Mapping[str, int]) -> Dict[str, Any]:
@@ -150,22 +183,23 @@ def add_items(*, workdir: str, player_id: str, items: Mapping[str, int]) -> Dict
     # Registry enforcement: minted items must be registered templates.
     from game.mvp.item_registry import require_registered_item_id
 
-    p = _items_path(workdir)
-    doc = ensure_items_doc(workdir)
-    st = _ensure_player(doc, str(player_id))
-    fung = st["fungible"]
-
     added: Dict[str, int] = {}
-    for k in sorted(items.keys()):
-        v = int(items.get(k, 0) or 0)
-        if v <= 0:
-            continue
-        kk = str(k)
-        require_registered_item_id(workdir=workdir, item_id=kk)
-        fung[kk] = int(fung.get(kk, 0) or 0) + v
-        added[kk] = int(added.get(kk, 0) or 0) + v
+    with _ITEMS_LOCK:
+        p = _items_path(workdir)
+        doc = ensure_items_doc(workdir)
+        st = _ensure_player(doc, str(player_id))
+        fung = st["fungible"]
 
-    _write_json(p, doc)
+        for k in sorted(items.keys()):
+            v = int(items.get(k, 0) or 0)
+            if v <= 0:
+                continue
+            kk = str(k)
+            require_registered_item_id(workdir=workdir, item_id=kk)
+            fung[kk] = int(fung.get(kk, 0) or 0) + v
+            added[kk] = int(added.get(kk, 0) or 0) + v
+
+        _write_json(p, doc)
     return {"ok": True, "added": added}
 
 
@@ -173,30 +207,31 @@ def spend_items(*, workdir: str, player_id: str, items: Mapping[str, int], key_a
     """Spend fungible items. Fail-closed on insufficient balance."""
     # Registry enforcement: only registered item_ids may be consumed.
     from game.mvp.item_registry import require_registered_item_id
-    p = _items_path(workdir)
-    doc = ensure_items_doc(workdir)
-    st = _ensure_player(doc, str(player_id))
-    fung = st["fungible"]
-
     need: Dict[str, int] = {}
-    for k in sorted(items.keys()):
-        v = int(items.get(k, 0) or 0)
-        if v > 0:
-            kk = str(k)
-            require_registered_item_id(workdir=workdir, item_id=kk)
-            need[kk] = v
+    with _ITEMS_LOCK:
+        p = _items_path(workdir)
+        doc = ensure_items_doc(workdir)
+        st = _ensure_player(doc, str(player_id))
+        fung = st["fungible"]
 
-    for k, v in need.items():
-        have = int(fung.get(k, 0) or 0)
-        if have < v:
-            return {"ok": False, "code": "insufficient_item", "detail": {"item": k, "have": have, "need": v}}
+        for k in sorted(items.keys()):
+            v = int(items.get(k, 0) or 0)
+            if v > 0:
+                kk = str(k)
+                require_registered_item_id(workdir=workdir, item_id=kk)
+                need[kk] = v
 
-    for k, v in need.items():
-        fung[k] = int(fung.get(k, 0) or 0) - v
-        if int(fung[k]) <= 0:
-            fung.pop(k, None)
+        for k, v in need.items():
+            have = int(fung.get(k, 0) or 0)
+            if have < v:
+                return {"ok": False, "code": "insufficient_item", "detail": {"item": k, "have": have, "need": v}}
 
-    _write_json(p, doc)
+        for k, v in need.items():
+            fung[k] = int(fung.get(k, 0) or 0) - v
+            if int(fung[k]) <= 0:
+                fung.pop(k, None)
+
+        _write_json(p, doc)
 
     key_spent: Dict[str, int] = {}
     for iid, qty in sorted(need.items()):
@@ -265,12 +300,16 @@ def spend_items(*, workdir: str, player_id: str, items: Mapping[str, int], key_a
 
 def transfer_items(*, workdir: str, seller_id: str, buyer_id: str, items: Mapping[str, int]) -> Dict[str, Any]:
     """Atomic transfer of fungible items from seller -> buyer."""
-    s = spend_items(workdir=workdir, player_id=str(seller_id), items=items, key_audit_type=None, key_audit_meta=None)
-    if not s.get("ok"):
-        return s
-    a = add_items(workdir=workdir, player_id=str(buyer_id), items=items)
-    if not a.get("ok"):
-        # Extremely unlikely (write error). Fail-closed by refunding seller.
-        add_items(workdir=workdir, player_id=str(seller_id), items=items)
-        return {"ok": False, "code": "transfer_failed"}
+    # Hold the items lock across the whole spend+add so no other writer can
+    # interleave between the two legs (reentrant — spend_items/add_items
+    # re-acquire it).
+    with _ITEMS_LOCK:
+        s = spend_items(workdir=workdir, player_id=str(seller_id), items=items, key_audit_type=None, key_audit_meta=None)
+        if not s.get("ok"):
+            return s
+        a = add_items(workdir=workdir, player_id=str(buyer_id), items=items)
+        if not a.get("ok"):
+            # Extremely unlikely (write error). Fail-closed by refunding seller.
+            add_items(workdir=workdir, player_id=str(seller_id), items=items)
+            return {"ok": False, "code": "transfer_failed"}
     return {"ok": True, "transferred": dict(items)}
