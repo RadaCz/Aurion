@@ -856,6 +856,7 @@ window.AURION_I18N_EN = {
   "map.resetView": "Reset map view",
   "map.travelBtn": "🚶 Travel",
   "map.dungeon": "🏚️ Dungeon · Tier {tier}",
+  "map.dungeonNamed": "🏚️ {name} · Tier {tier}",
   "map.yourMilitia": "Your militia",
   "map.dungeonDesc": "3 combat rooms. Clear all for loot and keys. Losses are real.",
   "map.raidWith": "⚔️ Raid with {n} militia",

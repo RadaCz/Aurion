@@ -1355,7 +1355,7 @@ function renderVsProgressWidget(){
   host.dataset.testid="vs-progress-widget";
   host.innerHTML=`<button type="button" class="vs-progress-toggle" onclick="this.parentElement.classList.toggle('collapsed')"><span>${t("vs.title")}</span><span class="vs-prog">${done}/8</span></button><div class="vs-progress-body">${rows}</div>`;
 }
-async function openDungeonRaidModal(x,y,tier){
+async function openDungeonRaidModal(x,y,tier,name){
   if(!statusHasVillage()){ toast(t("common.needVillageFirst"),true); return; }
   // Same fix as openAttackModal (2026-07-07): dismiss any open tile/game
   // panel so the dungeon raid modal does not stack over it.
@@ -1372,7 +1372,7 @@ async function openDungeonRaidModal(x,y,tier){
   const ov=ensureCombatModalShell();
   ov.style.display="flex";
   ov.innerHTML=`<div class="combat-modal panel" data-testid="dungeon-raid-modal" role="dialog">
-    <div class="panelhead"><h2>${t("expedition.dungeonRaidTitle")}</h2><span class="hint">${formatMapCoords(x,y)} · ${t("map.dungeon",{tier:tier||1})}</span></div>
+    <div class="panelhead"><h2>${t("expedition.dungeonRaidTitle")}</h2><span class="hint">${formatMapCoords(x,y)} · ${name?t("map.dungeonNamed",{name,tier:tier||1}):t("map.dungeon",{tier:tier||1})}</span></div>
     <div class="lead">${t("expedition.dungeonRaidLead")}</div>
     <div class="k"><span>${t("combat.squad")}</span><b>🗡️ ${milSend} · 🏹 ${archSend}</b></div>
     ${renderTacticPickerOptions(presets, selTac, preview)}

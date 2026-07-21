@@ -448,12 +448,15 @@ async function refreshExpeditionUi(){
   }
 }
 
-function renderDungeonSidePanelHtml(x,y,tier,mil){
+function renderDungeonSidePanelHtml(x,y,tier,mil,name){
   const keyCount=expeditionKeyCount();
   const needsKey=Number(tier||1)>=3;
   const locked=needsKey&&keyCount<=0;
+  // Owner (2026-07-21): use the POI's own name ("Ruins") so this panel matches
+  // the tile it sits next to, instead of the generic "Dungeon · Tier 1".
+  const hdr=name?t("map.dungeonNamed",{name,tier}):t("map.dungeon",{tier});
   let h=`<div class="card" style="border-color:var(--violet)" data-testid="dungeon-side-panel">
-    <h3 style="color:var(--violet)">${t("map.dungeon",{tier})}</h3>`;
+    <h3 style="color:var(--violet)">${hdr}</h3>`;
   if(locked){
     h+=`<div class="k" style="color:var(--amber);font-size:11px;line-height:1.4">${t("expedition.dungeonLocked")}</div>`;
     h+=`<div class="k" style="font-size:11px;color:var(--ink3)">${t("map.reason.get_dungeon_key")}</div>`;

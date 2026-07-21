@@ -842,7 +842,12 @@ function mapTileModalHtml(tile, guide){
     // with no_village_at_coords on a POI that has no occupying village
     // ("Raid: No village found at specified coordinates").
     const tier=tile.poi.tier||1;
-    primary=`<button class="btn gold" style="width:100%" data-testid="map-modal-primary" ${mil<=0?"disabled":""} onclick="closeGameModal();doRaid(${tile.x},${tile.y})">${t("map.raidWith",{n:mil})} · ${t("map.dungeon",{tier})}</button>`;
+    // Owner (2026-07-21): the tile shows the POI's own name ("Ruins") while the
+    // raid button said the generic "Dungeon · Tier 1" — they contradicted. Use
+    // the POI's title so the button reads "Ruins · Tier 1", matching the tile;
+    // fall back to the generic label only when the name is fogged.
+    const dungeonLabel=tile.poi.title?t("map.dungeonNamed",{name:tile.poi.title,tier}):t("map.dungeon",{tier});
+    primary=`<button class="btn gold" style="width:100%" data-testid="map-modal-primary" ${mil<=0?"disabled":""} onclick="closeGameModal();doRaid(${tile.x},${tile.y})">${t("map.raidWith",{n:mil})} · ${dungeonLabel}</button>`;
   } else if(dt&&typeof deckActionButtonHtml==="function"){
     primary=deckActionButtonHtml(dt,{cls:"btn gold",style:"width:100%",testid:"map-modal-primary"});
   } else if(occ||npcPoi){
@@ -999,9 +1004,10 @@ function sidePanel(tile, guide){
     // real home garrison, not the leftover expedition squad selection.
     const mil=homeTroopCount("militia");
     if(typeof renderDungeonSidePanelHtml==="function"){
-      h+=renderDungeonSidePanelHtml(tile.x,tile.y,tier,mil);
+      h+=renderDungeonSidePanelHtml(tile.x,tile.y,tier,mil,tile.poi.title||"");
     } else {
-      h+=`<div class="card" style="border-color:var(--violet)"><h3 style="color:var(--violet)">${t("map.dungeon",{tier})}</h3>
+      const dngHdr=tile.poi.title?t("map.dungeonNamed",{name:tile.poi.title,tier}):t("map.dungeon",{tier});
+      h+=`<div class="card" style="border-color:var(--violet)"><h3 style="color:var(--violet)">${dngHdr}</h3>
         <button class="btn gold sm" style="margin-top:9px;width:100%" ${mil<=0?"disabled":""} onclick="doRaid(${tile.x},${tile.y})">${t("map.raidWith",{n:mil})}</button></div>`;
     }
   }
@@ -1050,7 +1056,7 @@ async function doRaid(x,y){
   const tile=tileAtCoords(x,y)||S.sel;
   if(isDungeonTile(tile)){
     if(typeof openDungeonRaidModal==="function"){
-      openDungeonRaidModal(x,y,(tile.poi&&tile.poi.tier)||1);
+      openDungeonRaidModal(x,y,(tile.poi&&tile.poi.tier)||1,(tile.poi&&tile.poi.title)||"");
       return;
     }
   }

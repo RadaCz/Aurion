@@ -764,6 +764,7 @@ window.AURION_I18N_CS = {
   "map.resetView": "Reset pohledu mapy",
   "map.travelBtn": "🚶 Cesta",
   "map.dungeon": "🏚️ Dungeon · Tier {tier}",
+  "map.dungeonNamed": "🏚️ {name} · Tier {tier}",
   "map.yourMilitia": "Tvá militia",
   "map.dungeonDesc": "3 místnosti boje. Vyčisti vše pro kořist a klíče. Ztráty jsou reálné.",
   "map.raidWith": "⚔️ Nájezd s {n} militií",
