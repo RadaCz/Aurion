@@ -1041,6 +1041,7 @@ window.AURION_I18N_CS = {
   "reject.insufficient_food": "málo jídla — postav Pole 🌾",
   "reject.no_troops": "nemáš dost jednotek",
   "reject.no_scouts": "doma nejsou žádní scouti — nejdřív je vycvič v Kasárnách",
+  "reject.dungeon_key_required": "Potřebuješ klíč od dungeonu — vysluž si ho na expedici.",
   "reject.not_enough_troops": "nemáš dost jednotek",
   "reject.no_valid_target": "Vyber platný cíl.",
   "reject.tile_not_claimable": "Tohle pole zatím nejde zabrat.",
