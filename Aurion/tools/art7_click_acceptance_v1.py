@@ -212,6 +212,7 @@ def run_acceptance(*, workdir: Path, headless: bool = True,
     clicks = 0
     first_run: Dict[str, Any] = {}
     second_run: Dict[str, Any] = {}
+    trace_out: List[Dict[str, Any]] = []
     proxy = None
     try:
         with start_game_api_server(workdir=str(gwd), web_root=str(ROOT / "aurion_web")) as (gsrv, gport):
@@ -260,21 +261,57 @@ def run_acceptance(*, workdir: Path, headless: bool = True,
 
                 # --- A/B/C: one CTA click per beat until gear drops ------------
                 got_key = got_burn = got_clear = False
-                _last_pick, _same = "", 0
+                _stuck, _rot_i = 0, 0
+                _last_state = ""
+                trace: List[Dict[str, Any]] = []
                 while clicks < max_clicks:
                     _dismiss_overlays(page)
-                    # After ~8 identical no-progress picks a real player tries
-                    # the other buttons on the board (rotation), then returns.
-                    _rot = (_same - 7) if _same >= 8 else 0
-                    what = _click_step(page, rotate=_rot)
+                    # Progress is judged by WORLD STATE, not by which button was
+                    # pressed (v9 forensics: pick-based bookkeeping let rotation
+                    # picks freeze the counter, so the driver rotated onto one
+                    # ineffective button for 1150 clicks while the claim link
+                    # sat visible). A stuck player tries another button every
+                    # third beat and otherwise returns to the primary rail.
+                    _use_rot = _stuck >= 8 and (_stuck % 3 == 0)
+                    if _use_rot:
+                        _rot_i += 1
+                    what = _click_step(page, rotate=_rot_i if _use_rot else 0)
                     if what:
                         clicks += 1
-                    if what and what.split(":")[0] == _last_pick.split(":")[0] and not what.startswith("rotate"):
-                        _same += 1
-                    elif not what.startswith("rotate"):
-                        _same = 0
-                    _last_pick = what
-                    page.wait_for_timeout(2600 if _same >= 5 else 900)
+                    if clicks % 25 == 1:
+                        # Forensic heartbeat: what the PAGE shows vs what the
+                        # engine says — the divergence IS the bug we are hunting.
+                        try:
+                            snap = page.evaluate("""() => ({
+                              body: document.body.className.slice(0, 50),
+                              modal: !!document.querySelector('#gameModalRoot.open, .game-modal-box.open'),
+                              dockClaim: !!document.querySelector('[data-testid="taskmaster-claim-link"]'),
+                              dockCta: ((document.querySelector('[data-testid="taskmaster-cta"]')||{}).textContent||'').trim().slice(0, 35),
+                            })""")
+                        except _ERRS:
+                            snap = {}
+                        snap["i"] = clicks
+                        snap["pick"] = str(what)[:45]
+                        snap["stuck"] = _stuck
+                        trace.append(snap)
+                    _qr_doc = _read(gwd, "world.json")
+                    _tick_now = int(_qr_doc.get("tick") or 0)
+                    try:
+                        from game.mvp.quests_v1 import build_quest_rail as _bqr
+                        _rail = _bqr(str(gwd), player_id=pid, questline="tutorial_vs1")
+                    except _ERRS:
+                        _rail = {}
+                    _state = json.dumps({
+                        "active": (_rail or {}).get("active_id"),
+                        "claimable": [c.get("id") for c in ((_rail or {}).get("claimable") or [])],
+                    }, sort_keys=True)
+                    if _state == _last_state:
+                        _stuck += 1
+                    else:
+                        _stuck = 0
+                    _last_state = _state
+                    trace_out[:] = trace
+                    page.wait_for_timeout(2600 if _stuck >= 5 else 900)
                     fung = _fungible(gwd, pid)
                     if not got_key and any(k.startswith("key/dungeon") and v > 0
                                            for k, v in fung.items()):
@@ -373,7 +410,7 @@ def run_acceptance(*, workdir: Path, headless: bool = True,
                     step("D2_next_battle_measurably_stronger",
                          int(gb.get("damage_bonus_pct") or 0) > 0,
                          f"run2 at ({second_run.get('x')},{second_run.get('y')}) "
-                         f"gear_bonus={json.dumps(gb)[:200]}")
+                         f"gear_bonus={json.dumps(gb, sort_keys=True, ensure_ascii=False)[:200]}")
                     _shot(page, "07_second_run_with_gear")
 
                 browser.close()
@@ -395,6 +432,7 @@ def run_acceptance(*, workdir: Path, headless: bool = True,
         "verdict": "ART7_CLICK_PASS" if ok else "ART7_CLICK_FAIL",
         "clicks": clicks,
         "steps": steps,
+        "trace": trace_out,
         "first_run": {k: first_run.get(k) for k in ("x", "y", "status", "room")},
         "second_run": {k: second_run.get(k) for k in ("x", "y", "status", "room", "gear_bonus")},
     }
