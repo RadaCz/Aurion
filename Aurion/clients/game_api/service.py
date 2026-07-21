@@ -11361,11 +11361,19 @@ class _GameAPIHandler(http.server.BaseHTTPRequestHandler):
             # v699 — seed NPC trader offer at world start (GET market routes stay read-only)
             try:
                 from game.mvp.market_npc_offer_v1 import ensure_npc_trader_offer
+                from game.mvp.market import MarketError
 
                 w = self._load_world()
                 seed = int((w.get("seed") or 1) if isinstance(w, dict) else 1)
                 ensure_npc_trader_offer(self._get_workdir(), world_seed=seed)
-            except (ImportError, OSError, ValueError, TypeError, KeyError) as e:
+            # This is NON-ESSENTIAL housekeeping — seeding a trader offer — and it must
+            # never be able to kill the player's POST. MarketError (base Exception, e.g.
+            # offer_cap_reached once the NPC trader has piled up its cap of open offers on
+            # a long-running world) is not an OSError/ValueError, so it was escaping this
+            # handler and taking beta/start down with it. Catch the market/runtime failures
+            # the quick route already guards, log, and swallow.
+            except (ImportError, OSError, ValueError, TypeError, KeyError,
+                    RuntimeError, AssertionError, MarketError) as e:
                 ops_warn("beta_start_npc_offer_failed", str(e))
                 pass
 
