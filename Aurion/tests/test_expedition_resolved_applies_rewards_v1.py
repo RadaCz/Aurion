@@ -232,12 +232,17 @@ def test_first_expedition_grants_t1_key_exactly_once_v1(tmp_path: Path) -> None:
                 and int(r.get("iron") or 0) >= 1 and int(r.get("food") or 0) >= 1):
             break
         _tick(wd)
+    # The onboarding step_build_farm requires buildings.crop_field (ring-slot key);
+    # "farm" is only display copy and posts a building that satisfies nothing, so the
+    # onboarding chain would wedge at step_index 1 and never reach step_first_expedition
+    # (the designed t1-key source). Post crop_field, matching the real client
+    # (next_action_chip.js posts building:"crop_field").
     write_command(str(wd), PID, "VILLAGE_BUILD_START",
-                  {"village_id": vid, "building": "farm"}, client_request_id="farm")
+                  {"village_id": vid, "building": "crop_field"}, client_request_id="farm")
     # 2026-07-13 Round 3 friction rebase: build_duration_ticks(1) = 5 (was 4).
     # Bump the wait window so finalize lands inside the tick range.
     _tick(wd, 7)
-    assert int((_rj(wd / "villages.json")["villages"][vid]["buildings"] or {}).get("farm") or 0) >= 1
+    assert int((_rj(wd / "villages.json")["villages"][vid]["buildings"] or {}).get("crop_field") or 0) >= 1
     # 2026-07-13 Round 3: militia now costs 2/2/1/1 per unit. Top up before TRAIN
     # so the onboarding chain doesn't stall at zero militia.
     import json as _json
