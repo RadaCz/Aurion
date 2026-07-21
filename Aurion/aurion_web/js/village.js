@@ -294,7 +294,20 @@ function renderVillageIdentityStrip(){
     const n=Number(prod[k]||0);
     return n?`<span class="vi-prod-item"><span class="ic res-ic res-ic-${k}" aria-hidden="true"></span>+${n}</span>`:"";
   }).filter(Boolean).join("");
-  const goal=((s.player_flow||{}).current_goal||{}).label||"";
+  // B5 (owner playthrough): the "Focus:" chip must show the SAME "what am I
+  // doing" the taskmaster dock leads with. Reading current_goal.label alone let
+  // the two diverge — the dock reconciles task-vs-claim into one effective
+  // primary (and localizes it), while current_goal.label was the raw, sometimes
+  // English, goal. So the chip read "Focus: Build Crop Field Level 1" next to a
+  // dock saying "Postavit Pole", or "Focus: Claim reward" next to "Train
+  // militia". Derive from the dock's effective primary so they can't contradict.
+  let goal=((s.player_flow||{}).current_goal||{}).label||"";
+  if(typeof taskmasterPrimaryAction==="function"&&typeof taskmasterEffectivePrimary==="function"){
+    const claimAct=((s.player_flow||{}).available_actions||[]).find(a=>a&&a.id==="claim_reward"&&a.enabled!==false);
+    const eff=taskmasterEffectivePrimary(taskmasterPrimaryAction(),claimAct);
+    const effLabel=eff&&(typeof resolveLabel==="function"?resolveLabel(eff):null)||(eff&&eff.label);
+    if(effLabel) goal=effLabel;
+  }
   const threatName=(((s.target_deck||[]).find(e=>e&&String(e.threat_name||"").trim()))||{}).threat_name||"";
   // army/hero/wall status chips (v713 slice 5) — existing aggregates only
   const troops=s.troops||{};
