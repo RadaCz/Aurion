@@ -492,6 +492,43 @@ product behavior, but it does not wedge a human — the claim link and the train
 CTA both remain reachable; it costs re-training, not progress. What remains
 open is only: a human (or a competent driver) walking the A-D path end to end.
 
+## P15 — NPC first-blood camp scales with WORLD age, so a new player is dead on arrival (found 2026-07-21, OWNER DECISION)
+
+Measured on the owner's aged world (tick 12279) vs a fresh one (tick 100): the
+SAME first-blood tutorial camp `npc_village_0` (owner `npc_0`) held **5 militia
+fresh** and **50 militia + 1 archer aged**. A new player spawns with 2 militia,
+so the tutorial's own first-battle target (quest `q5_win_battle_npc_village_0`)
+is unwinnable, and the tile banner asks for ~75 militia — a wall no fresh player
+can climb.
+
+Mechanism (tick_runner.py:13606-13628, "NPC progression P34.2"): every 50 ticks
+`npc_village_0` gains +1 militia (cap 50); every 200 ticks it builds wall lvl1.
+The drip is keyed to the **absolute world tick**, so the camp reaches its cap
+(50) after ~2500 ticks and stays there. The cap exists — but it is a WORLD-age
+cap, and `npc_village_0` is EVERY new player's tutorial target regardless of when
+they join. Join a world that's been ticking for an hour and first-blood is a
+maxed fortress.
+
+Proposal (balance/feel — the owner decides, NOT implemented here):
+  1. **Scale to player age, not world age (owner's steer).** The first-blood
+     camp a given player is routed to should present strength scaled to THAT
+     player's tenure (ticks since their REGISTER), not the world tick. Because
+     `npc_village_0` is one shared object with one troop count, the clean shapes
+     are: (a) freeze `npc_village_0` at a fixed first-blood strength (~5) and
+     never grow it — it is the tutorial camp, not a veteran target; move
+     world-age escalation onto the farther tier-2+ camps a new player isn't
+     routed to; or (b) keep a shared camp but derive the per-player recommended
+     force / "outmatched" banner AND the matchmaking from the viewer's tenure so
+     new players are never pointed at a camp they can't beat.
+  2. **Lower the first-blood cap.** If a single global camp is kept, cap
+     `npc_village_0` growth at a first-blood-appropriate level (~6-8) so it stays
+     beatable from a 2-militia start, and let the escalation live on higher-tier
+     camps.
+Option (1a) is the smallest change that matches the owner's "scale to player age,
+not world age" and keeps the tutorial always winnable. Left for the owner because
+it is a balance/pacing call, and because "how hard should first blood feel" is
+his to judge.
+
 ## Method that finds these
 
 Reading one system never reveals them. They only appear when you take a requirement
