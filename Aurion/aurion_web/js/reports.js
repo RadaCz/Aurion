@@ -156,6 +156,9 @@ function feedLocalizeParams(params){
   if(p.building!=null) p.building=resolve("building",p.building);
   if(p.unit!=null) p.unit=resolve("army",p.unit);
   if(p.terrain!=null) p.terrain=resolve("terrain",p.terrain);
+  // quest id → its title ("t2_found_village" → "Found your village"); the raw id
+  // was reaching the report body because this param was never humanized.
+  if(p.quest!=null) p.quest=resolve("quest",p.quest);
   return p;
 }
 function feedSummaryText(it){

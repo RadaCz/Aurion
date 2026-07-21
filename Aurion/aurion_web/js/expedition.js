@@ -334,7 +334,7 @@ async function openExpeditionModalFromDetail(det){
     choiceHtml+=`<button type="button" class="btn sm expedition-choice-btn" data-testid="expedition-choice-${escHtml(cid)}" onclick="doExpeditionChoose('${expId.replace(/'/g,"\\'")}','${cid.replace(/'/g,"\\'")}')">${lbl}</button>`;
   });
   ov.innerHTML=`<div class="combat-modal panel expedition-modal parchment-modal" data-testid="expedition-modal" role="dialog">
-    <div class="panelhead"><h2>${t("expedition.modalTitle")}</h2><span class="hint">${escHtml(String(exp.expedition_key||""))}</span></div>
+    <div class="panelhead"><h2>${t("expedition.modalTitle")}</h2><span class="hint">${escHtml(expeditionRouteLabel(exp.expedition_key))}</span></div>
     <div class="expedition-scene-art ${expeditionSceneArtClass(scene)}" data-testid="expedition-scene-art" aria-hidden="true"></div>
     <div class="expedition-scene-text lead">${escHtml(String(scene.text||"")).replace(/\n/g,"<br>")}</div>
     <div class="expedition-choice-grid">${choiceHtml||`<div class="hint">${t("expedition.noChoices")}</div>`}</div>
