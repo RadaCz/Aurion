@@ -26,6 +26,7 @@ QUEST_TITLE_KEYS: Dict[str, str] = {
     "t2_arm_villager": "quest.t2_arm_villager",
     "t2_research": "quest.t2_research",
     "t2_threat_noticed": "quest.t2_threat_noticed",
+    "t2_hold_the_line": "quest.t2_hold_the_line",
     "t2_claim_first_tile": "quest.t2_claim_first_tile",
     "t2_claim_three_tiles": "quest.t2_claim_three_tiles",
     "t2_claim_five_tiles": "quest.t2_claim_five_tiles",
