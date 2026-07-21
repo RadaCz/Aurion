@@ -561,3 +561,39 @@ Decision: **do not delete `sidePanel`** (the legacy shell and its tests still re
 stop investing in its raid card. Either mount it in the Travian shell (make it reachable) or
 retire the Travian/`#mapSide` split deliberately — same "which surface is the product?" question
 P11 asks of the engine, asked here of the UI. Not changed; flagged.
+
+## P17 — reload can drop a player onto the shared launcher guest (found 2026-07-21, OWNER DECISION)
+
+The game's identity is entirely client-driven: the server's `_resolve_player_id`
+(service.py:4051) reads the `player_id` the client sends (dev/no-auth mode), which
+comes from `SKEY` (`aurion.play.session.v1`) restored at boot. That part is stable —
+a returning player with a valid session reloads onto the same guest + village
+(verified live: guest_00001/v_001 survived a hard reload).
+
+The hole is the re-mint fallback. `boot()` (shell.js:324) does:
+```
+if(s && s.player_id){ S.sess=s; try{ await apiGet("/api/game/me"); }catch(_e){ S.sess=null; } }
+```
+Any `/api/game/me` failure — most importantly a **server restart**, which invalidates
+the session token — nulls the stored session. `boot()` then calls
+`startFreshSession()` → `POST /api/game/beta/start` with an empty body, and that
+returns the **shared default guest (guest_00001, the launcher's health-check guest
+minted at world tick 2)** rather than a unique new one. So a player who founded
+guest_00002/v_002, after a restart-triggered reload, silently becomes
+guest_00001/v_001 and their village is gone. This is the owner's "reload mění hráče"
+and pairs with **P-CONTRACT-11** ("restart wipes world"): the world reset and the
+identity fallback compound.
+
+Two coupled decisions for the owner (both on the session-minting chokepoint in the
+`service.py` monolith + `shell.js` boot — deliberately not touched here):
+  1. **Should `/api/game/me` failure discard the session?** A transient failure
+     (restart mid-session) should NOT silently reassign identity. Keep `S.sess` and
+     retry, or distinguish "player not found" (re-found) from "server unreachable"
+     (keep + retry).
+  2. **Should `beta/start` with no player_id mint a UNIQUE guest** instead of
+     returning the shared launcher guest? A shared default means every re-mint
+     collides on guest_00001/v_001.
+Client-side mitigation already shipped (8ce1672): `?fresh`/`?reset` now clears all
+three identity stores together so a reset can't leave a diverging key. The re-mint
+fallback itself is left for the owner — it is the identity path, highest blast
+radius (a wrong change = everyone loses their village).
