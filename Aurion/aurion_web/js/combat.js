@@ -30,10 +30,14 @@ function tacticPreviewHtml(tacticId, previewList){
     return "";
   }
   const chips=bd.slice(0,4).map(it=>{
-    const ph=String(it.phase||"");
-    const eff=String(it.effect||it.summary||"");
-    return `<span class="chip">${escHtml(ph)}: ${escHtml(eff)}</span>`;
-  }).join("");
+    const ph=String(it.phase||"").trim();
+    const eff=String(it.effect||it.summary||"").trim();
+    if(!ph&&!eff) return "";
+    // No dangling "approach:" with an empty value — show the phase alone if the
+    // effect is missing, "phase: effect" only when there is an effect to show.
+    const body=eff?`${escHtml(ph)}: ${escHtml(eff)}`:escHtml(ph);
+    return `<span class="chip">${body}</span>`;
+  }).filter(Boolean).join("");
   return `<div class="tactic-preview-hint">${chips}</div>`;
 }
 function homeTileCoords(){

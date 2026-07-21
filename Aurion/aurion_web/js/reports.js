@@ -440,7 +440,28 @@ function reportViewModel(report){
   if(kind==="BUILD_FINISHED"){ vm.kind="build"; vm.outcome="completion"; vm.title=t("reports.constructionComplete"); }
   else if(kind==="TRAIN_FINISHED"||kind==="TRAIN_COMPLETE"){ vm.kind="train"; vm.outcome="completion"; vm.title=t("reports.trainingComplete"); }
   else if(kind==="QUEST_REWARD_CLAIMED"){ vm.kind="quest"; vm.outcome="gain"; vm.title=t("reports.questRewardTitle"); }
-  else if(kind==="DUNGEON_RESULT"){ vm.kind="dungeon"; vm.outcome="completion"; vm.title=t("reports.dungeonTitle"); }
+  else if(kind==="DUNGEON_RESULT"||kind==="DUNGEON_ROOM_COMPLETED"||kind==="DUNGEON_CLEARED"){
+    // A dungeon result reaches the client as a DUNGEON_RESULT feed item built from
+    // the dungeon report (player_feed_v1.py). Before this it fell through to the
+    // generic branch and read like an NPC raid, so the player could not tell a
+    // dungeon had happened. Give it its own kind so Reports renders it as a dungeon.
+    //
+    // Won/lost is NOT a machine field on the feed item — status is always
+    // "completed" and combat_outcome is null. The only client-visible signal is the
+    // server summary, which already differentiates the outcome with stable tokens:
+    //   won  → "Dungeon room cleared …"   (player_feed_v1.py: won branch)
+    //   lost → "Dungeon raid repelled …"  (lost branch)
+    //   else → "Dungeon raid resolved …"  (neutral fallback)
+    // Match those tokens; default NEUTRAL so a token drift can never invent a win.
+    vm.kind="dungeon";
+    const sum=String((it&&it.summary)||"").toLowerCase();
+    const cleared = kind==="DUNGEON_CLEARED" || sum.indexOf("cleared")>=0;
+    const lost = sum.indexOf("repelled")>=0;
+    vm.outcome = lost ? "loss" : (cleared ? "gain" : "completion");
+    vm.title = lost ? t("reports.dungeonLost")
+             : cleared ? t("reports.dungeonRoomWon")
+             : t("reports.dungeonResolved");
+  }
   else if(kind==="COMMAND_REJECTED"||status==="failed"){ vm.kind="rejected"; vm.outcome="rejected"; vm.title=t("reports.rejectedTitle"); }
   else { vm.kind="other"; vm.outcome="completion"; vm.title=sanitizeReportText(reportItemTitle(it))||t("reports.resultOther"); }
   vm.coordinates=reportCoordsFrom(it.summary);
