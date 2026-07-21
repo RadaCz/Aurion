@@ -451,6 +451,34 @@ Fixed the mechanical half the same day: the craft SUGGESTION used to fire at
 (shard_recipe_missing_shards x289 in one corridor run). It now gates on the
 gear-law price (test_first_loot_salvage_flow_v1 pins both directions).
 
+## P14 — the click path wedges on quest regression + a claim that never lands (found 2026-07-21, OPEN)
+
+The article-7 CLICK acceptance (tools/art7_click_acceptance_v1.py — a real
+Chromium clicking only player-visible controls) cannot get past the first-hour
+combat stretch. Three independent runs (1200 clicks / ~3000 ticks each) wedge
+identically:
+
+1. **TROOP_COUNT quests regress.** When militia die in the NPC fights the rail
+   RE-ACTIVATES t2_train_militia, while the already-completed later quests
+   (train_scout, scout_target, npc_win) pile up in `claimable`. CONTRACT-8
+   territory (quest conditions revert) — the corridor autoplayer never shows it
+   because it trains constantly and claims via the API.
+2. **The taskmaster claim never lands from a click.** With 3 quests claimable
+   for thousands of ticks, repeated clicks on the claim surfaces leave
+   `claimable` unchanged. Engine-side the claim is VALID (probe: quests done,
+   unclaimed, CLAIM_REWARD write accepted). Candidate: the claim CTA renders
+   somewhere the primary-button walker never reaches, or the click drops
+   silently (std. 2). Needs a focused browser repro.
+3. Also fixed along the way, in the driver: `inspector-quest-claim` claims the
+   ACTIVE quest id — during a regression that quest is incomplete, so that
+   button 400s (quest_not_complete) forever; and the battle replay modal
+   auto-opens over the whole board after every fight and must be closed.
+
+Status: acceptance A-D NOT yet green by click. The engine-level loop is proven
+(corridor 13 quests, a634f02); the CLICK loop is blocked on finding 1+2, which
+is the first slice of the next session. The acceptance tool + evidence
+screenshots (reports/ui_review/art7_acceptance/) are committed for replay.
+
 ## Method that finds these
 
 Reading one system never reveals them. They only appear when you take a requirement

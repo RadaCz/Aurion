@@ -1,0 +1,35 @@
+{
+  "clicks": 1200,
+  "first_run": {
+    "room": null,
+    "status": null,
+    "x": null,
+    "y": null
+  },
+  "schema": "art7_click_acceptance_v1",
+  "second_run": {
+    "gear_bonus": null,
+    "room": null,
+    "status": null,
+    "x": null,
+    "y": null
+  },
+  "steps": [
+    {
+      "detail": "player=guest_00001",
+      "name": "boot",
+      "ok": true
+    },
+    {
+      "detail": "clicks=1200 room=None drop=[]",
+      "name": "C_three_rooms_and_gear",
+      "ok": false
+    },
+    {
+      "detail": "baseline: the first run fought WITHOUT hero gear",
+      "name": "C_first_run_had_no_gear_bonus",
+      "ok": true
+    }
+  ],
+  "verdict": "ART7_CLICK_FAIL"
+}
