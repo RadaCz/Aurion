@@ -834,11 +834,17 @@ function mapTileModalHtml(tile, guide){
     const defShown=defUnits>0?defUnits:(defNeed>0?defNeed:0);
     const yourMil=mil;
     primary=`<div class="tile-outmatched-banner" data-testid="tile-outmatched-banner" role="alert">⚔️ ${escHtml(t("combat.outmatchedTileBanner",{def:defShown||"?",have:yourMil}))}</div>`+primary;
-  } else if(dt&&typeof deckActionButtonHtml==="function"){
-    primary=deckActionButtonHtml(dt,{cls:"btn gold",style:"width:100%",testid:"map-modal-primary"});
   } else if(isDungeon){
+    // A dungeon tile ALWAYS routes to the dungeon raid path (doRaid ->
+    // openDungeonRaidModal). This branch MUST precede the deck-action branch:
+    // on an aged world the guidance deck can also target the dungeon tile, and
+    // the generic deck "raid" action posts /api/game/quick/raid — which fails
+    // with no_village_at_coords on a POI that has no occupying village
+    // ("Raid: No village found at specified coordinates").
     const tier=tile.poi.tier||1;
     primary=`<button class="btn gold" style="width:100%" data-testid="map-modal-primary" ${mil<=0?"disabled":""} onclick="closeGameModal();doRaid(${tile.x},${tile.y})">${t("map.raidWith",{n:mil})} · ${t("map.dungeon",{tier})}</button>`;
+  } else if(dt&&typeof deckActionButtonHtml==="function"){
+    primary=deckActionButtonHtml(dt,{cls:"btn gold",style:"width:100%",testid:"map-modal-primary"});
   } else if(occ||npcPoi){
     primary=mil>0
       ?`<button class="btn gold" style="width:100%" data-testid="map-modal-primary" onclick="closeGameModal();doAttackNpc(${tile.x},${tile.y})">${t("map.raidWith",{n:mil})}</button>`
