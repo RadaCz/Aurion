@@ -1159,6 +1159,7 @@ window.AURION_I18N_EN = {
   "reject.offer_expired": "This offer has expired — post a new one from the market.",
   "reject.market_building_required": "Build a Marketplace first to trade.",
   "reject.no_village": "start a village first",
+  "reject.no_village_at_coords": "No enemy village on that tile — scout the map for a target to raid.",
   "reject.missing_building": "required building missing",
   "reject.build_in_progress": "already building something",
   "reject.expedition_active": "Expedition already in progress — resolve it first.",

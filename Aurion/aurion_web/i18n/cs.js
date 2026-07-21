@@ -1063,6 +1063,7 @@ window.AURION_I18N_CS = {
   "reject.offer_expired": "Nabídka vypršela — vystav z trhu novou.",
   "reject.market_building_required": "Pro obchodování nejdřív postav Tržiště.",
   "reject.no_village": "nejdřív založ vesnici",
+  "reject.no_village_at_coords": "Na té dlaždici není nepřátelská vesnice — najdi na mapě cíl k nájezdu.",
   "reject.missing_building": "chybí potřebná budova",
   "reject.build_in_progress": "už něco stavíš",
   "reject.expedition_active": "Expedice už probíhá — dořeš ji nejdřív.",
