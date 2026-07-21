@@ -29,8 +29,15 @@ def test_units_schema_valid_extended_roster():
         assert unit_id not in unit_ids, f"Duplicate unit_id: {unit_id}"
         unit_ids.add(unit_id)
         assert unit_data.get("unit_id") == unit_id, f"unit_id mismatch for {unit_id}"
-        assert unit_data.get("tier") in [1, 2, 3], f"Invalid tier for {unit_id}"
-        assert unit_data.get("role") in ["infantry", "ranged", "cavalry", "siege"], f"Invalid role for {unit_id}"
+        # Tier 0 = untrained baseline roster (militia/archer/scout, tags include
+        # "untrained"); tiers 1-3 = trained/crafted units (spear_t1 is tier 1).
+        # Base units are deliberately tier 0 — do NOT "fix" them into tier 1, it
+        # would collapse the untrained-vs-trained distinction. (owner-decided 2026-07-21)
+        assert unit_data.get("tier") in [0, 1, 2, 3], f"Invalid tier for {unit_id}"
+        # "core" is the untrained-baseline role of the tier-0 roster (militia/archer/
+        # scout); infantry/ranged/cavalry/siege are the trained-unit taxonomy. Same
+        # class as tier 0 above — base units are a distinct baseline, not missing data.
+        assert unit_data.get("role") in ["core", "infantry", "ranged", "cavalry", "siege"], f"Invalid role for {unit_id}"
 
 
 def test_unitgear_recipes_exist_for_all_units():
