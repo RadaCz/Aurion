@@ -475,9 +475,22 @@ identically:
    auto-opens over the whole board after every fight and must be closed.
 
 Status: acceptance A-D NOT yet green by click. The engine-level loop is proven
-(corridor 13 quests, a634f02); the CLICK loop is blocked on finding 1+2, which
-is the first slice of the next session. The acceptance tool + evidence
-screenshots (reports/ui_review/art7_acceptance/) are committed for replay.
+(corridor 13 quests, a634f02); the acceptance tool + evidence screenshots
+(reports/ui_review/art7_acceptance/) are committed for replay.
+
+CORRECTION (2026-07-21 morning, synthetic repro): **finding 2 is WITHDRAWN —
+the claim mechanism works.** A fresh world with an engine-forced regression
+(militia 1, three quests done-unclaimed) rendered the taskmaster claim link
+visible, and three clicks produced three 200s on /quests/claim (found_village,
+build_farm, build_barracks claimed; the claimable list shrank accordingly).
+The v6-v10 acceptance wedge was DRIVER-inflicted: the driver's anti-stall
+rotation never reset its stuck counter, so after the first stall it perpetually
+clicked one ineffective rail button while the claim link sat visible in the DOM
+(instrumented trace: 1150 consecutive rotation picks with dockClaim=true).
+Finding 1 (TROOP_COUNT quests regress when militia die) stands as a REAL
+product behavior, but it does not wedge a human — the claim link and the train
+CTA both remain reachable; it costs re-training, not progress. What remains
+open is only: a human (or a competent driver) walking the A-D path end to end.
 
 ## Method that finds these
 
