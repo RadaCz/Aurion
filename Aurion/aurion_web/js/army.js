@@ -559,9 +559,11 @@ function renderArmy(){
       ${heroXpBarHtml(hero)}
       ${heroSpellProgressHtml(hero)}
       ${leadsLine}
-      ${heroSpellListHtml(hero)}
-      ${heroProgressHintHtml(hero)}
-      <div class="rs" style="color:var(--ink3);font-size:11px;margin-top:6px">${t("army.heroAwakened")}</div>`;
+      ${heroSpellListHtml(hero)}`;
+      // A3 (owner playtest): the "win a raid to earn commander XP" guidance printed
+      // three times here — heroSpellProgressHtml (dots + step text) already carries it,
+      // so heroProgressHintHtml (identical step text) and the inline heroAwakened flavor
+      // line were dropped. Say it once.
   } else {
     h.innerHTML=`<div class="hero-awaken-banner" data-testid="hero-awaken-banner">
       <div class="hero-awaken-glow"></div>

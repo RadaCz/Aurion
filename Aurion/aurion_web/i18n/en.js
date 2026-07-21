@@ -291,7 +291,6 @@ window.AURION_I18N_EN = {
   "army.unlockRaid": "Raid a nearby camp",
   "army.needBarracksVillage": "Build Barracks in the village first.",
   "army.hero": "🦸 Commander",
-  "army.heroAwakened": "Your commander leads raids — first win grants XP.",
   "army.heroDormant": "not awakened",
   "army.heroAwakenLead": "Awaken your commander and get a bonus from your first raid.",
   "army.awakenHero": "⚡ Awaken commander",

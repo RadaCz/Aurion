@@ -283,7 +283,6 @@ window.AURION_I18N_CS = {
   "army.needBarracks": "Nejdřív postav Kasárnu.",
   "army.needBarracksVillage": "Nejdřív postav Kasárnu ve vesnici.",
   "army.hero": "🦸 Velitel",
-  "army.heroAwakened": "Tvůj velitel vede nájezdy — první výhra dá XP.",
   "army.heroDormant": "neprobuden",
   "army.heroAwakenLead": "Probuď velitele a získej bonus z prvního nájezdu.",
   "army.awakenHero": "⚡ Probud velitele",
