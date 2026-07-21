@@ -318,6 +318,15 @@ async function boot(){
         try { localStorage.removeItem(SKEY); } catch(_e){}
         try { localStorage.removeItem("aurion_onboard_step"); } catch(_e){}
         try { localStorage.removeItem("aurion.entry_done"); } catch(_e){}
+        // A6 (owner: "reload mění hráče… v localStorage jsou dva klíče"). The
+        // game keeps THREE identity stores — SKEY (this game session), the
+        // shared guest stub (aurion.session.guest, for the studio↔game
+        // handoff), and its cookie. A fresh reset only cleared SKEY, so the
+        // stub + cookie kept a stale guest that could later reseed a diverging
+        // identity. Clear all three together so a reset truly starts clean.
+        try { localStorage.removeItem("aurion.session.guest"); } catch(_e){}
+        try { localStorage.removeItem("aurion.village.last_seen_tick.v1"); } catch(_e){}
+        try { document.cookie = "aurion_guest=; Path=/; Max-Age=0; SameSite=Lax"; } catch(_e){}
       }
     } catch(_e){}
     let s=null; try{ s=JSON.parse(localStorage.getItem(SKEY)||"null"); }catch(_e){}
