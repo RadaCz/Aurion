@@ -161,7 +161,6 @@ window.AURION_I18N_EN = {
   "village.buildQueued": "🛠️ {name} queued",
   "village.fieldSlotName": "{name} #{n}",
   "village.founded": "🏰 Village founded — start by building a Crop Field.",
-  "village.researchActive": "🔬 Research in progress",
   "village.researchDeferred": "🔬 Research — build the Forge",
   "village.researchChipReady": "🔬 Research",
   "village.researchActive": "🔬 Research active",
@@ -1174,7 +1173,6 @@ window.AURION_I18N_EN = {
   "reject.bad_json": "server returned invalid response — refresh the page",
   "reject.invalid_payload": "invalid request",
   "reject.target_not_found": "target not found on map",
-  "reject.no_scouts": "no scouts available",
   "reject.fallback": "This action is not available yet.",
   /* D2 hero gear loop */
   "gear.title": "⚔️ Commander gear",

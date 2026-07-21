@@ -162,7 +162,6 @@ window.AURION_I18N_CS = {
   "village.buildQueued": "🛠️ {name} ve stavbě",
   "village.fieldSlotName": "{name} č. {n}",
   "village.founded": "🏰 Vesnice založena — začni stavbou Pole.",
-  "village.researchActive": "🔬 Výzkum probíhá",
   "village.researchDeferred": "🔬 Výzkum — postav Kovárnu",
   "village.researchChipReady": "🔬 Výzkum",
   "village.researchActive": "🔬 Výzkum běží",
@@ -1078,7 +1077,6 @@ window.AURION_I18N_CS = {
   "reject.bad_json": "server vrátil neplatnou odpověď — obnov stránku",
   "reject.invalid_payload": "neplatný požadavek",
   "reject.target_not_found": "cíl na mapě nenalezen",
-  "reject.no_scouts": "nemáš průzkumníky",
   "reject.fallback": "Tahle akce teď nejde provést.",
   /* D2 smyčka hrdinské výbavy */
   "gear.title": "⚔️ Výbava velitele",
