@@ -19,8 +19,12 @@ function mapFilterCount(k){
       case "all": hit=true; break;
       case "enemies": hit=!!(t.occupied_by&&!isMine(t)); break;
       case "owned": hit=isMine(t); break;
-      case "npc": hit=!!t.poi; break;
-      case "dungeon": hit=!!(t.dungeon_tier||/dungeon/i.test(String((t.poi||{}).type||""))); break;
+      // Classify through the SAME predicates the glyph paints with (poiKind /
+      // isDungeonTile read poi.type||poi.kind). Reading poi.type alone counted a
+      // kind-only dungeon as 0 while its glyph showed ("Dungeon 0" over 8 visible),
+      // and "npc" counted every POI — dungeons and oases included.
+      case "npc": hit=!!(t.poi&&poiKind(t.poi)==="camp"); break;
+      case "dungeon": hit=!!(t.dungeon_tier||isDungeonTile(t)); break;
       case "oasis": hit=(typeof isOasisTile==="function")?isOasisTile(t):false; break;
       case "fog": hit=!!t.fog; break;
     }
@@ -70,8 +74,8 @@ function tileMatchesMapFilter(tile, mine){
   if(S.mapFilters.enemies&&tile&&tile.occupied_by&&!mine) return true;
   if(S.mapFilters.owned&&mine) return true;
   if(S.mapFilters.oasis&&tile&&isOasisTile(tile)) return true;
-  if(S.mapFilters.npc&&tile&&tile.poi) return true;
-  if(S.mapFilters.dungeon&&tile&&(tile.dungeon_tier||/dungeon/i.test(String((tile.poi||{}).type||"")))) return true;
+  if(S.mapFilters.npc&&tile&&tile.poi&&poiKind(tile.poi)==="camp") return true;
+  if(S.mapFilters.dungeon&&tile&&(tile.dungeon_tier||isDungeonTile(tile))) return true;
   if(S.mapFilters.fog&&tile&&tile.fog) return true;
   return false;
 }

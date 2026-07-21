@@ -47,3 +47,24 @@ def test_count_mirrors_mine_rule():
     # every toggleable category is counted
     for cat in ("enemies", "owned", "npc", "dungeon", "oasis", "fog"):
         assert f'"{cat}"' in fn or f"'{cat}'" in fn, f"count helper missing category {cat}"
+
+
+def test_count_and_filter_classify_poi_by_type_or_kind():
+    """Owner playtest regression: the map PAINTS a POI's kind through poiKind /
+    isDungeonTile, which read `poi.type || poi.kind`. The count and the paint
+    filter read `poi.type` alone, so a POI carrying only `kind` drew a dungeon
+    glyph yet counted 0 ("Dungeon 0" over 8 visible), and every POI (dungeons,
+    oases) counted as "NPC". Both the count and the filter must classify through
+    the same shared predicates the glyph uses, so the number matches the map."""
+    src = _read("js/world.js")
+
+    def _fn(name: str) -> str:
+        body = src.split(f"function {name}")[1]
+        return body[: body.index("\nfunction ")]
+
+    for name in ("mapFilterCount", "tileMatchesMapFilter"):
+        fn = _fn(name)
+        # dungeon classified via the type||kind predicate, not poi.type alone
+        assert "isDungeonTile" in fn, f"{name} must classify dungeon via isDungeonTile (type||kind)"
+        # npc = npc camps, via the shared poiKind classifier — not every poi
+        assert "poiKind" in fn, f"{name} must classify npc via poiKind (type||kind), not any poi"
