@@ -603,7 +603,15 @@ function expeditionHallBodyHtml(){
       body+=`</div>`;
     }
     const sendKey=(catalog&&catalog.length&&catalog.some(o=>String(o.key)===sel))?sel:defaultExpeditionKey();
-    body+=cta("expedition-hall-send",t("expedition.sendBtn"),"wrapPendingAck(this,()=>{closeGameModal();return doExpeditionSend('"+String(sendKey).replace(/'/g,"\\'")+"');})");
+    // Owner (2026-07-21): "karta se označí selected a dál nic". The ~15 offers
+    // push the single Send button far below the fold, so selecting a card left
+    // the player with no visible way to start. Pin the Send CTA to the bottom of
+    // the scroll area so the start action is always on screen next to the
+    // selection. Kept as the one gold CTA (TCF one-primary rule) with the same
+    // testid + onclick the click-through/ack guards assert.
+    body+=`<div class="expedition-hall-send-dock" style="position:sticky;bottom:0;z-index:3;padding:8px 0 2px;margin-top:4px;background:linear-gradient(to top, var(--panel-bg, rgba(20,17,12,0.97)) 62%, transparent)">`
+      +cta("expedition-hall-send",t("expedition.sendBtn"),"wrapPendingAck(this,()=>{closeGameModal();return doExpeditionSend('"+String(sendKey).replace(/'/g,"\\'")+"');})")
+      +`</div>`;
   }
   body+=`</div>`;
   return body;
