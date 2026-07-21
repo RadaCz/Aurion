@@ -534,3 +534,30 @@ his to judge.
 Reading one system never reveals them. They only appear when you take a requirement
 (quest condition, gate, cap) and trace it to the system that must satisfy it, then compare
 the two with real numbers. Every hole above was found that way; none was visible in review.
+
+## P16 — a UI surface with no reachable player path (found 2026-07-21, FLAGGED)
+
+Same shape as **P11**, one floor up: not two engine generations, but **two tile-detail
+renderers in `aurion_web/js/world.js`, only one of which the current shell ever shows.**
+
+- `mapTileModalHtml` (world.js:747) builds the tile **sheet** the Travian shell's selection
+  FSM renders (`selectTile` → `MapSelectionFSM.select` → sheet). This is what a player sees
+  when they tap a tile.
+- `sidePanel` (world.js:929) builds a parallel tile-detail panel — including an NPC/enemy
+  **raid card** (world.js:1020: "your militia" line + `renderRaidChoiceButtons` safe/full/
+  greedy). But that card only renders into `#mapSide`, and `#mapSide` is populated **only in
+  the non-Travian legacy shell** (`selectTile` line ~1136 gates it behind `!isTravianShell()`).
+  In the Travian shell — the only shell the product ships — the NPC raid card in `sidePanel`
+  is never mounted.
+
+Why it matters: during A3 (raid CTA reading the squad pick instead of the home garrison) I
+"fixed" the militia source on **both** the sheet path (line 805, live) **and** this
+`sidePanel` NPC card (line 1020). Only the first is reachable; the second is maintenance on a
+surface no click reaches. That is green on the wrong boundary — the same trap as verifying A4
+by calling `renderSquadWorkshop()` directly while the Army tab is soft-locked. The `army.js:794`
+raid-choice IS reachable (Army target-hunt), so the A3 fix still lands where it counts.
+
+Decision: **do not delete `sidePanel`** (the legacy shell and its tests still reference it), but
+stop investing in its raid card. Either mount it in the Travian shell (make it reachable) or
+retire the Travian/`#mapSide` split deliberately — same "which surface is the product?" question
+P11 asks of the engine, asked here of the UI. Not changed; flagged.
