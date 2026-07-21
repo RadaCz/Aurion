@@ -13,10 +13,24 @@ from typing import Any, Dict, List, Optional
 from aurion_core.canonical_json import canonical_dumps
 
 
+# P36 (2026-07-21): the leaderboard-stagnation check re-reads the whole market/
+# wallet ledger every tick (compute_dominance_metrics -> compute_wallet_balances
+# folds the full append-only journal), so tick time grows O(ledger size) — measured
+# 163ms fresh -> 3.8s at 84k ledger lines, the owner's "click and nothing happens".
+# The check carries a 1000-tick window yet ran 1000x per window; gate it to run once
+# per this cadence. Detection latency grows by at most this many ticks (10% of the
+# 1000-tick window). This is the interim; the real fix is the O(1) wallet snapshot
+# (P36 follow-up). Only WHEN the guardian runs changes — never WHAT it computes.
+# The check writes only to ops/ (leaderboard_snapshots, stagnation_alert), so gating
+# it does not move golden-hashed truth.
+_STAGNATION_CADENCE_TICKS = 100
+
+
 def run_all_guardians(
     workdir: str,
     *,
     fail_mode: str = "warn",
+    tick: int = None,
 ) -> Dict[str, Any]:
     """Run all guardian checks and aggregate results.
     
@@ -66,17 +80,20 @@ def run_all_guardians(
         results["ok"] = False
         _write_guardian_error(workdir, "keys_check_failed", str(e), type(e).__name__)
     
-    # 2. Stagnation check
+    # 2. Stagnation check — gated to _STAGNATION_CADENCE_TICKS (see P36 note above).
+    # tick is None only from callers that don't pass it (tests / one-shot runs): keep
+    # the old every-run behaviour there so nothing that relied on it regresses.
     try:
-        from game.mvp.season_dominance import check_stagnation
-        stagnation_result = check_stagnation(str(workdir), window_ticks=1000)
-        results["checks"]["stagnation"] = stagnation_result
-        if stagnation_result.get("stagnant"):
-            results["warnings"].append({
-                "check": "stagnation",
-                "reason": stagnation_result.get("reason", "unknown"),
-                "severity": "warning",
-            })
+        if (tick is None) or (int(tick) % _STAGNATION_CADENCE_TICKS == 0):
+            from game.mvp.season_dominance import check_stagnation
+            stagnation_result = check_stagnation(str(workdir), window_ticks=1000)
+            results["checks"]["stagnation"] = stagnation_result
+            if stagnation_result.get("stagnant"):
+                results["warnings"].append({
+                    "check": "stagnation",
+                    "reason": stagnation_result.get("reason", "unknown"),
+                    "severity": "warning",
+                })
     except (OSError, ValueError, TypeError, KeyError, json.JSONDecodeError, UnicodeDecodeError, AssertionError, ImportError) as e:
         # Explicit error record (no silent swallow)
         error_record = {

@@ -14482,7 +14482,7 @@ def _run_tick_locked(workdir: str, contract_path: str) -> Dict[str, Any]:
     # Guardian layer: Unified invariant runner (warn mode by default)
     try:
         from game.mvp.guardian_unified import run_all_guardians
-        guardian_result = run_all_guardians(str(workdir), fail_mode="warn")
+        guardian_result = run_all_guardians(str(workdir), fail_mode="warn", tick=int(world.get("tick", 0) or 0))
         if not guardian_result.get("ok"):
             # Log alert but don't block tick
             _record_ops_error(wd, world, code="GUARDIAN_ALERT", err=None, detail=guardian_result)
