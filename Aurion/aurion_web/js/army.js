@@ -791,7 +791,7 @@ function buildTargetCard(tgt, rank){
     </div>
     <div class="tc-actions">
       ${act?`<button class="btn ${tgt.action_kind==='raid'?'gold ':''}sm" data-testid="army-deck-action" onclick='doFlowAction(${JSON.stringify(act).replace(/'/g,"&#39;")})'>${tgt.action_kind==='raid'?'⚔️ '+t("army.raid"):'🔭 '+t("army.scout")}</button>`:'<span class="hint">'+t("army.actionUnavailable")+'</span>'}
-      ${tgt.action_kind==='raid'&&tgt.known&&!act?renderRaidChoiceButtons(tgt.tile.x,tgt.tile.y,rec,expeditionMilitia()).replace(/width:100%/g,"width:100%;font-size:11px"):""}
+      ${tgt.action_kind==='raid'&&tgt.known&&!act?renderRaidChoiceButtons(tgt.tile.x,tgt.tile.y,rec,homeTroopCount("militia")).replace(/width:100%/g,"width:100%;font-size:11px"):""}
     </div>`;
   return card;
 }

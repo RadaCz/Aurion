@@ -1017,7 +1017,12 @@ function sidePanel(tile, guide){
   const occ = tile && tile.occupied_by && !(S.sess && tile.occupied_by===S.sess.village_id);
   const npcPoi = tile && tile.poi && /npc|camp/i.test(String(tile.poi.type||tile.poi.kind||""));
   if(tile && (occ || npcPoi)){
-    const mil=expeditionMilitia();
+    // Same fix as the tile-modal + dungeon raid CTAs (lines ~805/1005): the NPC /
+    // enemy-village raid side-panel must show — and send — the REAL home garrison,
+    // not the leftover expedition squad pick. expeditionMilitia() returns the
+    // squad selection, so "your militia" read 2 (or 11) while home had a different
+    // count, and renderRaidChoiceButtons then capped safe/full/greedy at that lie.
+    const mil=homeTroopCount("militia");
     const dt=deckTargetAt(tile.x,tile.y);
     const flavor=(dt&&dt.target_flavor)||{};
     const rec=((dt&&dt.recommended_troops)||{}).militia||Math.max(1,Math.floor(mil*0.6));
