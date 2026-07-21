@@ -24,6 +24,24 @@ function updateStudioCtaVisibility(){
   el.title=show?"Custom software on the same deterministic engine":"";
 }
 
+// A5 (owner: "the game eats clicks"). A silent poll fires every ~tick and
+// re-renders the active tab, replacing the DOM node under the player's cursor —
+// so a click that lands mid-poll hits a detached/replaced node and is dropped
+// (the "click twice, the third works" symptom). While an interactive surface is
+// open — a tile sheet, the More menu, a modal/combat overlay — the poll must NOT
+// re-render the tab out from under it. It resumes on the next poll after close.
+function interactiveOverlayOpen(){
+  try{
+    if(typeof hasBlockingOverlay==="function" && hasBlockingOverlay()) return true;
+    if(typeof MapSelectionFSM!=="undefined" && MapSelectionFSM && MapSelectionFSM.state==="SHEET_OPEN") return true;
+    const more=document.getElementById("navMoreMenu");
+    if(more && !more.hidden) return true;
+    if(document.querySelector(".combat-modal-overlay")) return true;
+    if(document.querySelector("#gameModalRoot.open, .game-modal-box.open, .map-bottom-sheet.open")) return true;
+    return false;
+  }catch(_e){ return false; }
+}
+window.interactiveOverlayOpen=interactiveOverlayOpen;
 async function refresh(silent){
   try{
     // Multi-Village Phase 1 (2026-07-13): forward the selected village so
@@ -98,12 +116,22 @@ async function refresh(silent){
     if(typeof onRefreshJuice==="function") onRefreshJuice();
     if(typeof refreshDefenseTacticPanel==="function") refreshDefenseTacticPanel();
     if(typeof refreshExpeditionUi==="function") refreshExpeditionUi();
-  if(S.tab==="village") renderVillage();
-  else if(S.tab==="army") renderArmy();
-  else if(S.tab==="reports" && !(typeof isTravianShell==="function" && isTravianShell())) renderReports();
-  else if(S.tab==="map") renderMap();
-  else if(S.tab==="research"&&typeof renderResearchPanelPage==="function") renderResearchPanelPage();
-  else if(S.tab==="expedition"&&typeof renderExpeditionPanel==="function") renderExpeditionPanel();
+  // A5: a silent poll must not re-render the active tab while an interactive
+  // surface is open — that replaces the node under the cursor and eats the click.
+  // Defer; the next poll after the overlay closes renders the fresh state (and
+  // close handlers re-render explicitly). A user-driven refresh (silent=false)
+  // always renders — the player asked for the result.
+  if(silent && interactiveOverlayOpen()){
+    S._tabRenderDeferred = true;
+  } else {
+    S._tabRenderDeferred = false;
+    if(S.tab==="village") renderVillage();
+    else if(S.tab==="army") renderArmy();
+    else if(S.tab==="reports" && !(typeof isTravianShell==="function" && isTravianShell())) renderReports();
+    else if(S.tab==="map") renderMap();
+    else if(S.tab==="research"&&typeof renderResearchPanelPage==="function") renderResearchPanelPage();
+    else if(S.tab==="expedition"&&typeof renderExpeditionPanel==="function") renderExpeditionPanel();
+  }
     if(typeof renderSpawnOverlay==="function") renderSpawnOverlay();
     if(typeof renderNextActionChip==="function") renderNextActionChip();
     refreshQuestBadge();

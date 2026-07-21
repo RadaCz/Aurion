@@ -1354,7 +1354,11 @@ body.game-play .village-slot[data-lvl-band="3"]{ box-shadow: 0 0 0 2px rgba(255,
 
 .onboard-overlay{position:fixed;inset:0;z-index:8600;pointer-events:none}
 .onboard-overlay.onboard-on{pointer-events:none}
-.onboard-backdrop{pointer-events:auto}
+/* A5 (owner): the coach may spotlight but must NOT block navigation. The ring's
+   box-shadow already dims everything outside the spotlight; the backdrop is a
+   purely visual dim+blur, so it must pass clicks through (nav, the highlighted
+   target, anything). Skip/Next stay clickable via .onboard-card pointer-events. */
+.onboard-backdrop{pointer-events:none}
 .onboard-card{pointer-events:auto}
 .onboard-play-highlight{pointer-events:auto!important}
 .onboard-backdrop{position:absolute;inset:0;background:rgba(4,6,14,.72);backdrop-filter:blur(2px)}
