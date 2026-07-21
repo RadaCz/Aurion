@@ -797,7 +797,12 @@ function mapTileModalHtml(tile, guide){
   const occ=tile.occupied_by&&!mine;
   const npcPoi=tile.poi&&/npc|camp/i.test(String(tile.poi.type||tile.poi.kind||""));
   const isDungeon=tile.poi&&String(tile.poi.type||tile.poi.kind||"").toLowerCase().includes("dungeon");
-  const mil=expeditionMilitia();
+  // Raid CTA + "you have Y" banner must show the REAL home garrison, not the
+  // leftover expedition squad selection. expeditionMilitia() returns
+  // S.selectedSquad.militia when >0, so after any expedition/squad pick the
+  // raid label read "Raid with 2 militia" while home had 7 and the modal
+  // (prepareRaidSquad(undefined)) actually sends the full army — the label lied.
+  const mil=homeTroopCount("militia");
   let primary="";
   // Round 7 P1-6 (owner: "vlastní tile→Vesnice, žádný Průzkum na vlastní vesnici"):
   // when the tile is the player's own village, the primary CTA opens the
@@ -984,7 +989,9 @@ function sidePanel(tile, guide){
   h+=`</div>`;
   if(tile && tile.poi && String(tile.poi.type||tile.poi.kind||"").toLowerCase().includes("dungeon")){
     const tier=tile.poi.tier||1;
-    const mil=expeditionMilitia();
+    // Same fix as the tile-modal raid CTA above: the dungeon raid CTA shows the
+    // real home garrison, not the leftover expedition squad selection.
+    const mil=homeTroopCount("militia");
     if(typeof renderDungeonSidePanelHtml==="function"){
       h+=renderDungeonSidePanelHtml(tile.x,tile.y,tier,mil);
     } else {
