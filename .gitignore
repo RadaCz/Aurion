@@ -3,8 +3,15 @@
 _aurion_work_root/
 _bot_lane_wr/
 
-# Agent session notebooks (persistent scratch, not product source).
-Aurion/.agents/
+# Agent session notebooks (persistent scratch, not product source) — but the two
+# LIVE memory files are tracked: they are the only cross-session state and had no
+# git history and no backup while the whole dir was ignored. (git can't un-ignore a
+# file under an excluded dir, so exclude by contents and re-include the two files.)
+Aurion/.agents/*
+!Aurion/.agents/fable/
+Aurion/.agents/fable/*
+!Aurion/.agents/fable/LOOP-STATE.md
+!Aurion/.agents/fable/NEXT.md
 
 # Owner stash / staging leftovers and editor backups.
 Aurion/.c8*_owner_stash/
