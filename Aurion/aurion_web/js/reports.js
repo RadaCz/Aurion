@@ -457,7 +457,10 @@ function reportViewModel(report){
     const sum=String((it&&it.summary)||"").toLowerCase();
     const cleared = kind==="DUNGEON_CLEARED" || sum.indexOf("cleared")>=0;
     const lost = sum.indexOf("repelled")>=0;
-    vm.outcome = lost ? "loss" : (cleared ? "gain" : "completion");
+    // "defeat" (not "loss") is the outcome key reportOutcomeMeta knows — it maps to
+    // the 💀 red icon. "loss" fell through to the default ✅ green check, so a lost
+    // dungeon showed a win glyph next to a "Dungeon lost" title. Match the raid path.
+    vm.outcome = lost ? "defeat" : (cleared ? "gain" : "completion");
     vm.title = lost ? t("reports.dungeonLost")
              : cleared ? t("reports.dungeonRoomWon")
              : t("reports.dungeonResolved");
