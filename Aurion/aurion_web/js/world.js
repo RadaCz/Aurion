@@ -751,7 +751,7 @@ function mapTileModalHtml(tile, guide){
   let h=`<div class="map-tile-modal" data-testid="map-tile-modal">`;
   h+=`<div class="game-modal-section game-modal-hero">
     <span class="game-modal-terrain-ic" aria-hidden="true">${terrMeta.e||"🗺️"}</span>
-    <div class="game-modal-hero-text"><b>${escHtml(terrName)}</b><span class="hint">${formatMapCoords(tile.x,tile.y)}</span></div>
+    <div class="game-modal-hero-text"><b>${escHtml(terrName)}</b> <span class="hint">${formatMapCoords(tile.x,tile.y)}</span></div>
   </div>`;
   const distTiles=mapTileDistanceTiles(tile.x,tile.y);
   if(distTiles!=null){
