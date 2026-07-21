@@ -1048,7 +1048,7 @@ async function doClaimTile(x,y){
   if(busyGate()) return; S.busy=true;
   try{
     await apiPostConfirm("/api/game/command",{type:"CLAIM_TILE",payload:{x:x,y:y}});
-    toast(t("map.claimOk",{x,y}));
+    toast(t("map.claimQueued",{x,y}));
     await refresh(true);
     if(S.tab==="map") await renderMap();
     // CLAIM_TILE applies on a tick; re-pull the map shortly after so the owned tile shows.
@@ -1254,7 +1254,7 @@ async function doScout(x,y,count){
   if(busyGate()) return; S.busy=true;
   try{
     const r=await apiPostConfirm("/api/game/quick/scout",{x:x,y:y,count:n});
-    if(handleTravelPostResult(r, ()=>doScout(x,y,n), "🔭 ("+x+","+y+")")){
+    if(handleTravelPostResult(r, ()=>doScout(x,y,n), t("map.scoutSent",{x,y}))){
       recordPendingScout(x,y,n,scoutEtaTicks(x,y));
       await refresh(true);
       const deck=(S.status&&Array.isArray(S.status.target_deck))?S.status.target_deck:[];
@@ -1296,7 +1296,7 @@ async function doAttackNpc(x,y,n){
     if(nUse&&nUse>0) b.militia=nUse;
     if(troops.archer>0) b.archer=troops.archer;
     const r=await apiPostConfirm("/api/game/quick/raid",b);
-    if(handleTravelPostResult(r, ()=>doAttackNpc(x,y,nUse), "⚔️ ("+x+","+y+") "+((nUse&&nUse>0)?t("map.withMilitia",{n:nUse}):t("map.wholeArmy")))){
+    if(handleTravelPostResult(r, ()=>doAttackNpc(x,y,nUse), t("map.raidSent",{x,y})+" "+((nUse&&nUse>0)?t("map.withMilitia",{n:nUse}):t("map.wholeArmy")))){
       setTimeout(async()=>{ try{ await refresh(true); if(S.tab==="map") await renderMap(); }catch(_e){} },4600);
     }
   }catch(e){

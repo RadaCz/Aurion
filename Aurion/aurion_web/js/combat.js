@@ -1427,11 +1427,12 @@ async function executeDungeonRaidWithTactic(x,y,mil,arch,tacticId){
     const r=await apiPostConfirm("/api/game/command",body);
     // B1 (owner: "the dungeon success message is a lie"). A 200 here means the
     // command was QUEUED, not that the raid RESOLVED — it can still be rejected on
-    // the tick (e.g. dungeon_key_required). Do NOT show an optimistic "raid done"
-    // toast on queue: the real outcome surfaces on the next tick, either as the
-    // dungeon result (pollRaidResult) or as the server's rejection reason
-    // (notifyRejection → reject.dungeon_key_required). No empty-hands "success".
-    if(handleTravelPostResult(r, ()=>openDungeonRaidModal(x,y,1), "")){
+    // the tick (e.g. dungeon_key_required). Show an honest QUEUE ack ("Raid sent"),
+    // never an optimistic "raid done": the real outcome surfaces on the next tick,
+    // either as the dungeon result (pollRaidResult) or as the server's rejection
+    // reason (notifyRejection → reject.dungeon_key_required). Silence was worse —
+    // the player clicked and got nothing, the original complaint.
+    if(handleTravelPostResult(r, ()=>openDungeonRaidModal(x,y,1), t("map.raidSent",{x,y}))){
       if(typeof markReportsNew==="function") markReportsNew();
       scheduleReplayPromptPoll();
       setTimeout(()=>pollRaidResult(x,y,mil),4200);

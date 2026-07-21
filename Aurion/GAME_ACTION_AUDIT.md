@@ -55,6 +55,16 @@ out of PRODUCT_TRUTH scope / hidden by vertical_slice; excludes read-only `fetch
 | D3 | map filter chip "Dungeon N" vs rendered `.map-poi-dungeon` tiles | filter says "Dungeon 0" | ~8 dungeon tiles are rendered on the same map | **two-surfaces** (class 2) — guess (filter count source not pinned this pass) |
 | D4 | commander/expedition panel | "win a raid to earn commander XP" printed 3× | one line, printed thrice | **duplicate** (class 6) — guess (owner saw it; not pinned in code this pass) |
 
+> **UPDATE 2026-07-21 — class 1 FIXED (Phase 2, one commit).** All 5 class-1
+> "queue claims resolution" rows below (train, scout, raid/attack, claim-tile,
+> awaken) + the silent dungeon toast (row 15) now show honest queued wording
+> ("Training queued", "Scout sent", "Raid sent", "Claim queued", "Commander
+> dispatched", dungeon "Raid sent") instead of a false resolution/silence, using
+> `doBuild`'s "Build queued" as the model. Verified by a real click (guest_00002,
+> preview 8099) + POST 200 receipt; see LOOP-STATE 2026-07-21. Rows kept below as
+> the original finding record. Still open: class 4 (unactionable raid reject),
+> classes 2/3/6 (display-side), and the display-surface denominator count.
+
 ## COUNTS (partial — Phase 1 stopped at context cap)
 
 **Denominator: 28 state-mutating actions in scope. Traced this pass: 15 (ordered by player path: village → map → army → expedition → reports).** Plus 4 owner-flagged display-side lies.
