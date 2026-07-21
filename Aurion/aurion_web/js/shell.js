@@ -298,6 +298,28 @@ async function apiPostConfirm(path, body){
   return {ok:!rejected, j};
 }
 
+// A6 / P17 (owner): shown when a stored session fails validation (e.g. the
+// server restarted and invalidated its token). Instead of silently minting a
+// new identity onto a fresh/shared guest — which drops the player's village —
+// we surface it and only proceed to (re-)found once the player clicks. Returns
+// a promise that resolves on that click. Reuses the entry-overlay chrome.
+function promptSessionExpired(){
+  return new Promise((resolve)=>{
+    let ov=document.getElementById("entryOverlay");
+    if(!ov){ ov=el("div","entry-overlay"); ov.id="entryOverlay"; ov.dataset.testid="entry-overlay"; document.body.appendChild(ov); }
+    ov.style.display="flex";
+    ov.innerHTML=`<div class="entry-panel panel" data-testid="session-expired" role="dialog" aria-live="polite">
+      <h2 class="entry-title">${escHtml(t("session.expiredTitle"))}</h2>
+      <div class="entry-lead">${escHtml(t("session.expiredLead"))}</div>
+      <div class="entry-actions">
+        <button type="button" class="btn gold" data-testid="session-expired-restart">${escHtml(t("session.expiredRestart"))}</button>
+      </div>
+    </div>`;
+    const btn=ov.querySelector('[data-testid="session-expired-restart"]');
+    if(btn){ btn.onclick=()=>{ ov.style.display="none"; ov.innerHTML=""; resolve(); }; }
+    else { resolve(); }
+  });
+}
 async function boot(){
   try{
     // Round 12 R12-D2 + R15 BLOK C (2026-07-16): `?fresh=1` URL param
@@ -330,8 +352,33 @@ async function boot(){
       }
     } catch(_e){}
     let s=null; try{ s=JSON.parse(localStorage.getItem(SKEY)||"null"); }catch(_e){}
-    if(s && s.player_id){ S.sess=s; try{ await apiGet("/api/game/me"); }catch(_e){ S.sess=null; } }
+    let _sessionExpired=false;
+    if(s && s.player_id){
+      S.sess=s;
+      // A6 / P17, actual code shape (verified 2026-07-21): /api/game/me does NOT
+      // fail for an unknown/stale player in dev — it returns 200 with
+      // has_village:false. So a stored session whose village is gone (server
+      // restart wiped the world; SKEY still claims a village_id) surfaces here as
+      // has_village:false, and WITHOUT this guard `refresh()` → repairMissingVillage
+      // would silently mint a fresh guest and drop the player onto a new village.
+      // Treat both "me threw" and "me ok but village gone" as an expired session.
+      try{
+        const _me=await apiGet("/api/game/me");
+        if(_me && _me.has_village===false && s.village_id){ S.sess=null; _sessionExpired=true; }
+      }catch(_e){ S.sess=null; _sessionExpired=true; }
+    }
     if(!S.sess){
+      // A6 / P17 (owner conservative decision): a STORED session that fails
+      // validation — most often a server restart invalidating its token — must
+      // NOT silently mint a new identity. Silently re-minting drops the player's
+      // village onto a fresh/shared guest ("reload mění hráče"). Surface it:
+      // "Sezení vypršelo — začít znovu?" and mint only after the player clicks.
+      // A first visit (no stored session, s=null) skips this and keeps the entry
+      // flow below exactly as before. The server-side minting is untouched.
+      if(_sessionExpired && typeof promptSessionExpired==="function"){
+        const _bm=$("#bootMsg"); if(_bm) _bm.textContent="";
+        await promptSessionExpired();
+      }
       // F20 entry flow: identity → faction → doctrine → founding, once, skippable.
       let entryOpts=null;
       if(typeof entryFlowShouldRun==="function"&&entryFlowShouldRun()&&typeof runEntryFlow==="function"){
