@@ -620,8 +620,16 @@ const VILLAGE_AMBIENT = [
   // every field. Pushed further out (r~1.15) so they edge the scene, plus a few bushes.
   {k:"tree",a:208,r:1.16,s:1.2},{k:"tree",a:228,r:1.13,s:1.0},{k:"tree",a:322,r:1.15,s:1.16},
   {k:"bush",a:150,r:0.74,s:.8},{k:"bush",a:36,r:1.06,s:.75},{k:"bush",a:300,r:0.70,s:.82},
+  // slice 3: sparse scatter (rocks + a couple small bushes) spread wide and deterministic
+  // so the eye stops reading the repeating grass tile as a grid. Small, not clustered.
+  {k:"rock",a:14,r:0.9,s:.55},{k:"rock",a:128,r:1.24,s:.6},{k:"rock",a:252,r:0.55,s:.5},
+  {k:"rock",a:338,r:0.78,s:.5},{k:"rock2",a:100,r:0.42,s:.5},{k:"rock2",a:196,r:1.26,s:.55},
+  {k:"bush",a:76,r:1.3,s:.55},
 ];
-const VILLAGE_AMBIENT_STRIPS = {tree:{png:"tree1.png",frames:6},bush:{png:"bushes.png",frames:8}};
+const VILLAGE_AMBIENT_STRIPS = {
+  tree:{png:"tree1.png",frames:6}, bush:{png:"bushes.png",frames:8},
+  rock:{png:"rock1.png",frames:1}, rock2:{png:"rock2.png",frames:1},
+};
 function renderVillageAmbient(scene,m){
   const layer=el("div","village-ambient");
   layer.dataset.testid="village-ambient";
