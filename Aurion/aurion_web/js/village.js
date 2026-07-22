@@ -609,6 +609,39 @@ function polarPos(i,total,radius){
   return {x:Math.cos(angle)*radius,y:Math.sin(angle)*radius};
 }
 
+// A fresh village used to read as an empty grid of "+" slots on a dark platter.
+// This lays a deterministic (no RNG) ring of Tiny Swords nature — a forest edge of
+// trees behind the field ring and low bushes in the inner gaps — so the clearing
+// reads as a settlement in the woods. Non-interactive, behind the slots (CSS z-index).
+// Angles are in degrees (0=right, 90=down, since y grows downward); r is a fraction
+// of the field-ring radius so decorations scale with the scene.
+const VILLAGE_AMBIENT = [
+  {k:"tree",a:198,r:1.07,s:1.15},{k:"tree",a:224,r:1.11,s:1.0},{k:"tree",a:250,r:1.06,s:1.22},
+  {k:"tree",a:290,r:1.10,s:1.05},{k:"tree",a:316,r:1.11,s:1.18},{k:"tree",a:342,r:1.06,s:1.0},
+  {k:"bush",a:28,r:0.70,s:.9},{k:"bush",a:150,r:0.74,s:.8},{k:"bush",a:212,r:0.67,s:.85},
+  {k:"bush",a:330,r:0.70,s:.8},{k:"bush",a:96,r:1.05,s:.75},{k:"bush",a:64,r:1.05,s:.8},
+];
+const VILLAGE_AMBIENT_STRIPS = {tree:{png:"tree1.png",frames:6},bush:{png:"bushes.png",frames:8}};
+function renderVillageAmbient(scene,m){
+  const layer=el("div","village-ambient");
+  layer.dataset.testid="village-ambient";
+  VILLAGE_AMBIENT.forEach((d,i)=>{
+    const rad=d.a*Math.PI/180;
+    const px=Math.round(Math.cos(rad)*m.radius*d.r);
+    const py=Math.round(Math.sin(rad)*m.radius*d.r);
+    const sp=VILLAGE_AMBIENT_STRIPS[d.k];
+    const it=el("div","village-decor decor-"+d.k);
+    it.dataset.testid="village-decor-"+i;
+    it.style.left="calc(50% + "+px+"px)";
+    it.style.top="calc(50% + "+py+"px)";
+    it.style.setProperty("--decor-scale",String(d.s));
+    it.style.backgroundImage="url(assets/tiny_swords/"+sp.png+")";
+    it.style.backgroundSize=(sp.frames*100)+"% 100%";
+    layer.appendChild(it);
+  });
+  scene.appendChild(layer);
+}
+
 function villageSceneMetrics(){
   const W=window.innerWidth||1280;
   const H=window.innerHeight||800;
@@ -1233,6 +1266,8 @@ function renderMergedVillageView(stage,blds,eff){
   ring.style.top="50%";
   ring.style.transform="translate(-50%,-50%)";
   scene.appendChild(ring);
+  // ambient nature so the fresh village reads as inhabited, not an empty grid
+  renderVillageAmbient(scene,m);
   // village identity in the centre: platform + walls + corner towers sized
   // to the inner cluster (CSS: .village-merged-scene overrides)
   const platform=el("div","interior-platform");

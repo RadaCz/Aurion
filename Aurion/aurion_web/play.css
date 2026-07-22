@@ -1153,6 +1153,14 @@ body.game-play .village-slot[data-lvl-band="3"]{ box-shadow: 0 0 0 2px rgba(255,
   image-rendering:pixelated;background-repeat:no-repeat;background-position:0 0}
 .interior-building-art .ts-sprite{transform:scale(1.5);transform-origin:50% 100%}
 .field-art .ts-field{transform:scale(1.12);transform-origin:50% 100%}
+/* v721 ambient nature: a forest edge + bushes so a fresh village reads as inhabited,
+   not an empty grid. Non-interactive, painted behind the slots. */
+.village-ambient{position:absolute;left:0;top:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.village-decor{position:absolute;width:52px;height:52px;pointer-events:none;
+  background-repeat:no-repeat;background-position:0 0;image-rendering:pixelated;
+  transform:translate(-50%,-90%) scale(var(--decor-scale,1));transform-origin:50% 100%;
+  filter:brightness(.9) saturate(.92) drop-shadow(0 5px 5px rgba(0,0,0,.4))}
+.village-decor.decor-bush{width:46px;height:46px;transform:translate(-50%,-72%) scale(var(--decor-scale,1))}
 .interior-art-ghost{opacity:.65;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35)) saturate(.7)}
 .village-slot:hover .interior-building-art{transform:translateY(-3px)}
 .scaffold-overlay{position:absolute;inset:-4px -8px auto -8px;height:110%;pointer-events:none;z-index:6;
