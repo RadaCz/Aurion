@@ -1464,10 +1464,11 @@ body.game-play .map-tile[data-enemy="1"]{
   box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--side-enemy) 60%,transparent);
 }
 
-/* Empty build slots read as buildable parchment plots (dashed gold), not dead grey. */
+/* Empty build slots read as tilled-soil plots (dashed earth) on the grass — buildable,
+   but coherent with the Tiny Swords terrain instead of bright parchment on grass. */
 body.game-play .field-art-empty{
-  border:1.5px dashed rgba(200,152,48,.55);border-radius:10px;
-  background:radial-gradient(80% 70% at 50% 40%, rgba(240,230,204,.55), rgba(216,200,160,.35));
+  border:1.5px dashed rgba(150,116,60,.42);border-radius:10px;
+  background:radial-gradient(80% 70% at 50% 44%, rgba(120,92,56,.5), rgba(92,70,44,.3));
   filter:none !important;opacity:1 !important;
 }
 body.game-play .village-slot.ghost .field-art-empty{opacity:.85 !important;filter:none !important}

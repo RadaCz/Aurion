@@ -139,7 +139,7 @@
     clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);
     background:linear-gradient(180deg,#d4ab63 0%,#b98a45 48%,#7c5c2c 100%);}
   .isoBld .plinth:after{content:"";position:absolute;left:0;right:0;top:50%;bottom:-9px;
-    clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:#3c2c14;z-index:-1}
+    clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:rgba(22,18,10,.30);z-index:-1}
   .isoBld .lvtag{position:absolute;top:0;right:12px;background:#241a02;color:var(--gold);font-size:10px;
     font-weight:800;border:1px solid var(--gold);border-radius:999px;padding:0 6px;z-index:4}
   .isoBld .nm{font-size:10.5px;color:#e7ecff;font-weight:700;margin-top:3px;text-shadow:0 1px 3px #000,0 0 4px #000}
@@ -447,8 +447,9 @@
 .isoBld.under-construction .em{opacity:.65;filter:saturate(.7) brightness(1.05)}
 .isoBld.under-construction::after{content:"🛠";position:absolute;top:-2px;right:-2px;font-size:11px;z-index:5;filter:drop-shadow(0 1px 2px #000)}
 .isoBld.under-construction .plinth{animation:buildQueuePulse 2.2s ease-in-out infinite}
-.isoField .plinth{background:linear-gradient(180deg,#4a7a42,#2d5a28)}
-.isoCenter .plinth{background:linear-gradient(180deg,#6a5a38,#4a3a22)}
+.isoField .plinth{background:radial-gradient(ellipse 60% 82% at 50% 46%,rgba(74,122,66,.4),rgba(45,90,40,0) 80%)}
+/* v721: building foundations melt into the grass instead of a hard dirt slab. */
+.isoCenter .plinth{background:radial-gradient(ellipse 60% 82% at 50% 46%,rgba(120,96,58,.48),rgba(92,72,44,.20) 60%,transparent 84%)}
 .bld-sprite{width:64px;height:64px;object-fit:contain;image-rendering:auto}
 .zone-label.fields{color:var(--food)}
 .zone-label.center{color:var(--gold)}
