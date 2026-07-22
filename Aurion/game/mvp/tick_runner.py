@@ -14569,10 +14569,18 @@ def _run_tick_locked(workdir: str, contract_path: str) -> Dict[str, Any]:
             ux0 = pdoc0.get("ux") if isinstance(pdoc0.get("ux"), dict) else {}
             ob0 = ux0.get("onboarding") if isinstance(ux0.get("onboarding"), dict) else {}
             obj0 = ux0.get("objectives") if isinstance(ux0.get("objectives"), dict) else {}
+            # Snapshot the objective `done` flags into FRESH per-objective dicts.
+            # apply_ux_tick (below) mutates ux.objectives.daily/weekly IN PLACE, so
+            # storing the live dict reference here would alias the post-transition
+            # state: prev.done would read True the moment apply flips it, the
+            # done0->done1 edge would never fire, and objective rewards (keys,
+            # vouchers) would never be claimed. Copy the done flag by value.
+            _daily0 = obj0.get("daily") if isinstance(obj0.get("daily"), dict) else {}
+            _weekly0 = obj0.get("weekly") if isinstance(obj0.get("weekly"), dict) else {}
             prev_ux[str(pid0)] = {
                 "step_index": int(ob0.get("step_index", 0) or 0),
-                "daily": (obj0.get("daily") if isinstance(obj0.get("daily"), dict) else {}),
-                "weekly": (obj0.get("weekly") if isinstance(obj0.get("weekly"), dict) else {}),
+                "daily": {k: {"done": bool(v.get("done", False))} for k, v in _daily0.items() if isinstance(v, dict)},
+                "weekly": {k: {"done": bool(v.get("done", False))} for k, v in _weekly0.items() if isinstance(v, dict)},
                 "day_idx": int(obj0.get("day_idx", 0) or 0),
                 "week_idx": int(obj0.get("week_idx", 0) or 0),
             }

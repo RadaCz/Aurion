@@ -11,7 +11,10 @@ def _load(p: Path) -> dict:
     return json.loads(p.read_text(encoding="utf-8"))
 
 
-def test_sprint_j_onboarding_rewards_and_ui_views(tmp_path: Path) -> None:
+def _setup_world_with_objectives_ready(tmp_path: Path) -> tuple[Path, str]:
+    """Register p1, enable Sprint J UX, and force the expedition + trade stats so the
+    NEXT run_tick transitions daily_expedition/daily_trade from not-done to done. The
+    returned world is one run_tick away from a done-edge on both daily objectives."""
     wd = tmp_path / "wd"
     init_workdir(str(wd), seed=1, season_length_ticks=100)
 
@@ -57,6 +60,23 @@ def test_sprint_j_onboarding_rewards_and_ui_views(tmp_path: Path) -> None:
     players["players"]["p1"]["ux_flags"]["starvation_seen"] = True
     (wd / "players.json").write_text(json.dumps(players, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
+    return wd, contract
+
+
+def _quest_reward_claims(wd: Path) -> list:
+    audit = _load(wd / "audit.json")
+    evs = audit.get("events_applied") or []
+    return [e for e in evs if isinstance(e, dict) and e.get("type") == "QUEST_REWARD_CLAIMED"]
+
+
+def _fungible(wd: Path) -> dict:
+    items = _load(wd / "items.json")
+    return (((items.get("players") or {}).get("p1") or {}).get("fungible") or {})
+
+
+def test_sprint_j_onboarding_rewards_and_ui_views(tmp_path: Path) -> None:
+    wd, contract = _setup_world_with_objectives_ready(tmp_path)
+
     # run tick -> should apply ux + claim rewards + write ui views + map pois
     res = run_tick(str(wd), contract_path=contract)
     assert res.get("status") == "ok"
@@ -65,12 +85,31 @@ def test_sprint_j_onboarding_rewards_and_ui_views(tmp_path: Path) -> None:
     assert (wd / "ui" / "ux_views_v1.json").exists()
     assert (wd / "ui" / "map_pois_v1.json").exists()
 
-    # at least one reward claimed should be in audit events
-    audit = _load(wd / "audit.json")
-    evs = audit.get("events_applied") or []
-    assert any(isinstance(e, dict) and e.get("type") == "QUEST_REWARD_CLAIMED" for e in evs)
+    # at least one reward claimed should be in audit events. Regression guard: the
+    # prev-objectives snapshot must be copied by value, not aliased to the live dict
+    # that apply_ux_tick mutates in place — otherwise the done0->done1 edge never
+    # fires and this stays empty.
+    assert _quest_reward_claims(wd), "expected a QUEST_REWARD_CLAIMED on the objective done-edge"
 
     # items.json updated
-    items = _load(wd / "items.json")
-    inv = (((items.get("players") or {}).get("p1") or {}).get("fungible") or {})
-    assert isinstance(inv, dict) and len(inv) > 0
+    assert len(_fungible(wd)) > 0
+
+
+def test_sprint_j_objective_reward_claimed_exactly_once(tmp_path: Path) -> None:
+    """Exactly-once: the objective reward mints on the done-edge tick and is NOT
+    re-minted on a replay tick where the objective is already done (no new edge)."""
+    wd, contract = _setup_world_with_objectives_ready(tmp_path)
+
+    # edge tick: daily_expedition/daily_trade transition to done -> reward claimed.
+    run_tick(str(wd), contract_path=contract)
+    claims1 = _quest_reward_claims(wd)
+    assert claims1, "edge tick should claim the objective reward"
+    keys_after_first = int(_fungible(wd).get("key/dungeon_t1", 0) or 0)
+    assert keys_after_first >= 1, "daily_expedition reward mints a dungeon key"
+
+    # replay tick: objective already done, no done-edge -> no second claim, no re-mint.
+    run_tick(str(wd), contract_path=contract)
+    claims2 = _quest_reward_claims(wd)
+    assert claims2 == [], f"replay tick must not re-claim, got {claims2!r}"
+    keys_after_replay = int(_fungible(wd).get("key/dungeon_t1", 0) or 0)
+    assert keys_after_replay == keys_after_first, "reward must not double-mint on replay"
