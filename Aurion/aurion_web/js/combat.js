@@ -520,23 +520,31 @@ function wireTacticPicker(root, presets, previewList){
 }
 async function openAttackModal(x,y,nMil){
   if(!statusHasVillage()){ toast(t("common.needVillageFirst"),true); return; }
-  // One modal on top: dismiss any open tile/game panel so the raid does not stack
-  // over it (fixes overlapping modals).
+  // One modal on top: dismiss any open tile/game panel + switch to the map tab
+  // BEFORE painting the shell. switchTab() calls closeCombatModal() internally, so
+  // it MUST run ahead of the shell or it would wipe the surface we are about to
+  // paint. On the real raid path the player is already on the map, so switchTab is
+  // skipped here and these are cheap.
   if(typeof closeGameModal==="function") closeGameModal();
   if(typeof closeMapBottomSheet==="function") closeMapBottomSheet();
   if(S.tab!=="map"&&typeof switchTab==="function") switchTab("map");
-  if(typeof centerMapOnTile==="function") centerMapOnTile(x,y);
-  prepareRaidSquad(nMil);
-  // CONTRACT std.2 (audit finding 3d): the modal used to render only AFTER
-  // the mission + catalog fetches — on a loaded stack that was ~6.5 s of
-  // dead air after the Raid click and players read the CTA as dead. Show
-  // the pending shell IMMEDIATELY, then fill it when data lands.
+  // CONTRACT std.2 + B1 (owner: Raid CTA reads as dead, ~900ms gap after the
+  // click). Paint the pending shell, then yield one frame so the browser actually
+  // PAINTS it before the heavy map rebuild below. std.2 already deferred the
+  // mission+catalog fetch; B1 also defers the local re-render.
   const ovEarly=ensureCombatModalShell();
   ovEarly.style.display="flex";
   ovEarly.innerHTML=`<div class="combat-modal panel" data-testid="attack-modal-loading" role="dialog">
     <div class="panelhead"><h2>${t("combat.attackTitle")}</h2><span class="hint">${formatMapCoords(x,y)}</span></div>
     <div class="lead">${escHtml(t("combat.attackLoading"))}</div>
   </div>`;
+  await new Promise(r=>requestAnimationFrame(()=>r()));
+  // centerMapOnTile -> renderMap -> paintMapFromData repaints the whole grid
+  // SYNCHRONOUSLY (~900ms on an aged world). Deferred to AFTER the shell paints so
+  // the click has immediate on-screen feedback. It rewrites only the map view
+  // (#view), not the body-level combat overlay, so the shell survives.
+  if(typeof centerMapOnTile==="function") centerMapOnTile(x,y);
+  prepareRaidSquad(nMil);
   const mission=await fetchArmyMission(x,y);
   await ensureCombatCatalog();
   const cat=S.combatCatalog||{};
