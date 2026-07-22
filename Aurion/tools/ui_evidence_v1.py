@@ -22,7 +22,7 @@ je jediná výjimka z 'žádné nové systémy'").
 ## CLI smoke
 
     python -m tools.ui_evidence_v1 --smoke
-    # Boots preview via serve_and_smoke, loads play.html, screenshots HUD,
+    # Boots preview via serve_and_smoke_v1, loads play.html, screenshots HUD,
     # asserts file >10 kB, prints PASS.
 
 ## Rules
@@ -275,9 +275,18 @@ def _smoke() -> int:
 
     started_here: Optional[subprocess.Popen] = None
     if not _health():
-        print("[smoke] preview not up — starting via serve_and_smoke...")
+        print("[smoke] preview not up — starting via serve_and_smoke_v1...")
+        # Mirror _preview_launch.py (the Claude Preview 'aurion' server): serve the
+        # single-origin stack locally on :8099 with a loopback --base (the module's
+        # --base is required and doubles as the shared-origin CORS allowlist entry).
         started_here = subprocess.Popen(
-            [sys.executable, "-m", "tools.serve_and_smoke"],
+            [
+                sys.executable, "-m", "tools.serve_and_smoke_v1",
+                "--serve-port", "8099",
+                "--base", "http://127.0.0.1:8099",
+                "--ticker", "--ticker-interval", "3",
+                "--hold",
+            ],
             cwd=str(ROOT),
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
