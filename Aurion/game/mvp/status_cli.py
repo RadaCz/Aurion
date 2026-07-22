@@ -2101,6 +2101,17 @@ def read_status_summary(workdir: str, player_id: str, active_village_id: str | N
     faction_id = str(player_doc.get("faction_id") or "").strip() or "ferrogoth"
 
     dungeon_keys = sum(int(v) for v in keys_owned.values()) if isinstance(keys_owned, dict) else 0
+    # A6: does tier-gating even apply? Only when the hero model is enabled does a
+    # tier-2+ key need commander level 2 (or gear). On a hero-model-OFF world every
+    # key is usable, so the client must not invent a level requirement. Read the
+    # SAME flag the real gate reads (dungeon_hero_model_v1.tier_locked); cheap cfg
+    # flag, no gear I/O in the hot status path.
+    try:
+        from game.mvp.dungeon_hero_model_v1 import hero_model_enabled as _hme_status
+        _dungeon_key_tier_gating = bool(_hme_status(
+            (_world_cfg_full.get("dungeon") or {}) if isinstance(_world_cfg_full, dict) else {}))
+    except (ImportError, TypeError, AttributeError, KeyError):
+        _dungeon_key_tier_gating = False
 
     gear_by_role: Dict[str, int] = {}
     try:
@@ -2168,6 +2179,7 @@ def read_status_summary(workdir: str, player_id: str, active_village_id: str | N
         "items_fungible": {str(k): int(fungible.get(k) or 0) for k in sorted(fungible.keys(), key=lambda x: str(x))},
         "keys_owned": keys_owned,
         "dungeon_keys": dungeon_keys,
+        "dungeon_key_tier_gating": _dungeon_key_tier_gating,
         "unitgear_owned": unitgear_owned,
         "gear_by_role": gear_by_role,
         "salvage_shards": shards,

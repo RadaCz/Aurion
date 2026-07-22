@@ -12,6 +12,34 @@ function expeditionKeyCount(){
   return Math.max(0,Math.floor(n));
 }
 
+// A6: per-tier dungeon keys + usability. keys_owned holds {key/dungeon_tN: qty}.
+// Tier-gating (server flag dungeon_key_tier_gating) only bites when the hero model
+// is on; then a tier-2+ key needs commander level 2 OR commander gear. We never
+// claim a key is flatly "locked" — we name the requirement and acknowledge the gear
+// path, so the player can tell whether their key opens anything without being lied to.
+function dungeonKeyTiers(){
+  const st=S.status||{};
+  const ko=(st.keys_owned&&typeof st.keys_owned==="object")?st.keys_owned:{};
+  const tiers={};
+  Object.keys(ko).forEach(k=>{
+    const m=/^key\/dungeon_t(\d+)$/.exec(String(k));
+    if(m){ const tr=Number(m[1]); const n=Math.max(0,Math.floor(Number(ko[k]||0))); if(n>0) tiers[tr]=(tiers[tr]||0)+n; }
+  });
+  return tiers;
+}
+function dungeonKeyLabel(){
+  const tiers=dungeonKeyTiers();
+  const keys=Object.keys(tiers).map(Number).sort((a,b)=>a-b);
+  if(!keys.length) return t("expedition.keysNone");
+  const st=S.status||{};
+  const gating=!!st.dungeon_key_tier_gating;
+  const lvl=Math.floor(Number(((st.hero)||{}).level)||0);
+  const parts=keys.map(tr=>t("expedition.keysTier",{n:tiers[tr],t:tr}));
+  let s=t("expedition.keysHeldTiers",{list:parts.join(" · ")});
+  if(keys.some(tr=>tr>=2 && gating && lvl<2)) s+=" "+t("expedition.keysTierLocked",{lvl:2});
+  return s;
+}
+window.dungeonKeyLabel=dungeonKeyLabel;
 function expeditionHeroId(){
   const hero=(S.status&&S.status.hero)||{};
   if(hero.id) return String(hero.id);
@@ -569,7 +597,7 @@ function expeditionHallBodyHtml(){
   let body=`<div class="expedition-hall" data-testid="expedition-hall" data-state="${escHtml(st)}">
     <div class="expedition-hall-commander" data-testid="expedition-hall-commander">🧙 ${escHtml(t("expedition.commanderStatus",{lv:Math.floor(Number(hero.level)||0),state:stateLabel}))}</div>
     <p class="lead">${escHtml(t("expedition.hallLead"))}</p>
-    <div class="expedition-hall-reward" data-testid="expedition-hall-reward">🗝️ ${escHtml(t("expedition.hallReward",{n:keys}))}</div>`;
+    <div class="expedition-hall-reward" data-testid="expedition-hall-reward">🗝️ ${escHtml(dungeonKeyLabel())}</div>`;
   const cta=(tid,label,onclick)=>`<button type="button" class="btn gold" style="width:100%;margin-top:12px" data-testid="${tid}" onclick="${onclick}">${escHtml(label)}</button>`;
   if(st==="dormant"){
     body+=`<div class="expedition-hall-state">${escHtml(t("expedition.hallDormant"))}</div>`;
