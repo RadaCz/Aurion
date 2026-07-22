@@ -62,6 +62,13 @@ def test_expedition_route_never_shows_raw_id():
     assert "function expeditionRouteLabel(" in exp
     assert "expeditionRouteLabel(trav.expedition_key)" in exp
     assert "expeditionRouteLabel(expKey)" in exp
+    # the "commander sent" confirmation toast must humanize the route, not leak the
+    # raw internal id (e.g. "tutorial_keyrun") — the humanizer sits in the same file.
+    exp_ns = exp.replace(" ", "")
+    assert 'expedition.sentToast",{key:expeditionRouteLabel(key)}' in exp_ns, \
+        "the 'commander sent' toast must humanize the route key, not leak the raw id"
+    assert 'expedition.sentToast",{key})' not in exp_ns, \
+        "raw {key} must not reach expedition.sentToast"
 
 
 def test_paused_copy_is_explained_not_raw_tick():

@@ -209,7 +209,7 @@ async function doExpeditionSend(expeditionKey){
       }
     });
     if(r&&r.ok){
-      toast(t("expedition.sentToast",{key}));
+      toast(t("expedition.sentToast",{key:expeditionRouteLabel(key)}));
       await fetchExpeditionsList();
       // R13-B-FIX: eager tick-aligned poll (bypasses backoff) so the
       // active-orders dock reflects the send within ~1 tick instead of
