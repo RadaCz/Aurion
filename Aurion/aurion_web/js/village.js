@@ -616,10 +616,10 @@ function polarPos(i,total,radius){
 // Angles are in degrees (0=right, 90=down, since y grows downward); r is a fraction
 // of the field-ring radius so decorations scale with the scene.
 const VILLAGE_AMBIENT = [
-  {k:"tree",a:198,r:1.07,s:1.15},{k:"tree",a:224,r:1.11,s:1.0},{k:"tree",a:250,r:1.06,s:1.22},
-  {k:"tree",a:290,r:1.10,s:1.05},{k:"tree",a:316,r:1.11,s:1.18},{k:"tree",a:342,r:1.06,s:1.0},
-  {k:"bush",a:28,r:0.70,s:.9},{k:"bush",a:150,r:0.74,s:.8},{k:"bush",a:212,r:0.67,s:.85},
-  {k:"bush",a:330,r:0.70,s:.8},{k:"bush",a:96,r:1.05,s:.75},{k:"bush",a:64,r:1.05,s:.8},
+  // Owner 2026-07-22: fewer trees — a small cluster framing the clearing, not one at
+  // every field. Pushed further out (r~1.15) so they edge the scene, plus a few bushes.
+  {k:"tree",a:208,r:1.16,s:1.2},{k:"tree",a:228,r:1.13,s:1.0},{k:"tree",a:322,r:1.15,s:1.16},
+  {k:"bush",a:150,r:0.74,s:.8},{k:"bush",a:36,r:1.06,s:.75},{k:"bush",a:300,r:0.70,s:.82},
 ];
 const VILLAGE_AMBIENT_STRIPS = {tree:{png:"tree1.png",frames:6},bush:{png:"bushes.png",frames:8}};
 function renderVillageAmbient(scene,m){

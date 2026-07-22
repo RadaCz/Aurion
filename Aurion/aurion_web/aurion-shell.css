@@ -293,9 +293,24 @@ body.game-play .village-scene-full .isoStage.travian-stage{
 }
 body.game-play .village-scene-full .landscape-backdrop{
   position:absolute;inset:0;
-  background:
-    url("assets/scenes/fields_bg.svg") center/cover no-repeat,
-    radial-gradient(ellipse 85% 55% at 50% 40%, rgba(120,160,80,.5), transparent 70%);
+  background:#5a8a3e;  /* grass-green base behind the tiled grass layer */
+}
+/* v721 Tiny Swords terrain: the village stands on a tiled pixel-grass field instead of
+   a sky→gradient, so the whole scene is one coherent pixel style. The .landscape-grass
+   layer paints last and full-bleed, so an opaque grass tile there covers the sky/hills
+   gradients underneath. Higher specificity + !important beats the aurion-material.css
+   gradient overrides regardless of stylesheet order. The material vignette stays for depth. */
+body.game-play .village-scene-full .landscape-backdrop .landscape-grass{
+  inset:0!important;
+  background:url("assets/tiny_swords/grass.png")!important;
+  background-repeat:repeat!important;
+  background-size:128px 128px!important;
+  image-rendering:pixelated;
+  animation:none!important;
+}
+body.game-play .village-scene-full .landscape-backdrop .landscape-sky,
+body.game-play .village-scene-full .landscape-backdrop .landscape-hills{
+  background:none!important;
 }
 body.game-play .map-scene-full{
   background:
