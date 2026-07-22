@@ -1464,11 +1464,14 @@ body.game-play .map-tile[data-enemy="1"]{
   box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--side-enemy) 60%,transparent);
 }
 
-/* Empty build slots read as tilled-soil plots (dashed earth) on the grass — buildable,
-   but coherent with the Tiny Swords terrain instead of bright parchment on grass. */
+/* Empty field slots read as PLOWED crop beds — tilled soil with furrow rows — so they
+   look like farmland waiting to be sown, not an abstract circle. The free pack has no
+   crop sprite, so the plow rows are drawn (repeating-linear-gradient) over the soil. */
 body.game-play .field-art-empty{
   border:1.5px dashed rgba(150,116,60,.42);border-radius:10px;
-  background:radial-gradient(80% 70% at 50% 44%, rgba(120,92,56,.5), rgba(92,70,44,.3));
+  background:
+    repeating-linear-gradient(96deg, rgba(66,48,30,.42) 0 2px, transparent 2px 9px),
+    radial-gradient(80% 70% at 50% 44%, rgba(122,94,58,.6), rgba(92,70,44,.36));
   filter:none !important;opacity:1 !important;
 }
 body.game-play .village-slot.ghost .field-art-empty{opacity:.85 !important;filter:none !important}
