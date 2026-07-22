@@ -392,7 +392,6 @@ async function boot(){
     }
     S.mapCenter={x:S.sess.x||0,y:S.sess.y||0};
     if(typeof AurionGuestSession!=="undefined"&&S.sess&&S.sess.player_id) AurionGuestSession.write(S.sess.player_id);
-    $("#apiState").textContent="ok"; $("#vid").textContent=S.sess.village_id||"—";
     // R15 BLOK E: no raw player_id in the "me" pill (see api.js:startFreshSession).
     (function(){
       const meEl=$("#meV");

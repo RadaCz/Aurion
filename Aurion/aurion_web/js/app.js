@@ -62,7 +62,6 @@ async function refresh(silent){
     } else if(S.sess && S.status.village_id){
       S.sess.village_id=S.status.village_id;
       try{ localStorage.setItem(SKEY, JSON.stringify(S.sess)); }catch(_e){}
-      $("#vid").textContent=S.sess.village_id||"—";
     }
     notifyRejection();
     clampSquadSelection();

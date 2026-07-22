@@ -61,7 +61,6 @@ async function startFreshSession(opts){
   localStorage.setItem(SKEY, JSON.stringify(S.sess));
   if(typeof AurionGuestSession!=="undefined") AurionGuestSession.write(d.player_id);
   S.mapCenter={x:S.sess.x||0,y:S.sess.y||0};
-  $("#vid").textContent=S.sess.village_id||"—";
   // R15 BLOK E: no raw player_id in the top-HUD "me" pill. Prefer
   // display_name (from entry flow's desired_name) or a localized guest
   // label. Raw id kept accessible via data attribute for owner debug.
