@@ -154,6 +154,38 @@ def ensure_npc_trader_offer(workdir: str, *, world_seed: int = 1) -> str:
         if existing:
             return existing
 
+        # C1 (launch outage 2026-07-22): a TTL-expired offer keeps status OPEN
+        # until an accept touches it (lazy expiry — see find_npc_open_offer), but
+        # market.create_offer's cap counts EVERY status=="OPEN" offer. So across TTL
+        # cycles the trader's own stale offers pile up to max_offers_per_player and
+        # every re-seed dies offer_cap_reached (it took beta/start down on each POST).
+        # Reap the trader's OWN TTL-expired offers first — same transition the market
+        # maintenance sweep uses (status EXPIRED + expired_tick, drop lock fields) —
+        # so it never holds more than one live offer. Idempotent: only its own OPEN
+        # offers past expires_tick are touched; nothing is minted or burned here.
+        offers = mdoc.get("offers") if isinstance(mdoc.get("offers"), dict) else {}
+        reaped = False
+        for _oid in sorted(offers.keys(), key=str):
+            _off = offers.get(_oid)
+            if not isinstance(_off, dict):
+                continue
+            if str(_off.get("creator_id") or "") != NPC_TRADER_ID:
+                continue
+            if str(_off.get("status") or "") not in ("OPEN", "LOCKED"):
+                continue
+            try:
+                _exp = int(_off.get("expires_tick") or 0)
+            except (TypeError, ValueError):
+                _exp = 0
+            if _exp > 0 and int(current_tick) >= _exp:
+                _off["status"] = "EXPIRED"
+                _off["expired_tick"] = int(current_tick)
+                for _k in ("locked_by", "locked_tick", "client_tx_id"):
+                    _off.pop(_k, None)
+                reaped = True
+        if reaped:
+            _write_json_atomic(mpath, mdoc)
+
         from game.mvp.market import create_offer
 
         created = create_offer(str(wd), player_id=NPC_TRADER_ID, give=give, get=want)
