@@ -20,8 +20,13 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-COMBAT_JS = Path("aurion_web") / "js" / "combat.js"
-SHELL_JS = Path("aurion_web") / "js" / "shell.js"
+# Absolute, anchored to the repo root — a bare relative Path reads against the
+# process CWD, so this test failed with FileNotFoundError whenever a co-worker
+# under `-n auto` chdir'd the process (the real "std2 flakes in parallel" cause;
+# an xdist_group would not have helped a process-wide CWD change).
+REPO = Path(__file__).resolve().parents[1]
+COMBAT_JS = REPO / "aurion_web" / "js" / "combat.js"
+SHELL_JS = REPO / "aurion_web" / "js" / "shell.js"
 
 
 def _fn_body(src: str, name: str) -> str:
