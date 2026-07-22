@@ -86,7 +86,7 @@ def run_autoplayer(
     (gwd / "ux_config.json").write_text(json.dumps({
         "schema": "ux_config_v1",
         "enable": {"onboarding_objectives": True, "quest_rewards": True},
-    }, sort_keys=True) + "\n", encoding="utf-8")
+    }, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
 
     def tick(n: int) -> None:
         for _ in range(int(n)):

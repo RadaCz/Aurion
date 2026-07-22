@@ -190,7 +190,7 @@ def run_acceptance(*, workdir: Path, headless: bool = True,
     (gwd / "ux_config.json").write_text(json.dumps({
         "schema": "ux_config_v1",
         "enable": {"onboarding_objectives": True, "quest_rewards": True},
-    }, sort_keys=True) + "\n", encoding="utf-8")
+    }, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
 
     stop = threading.Event()
 
@@ -304,7 +304,7 @@ def run_acceptance(*, workdir: Path, headless: bool = True,
                     _state = json.dumps({
                         "active": (_rail or {}).get("active_id"),
                         "claimable": [c.get("id") for c in ((_rail or {}).get("claimable") or [])],
-                    }, sort_keys=True)
+                    }, sort_keys=True, ensure_ascii=False)
                     if _state == _last_state:
                         _stuck += 1
                     else:

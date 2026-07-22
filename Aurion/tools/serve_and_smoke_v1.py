@@ -230,7 +230,7 @@ def run(*, serve_port: int, base: str, ops_key: Optional[str], workdir: Path,
     (gwd / "ux_config.json").write_text(json.dumps({
         "schema": "ux_config_v1",
         "enable": {"onboarding_objectives": True, "quest_rewards": True},
-    }, sort_keys=True) + "\n", encoding="utf-8")
+    }, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
     # Fun Sprint demo slice: first-blood + VS1 UI gating (does not touch golden baseline init).
     from tools.enable_vertical_slice_v1 import enable_vs1
     enable_vs1(str(gwd))
