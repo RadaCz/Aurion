@@ -76,31 +76,50 @@ def test_r15b_aged_tile_modal_has_actionable_cta_v1(aged_world) -> None:
             if ev.eval("!!document.querySelector('.mapgrid .tile')"):
                 break
 
-        # R17: pick a non-fog non-home tile actually rendered in the
-        # viewport (the R16 "viewport race" was really: deck could return
-        # a coord not in the current pan window, or the guest's own
-        # village whose testid is `map-tile-home`).
-        picked = ev.eval(
-            "(function(){"
-            "const nodes=Array.from(document.querySelectorAll('.mapgrid [data-testid^=\"map-tile-\"]'))"
-            ".filter(function(e){"
-            "  if(e.classList.contains('fog')) return false;"
-            "  return /^map-tile-(-?\\d+)-(-?\\d+)$/.test(e.dataset.testid||'');"
-            "});"
-            "if(!nodes.length) return null;"
-            "const m=(nodes[0].dataset.testid||'').match(/^map-tile-(-?\\d+)-(-?\\d+)$/);"
-            "return m?[Number(m[1]),Number(m[2])]:null;"
-            "})()"
-        )
-        if not picked:
-            pytest.skip("R15-B: no non-fog rendered tile in aged viewport")
-        x, y = int(picked[0]), int(picked[1])
-        ev.eval(
-            f"(function(){{"
-            f"const t=(typeof tileAtCoords==='function')?tileAtCoords({x},{y}):null;"
-            f"if(t&&typeof selectTile==='function') selectTile(t,null,null);"
-            f"}})()"
-        )
+        # R15-B FIX (B4 decision, 2026-07-22): select an ACTIONABLE tile, not the
+        # first non-fog DOM tile. Plain terrain correctly renders zero scout/raid
+        # CTAs, so nodes[0] was a false negative — the modal opened on empty grass and
+        # then the "zero CTAs" assertion fired on a tile that is supposed to have none.
+        # The server-computed target_deck marks actionable tiles: world.js gives deck
+        # candidates the class `map-tile-deck` and the single highlighted one the
+        # testid `map-tile-recommended`, and every rendered tile's onclick calls the
+        # real selectTile(tile,…). Click a rendered deck/recommended tile to exercise
+        # the exact "výběr tile na mapě neotevře akce" surface the owner hit — no
+        # coords / tileAtCoords race, just the real click path.
+        def _click_actionable_tile() -> bool:
+            return bool(ev.eval(
+                "(function(){"
+                "const sel='.mapgrid .tile.map-tile-deck, .mapgrid .tile.tile-recommended, "
+                ".mapgrid .tile.recommended, .mapgrid [data-testid=\"map-tile-recommended\"]';"
+                "const n=document.querySelector(sel);"
+                "if(!n) return false; n.click(); return true;"
+                "})()"
+            ))
+
+        clicked = _click_actionable_tile()
+        if not clicked:
+            # None on screen — center on a server deck target and retry (the deck
+            # tile may sit outside the home-centred pan window on an aged world).
+            deck = ev.api_get_json(f"/api/game/status?player_id={pid}").get("target_deck") or []
+            cand = next(
+                (e for e in deck
+                 if isinstance(e, dict)
+                 and str(e.get("action_kind") or "").strip()
+                 and (e.get("tile") or {}).get("x") is not None
+                 and (e.get("tile") or {}).get("y") is not None),
+                None,
+            )
+            if not cand:
+                pytest.skip("R15-B: no actionable target_deck entry for aged player (no scout/raid target)")
+            cx, cy = int(cand["tile"]["x"]), int(cand["tile"]["y"])
+            ev.eval(f"if(typeof centerMapOnTile==='function') centerMapOnTile({cx},{cy});")
+            for _ in range(20):
+                ev.eval("new Promise(r=>setTimeout(r,250))")
+                if _click_actionable_tile():
+                    clicked = True
+                    break
+        if not clicked:
+            pytest.skip("R15-B: no actionable (deck/recommended) tile rendered even after centering")
         modal_open = False
         for _ in range(20):
             ev.eval("new Promise(r=>setTimeout(r,200))")
