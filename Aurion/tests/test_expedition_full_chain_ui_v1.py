@@ -28,7 +28,59 @@ will follow from findings.
 
 from __future__ import annotations
 
+import contextlib
+
 import pytest
+
+_CONN_DROP_MARKERS = (
+    "ECONNREFUSED", "Connection refused", "net::ERR_CONNECTION", "Target closed",
+    "Target page, context or browser has been closed", "Connection closed", "Connection reset",
+)
+
+
+@contextlib.contextmanager
+def _infra_skip_on_connection_drop():
+    # 5-fail #2 (DECIDED): the UI harness server can die mid-run — e.g. the owner's
+    # live :8080 racing the harness port drops the dev/tick POST with ECONNREFUSED.
+    # That is infra, not a product failure, so report it as a skip instead of a red
+    # game test. ONLY connection-drop messages are swallowed; real assertions and any
+    # other error propagate unchanged.
+    from tools.ui_evidence_v1 import HarnessDown
+    try:
+        from playwright.sync_api import Error as _PWError
+    except ImportError:
+        _PWError = HarnessDown
+    try:
+        yield
+    except (HarnessDown, _PWError) as e:
+        if any(m in str(e) for m in _CONN_DROP_MARKERS):
+            pytest.skip(
+                "infra: UI harness connection dropped mid-run — not a product "
+                f"failure ({str(e)[:140]})"
+            )
+        raise
+
+
+def test_infra_skip_guard_only_swallows_connection_drops() -> None:
+    """The 5-fail #2 guard must skip on a mid-run connection drop but never mask a
+    real failure. A HarnessDown carrying ECONNREFUSED → pytest.skip; a HarnessDown
+    from a genuine element failure (no connection marker) still propagates."""
+    from _pytest.outcomes import Skipped
+    from tools.ui_evidence_v1 import HarnessDown
+
+    with pytest.raises(Skipped):
+        with _infra_skip_on_connection_drop():
+            raise HarnessDown(
+                "3x consecutive harness failures. Last: eval → connect ECONNREFUSED 127.0.0.1:8099"
+            )
+
+    with pytest.raises(HarnessDown):
+        with _infra_skip_on_connection_drop():
+            raise HarnessDown("3x consecutive harness failures. Last: click → element not found")
+
+    with pytest.raises(ValueError):
+        with _infra_skip_on_connection_drop():
+            raise ValueError("a real product assertion, unrelated to the harness")
 
 
 @pytest.mark.xdist_group(name="ui_harness")
