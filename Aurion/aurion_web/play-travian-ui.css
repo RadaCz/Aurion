@@ -613,7 +613,7 @@ body.game-play .travian-interior-scene .interior-paths{
   position:absolute; left:50%; top:50%;
   width:400px; height:400px;
   transform:translate(-50%,-50%);
-  opacity:.22;
+  opacity:.6; /* v721 slice 2: dirt roads should read as composition, not a ghost */
   pointer-events:none;
   z-index:1;
 }

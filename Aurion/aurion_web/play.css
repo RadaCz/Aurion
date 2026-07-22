@@ -975,7 +975,9 @@ body.game-play .village-slot[data-lvl-band="3"]{ box-shadow: 0 0 0 2px rgba(255,
   box-shadow:inset 0 0 40px rgba(0,0,0,.35),0 0 20px rgba(255,206,92,.08);pointer-events:none;z-index:1}
 .interior-center-ring{width:200px;height:200px;z-index:0}
 .interior-paths{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
-.interior-path{stroke:rgba(180,150,90,.25);stroke-width:3;stroke-dasharray:6 4}
+/* v721 slice 2: HQ->building spokes read as worn dirt roads, giving the scene the
+   center-outward composition that turns "objects on a lawn" into a settlement. */
+.interior-path{stroke:rgba(150,116,70,.9);stroke-width:9;stroke-linecap:round;stroke-dasharray:none}
 .village-slot{cursor:pointer;text-align:center;width:88px;z-index:2}
 .lab-slot-preview .lab-cta-badge{position:absolute;bottom:-4px;left:50%;transform:translateX(-50%);
   font-size:8px;font-weight:800;color:var(--gold);white-space:nowrap;background:rgba(20,24,48,.9);
