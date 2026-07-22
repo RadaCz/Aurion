@@ -168,13 +168,15 @@ const BUILDING_SPRITES_V1 = {
   </svg>`,
 };
 
-// v721 — Tiny Swords (Pixel Frog) slice 1: the village BUILDINGS get one coherent
-// pixel-art pack instead of the grey placeholder SVGs. One colour (Blue) for the
-// player's own village. These are single-image building sprites. Buildings with no
-// pack match keep their v720 inline SVG (clay_pit, iron_mine, wall). The resource
-// FIELD tiles (lumberyard/crop_field) are DEFERRED: the pack's Tree/Sheep art are
-// animation spritesheets (6/12-frame strips) that need per-frame extraction — a
-// clean follow-up slice, not invented here.
+// v721 — Tiny Swords (Pixel Frog): the village gets one coherent pixel-art pack
+// instead of the grey placeholder SVGs. Slice 1 = BUILDINGS (Blue set); slice 2
+// (this) = the resource FIELDS. Buildings are single images. The Tree/Sheep field
+// art ships as horizontal animation spritesheets, so we crop frame 0 with a CSS
+// background rather than stretching the whole strip. Buildings with no pack match
+// keep their v720 inline SVG: clay_pit (reddish clay) and iron_mine (grey ore) are
+// already well-themed and the pack has no clay/iron art — inventing a rock/gold
+// stand-in would read worse than what we have. Sizing lives in play.css (.ts-sprite
+// / .ts-field) so the buildings can rise out of their tile without inline styles.
 const TINY_SWORDS_SPRITES = {
   hq: "castle.png",         // village centre
   barracks: "barracks.png",
@@ -182,11 +184,23 @@ const TINY_SWORDS_SPRITES = {
   workshop: "monastery.png",
   market: "house1.png",
 };
+// Spritesheet fields: {png, frames} — a horizontal N-frame strip; we render frame 0.
+const TINY_SWORDS_STRIPS = {
+  lumberyard: { png: "tree1.png", frames: 6 },   // wood — chop-cycle strip, idle frame
+  crop_field: { png: "sheep.png", frames: 12 },  // food — grazing strip, idle frame
+};
 function stylizedBuildingSpriteSvg(id){
   const key=String(id||"");
   const png=TINY_SWORDS_SPRITES[key];
   if(png){
-    return `<img class="interior-building-svg ts-sprite" src="assets/tiny_swords/${png}" alt="" loading="lazy" draggable="false" style="width:100%;height:100%;object-fit:contain;image-rendering:pixelated">`;
+    return `<img class="interior-building-svg ts-sprite" src="assets/tiny_swords/${png}" alt="" loading="lazy" draggable="false">`;
+  }
+  const strip=TINY_SWORDS_STRIPS[key];
+  if(strip){
+    // Frame 0 of a `frames`-wide horizontal strip: size the strip to frames× the box
+    // width (so one frame exactly fills the box) and pin it to the left edge.
+    return `<div class="interior-building-svg ts-sprite ts-field" role="img" aria-hidden="true" `+
+      `style="background-image:url(assets/tiny_swords/${strip.png});background-size:${strip.frames*100}% 100%"></div>`;
   }
   return BUILDING_SPRITES_V1[key]||null;
 }

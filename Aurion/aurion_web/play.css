@@ -1146,6 +1146,13 @@ body.game-play .village-slot[data-lvl-band="3"]{ box-shadow: 0 0 0 2px rgba(255,
 .interior-tower-sw{left:32px;bottom:32px}.interior-tower-se{right:32px;bottom:32px}
 .interior-building-art{position:relative;width:56px;height:56px;margin:0 auto;
   filter:drop-shadow(0 8px 8px rgba(0,0,0,.5));transition:transform .15s ease}
+/* v721 Tiny Swords pixel-art sprites. Buildings rise out of their tile (the detailed
+   pixel art needs more height than the flat placeholder SVG); fields sit on the ground.
+   background-* here backs the frame-0 crop for the spritesheet fields (.ts-field). */
+.ts-sprite{width:100%;height:100%;display:block;object-fit:contain;
+  image-rendering:pixelated;background-repeat:no-repeat;background-position:0 0}
+.interior-building-art .ts-sprite{transform:scale(1.5);transform-origin:50% 100%}
+.field-art .ts-field{transform:scale(1.12);transform-origin:50% 100%}
 .interior-art-ghost{opacity:.65;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35)) saturate(.7)}
 .village-slot:hover .interior-building-art{transform:translateY(-3px)}
 .scaffold-overlay{position:absolute;inset:-4px -8px auto -8px;height:110%;pointer-events:none;z-index:6;
