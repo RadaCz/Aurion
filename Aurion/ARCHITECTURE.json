@@ -1,0 +1,622 @@
+{
+  "conventions": {
+    "commits": "type(scope): lowercase imperative (fix/test/docs/game/studio/chore). One vertical slice per commit (feature + tests + docs).",
+    "continuity": "read Aurion/.agents/fable/LOOP-STATE.md + DECISIONS.md before starting; update LOOP-STATE after every slice.",
+    "docs": "canonical docs (STATUS.md, .agents/fable/*, PRODUCT_TRUTH.md) open with a 1-2 line summary; convert relative dates to absolute; don't create new START_HERE docs - update docs/STATUS.md.",
+    "i18n": "English SSOT in aurion_web/i18n/en.js, mirrored in cs.js; backend emits stable keys+params, frontend renders; no literals in JS, no Czech asserted in tests.",
+    "test_naming": "tests/test_<thing>_v1.py, correct pytest.ini marker, no time.sleep/urllib/duplicate helpers (hygiene), regenerate manifest.",
+    "tests_first": "write the failing test, watch it go red, then fix. Worklogs record 'failing-first: N red' as proof.",
+    "ui_change_proof": "before/after screenshots desktop 1280x800 + mobile 390x844 into reports/ui_review/<slice>/ (gitignored); DOM assertions are the correctness check, screenshots are for feel."
+  },
+  "data_flow": {
+    "game_tick": [
+      "1. run_tick(workdir, game_contract_v0.json) -> get_workdir_lock -> _run_tick_locked (tick_runner.py).",
+      "2. Load all state JSON; POI/migration setup; season boundary logic.",
+      "3. Command loop: read pending commands from the cursor, verify signature + per-tick/per-player caps (overflow/invalid -> COMMAND_REJECTED events), client_request_id dedupe (retry returns stored result), then apply_command dispatches on ctype. Immediate commands mutate state + append events to events_out; deferred (ATTACK/RAID) schedule an event_v0 with execute_tick.",
+      "4. Event-resolution phase: TRAIN_COMPLETE, BATTLE_RESOLVE (->resolve_battle_v1), RAID_RESOLVE (->resolve_raid), RETALIATION_RESOLVE; then build/upgrade/research queue finalization; then apply_production; UX rewards (objective/onboarding done-edge -> mint via minting.mint_items).",
+      "5. Write audit.json {tick_processed, pre/post_state_sha256, commands_applied, events_applied} and all mutated state files atomically. world.tick++.",
+      "6. Determinism: same inputs -> byte-identical state + golden hashes."
+    ],
+    "player_action_write": [
+      "1. Player clicks a CTA in play.html.",
+      "2. JS routes it: doFlowAction(a) (app.js) or a dedicated handler -> apiPostConfirm('/api/game/command',{type,payload}) or /api/game/quick/* (shell.js). A target_deck raid short-circuits to openAttackModal (no POST).",
+      "3. service.py POST /api/game/command: resolve player_id -> guards (origin, HMAC session auth, rate limits, PvP rails, per-tick caps) -> write_command() APPENDS one command_v0 line to <workdir>/commands.jsonl. Writes a Last Action Report. Returns 200. NO gameplay truth mutated here.",
+      "4. (optional AURION_AUTOTICK_ON_COMMAND, off in CI) or an external ticker calls run_tick()."
+    ],
+    "read_path": [
+      "1. poll_scheduler_v1 fires ~200ms after each ~3s tick -> refresh(silent) (app.js).",
+      "2. GET /api/game/status -> service.py -> status_cli.read_status_summary(workdir, player_id, village_id) -> ui_labels.enrich_status_labels (adds i18n label_key/params).",
+      "3. Client stores it on S.status; renders HUD + docks + the active tab (renderVillage/renderArmy/renderMap/renderReports/...). A5 guard: a silent poll must NOT re-render over an open modal (S._tabRenderDeferred)."
+    ]
+  },
+  "entry_points": {
+    "api_server": "python -m clients.game_api.service --workdir <wd> --host 127.0.0.1 --port 8098 --web-root aurion_web",
+    "engine_cli": "python -m game.mvp <workdir> --init --seed N ; then --ticks N (loads game/contracts/game_contract_v0.json)",
+    "in_session_preview_verify": "Claude preview server 'aurion' on :8099 (tools.serve_and_smoke_v1); use the aurion-live-verify skill. DO NOT screenshot play.html (heavy SVG times out) - use DOM snapshot/eval + console logs.",
+    "play_the_game": "AURION.cmd play  -> tools.play_launcher_v1 -> single-origin stack on :8080 -> http://127.0.0.1:8080/play.html",
+    "stop_stuck_ports": "AURION.cmd stop  (502 / zombie serve_and_smoke recovery)",
+    "studio_worker": "python -m studio.production_cli <workdir> --once|--watch"
+  },
+  "feature_index": [
+    {
+      "api": "/api/game/status, /api/game/quick/build",
+      "backend": "tick_runner (dispatch) + production_engine",
+      "feature": "Village / fields / build",
+      "ui": "village.js, build_queue_dock.js"
+    },
+    {
+      "api": "/api/game/ui/world, /api/game/village_at, /api/game/map",
+      "backend": "game/world/map_generator.py, map_poi_resolver_v1, fog_of_war_v1",
+      "feature": "Map / world / filters",
+      "ui": "world.js, map_interact.js, farm_list.js"
+    },
+    {
+      "api": "/api/game/quick/train",
+      "backend": "unit_economy.py, units_v1.json",
+      "feature": "Army / training",
+      "ui": "army.js, unit_figurine.js"
+    },
+    {
+      "api": "ATTACK command -> reports + replay",
+      "backend": "battle_v1.py (NPC), raids.py (PvP), squad_combat_v1",
+      "feature": "Combat / battle replay",
+      "ui": "combat.js, travel.js"
+    },
+    {
+      "api": "battle_report_v1 (first_win_bounty, hero_xp_gain)",
+      "backend": "battle_v1.py, raid_win_hero_xp_v1.py, first_win_loot_floor_v1.py",
+      "feature": "Raid rewards (loot %, +5 hero XP)",
+      "ui": "army.js, reports.js, shell.js"
+    },
+    {
+      "api": "SCOUT_SEND, /api/game/quick/scout",
+      "backend": "scout_ops_v1.py, target_deck_v1.py",
+      "feature": "Scout",
+      "ui": "army.js, scout_flavor.js, world.js"
+    },
+    {
+      "api": "status.defense",
+      "backend": "threat_retaliation_v1.py",
+      "feature": "Threat / defense / retaliation",
+      "ui": "defense_decision.js, shell.js"
+    },
+    {
+      "api": "/api/game/reports, status.player_feed",
+      "backend": "player_feed_v1.py, last_action_report.py",
+      "feature": "Reports / player feed",
+      "ui": "reports.js"
+    },
+    {
+      "api": "status.daily_quest, /api/game/quests/claim",
+      "backend": "quests_v1.py, questline_v1.py, game/content/quests/",
+      "feature": "Quests / golden path",
+      "ui": "quests.js, taskmaster_dock.js"
+    },
+    {
+      "api": "status.objectives (ux-gated)",
+      "backend": "ux_v1.py, ux_rewards_v1.py (done-edge claim via minting), objectives_rewards_v1.json",
+      "feature": "Objectives + rewards (daily/weekly)",
+      "ui": "quests.js, taskmaster_dock.js"
+    },
+    {
+      "api": "/api/game/beta/start (desired_name, faction_id)",
+      "backend": "player_flow_v1.py, entry flow",
+      "feature": "Onboarding / first session",
+      "ui": "entry_flow.js, first_session.js, coach.js"
+    },
+    {
+      "api": "EQUIP/UNEQUIP/SALVAGE/CRAFT, /api/game/inventory",
+      "backend": "game/gear/hero_gear_*_v1.py, game_gear_law_contract_v1.json",
+      "feature": "Hero gear (drop->equip->salvage->craft)",
+      "ui": "gear_panel.js"
+    },
+    {
+      "api": "quick craft routes",
+      "backend": "game/gear/squad_gear_projection_v1.py, CRAFT_UNIT_GEAR/EQUIP_VILLAGERS",
+      "feature": "Squad gear (blueprint->craft->arm villagers)",
+      "ui": "squad_workshop.js"
+    },
+    {
+      "api": "DUNGEON_RAID, /api/game/reports",
+      "backend": "dungeon_raid.py (HERO_GEAR source), battle_v1.py",
+      "feature": "Dungeons (keys, breach/hold/gamble)",
+      "ui": "dungeon_hub.js, combat.js, reports.js"
+    },
+    {
+      "api": "EXPEDITION_SEND/START/CHOOSE/CLAIM",
+      "backend": "game/alpha/expeditions.py + advance in tick_runner",
+      "feature": "Expedition (D&D text adventure)",
+      "ui": "expedition.js, expedition_arc.js"
+    },
+    {
+      "api": "status projection, RESEARCH_START",
+      "backend": "research_surface_v1.py, research_tree_enhanced_v1.json (lab-gated)",
+      "feature": "Research",
+      "ui": "research.js"
+    },
+    {
+      "api": "market routes",
+      "backend": "market.py, hero_market_mvp_v1.py",
+      "feature": "Market / hero market",
+      "ui": "market.js"
+    },
+    {
+      "api": "travel routes",
+      "backend": "TRAVEL_START {to_x,to_y,mode}",
+      "feature": "Marches / travel",
+      "ui": "marches_dock.js, travel.js"
+    }
+  ],
+  "generated": "2026-07-22",
+  "geography": {
+    "autocrlf": "core.autocrlf=true -> files show modified with empty content diff (line-ending phantom). Never 'fix' those.",
+    "code_root": "AurionZ_v36/Aurion/  (run pytest/tools from here; git staging from root needs the 'Aurion/' prefix)",
+    "continuity_dir": "Aurion/.agents/fable/ (NOT the empty top-level .agents/)",
+    "git_root": "AurionZ_v36/  (branch main, remote origin=github.com/RadaCz/Aurion, private; re-initialized 2026-07-06)",
+    "push": "Pushing is the owner's step (git push origin main). Sessions usually lack push permission. Never git add -A/./-a, never stash/clean/checkout--/reset--hard/force/history-rewrite; the worktree carries owner + other-agent uncommitted work with no backup.",
+    "runtime_workdirs": "OUTSIDE the repo in <repo_parent>/_aurion_work_root/ . aurion_core/repo_guard.py hard-refuses writes inside the repo root; 'Refusing to write inside repo root' means the workdir path is wrong, not that the guard should be patched."
+  },
+  "gotchas": [
+    "NEVER git add -A/./-a or commit -a - the worktree carries owner + other-agent uncommitted work with no backup. Stage explicit paths; filter hunks in shared files.",
+    "A red guard test means YOUR change violates a recorded decision - read the test, change your code; do not delete/weaken the guard.",
+    "Do NOT grow the monoliths (tick_runner.py, service.py) - new mechanic/route = new module + a dispatch hook.",
+    "Do NOT 'tidy' the sprawl - 300+ tools + 44 root cmds + 120+ process tests are load-bearing (guards assert they exist); removal = one vertical slice.",
+    "Breaking determinism (time.time, random, set-iteration order, empty append key) breaks goldens - run golden tests after engine changes, run deterministic gates twice.",
+    "Build in the wrong UI - player features go ONLY in aurion_web/play.html + js/. web_ui/ and telegram are legacy twins.",
+    "Trusting docs over code - STATUS.md + PRODUCT_TRUTH.md + passing tests are truth; verify anything else in code.",
+    "Do NOT screenshot play.html (heavy SVG, times out) - use DOM snapshot/eval + console logs; a green test can still read the wrong village/route - re-derive at the boundary a real player hits.",
+    "window.__lastStatus does NOT exist - canonical client status is window.S.status.",
+    "Combat/raid resolution (battle_v1, raids, dungeon_raid) is a tangled 3-path chokepoint - map the authority before editing; prefer economy-side interlocks.",
+    "Autonomous game-feel/balance/SFX/juice changes need the owner's eyes - he can't playtest what you silently changed; ship behind the smallest diff and flag it."
+  ],
+  "guards": [
+    {
+      "enforces": "no random/uuid4/os.urandom/builtin hash()/time.time/time.sleep/datetime.now in core+game; no broad-except-swallow in TRUTH_CRITICAL_FILES (truth.py, tick_runner.py, ledger.py, governance.py, market.py, patch_migrations.py)",
+      "name": "forbidden patterns",
+      "test": "tests/test_forbidden_patterns.py (t0)"
+    },
+    {
+      "enforces": "game/ !-> studio/,clients; studio/ !-> game/,clients.game_api; clients.game_api !-> studio (whitelist EMPTY)",
+      "name": "layer separation",
+      "test": "tests/test_layer_separation_contract_v1.py"
+    },
+    {
+      "enforces": "clients/game_api/service.py <= 14302 + 50 lines (extract, don't inline)",
+      "name": "service size",
+      "test": "tests/test_service_size_contract_v1.py"
+    },
+    {
+      "enforces": "every json.dumps/dump in aurion/clients/tools must pass sort_keys=True AND ensure_ascii=False",
+      "name": "ops canonical JSON",
+      "test": "tests/test_ops_json_dumps_sort_keys_guard.py"
+    },
+    {
+      "enforces": "cs.js mirrors every en.js key; no raw ids / no English/Czech leakage in player copy",
+      "name": "i18n parity",
+      "test": "tests/test_i18n_parity_v1.py, test_player_ui_no_english_v1.py"
+    },
+    {
+      "enforces": "JS modules attach handlers in JS, not inline onclick= (XSS + click-eating)",
+      "name": "no inline onclick (UI)",
+      "test": "legacy lane test_ui_no_inline_onclick"
+    },
+    {
+      "enforces": "SHA256+bytes of CRITICAL_FILES (service.py, routes, pytest.ini, studio bundle_verify) unchanged unless intentionally regenerated",
+      "name": "GOLD_0 freeze",
+      "test": "tests/test_freeze_manifest_verify.py + scripts/freeze_manifest.py --verify"
+    },
+    {
+      "enforces": "deterministic state+contract hashes for seed+ticks unchanged (behavior changes must regen intentionally)",
+      "name": "golden baseline",
+      "test": "tests/test_game_golden_baseline.py"
+    },
+    {
+      "enforces": "tests/TEST_MANIFEST.json == freshly built AST index",
+      "name": "tests manifest",
+      "test": "tests/test_test_manifest_v1.py (regen: python -m tools.tests_manifest)"
+    },
+    {
+      "enforces": "<= 37 root *.cmd + 6 essential cmds present",
+      "name": "cmd root budget",
+      "test": "tests/test_cmd_root_budget_v1.py"
+    },
+    {
+      "enforces": "web_ui + telegram twin JS modules byte-identical except allowlist",
+      "name": "UI twin parity",
+      "test": "tests/test_ui_twin_modules_v1.py"
+    }
+  ],
+  "how_to_use_this_file": "Read this before touching an unfamiliar area. `layers` = the stack and where code lives. `data_flow` = how a click becomes state. `feature_index` = the SSOT->API->UI trio per feature (mirror of DEV_MAP.md). `where_do_i_add` = the recipe per change type. `guards`+`gotchas` = what will bite you. Verify any file/line/flag still exists before acting; this snapshot was true at v708.",
+  "invariants": [
+    "Determinism is the product: no wall-clock, no unseeded RNG (RNG must derive from sha256(world_seed|id)), stable ordering, canonical JSON, LF-forced writes, byte-identical goldens. Deterministic gates run twice must produce identical output.",
+    "Exactly-once for anything minted/burned/credited: idempotency via client_request_id (retry returns stored result); minting.mint_items is fail-closed (registered item_id + allowed source); combat re-resolution deduped by stable battle_<event_id> files. Any economy change needs a duplicate-application/replay test.",
+    "Engine decoupling: the API never mutates gameplay truth - it only appends to commands.jsonl; run_tick consumes it.",
+    "Repo-write refusal: engine truth writes MUST be outside the repo (repo_guard). AURION_DATA_DIR for dev-balance writes.",
+    "Feature gating: unfinished systems hide behind world_config.json vertical_slice.ui_hide -> API 403 disabled_by_vertical_slice."
+  ],
+  "layers": [
+    {
+      "id": "core",
+      "key_files": [
+        {
+          "path": "aurion_core/runtime.py",
+          "role": "run() orchestrator: contract -> snapshot -> checks -> verdict -> freeze/rollback"
+        },
+        {
+          "path": "aurion_core/ports.py",
+          "role": "EXTENSION SEAM: VALIDATORS/CRITERIA/TELEMETRY/PATCHES registries; outer layers register here instead of editing core"
+        },
+        {
+          "path": "aurion_core/canonical_json.py",
+          "role": "canonical_dumps (sort_keys, ensure_ascii=False, compact) + canonical_hash = the only approved byte-truth for hashing/replay"
+        },
+        {
+          "path": "aurion_core/truth.py + truth_api.py",
+          "role": "Truth Contract/Bundle/Hash; DEFAULT_TRUTH_FILES_V1; the single boundary for canonical TRUTH writes"
+        },
+        {
+          "path": "aurion_core/repo_guard.py",
+          "role": "assert_path_not_in_repo -> refuses writes inside the repo root"
+        },
+        {
+          "path": "aurion_core/scoped_fs.py + path_policy.py",
+          "role": "persistence scopes: truth (hashed) vs ops/ui_cache (excluded from truth hash)"
+        },
+        {
+          "path": "aurion_core/fs_snapshot.py",
+          "role": "freeze()/rollback() workdir snapshotting (.freeze)"
+        },
+        {
+          "path": "aurion_core/states.py, contract.py, invariants*.py, validators.py, criteria.py, decision.py, verdict.py, audit.py, event_log.py, schema_registry.py, command_signing.py, protected_commands.py",
+          "role": "state machine, contract loader, checks, verdict, append-only logs, schema governance, HMAC command signing"
+        }
+      ],
+      "name": "Locked deterministic core",
+      "path": "Aurion/aurion_core/",
+      "role": "The frozen substrate both products sit on. runtime.run(contract, workdir) walks a state machine INIT->RUNNING->(FREEZE|ROLLBACK)->TERMINATED, runs invariants/validators/criteria/forbidden-pattern scans, writes a canonical verdict + append-only audit, and freezes (commit) or rolls back (restore) a workdir snapshot. CORE_VERSION='1.0'.",
+      "rules": "FROZEN. Bugfix only if its own tests break. NEVER add features/refactors here. Extend via aurion_core.ports (4 registries VALIDATORS/CRITERIA/TELEMETRY/PATCHES that outer layers populate at import time). Editing core beyond a test-forced bugfix is stop-and-ask."
+    },
+    {
+      "id": "engine",
+      "key_files": [
+        {
+          "lines": 15027,
+          "path": "game/mvp/tick_runner.py",
+          "role": "MONOLITH. init_workdir(523), run(14910), run_tick(12658)->_run_tick_locked, apply_command(2626) the giant if-ctype dispatcher, event resolution, production, audit write. MUST NOT GROW."
+        },
+        {
+          "path": "game/mvp/commands.py",
+          "role": "CommandSpec registry = the LOCKED MVP command-set SSOT (required keys, allowed_once_per_player)"
+        },
+        {
+          "path": "game/mvp/production_engine.py",
+          "role": "apply_production() = single authority for village resource generation (ProductionContractError)"
+        },
+        {
+          "path": "game/mvp/economy_costs.py + unit_economy.py",
+          "role": "deterministic integer build costs / unit train costs+durations (unit_economy shared with UI preview)"
+        },
+        {
+          "bytes": "60467 bytes",
+          "path": "game/mvp/battle_v1.py",
+          "role": "resolve_battle_v1: 3-phase deterministic combat (Approach/Clash/Morale), tactics, spells, replay timeline, no RNG"
+        },
+        {
+          "path": "game/mvp/raids.py",
+          "role": "resolve_raid = PvP/NPC raid resolver"
+        },
+        {
+          "bytes": "85988 bytes",
+          "path": "game/mvp/dungeon_raid.py",
+          "role": "3-room PvE dungeons (breach/hold/gamble), reuses resolve_battle_v1; canonical HERO_GEAR source"
+        },
+        {
+          "bytes": "72677 bytes",
+          "path": "game/mvp/market.py",
+          "role": "resource market offers/accept/escrow + wash/self-trade guards (truth-critical)"
+        },
+        {
+          "path": "game/mvp/minting.py",
+          "role": "mint_items() = SSOT faucet. FAIL-CLOSED: item_id must be registered, source must be allowed; key/dungeon_t* only from expedition/dungeon/pve; writes ops/mint_audit + keys_audit, bumps world.stats.keys_minted_*"
+        },
+        {
+          "path": "game/mvp/items.py + ledger.py",
+          "role": "add_items inventory writer / economic ledger (truth-critical)"
+        },
+        {
+          "path": "game/mvp/ux_v1.py + ux_rewards_v1.py + quest_rewards.py + quests_v1.py",
+          "role": "UX surface gating via ux_config.json / objective+onboarding reward claiming / quest defs+state"
+        },
+        {
+          "bytes": "114376 bytes",
+          "path": "game/mvp/status_cli.py",
+          "role": "read_status_summary = builds the status projection (reporting, NOT truth)"
+        },
+        {
+          "path": "game/alpha/expeditions.py",
+          "role": "D&D-style expedition sessions (advance in tick_runner)"
+        },
+        {
+          "path": "aurion_core (see core layer)",
+          "role": "game registers validators/criteria via aurion_core.ports"
+        }
+      ],
+      "monolith": "game/mvp/tick_runner.py (15027 lines / 766KB) - truth-critical, must-not-grow, forbidden-pattern guarded",
+      "name": "Deterministic game engine (SSOT for gameplay)",
+      "path": "Aurion/game/  (truth = game/mvp/*; game/state.py, game/tick.py, game/__main__.py are DEPRECATED scratch)",
+      "role": "Pure deterministic transforms over JSON state in a workdir. Clients only APPEND commands to commands.jsonl; the tick loop consumes them and advances world.json. No wall-clock, no unseeded RNG, integer-only economy, canonical JSON, stable ordering, byte-identical goldens.",
+      "rules": "game/ must NOT import clients/, tools/, scripts/, studio/, aurion_web/ (guard-tested). New mechanic = new game/mvp/<feature>_v1.py module + config/content JSON + ONE dispatch branch in the monolith. Do NOT grow tick_runner.py."
+    },
+    {
+      "id": "api",
+      "key_files": [
+        {
+          "lines": 13859,
+          "path": "clients/game_api/service.py",
+          "role": "MONOLITH. _GameAPIHandler (BaseHTTPRequestHandler) with manual do_GET(4055)/do_POST(11078) if-path chains. main()(13833), beta/start(11096), /status(6426), /command(12961 bridge), /dev/tick(12884), /quests/claim(12910). Size-contracted + GOLD_0 frozen."
+        },
+        {
+          "path": "clients/game_api/*_route.py",
+          "role": "extracted route modules: ui_home_route, ui_world_route, player_flow_route, quick_actions_route (+quick_raid, quick_preflight), market_read/api/session_route, mafia_read_route, ops_route, defense_route, dao_route, season_route, village_route, reports_route, expedition_catalog. Each = handle_* fn taking the handler as first arg."
+        },
+        {
+          "path": "clients/game_api/ui_labels.py",
+          "role": "enrich_status_labels: adds label_key + label_params + English fallback across flow/goal/feed/map_guidance/quest/target_deck for i18n"
+        },
+        {
+          "path": "game/client_writer.py",
+          "role": "write_command(workdir, player_id, type, payload, client_request_id) -> appends to <workdir>/commands.jsonl. The write bridge. Raises WriterError -> 400."
+        },
+        {
+          "path": "clients/game_api/web_ui/ + clients/telegram_mini_app/",
+          "role": "LEGACY TWINS (maintenance-only). ui_core_impl.js etc. Byte-identical-guarded. NEVER add features here."
+        }
+      ],
+      "monolith": "clients/game_api/service.py (13859 lines / ~682KB) - size-contracted (baseline 14302 + grace 50), GOLD_0 frozen",
+      "name": "Game API / HTTP server (browser<->engine bridge)",
+      "path": "Aurion/clients/game_api/",
+      "role": "Stdlib http.server (zero deps). Serves the static play client, and on POST /api/game/command appends to commands.jsonl via game/client_writer.write_command - it NEVER mutates gameplay truth directly. Enforces API-layer guards (CORS/origin, HMAC session auth, rate limits, PvP newbie rails, anti-abuse, admin lock). Enriches read payloads for the UI.",
+      "rules": "service.py MUST NOT GROW (size contract). New route = new clients/game_api/<feature>_route.py module + a 1-3 line late-import dispatch hook in do_GET/do_POST. Never inline route logic. Write routes reuse write_command()->commands.jsonl and emit a Last Action Report. clients/game_api must not import studio."
+    },
+    {
+      "id": "client",
+      "key_files": [
+        {
+          "lines": 186,
+          "path": "aurion_web/play.html",
+          "role": "single UI shell: HUD (resbar/tickPill/localeSwitch) + stage (rails + #view) + bottom nav (Village|Map|Army|Reports|More). Scripts cache-busted ?v=v708."
+        },
+        {
+          "path": "aurion_web/js/store.js",
+          "role": "global S {sess,status,tab,busy,map,mapCenter,sel,selectedSquad,...} + API base + catalogs (BLD/RES/TERR) + toast"
+        },
+        {
+          "lines": 340,
+          "path": "aurion_web/js/app.js",
+          "role": "refresh(silent) poll/render loop, doFlowAction(a) deck dispatch, switchTab(name), tab click delegation, boot() call. interactiveOverlayOpen() = A5 guard (silent poll must not re-render over an open modal)"
+        },
+        {
+          "lines": 528,
+          "path": "aurion_web/js/shell.js",
+          "role": "boot(), apiGet/apiPost/apiPostConfirm, session restore + promptSessionExpired, rejection toasts"
+        },
+        {
+          "lines": 1311,
+          "path": "aurion_web/js/world.js",
+          "role": "renderMap (cached-paint then enrich), paintMapFromData, tile testids, tile onclick->selectTile, centerMapOnTile->renderMap (heavy sync)"
+        },
+        {
+          "lines": 1472,
+          "path": "aurion_web/js/combat.js",
+          "role": "openAttackModal (pending-shell pattern), tactics/replay, interceptRaidFlowAction/interceptScoutFlowAction"
+        },
+        {
+          "lines": 1483,
+          "path": "aurion_web/js/village.js",
+          "role": "biggest module: village scene render, iso building positions, projections, priority alerts"
+        },
+        {
+          "lines": 690,
+          "path": "aurion_web/js/expedition.js",
+          "role": "doExpeditionSend/Start/Choose - CHOOSE auto-claims reward on RESOLVED (no manual claim CTA)"
+        },
+        {
+          "path": "aurion_web/js/map_interact.js + map_selection_fsm_v1.js",
+          "role": "pan/zoom persistence (PAN_THRESHOLD=5) / R17 single-owner tile-selection FSM"
+        },
+        {
+          "path": "aurion_web/js/poll_scheduler_v1.js",
+          "role": "installTickAlignedPollScheduler - fires ~200ms after each ~3000ms server tick, backs off on background tabs"
+        },
+        {
+          "lines": 1741,
+          "path": "aurion_web/i18n/en.js (SSOT) + cs.js (mirror)",
+          "role": "flat key->string packs; i18n.js t(key,params). cs.js MUST mirror every en.js key (parity guard)"
+        }
+      ],
+      "name": "Canonical player UI (browser)",
+      "path": "Aurion/aurion_web/  (play.html + js/*.js + i18n/)",
+      "role": "The ONLY product UI. One HTML page loads ~60 scripts; a global `S` holds all state; a tick-aligned poll loop fetches /api/game/status, keeps it on S.status, and re-renders the active tab. Player actions POST commands (via /api/game/command or /api/game/quick/*); a target_deck raid button opens the combat modal instead of POSTing.",
+      "rules": "Player features go ONLY here. i18n EN is SSOT in i18n/en.js, mirrored in i18n/cs.js - no string literals in JS (t() everywhere). No inline onclick= in JS modules (attach .onclick/delegated listeners). No AudioContext/SFX. data-testid on everything tests touch. Server-truth-only projections (no client-side economy/combat math)."
+    },
+    {
+      "id": "studio",
+      "key_files": [
+        {
+          "path": "studio/production_cli.py",
+          "role": "python -m studio.production_cli WORKDIR --once/--watch = canonical production-truth worker (no wall-clock for decisions)"
+        },
+        {
+          "path": "studio/pipeline.py (process_all), backlog.py, intake.py, order_lifecycle.py",
+          "role": "the order pipeline"
+        },
+        {
+          "path": "studio/catalog.py + catalog_v1.json",
+          "role": "template catalog (validated options)"
+        },
+        {
+          "path": "studio/bundle_verify.py (+cli)",
+          "role": "single authority for whether a bundle is valid"
+        },
+        {
+          "path": "studio/http_api.py + studio/ui/*.html",
+          "role": "thin HTTP layer + UI: /catalog -> /intake -> /pay -> /orders/<id>/download"
+        },
+        {
+          "path": "studio/STUDIO_LOCKED.md",
+          "role": "the lock spec (order lifecycle, payment marker, deterministic export)"
+        }
+      ],
+      "name": "Studio (SaaS product, sibling on the same core)",
+      "path": "Aurion/studio/",
+      "role": "Order intake -> demo generation -> payment validation -> deterministic bundle delivery. Catalog-validated options (unknown keys = hard invalid_options, no silent fallback); full generation only after a paid marker file; deterministic sha256-deduped ZIP export. Registers validators/criteria via aurion_core.ports; NEVER edits core; never imports game.*",
+      "rules": "Money-path proven LOCALLY only. Studio production billing is OWNER-BLOCKED / out of scope (demo order flow only). A real Stripe integration would only write the payment marker, changing no core logic."
+    },
+    {
+      "id": "verify",
+      "key_files": [
+        {
+          "path": "tools/run_dev_tests_v1.py",
+          "role": "dev lane (~4min, no browser/subprocess/aged). = 'AURION verify'. Hardcoded _DEV_GLOBS."
+        },
+        {
+          "path": "tools/release_candidate_gate_v1.py",
+          "role": "one can-ship verdict: critical pytest batch + browser DOM-click loop + public smoke. _CRITICAL_GATE_TESTS list."
+        },
+        {
+          "path": "tools/tests_manifest.py + tests/TEST_MANIFEST.json",
+          "role": "AST index of every test; canonical JSON; guarded by test_test_manifest_v1. REGENERATE after adding/renaming test files."
+        },
+        {
+          "path": "tools/ui_evidence_v1.py",
+          "role": "UIEvidence = Playwright(Chromium headless) wrapper: api_get_json/api_post_json/eval/click/screenshot; HarnessDown after 3 consecutive failures; locale forced en-US"
+        },
+        {
+          "path": "tests/conftest.py",
+          "role": "ui_harness_base_url (ephemeral random-port server per test) + aged_world (ages a fresh guest to ~2-days state) fixtures; filename-based lane deselection (--run-legacy/longrun/ops/ui)"
+        },
+        {
+          "path": "scripts/freeze_manifest.py + docs/GOLD_0.md",
+          "role": "GOLD_0 freeze: SHA256+bytes of CRITICAL_FILES (incl service.py); --write regenerates, --verify compares; enforced by test_freeze_manifest_verify"
+        },
+        {
+          "path": "game/golden/baseline_v4.json + tools/game_golden_baseline.py",
+          "role": "deterministic golden baseline (combined_hash + per-file content/state hashes); test_game_golden_baseline asserts byte-match"
+        }
+      ],
+      "name": "Tests / tooling / gates (cross-cutting)",
+      "path": "Aurion/tests/ + Aurion/tools/ + Aurion/scripts/",
+      "role": "~1000+ test_*.py, ~332 tools/*.py, ~50 gate tools. Encodes every past decision as a guard test. Provides the deterministic verify lanes + the browser evidence harness. Truth over vibes.",
+      "rules": "Do NOT mass-delete tools/tests/cmds - they are load-bearing (guards assert they exist). Removal = one vertical slice (file + its guard ref + manifest regen + RUN_*.cmd). Never delete/weaken a guard test; a red guard means your change violates a recorded decision."
+    }
+  ],
+  "one_liner": "Deterministic game/SaaS stack. One locked deterministic core; two products on top: a Travian-like persistent-village Game (current focus) and Studio, a SaaS that generates ordered program bundles. Truth is runtime + tests, not docs.",
+  "out_of_scope": [
+    "DAO / P2E / token / NFT / wallet",
+    "public deploy / Stripe production / friend-handoff at scale",
+    "Studio production billing (demo order flow only)",
+    "new major systems (alliance depth, market expansion) while VS1 core-feel is the focus",
+    "more proof/audit dashboards, lore/fiction, n8n orchestration, real art team",
+    "Direction is: a solid Travian-like improved by our systems."
+  ],
+  "phase": "VS1_TRAVIAN_CORE_FEEL",
+  "schema": "aurion_architecture_map_v1",
+  "state_files": [
+    {
+      "file": "commands.jsonl",
+      "holds": "append-only player command queue = the SSOT engine INPUT (written by write_command)"
+    },
+    {
+      "file": "world.json",
+      "holds": "tick, seed, params, cursors (commands/events), governance, season, SSOT stats counters (keys_minted/spent/traded, dominance)"
+    },
+    {
+      "file": "players.json",
+      "holds": "player_id -> profile (villages, faction_id, ux{objectives,onboarding,rewards}, ux_flags, last_active_tick, badges)"
+    },
+    {
+      "file": "villages.json",
+      "holds": "village_id -> {resources, buildings, troops, queues train/build/upgrade}"
+    },
+    {
+      "file": "items.json / inventory.json",
+      "holds": "player inventory: minted items, hero gear, keys (key/dungeon_t*)"
+    },
+    {
+      "file": "heroes.json",
+      "holds": "hero class, stats, gear, spell loadout"
+    },
+    {
+      "file": "market.json / hero_market.json",
+      "holds": "resource + hero-gear listing books (seq, offers, escrow)"
+    },
+    {
+      "file": "audit.json",
+      "holds": "audit_v1 per tick: tick_processed, pre/post_state_sha256, commands_applied, events_applied"
+    },
+    {
+      "file": "tiles.json / occupied_tiles.json / world_meta.json / poi_state.json",
+      "holds": "map, occupancy, map seed/radius/next_village_seq, POI state"
+    },
+    {
+      "file": "expeditions.json / dungeons.json / research.json / alliances.json / wars.json / season_state.json / economy_state.json",
+      "holds": "PvE sessions / research / alliance+war / season / economy caps+fees"
+    },
+    {
+      "file": "world_config.json",
+      "holds": "live-tunable feature gates (ux, ops_dashboard, season objectives, key economy, vertical_slice.ui_hide) - toggle features WITHOUT code changes"
+    }
+  ],
+  "test_tiers": {
+    "lane_selection": "TWO mechanisms: (1) conftest.py filename-based deselection unless --run-legacy/--run-longrun/--run-ops/--run-ui; (2) explicit globs in the dev-lane runner",
+    "lanes": {
+      "dev": "py -m tools.run_test_lane_v1 dev  (or legacy python -m tools.run_dev_tests_v1) - <5min, excludes ui_harness/longrun/slow_io/quarantine - every commit",
+      "full": "py -m tools.run_test_lane_v1 full - everything except quarantine, <=15min target - pre-release",
+      "rc": "py -m tools.release_candidate_gate_v1 [--base URL] [--release-candidate] - can-ship verdict",
+      "ui-harness": "py -m tools.run_test_lane_v1 ui-harness - Chromium/Playwright (-m ui_harness), 5-15min - after UI commits"
+    },
+    "markers": [
+      "product",
+      "legacy",
+      "ops",
+      "t0",
+      "t1",
+      "t2",
+      "smoke",
+      "api",
+      "ui",
+      "studio",
+      "hygiene",
+      "golden",
+      "longrun",
+      "slow_io",
+      "determinism",
+      "gate",
+      "contract",
+      "belief",
+      "e2e",
+      "xdist_group(name)",
+      "quarantine",
+      "dev_lane",
+      "ui_harness",
+      "full"
+    ],
+    "quarantine_rule": "flaky tests get @pytest.mark.quarantine + a precise-cause docstring + fix ticket - NEVER used to hide a real bug; assertions are never softened",
+    "xdist_groups": "heavy_io (subprocess-spawning) and ui_harness (browser) serialize under -n auto --dist loadgroup"
+  },
+  "truth_hierarchy": [
+    "runtime behavior (what the game/tests actually do)",
+    "passing tests (game/golden, contract, guard tests)",
+    "docs/product/PRODUCT_TRUTH.md",
+    "docs/product/CURRENT_SCOPE.md",
+    "everything else (a doc claiming 'done' is not evidence; code + tests are)"
+  ],
+  "version": "v708",
+  "where_do_i_add": {
+    "api_route": "New clients/game_api/<feature>_route.py with handle_<feature>_get/post(handler,...); late-import service helpers inside the fn. Add a 1-3 line dispatch hook in service.py do_GET/do_POST. Never inline; never raise the size baseline. Write routes reuse write_command()->commands.jsonl + emit a Last Action Report. Add a contract test mirroring test_ui_home_route_v1.",
+    "game_mechanic": "Numbers -> game/config/*_v1.json (mint templates -> item_registry_v1.json; live toggles -> world_config.py DEFAULTS). Authored content -> game/content/<area>/*.json. Logic -> NEW game/mvp/<feature>_v1.py (pure fns on dict state, no RNG/wall-clock). Monolith: add a CommandSpec in commands.py + ONE `if ctype==...` branch in apply_command that validates + delegates + appends events (schedule an event_v0 if deferred). Minting routes through minting.mint_items. New state file -> init_workdir seeding + (if proof) truth.py DEFAULT_TRUTH_FILES_V1; regen golden intentionally.",
+    "guard": "AST-scan pattern: tests/test_<rule>_guard_v1.py, walk target dirs, assert offenders==[] with an actionable message; scope explicitly (locked vs ops). Add to BOTH _DEV_GLOBS and _CRITICAL_GATE_TESTS (a guard that does not run is not a guard). If it freezes files, extend CRITICAL_FILES in freeze_manifest.py and --write.",
+    "test": "tests/test_<thing>_v1.py + marker(s) (+ xdist_group heavy_io/ui_harness for heavy). If it should run in the dev lane add its glob to _DEV_GLOBS; if ship-blocking add to _CRITICAL_GATE_TESTS. Regenerate manifest (python -m tools.tests_manifest). Browser test -> ui_harness_base_url or aged_world fixture + UIEvidence.",
+    "ui_feature": "Extend/add an aurion_web/js/ module by subsystem; add its <script> to play.html (bump ?v=). Read off S.status or a dedicated GET (apiGet); actions via apiPostConfirm('/api/game/command',{type,payload}) or /api/game/quick/*, routed through doFlowAction or a handler. Hook renderX() into app.js refresh() (respect the A5 interactiveOverlayOpen guard) and/or switchTab. Guard with S.busy/busyGate(). i18n keys in en.js + cs.js; data-testid hooks."
+  }
+}

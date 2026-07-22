@@ -60,6 +60,7 @@ _DEV_GLOBS = (
     "tests/test_playable_beta_gate_v1.py",
     "tests/test_human_playtest_wiring_v1.py",
     "tests/test_test_manifest_v1.py",
+    "tests/test_architecture_map_up_to_date_v1.py",
     "tests/test_mafia_read_route_v1.py",
     "tests/test_open_beta_final_v690_v1.py",
     "tests/test_open_beta_browser*.py",
