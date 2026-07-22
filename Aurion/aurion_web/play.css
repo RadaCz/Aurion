@@ -1146,7 +1146,13 @@ body.game-play .village-slot[data-lvl-band="3"]{ box-shadow: 0 0 0 2px rgba(255,
 .interior-tower-nw{left:32px;top:32px}.interior-tower-ne{right:32px;top:32px}
 .interior-tower-sw{left:32px;bottom:32px}.interior-tower-se{right:32px;bottom:32px}
 .interior-building-art{position:relative;width:56px;height:56px;margin:0 auto;
-  filter:drop-shadow(0 8px 8px rgba(0,0,0,.5));transition:transform .15s ease}
+  filter:drop-shadow(2px 4px 3px rgba(16,20,10,.35));transition:transform .15s ease}
+/* v721 grounding: one soft elliptical contact shadow at each building's base, light
+   from top-left so every shadow falls the same way — turns "sticker" into "in world".
+   Empty "+" plots are excluded (no object to ground). */
+.interior-building-art:not(.interior-art-empty)::after{content:"";position:absolute;z-index:-1;
+  pointer-events:none;left:50%;bottom:3px;width:44px;height:13px;transform:translateX(-46%);
+  border-radius:50%;background:radial-gradient(ellipse at 50% 50%,rgba(16,20,10,.46),rgba(16,20,10,.24) 48%,transparent 72%)}
 /* v721 Tiny Swords pixel-art sprites. Buildings rise out of their tile (the detailed
    pixel art needs more height than the flat placeholder SVG); fields sit on the ground.
    background-* here backs the frame-0 crop for the spritesheet fields (.ts-field). */
@@ -1160,7 +1166,11 @@ body.game-play .village-slot[data-lvl-band="3"]{ box-shadow: 0 0 0 2px rgba(255,
 .village-decor{position:absolute;width:52px;height:52px;pointer-events:none;
   background-repeat:no-repeat;background-position:0 0;image-rendering:pixelated;
   transform:translate(-50%,-90%) scale(var(--decor-scale,1));transform-origin:50% 100%;
-  filter:brightness(.9) saturate(.92) drop-shadow(0 5px 5px rgba(0,0,0,.4))}
+  filter:brightness(.9) saturate(.92) drop-shadow(2px 4px 3px rgba(16,20,10,.32))}
+/* same top-left-light grounding shadow under every tree/bush */
+.village-decor::after{content:"";position:absolute;z-index:-1;pointer-events:none;
+  left:50%;bottom:4px;width:64%;height:20%;transform:translateX(-44%);border-radius:50%;
+  background:radial-gradient(ellipse at 50% 50%,rgba(16,20,10,.4),transparent 70%)}
 .village-decor.decor-bush{width:46px;height:46px;transform:translate(-50%,-72%) scale(var(--decor-scale,1))}
 .interior-art-ghost{opacity:.65;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35)) saturate(.7)}
 .village-slot:hover .interior-building-art{transform:translateY(-3px)}
