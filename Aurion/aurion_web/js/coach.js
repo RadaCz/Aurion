@@ -388,7 +388,10 @@ function renderTop(){
     pill.onclick=()=>{ if(typeof switchTab==="function") switchTab("map"); if(typeof centerMapOnTile==="function") centerMapOnTile(hx,hy); };
   })();
   const studio=$("#studioCta");
-  if(studio) studio.style.display = statusHasVillage() ? "" : "none";
+  // Studio is out of scope for the player slice — respect vertical_slice.ui_hide
+  // (owner 2026-07-22), same gate as updateStudioCtaVisibility.
+  const studioHidden=(typeof vsUiHidden==="function")&&vsUiHidden("studio");
+  if(studio) studio.style.display = (!studioHidden&&statusHasVillage()) ? "" : "none";
 }
 
 function factionLabel(fid){

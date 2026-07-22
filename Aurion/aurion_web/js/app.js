@@ -18,8 +18,11 @@ async function creditCombat(){
 function updateStudioCtaVisibility(){
   const el=$("#studioCta");
   if(!el) return;
+  // Owner 2026-07-22: Studio is out of scope for the player slice — gate the CTA
+  // through the same vertical_slice.ui_hide mechanism that hides unfinished systems.
+  const hidden=(typeof vsUiHidden==="function")&&vsUiHidden("studio");
   const qr=((S.status&&S.status.player_flow)||{}).quest_rail||{};
-  const show=!!qr.first_combat_done;
+  const show=!hidden&&!!qr.first_combat_done;
   el.style.display=show?"inline-flex":"none";
   el.title=show?"Custom software on the same deterministic engine":"";
 }

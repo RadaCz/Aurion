@@ -58,6 +58,12 @@ def enable_vs1(workdir: str) -> Path:
     # still applies.
     ui_hide["research"] = False
     ui_hide.setdefault("mafia", True)
+    # Owner decision 2026-07-22: the game's Studio CTA is out of scope for the
+    # player-facing slice (PRODUCT_TRUTH: Studio is a separate product). Hide it
+    # through the same VS mechanism rather than deleting the element — the testid /
+    # monetization code stay intact and one flag brings it back if Studio returns
+    # to scope. setdefault so an explicit per-world override still wins.
+    ui_hide.setdefault("studio", True)
     vs["ui_hide"] = ui_hide
     cfg["vertical_slice"] = vs
 
