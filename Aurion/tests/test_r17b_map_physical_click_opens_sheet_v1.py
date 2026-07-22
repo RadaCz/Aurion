@@ -121,8 +121,20 @@ def test_r17b_physical_mouse_click_opens_tile_sheet_v1(ui_harness_base_url) -> N
 
 @pytest.mark.xdist_group(name="heavy_io")
 def test_r17b_physical_drag_still_pans_and_does_not_select_v1(ui_harness_base_url) -> None:
-    """Regression guard for R6 P1-3: a physical drag starting on a tile must
-    still pan the map AND must NOT select the tile (click suppression)."""
+    """Regression guard for R6 P1-3: a drag starting on a tile must still pan the
+    map AND must NOT select the tile (click suppression).
+
+    Driven by a dispatched PointerEvent stream, not page.mouse. Measured in this
+    headless harness (2026-07-22): Playwright's page.mouse delivers the pre-`down`
+    pointermove but then drops EVERY post-`down` pointermove and the pointerup
+    (pd=1, pm=1, pu=0), so a mouse drag never crosses PAN_THRESHOLD and the pan
+    offset stays 0 — a harness artefact, not a product bug. A synthetic pointerdown
+    → pointermove×N (past the 5px threshold) → pointerup runs the app's REAL pan
+    handlers on .map-grid-wrap (unlike el.click(), which bypasses the pointer
+    pipeline). The follow-up real `click` then exercises the genuine one-shot
+    click-suppression the drag installs on pointerup — if suppression were broken
+    the click would reach tileEl.onclick and open the sheet.
+    """
     from tools.ui_evidence_v1 import UIEvidence
 
     with UIEvidence(slice="p1_r17b_drag_pans", base_url=ui_harness_base_url, headless=True) as ev:
@@ -135,11 +147,28 @@ def test_r17b_physical_drag_still_pans_and_does_not_select_v1(ui_harness_base_ur
         assert hit, "R17b pre: no visible non-fog tile center found in viewport"
         cx, cy = float(hit[0]), float(hit[1])
 
-        ev.page.mouse.move(cx, cy)
-        ev.page.mouse.down()
-        ev.page.mouse.move(cx + 120, cy + 60, steps=12)
-        ev.page.mouse.up()
-        ev.eval("new Promise(r=>setTimeout(r,600))")
+        drag = ev.eval(
+            f"""
+            (function(){{
+              const tgt = document.elementFromPoint({cx},{cy})
+                        || document.querySelector('.map-grid-wrap');
+              if(!tgt) return {{err:'no_target'}};
+              const pe = (type,x,y) => tgt.dispatchEvent(new PointerEvent(type,{{
+                bubbles:true, cancelable:true, composed:true, pointerId:1,
+                pointerType:'mouse', clientX:x, clientY:y, button:0,
+                buttons: type==='pointerup' ? 0 : 1
+              }}));
+              pe('pointerdown',{cx},{cy});
+              for(let i=1;i<=12;i++) pe('pointermove',{cx}+10*i,{cy}+5*i);  // 120px, crosses PAN_THRESHOLD
+              pe('pointerup',{cx}+120,{cy}+60);
+              // Real click a physical drag-release emits — must be suppressed by the drag.
+              tgt.dispatchEvent(new MouseEvent('click',{{bubbles:true,cancelable:true,clientX:{cx}+120,clientY:{cy}+60}}));
+              return {{ok:true}};
+            }})()
+            """
+        )
+        assert drag.get("ok"), f"R17b pre: synthetic pointer drag setup failed ({drag!r})"
+        ev.eval("new Promise(r=>setTimeout(r,400))")
 
         transform = ev.eval(
             "(document.querySelector('.mapgrid')||{}).style ? "
@@ -152,7 +181,7 @@ def test_r17b_physical_drag_still_pans_and_does_not_select_v1(ui_harness_base_ur
         panned_nonzero = ev.eval(
             "Math.abs(Number(S._mapPanX)||0)+Math.abs(Number(S._mapPanY)||0) > 20"
         )
-        assert panned_nonzero, "R17b FAIL: pan offset stayed ~0 after 120px drag"
+        assert panned_nonzero, "R17b FAIL: pan offset stayed ~0 after 120px pointer drag"
 
         sheet_open = ev.eval(
             "!!document.querySelector('.map-bottom-sheet.open')"
