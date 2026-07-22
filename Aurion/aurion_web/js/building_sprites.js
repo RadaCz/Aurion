@@ -168,7 +168,26 @@ const BUILDING_SPRITES_V1 = {
   </svg>`,
 };
 
+// v721 — Tiny Swords (Pixel Frog) slice 1: the village BUILDINGS get one coherent
+// pixel-art pack instead of the grey placeholder SVGs. One colour (Blue) for the
+// player's own village. These are single-image building sprites. Buildings with no
+// pack match keep their v720 inline SVG (clay_pit, iron_mine, wall). The resource
+// FIELD tiles (lumberyard/crop_field) are DEFERRED: the pack's Tree/Sheep art are
+// animation spritesheets (6/12-frame strips) that need per-frame extraction — a
+// clean follow-up slice, not invented here.
+const TINY_SWORDS_SPRITES = {
+  hq: "castle.png",         // village centre
+  barracks: "barracks.png",
+  warehouse: "house2.png",
+  workshop: "monastery.png",
+  market: "house1.png",
+};
 function stylizedBuildingSpriteSvg(id){
-  return BUILDING_SPRITES_V1[String(id||"")]||null;
+  const key=String(id||"");
+  const png=TINY_SWORDS_SPRITES[key];
+  if(png){
+    return `<img class="interior-building-svg ts-sprite" src="assets/tiny_swords/${png}" alt="" loading="lazy" draggable="false" style="width:100%;height:100%;object-fit:contain;image-rendering:pixelated">`;
+  }
+  return BUILDING_SPRITES_V1[key]||null;
 }
 window.stylizedBuildingSpriteSvg=stylizedBuildingSpriteSvg;
