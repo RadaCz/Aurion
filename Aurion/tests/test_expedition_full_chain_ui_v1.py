@@ -149,70 +149,60 @@ def test_expedition_full_chain_via_clicks_v1(ui_harness_base_url) -> None:
         # doExpeditionStart opens openActiveExpeditionModal after ~1.6s.
         # Look for a choice button; click first repeatedly with ticks
         # between until the modal hits Claim CTA or resolves.
-        resolved_via_ui = False
-        for hop in range(10):
-            tick_n(1)
-            # Look for either a choice button or the claim CTA
-            got_claim = ev.eval("!!document.querySelector('[data-testid=\"expedition-claim-btn\"], [data-testid=\"expedition-hall-claim\"]')")
-            if got_claim:
-                resolved_via_ui = True
-                break
-            picked = ev.eval(
-                """
-                (function(){
-                  // Prefer testid'd choice buttons; fallback to any button in the
-                  // active expedition modal that isn't Cancel/Close.
-                  const modal = document.querySelector('#expeditionModalOverlay, [data-testid="expedition-modal"], [data-testid="expedition-modal-overlay"]');
-                  const scope = modal || document;
-                  let btn = scope.querySelector('[data-testid^="expedition-choice-"]');
-                  if(!btn){
-                    const cands = Array.from(scope.querySelectorAll('button')).filter(b=>{
-                      const tx = (b.textContent||'').trim().toLowerCase();
-                      return b.offsetParent && !/close|cancel|zavř|storno|×/.test(tx);
-                    });
-                    btn = cands[0];
-                  }
-                  if(!btn) return null;
-                  btn.click();
-                  return (btn.getAttribute('data-testid')||'generic') + ':' + (btn.textContent||'').trim().slice(0,30);
-                })();
-                """
-            )
-            if picked is None:
-                # Reopen hall — maybe modal auto-closed after resolve
-                state = open_hall()
-                if state == "claim":
-                    resolved_via_ui = True
-                    break
-                close_modal()
-                continue
-            ev.eval("new Promise(r=>setTimeout(r,1400))")
-
-        assert resolved_via_ui, "R11-1 STEP 6 FAIL: expedition never reached claim state via click choices"
-        ev.screenshot("04_ready_to_claim")
-
-        # Get initial keys count for delta check
+        # B3 (DECIDED): the product AUTO-CLAIMS the reward on the resolving
+        # choice (doExpeditionChoose, expedition.js:290) — there is NO manual
+        # claim CTA/state. Detect resolution by the reward LANDING (key/xp
+        # delta), not by waiting for a claim button. Baseline is captured BEFORE
+        # the choices, because the auto-claim fires DURING this loop.
         keys_before = int(ev.eval(
             "((window.S&&S.status&&(S.status.items||{}).players||{})[window.S.status.player_id]||{}).fungible?.['key/dungeon_t2']||0"
         ) or 0)
         hero_xp_before_r = ev.api_get_json(f"/api/game/hero?player_id={pid}")
         xp_before = int((hero_xp_before_r.get("hero") or {}).get("xp") or 0)
 
-        # ── STEP 7: click Claim ────────────────────────────────────────
-        claimed = ev.eval(
-            "(function(){"
-            "const b = document.querySelector('[data-testid=\"expedition-hall-claim\"], [data-testid=\"expedition-claim-btn\"]');"
-            "if(!b) return false; b.click(); return true;"
-            "})()"
+        def _reward_landed():
+            k = int(ev.eval(
+                "((window.S&&S.status&&(S.status.items||{}).players||{})[window.S.status.player_id]||{}).fungible?.['key/dungeon_t2']||0"
+            ) or 0)
+            if k > keys_before:
+                return True
+            hr = ev.api_get_json(f"/api/game/hero?player_id={pid}")
+            return int((hr.get("hero") or {}).get("xp") or 0) > xp_before
+
+        resolved_via_ui = False
+        for hop in range(12):
+            tick_n(1)
+            if _reward_landed():
+                resolved_via_ui = True
+                break
+            # Advance the adventure by clicking a choice. Choices render as
+            # data-testid="expedition-choice-<id>" (expedition.js:362); if a
+            # between-scene re-render dropped them, re-open the active modal.
+            picked = ev.eval(
+                """
+                (function(){
+                  const modal = document.querySelector('#expeditionModalOverlay, [data-testid="expedition-modal"], [data-testid="expedition-modal-overlay"]');
+                  const scope = modal || document;
+                  const btn = scope.querySelector('[data-testid^="expedition-choice-"]');
+                  if(!btn) return null;
+                  btn.click();
+                  return (btn.getAttribute('data-testid')||'') + ':' + (btn.textContent||'').trim().slice(0,30);
+                })();
+                """
+            )
+            if picked is None:
+                ev.eval("if(typeof openActiveExpeditionModal==='function'){openActiveExpeditionModal();}")
+            ev.eval("new Promise(r=>setTimeout(r,1400))")
+
+        assert resolved_via_ui, (
+            "R11-1 STEP 6 FAIL: expedition never resolved — no key/xp reward landed "
+            "after clicking choices (auto-claim on the resolving choice should grant it)"
         )
-        if not claimed:
-            state = open_hall()
-            claimed = click_testid("expedition-hall-claim")
-        assert claimed, "R11-1 STEP 7 FAIL: no claim CTA to click"
-        ev.eval("new Promise(r=>setTimeout(r,1500))")
+        ev.screenshot("04_resolved")
         tick_n(2)
 
-        # ── STEP 8: assert reward visible in UI or delta via server read ─
+        # ── STEP 7: assert reward visible in UI or delta via server read ─
+        # (auto-claimed on the resolving choice; no manual claim step)
         hero_after = ev.api_get_json(f"/api/game/hero?player_id={pid}")
         xp_after = int((hero_after.get("hero") or {}).get("xp") or 0)
         keys_after = int(ev.eval(
@@ -231,7 +221,7 @@ def test_expedition_full_chain_via_clicks_v1(ui_harness_base_url) -> None:
         assert (
             xp_after > xp_before or keys_after > keys_before or toast_visible or reward_ui_hint
         ), (
-            f"R11-1 STEP 8 FAIL: no reward evidence after claim click.\n"
+            f"R11-1 STEP 7 FAIL: no reward evidence after the expedition resolved.\n"
             f"  xp_before={xp_before} xp_after={xp_after}\n"
             f"  keys_before={keys_before} keys_after={keys_after}\n"
             f"  toast_visible={toast_visible} reward_ui_hint={reward_ui_hint}"
