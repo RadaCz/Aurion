@@ -2003,3 +2003,31 @@ own commit + dev lane green + arch regenerated:
   test_implementation_todo_v8b_layout_onboard, test_map_filter_legend_no_overlap, test_map_fullscreen_toggle —
   read each; several are about the MAP rails (separate grid), not .game-shell. Don't touch village.js scene.
   Regen arch after.
+
+### 2026-07-24 — UI-DIET LAYOUT COLLAPSE COMPLETE (A–D). The scene is the hero.
+
+**Slice D `595ff09` — dev lane 1231 passed / 0 failed.** Diet done.
+
+- Analysis ran as a 10-agent workflow (2 mappers + 8 test analyzers) before touching anything; it found
+  the premise was already half-true and saved the risky half of the slice.
+- **Inspector re-point: ALREADY DONE, no code change.** Verified at source: renderBuildingInspector
+  (village.js:549-559) targets #inspectorDrawer, adds .open/.village-edge-panel and returns — the building
+  inspector already opens as the in-scene drawer on click. #attentionRail is display:none!important in
+  game-play (aurion-shell.css:200-208, play-travian.css:4) and only alive under the never-enabled
+  S.useLegacyStrips path. Dead markup LEFT in place (keeps test_lay4 green, reversible).
+- **Grid flattened — 4 layers, not 2:** play.css:422 base, the two @media(min-width:1280px) declarations
+  (:675, :954) and the .game-shell.rail-collapse-default layer (:1303) whose specificity won the cascade.
+  All → `grid-template-columns:1fr`. Mobile (:428, :498) already 1fr, untouched. The two side tracks had
+  been reserving ~380-470px for display:none rails — that reservation was what squeezed the scene.
+- **test_lay3 rewritten on an explicit owner ruling (decision recorded, not silent):** v8b encoded "the
+  scene must dominate" as a 3-column split (scene >=64%, rails <=18%); slice D takes the SAME intent to
+  100% (one 1fr column). CC stopped and asked before touching it (it is a v8b LAYOUT contract, not a CSS
+  snapshot); owner confirmed the supersession. The guard now pins the single-column layout POSITIVELY
+  (1fr present, 3-col patterns absent) with a docstring recording the supersession. test_lay1 selectors
+  (.game-shell.rail-collapse-default / rail-icon-strip / game-canvas) kept intact.
+
+Diet total: A `b1b3cb2` (12 dead legacy-strips panels) · B `71d9403` (HUD brand) · C1 `ffc7d09` (buildQueue+
+marches folded into Active Orders) · C2 `049ee66` + audit `7bf7f68` (duplicate next-action chip removed;
+single_primary_cta_contract re-pointed to the merged CTA) · D `595ff09` (shell flattened). Final shape:
+header#aurionHud = resbar/tick/me/locale only · #travianEdgePanel = goal+one CTA (taskmaster) over one
+"in progress" card · .game-shell = one 1fr column · main#primaryScene = #view + #inspectorDrawer, full width.
