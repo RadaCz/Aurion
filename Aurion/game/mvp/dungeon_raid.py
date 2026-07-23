@@ -1325,8 +1325,17 @@ def apply_dungeon_raid(
                         picked = v.get("item_id")
                         break
 
-                if picked and bool(_pve_cfg.get("dungeon_rewards_use_items", False)):
-                    # WORLD profile: mint keys into items.json via registry-guarded minting.
+                # Keys are SPENT (items.spend_items via _consume_dungeon_key) and DISPLAYED
+                # (status keys_owned) from items.json. So whenever keys are gated on entry
+                # (require_dungeon_key) OR the world routes rewards to items, the dropped key
+                # MUST mint into items.json too — otherwise it fell to the orphan inventory.json
+                # branch below, a store nothing reads, severing the tier ladder and blocking the
+                # KEYS_SPENT tutorial step. Legacy inventory.json path only for ungated worlds.
+                if picked and (
+                    bool(_pve_cfg.get("dungeon_rewards_use_items", False))
+                    or bool(_pve_cfg.get("require_dungeon_key", False))
+                ):
+                    # Mint keys into items.json via registry-guarded minting (SSOT key store).
                     try:
                         from .minting import mint_items
                         item_id = str(picked)
