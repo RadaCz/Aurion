@@ -1895,3 +1895,34 @@ reversible), locked in NEXT.md — not re-litigated. Final status of all six:
   Left untouched per "leave the owner's in-progress UI files alone."
 
 Queue complete; only residue is #6 (owner-owned). No new systems invented.
+
+### 2026-07-23 (cont.) — OWNER RECLASSIFIED the "owner WIP" guidance work as ADOPTABLE; #6 now done
+
+Owner's decision: the uncommitted guidance/honesty work (player_flow_v1.py +40/-4, shell.js +12/-3,
+next_action_chip.js +4, village.js +3/-1) is NOT active owner editing — it is an orphaned earlier-session
+output, and it is exactly the F0/F1 fixes wanted. Adopt it safely, then do #6 on the clean surface.
+
+- Backup first (zero data loss): full pre-adoption diff of the 4 files saved to
+  scratchpad/orphaned_guidance_2026-07-23.patch, `git apply --reverse --check` verified re-appliable.
+- **Adopted `b0f69c0`** — goal==primary, dead-click reorder (guidance-only chip never primary when an
+  executable exists), barracks-before-train, market-after-first-combat, one-brain chip suppression,
+  reject-label-before-leak, real-victory-only moment, and village title rejecting a raw `guest_` id.
+  village.js title change is CORRECT per contract R15 BLOK E (mirrors api.js:startFreshSession exactly) —
+  so the 3 art.1/2 D guards were updated to the new contract (not the code bent), PLUS a red-first guard
+  test_village_title_rejects_raw_guest_id_v1 (RED on HEAD, GREEN adopted). The pre-commit hook regenerated
+  TEST_MANIFEST, which also corrected a pre-existing mojibake staleness (80 clean docstrings: `â†'`→`→`;
+  build_manifest reads utf-8, HEAD predated a docstring re-encoding) — manifest guard now green at HEAD.
+- **#6 post-chain goal `f7747f5`** — audit blocker #8 fixed. all_complete no longer regresses the goal to
+  "train your first army / send your first raid": build_player_flow pins goal `keep_growing` ("Raid camps
+  for loot and grow your realm"), skips the anti-farm target strip, and adds a `free_play` primary prefix
+  so the raid target from the deck stays the drivable primary — its CTA opens the attack scene via
+  interceptRaidFlowAction. failing-first test_post_chain_goal_keeps_playing_v1 (2/3 RED→3/3 GREEN); flow
+  contract cluster 35 green. Post-chain is unreachable in a quick browser session → verified at the
+  build_player_flow boundary. CTA-opens-scene done via the real raid action (no risky tab-guessing);
+  wiring the OTHER guidance hints (dungeon/market/craft) to their tabs is left as residue (ambiguous tab ids).
+- **Derived-map fails (freeze_manifest + architecture_map) — RESIDUE, correctly not regenerated.**
+  Both are whole-tree snapshots that cover UN-ADOPTED dirty files: ARCHITECTURE.json tracks the still-dirty
+  combat.js/app.js/market.js/coach.js; the freeze manifest covers the still-dirty refusal_explain.py.
+  Regenerating either would fold un-adopted work into the commit, so the owner's "regenerate on a clean tree"
+  precondition is unmet → left red. Clearing them needs the owner to decide on the OTHER dirty files (are
+  they orphaned-adoptable too, or owner WIP?).
