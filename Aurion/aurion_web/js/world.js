@@ -1107,7 +1107,7 @@ async function pollRaidResult(x,y,milBefore){
         } else if(!win){
           toast("💀 "+t("dungeon.failedRetry"), true);
         } else {
-          toast(win ? ("🏆 ("+x+","+y+")!") : ("💀 ("+x+","+y+")."), !win);
+          toast(t(win?"combat.dungeonRoomWonAt":"combat.dungeonRoomLostAt",{x,y}), !win);
         }
         if(S.tab==="map") await renderMap();
         return;
@@ -1116,8 +1116,8 @@ async function pollRaidResult(x,y,milBefore){
   }
   await refresh();
   const milAfter=Math.floor(((S.status&&S.status.troops)||{}).militia||0);
-  if(milAfter<milBefore) toast("⚔️ ("+x+","+y+")");
-  else toast("⚔️ — Reporty");
+  if(milAfter<milBefore) toast(t("combat.raidResolvedAt",{x,y}));
+  else toast(t("combat.raidResolvedSeeReports"));
   if(S.tab==="map") await renderMap();
 }
 function reopenMapTileModal(x,y){
