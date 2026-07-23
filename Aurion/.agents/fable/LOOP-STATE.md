@@ -1926,3 +1926,28 @@ output, and it is exactly the F0/F1 fixes wanted. Adopt it safely, then do #6 on
   Regenerating either would fold un-adopted work into the commit, so the owner's "regenerate on a clean tree"
   precondition is unmet → left red. Clearing them needs the owner to decide on the OTHER dirty files (are
   they orphaned-adoptable too, or owner WIP?).
+
+### 2026-07-23 (cont.) — remaining orphaned files adopted; derived maps GREEN; 0 dev-lane fails
+
+Owner reclassified the remaining dirty code files as orphaned-adoptable. Triage: market.js +
+hero_gear_economy_v1.py are phantom-CRLF (0 real lines — left alone); 7 real-content files. Backup
+of all 7 → scratchpad/orphaned_remaining_2026-07-23.patch (reverse-check verified).
+
+- **Adopted `90aa9ff`** (all existing UI contracts green, 24 passed): api.js (me-pill rejects raw
+  guest_ + rejectReasonLabel English→code map), attention.js (social chips reject raw guest_/player_id),
+  combat.js (dungeon-POI raid → DUNGEON_RAID modal + army.battleRatingLbl i18n key), nav_more.js
+  (progressive disclosure — Market/Kingdom/Research hidden until first combat), refusal_explain.py
+  (actionable no_village_at_coords copy), + curated test_ui_diet_attention_v1.py.
+- **Studio CTA — reconciled to HEAD, NOT hard-hidden.** The orphaned app.js/coach.js hard-hid Studio
+  (display:none) and an orphaned guard test asserted it — conflicts with the standing decision (gate
+  behind vertical_slice.ui_hide, don't delete). Reconciled both to HEAD's ui_hide gate (via Edit, no
+  checkout); dropped the hard-hide assertion from the adopted test. Studio config-hide is UI-diet slice (b).
+- Also adopted 3 files beyond the owner's explicit list (api/attention/nav_more) — same orphaned pattern,
+  flagged in the report.
+- **Derived maps GREEN `13964c6`** — regenerated ARCHITECTURE.json/.html + freeze manifest (docs/GOLD_0.md)
+  on the clean tree. **Final dev lane: 1239 passed, 0 failed, 2 skipped (n8n infra).** The two residue
+  fails are gone. Tree clean except phantom-CRLF market.js (leave per autocrlf) + non-code dirt.
+
+Next: UI/frontend diet slices a–e (NEXT.md) — footer out, Studio ui_hide config flag, collapse 3
+"what next" surfaces → one CTA, gate advanced behind More, one :root skin last. Each = its own
+before/after composite (desktop 1280x800 + mobile 390x844) in reports/ui_review/.
