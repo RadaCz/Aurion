@@ -2,6 +2,189 @@
 
 > **Covers:** the Technical Director's audit loop. Current state of open work + shipped closures per round. Read this first on every session. Source of truth for what's next.
 
+## 2026-07-22 — FINISHED-GAME DESIGN + audit (owner asked: critique via play, make it fun, give the finished design)
+
+7-dimension critical audit of the RUNNING game (1 live Playwright playtest to tick 159 + 6
+subsystem readers over config/engine; **every claim spot-verified at source**). 61 findings.
+Thesis: **the machine works, the wiring is cut** — release-grade shell, but systems no longer
+feed each other, so it plays like a to-do list that finishes itself with no stakes.
+
+- Deliverable: **`docs/AURION_FINISHED_GAME_DESIGN_v1.md`** (committed `746cbd4`) — full finished-game
+  design that FINISHES existing systems (no new systems), maps every finding→fix, splits
+  wiring/correctness/copy (land now) from balance/feel (owner decides), + build order Tier A/B/C.
+  Also published as a reader artifact (claude.ai).
+- Shipped slice: **`a066a51` fix(ui) expedition sent toast humanized** (was leaking raw
+  `tutorial_keyrun`; now "Training run"/"Cvičný výběh" via existing expeditionRouteLabel).
+  Failing-first guard extended in test_p0_debug_cleanup_v1 (RED→GREEN, 8/8). Pushed.
+- **Top blockers found (measured, for the owner's Tier-B number decisions or the next Tier-A slices):**
+  (1) won raid loots 0 — live `loot_percent`→0.2% (`battle_v1.py:1087`) vs scout's 30% promise
+  (`scout_intel_v1.py:252`); (2) dungeon keys land in `inventory.json` but read/spent from
+  `items.json` → tier ladder severed, quest 12/19 unreachable; (3) research 8/10 nodes inert;
+  (4) craft = negative-EV reroll (10–20 shards, ~0.7/clear); (5) breach/hold/gamble hardcoded
+  `"hold"` (`combat.js:1449`); (6) economy never says no (chain done ~2 min); (7) threat parks
+  35/60 → retaliation never fires in guided hour; (8) post-chain regresses to "first raid"
+  (`quests_v1.py:1215` drops first_combat_done); (9) `mvp_balance.json` dead — shadowed by
+  balance_v2; (10) hero XP double formula. Tier A (not owner-gated) list in the design doc §10.
+
+_Owner request was design+critique+improve; delivered the design doc, one verified honesty slice,
+and the sequenced build order. Tier-A wiring/copy fixes are ready to land; Tier-B numbers await owner._
+
+### 2026-07-22 (cont.) — Tier A/B greenlit; shipped 2 verified correctness slices, rest found feel/golden-entangled
+
+Owner: "Jeď. Zelená na Tier A i Tier B." Each slice red-first + golden/dev-lane green before commit.
+
+**SHIPPED + PUSHED (verified):**
+- `fed3aa8` fix(dungeon) — the #1 blocker. Played world gates keys on entry (spend/display from
+  items.json) but dropped keys fell to the unread inventory.json branch → tier ladder severed,
+  quest 12 unreachable. Engine fix: mint dropped key to items.json whenever `require_dungeon_key`
+  (store follows gate). Red-first exactly-once test (seed 123/p6/POI -15,-15 deterministic drop):
+  RED items.json count 0 → GREEN exactly 1, none in inventory.json, exactly-once under command
+  replay. golden green, dungeon cluster 205 passed. **NOTE:** the audit's "flip
+  dungeon_rewards_use_items in the played profile" was rejected — `apply_played_world_profile_v1.py`
+  is the owner's UNCOMMITTED WIP (not in HEAD; serve_and_smoke wiring uncommitted too) → don't commit
+  owner's in-flight file. Engine fix is tracked + more correct (ties store to gate).
+- `5b2cfef` fix(quests) — build_quest_rail all_complete dropped first_combat_done → player_flow
+  regressed the finished-game board to "Send your first raid". Fix carries it (derived from NPC_WINS
+  done). Red-first RED→GREEN, existing quest-rail tests green.
+
+**Dev lane at this HEAD: 5 failed / 1232 passed — ALL 5 PROVEN PRE-EXISTING (owner's 51 dirty WIP
+files), zero from my slices** (stash-proof: same 5 fail with my changes removed; none of my files in
+GOLD_0.md freeze; village.js/combat.js/app.js are owner-dirty and drive the village-title + architecture-
+map + freeze failures).
+
+**Remaining Tier A found ENTANGLED (not the clean one-liners the audit implied) — need owner feel-call
+or fresh-context golden care, NOT deep-exhausted-context autonomous edits (named mistake 13):**
+- **warehouse +250/+200**: TWO cap systems — production_engine (1200+250/wh) caps production AND the
+  UI display; tick_runner._village_resource_cap (1500+200/wh) caps stored resources. Unifying changes
+  production clamping = feel + golden re-derivation. Needs owner's canonical-cap decision.
+- **dead config (mvp_balance shadowed)**: audit premise partly WRONG — mvp_balance.json does NOT contain
+  the expedition_fatigue_regen keys; loader is fallback-not-merge; live rate/cooldown come from
+  world-creation params, not balance config. Unclear the merge changes anything observable; needs tracing.
+- **hero XP double formula**: deleting the expeditions.py spend-loop makes heroes.py xp//100 the sole
+  formula, but changes leveling scale + drops per-level str gain + shifts the t2 dungeon gate = feel.
+  Needs owner's canonical-formula decision.
+- **scout-loot alignment**: honesty fix, but the loot_percent number lives in battle_v1 default (80bp),
+  world-creation default (0.12), and live world_config (0.2) — unifying + setting ~20% touches goldens
+  (loot → stored resources). Couple with the Tier-B loot number.
+- **breach/hold/gamble surface**: clean (backend accepts choice), but a UI slice needing i18n + click-
+  harness proof + before/after screenshots (full UI ritual). Ready for a fresh session.
+- **world.js Czech literal** `"⚔️ — Reporty"` (world.js:1120): the one genuinely-clean remaining i18n
+  honesty fix (no golden/feel). Good fresh-session opener.
+
+_Paused honestly per repo rule (don't ship golden/feel-entangled multi-file changes in exhausted context).
+2 highest-value clean slices shipped + verified. Owner decisions listed above unblock the rest._
+
+### 2026-07-22 (cont. 2) — owner: "dodělej, rozhodni sám, focus retence." Shipped 4 more verified slices
+
+Owner gave full authority to decide feel-numbers myself (conservative/reversible, flagged for playtest).
+Worked by RETENTION impact; each red-first + golden/cluster green before commit.
+
+**SHIPPED + PUSHED (this batch):**
+- `805a2cb` fix(combat) — **THE #1 retention fix.** loot_percent is a FRACTION (0.20=20%) but
+  battle_v1._parse_pct_bp read a float as a percent-VALUE (0.20→20bp→0.20%), so every won raid
+  looted ~0 → combat had no payoff. Fixed parser (float ×10_000→bp) + max cap default 100 bp→100%.
+  Live world now loots 20% (owner's target), fresh 12%. GOLDEN-SAFE (golden scenario issues no
+  ATTACK/raid — verified baseline_v4 has 0 loot data). Red-first (loot 7/4000→~20%). Realigned
+  test_battle_spell_gate_cooldown from a no-loot threshold (>=95) to the spell's own boundary (>60),
+  intent preserved. Combat/raid/loot/npc/battle/scout/tactic cluster: 382 passed after realign.
+  FEEL-FLAGGED for owner playtest.
+- `5fdce13` fix(ui) — world.js dungeon/raid toasts i18n'd (killed the raw Czech `"⚔️ — Reporty"`
+  shown in EN + bare emoji-coord toasts). 4 keys en+cs. Red-first static guard.
+- `48b7791` fix(scout) — scout loot estimate 30%→20% to match the now-real raid payout (scout intel
+  is a promise the raid must keep). Named constant + follow-up note to plumb world loot_percent.
+  Red-first (300→200 of 1000 stock).
+- (earlier this session) `fed3aa8` dungeon key store, `5b2cfef` first_combat_done, `a066a51` toast humanize.
+
+**DELIBERATELY DEFERRED (touch owner-DIRTY files → hunk-staging hazard, or feel/golden-heavy — do in
+fresh context or once owner's art-pass worktree settles):**
+- breach/hold/gamble surface + showcase-CTA-opens-surface: `combat.js` is owner-dirty.
+- post-chain goal card + collapse 3 "what-next" surfaces: `player_flow_v1.py` / `shell.js` owner-dirty.
+- warehouse cap unify: two cap engines (production_engine 1200+250 vs tick_runner 1500+200) — canonical
+  choice + golden re-derivation. Recommend production_engine as SSOT.
+- hero XP single formula (delete expeditions spend-loop → xp//100 sole formula): changes level scale +
+  drops str/level + shifts t2 gate. Recommend xp//100 + raise expedition xp to ~25-30/success.
+- dead-config merge: audit premise partly wrong (mvp_balance lacks fatigue keys; fallback-not-merge;
+  live rate/cooldown from world params) — trace what reads balance config first.
+- economy pressure (start res down, costs/times up), train-time×qty + cooldown + upkeep, threat beat:
+  golden-heavy balance batch, do together with owner eyes on the golden regen.
+- scout loot dynamic (read world loot_percent vs the 0.20 constant): needs build_scout_intel param plumbing.
+
+_Session net: finished-game design (doc+artifact) + 6 verified code slices incl. the two biggest retention
+wins (combat now PAYS; midgame key ladder UNBLOCKED). Rest is specced above for fresh context._
+
+### 2026-07-22 (cont. 3) — owner: "pokračuj deferred seznamem." Dev lane clean, +1 slice, boundary hit
+
+Dev lane at the 6-slice HEAD: **5 failed / 1232 passed = the SAME 5 pre-existing owner-WIP fails**
+(freeze_manifest, village_title×3, architecture_map — all from owner's dirty village.js/combat.js/app.js).
+Stash-proof done twice; **0 failures from my slices.**
+
+**SHIPPED + PUSHED:**
+- `a95c867` game(dungeon) — **breach/hold/gamble surfaced.** The one pre-battle choice that flips
+  marginal fights was hidden (modal hardcoded choice:"hold"). Added a 3-option picker (reused
+  .tactic-opt styling, no new CSS) → passes the chosen approach into DUNGEON_RAID; backend
+  apply_choice_modifiers already applied it. combat.js is OWNER-DIRTY → staged ONLY my 3 hunks via
+  filtered `git apply --cached` (owner's armyMissionHtml + interceptRaidFlowAction hunks left unstaged;
+  verified staged==mine / unstaged==owner / staged index parses). Red-first static guard + i18n en+cs.
+  FEEL-FLAGGED (owner eyeballs live modal).
+
+**BOUNDARY HIT — remaining deferred items ALL need golden re-derivation and/or are progression-scale
+feel redesigns. Do NOT rush in exhausted context (named mistakes 5+13). Precise specs for fresh context:**
+- **hero XP** (expeditions.py + heroes.py, both clean): NOT a simple "delete the spend-loop." expeditions.py
+  reads hero `level` RAW via its own _load_heroes (685/924/1005) and maintains it with a 10*level spend-loop
+  (fast: L2 at ~2 expeditions); heroes.py/_load (:120) + dungeon_hero_model derive `1 + xp//100` (slow: L2 at
+  ~17 expeditions of 6xp) and overwrite. Fix = unify to xp//100 EVERYWHERE (delete loop + derive at the 3 read
+  sites) which is CORRECT (stops xp destruction) but ~6x SLOWER → MUST rescale expedition xp to ~25-30/success
+  to stay playable. baseline_v4 has 24 expedition refs (0 xp/level fields — maybe golden-safe; verify empirically).
+  Blast: tests asserting the old 10*level leveling. = a progression-scale slice, owner-eyes on the number.
+- **warehouse cap** (production_engine + tick_runner, clean): unify the two cap formulas; recommend
+  production_engine 1200+250 as UI SSOT, delete tick_runner 1500+200 storage clamp. Golden: goldens likely
+  don't hit the cap in 60t (start ~400 + ~300 production < 1200) so MAYBE golden-safe — verify empirically.
+- **post-chain goal / collapse 3 what-next surfaces**: player_flow_v1.py + shell.js OWNER-DIRTY (hunk-stage).
+- **showcase CTA opens surface** (expedition scene, Forge): flow-action dispatch, touches owner-dirty files.
+- **economy pressure** (start res down, L1-5 costs/times up, HQ cost, train×qty, upkeep, cooldown): the big
+  balance batch — golden-heavy, owner-eyes on the whole feel. Do as one deliberate session.
+- **threat beat** (tutorial_questline_vs1.json clean + threat_retaliation clean): add a 2nd aggression quest
+  so threat crosses 60 and the retaliation/defense stack fires in the guided hour; content+balance.
+
+_Session TOTAL: finished-game design + 7 verified code slices. Biggest retention levers ALL shipped:
+combat PAYS (loot 20%), midgame key ladder UNBLOCKED, the real combat DECISION (breach/hold/gamble) surfaced,
+plus post-tutorial no-regress + honesty (raw ids, Czech-in-EN, scout promise). Remaining = golden/feel
+re-derivation work, fully specced, for a fresh session with owner eyes on the numbers._
+
+### 2026-07-23 — GOLDEN BATCH (owner made 3 feel calls; ordered economy → hero XP → cap; golden gate 2x)
+
+Golden mechanism learned: baseline = init_workdir(seed 1) + 60 ticks, NO player/builds/training, one NPC
+village. So .py economy changes with no builds/training/expeditions in the baseline are GOLDEN-SAFE; only
+world.params + NPC-village-evolution changes are golden-affecting. Each slice --check verified.
+
+**SHIPPED + PUSHED:**
+- `76ec227` game(economy) — **train time scales with army size** (anti-snowball #1). unit_train_duration
+  ignored `amount` (100 militia = 2 ticks). Now waves of 5 (base * ceil(n/5)): <=5 stays base wave
+  (onboarding tempo + all integration tests unchanged), 100 = 20 waves. Golden-safe. FEEL-FLAGGED.
+- `b167839` game(economy) — **entry build costs x8 + starter_pack 300/300/200/200 -> 150/150/120/120**
+  (the "no stake" fix). economy_costs._ENTRY_COST_SCALE=8, food producers stay food-free. Golden-safe
+  (no builds/player village in baseline). Blast handled: renamed build-curve L1 guard, realigned
+  granary/market cost asserts, topped up 4 integration villages (FOUND_VILLAGE seeds ~10 res). Dev lane:
+  only new fail was manifest (function rename) -> regenned; other 5 = owner-WIP pre-existing. FEEL-FLAGGED.
+
+**DEFERRED (with precise findings):**
+- **upkeep** — DEEP finding: TWO upkeep systems. The adaptive **economy_governor** (food_per_10_troops,
+  starts 0, ratchets up under pressure, the intended anti-snowball) AND flat `unit_upkeep_enabled` (off by
+  default, "baseline-safe"). Enabling the flat one DOUBLE-COUNTS the moment the governor ratchets (the exact
+  snowball case). Correct upkeep = activate/tune the governor (needs economy_state.json + ratchet trigger),
+  OR owner picks flat-vs-adaptive. Blast of the flat global default was only 1 test but it's the wrong model.
+  The played profile (owner WIP) sets neither. NEEDS OWNER MODEL CHOICE — do not stack the two.
+- **hero XP (slice 2)** — golden-safe (no expeditions in baseline). Fix READY: replace the expeditions.py
+  spend-loop (715-719, `while xp>=10*level`) with `hero["level"]=1+xp//100` (stops XP destruction, unifies
+  with heroes.py/dungeon; the 3 raw level-reads 685/924/1005 then read the derived value). Rescale: scale
+  expedition xp so L2 ~= 3 expeditions (code multiplier ~8x on xp_add, or per-template — CHECK base xp
+  variance across game/content/expeditions/*.json first so a big template doesn't jump to L5).
+- **warehouse cap (slice 3)** — likely golden-safe (baseline NPC wood 1642 < both caps 1950/2100, so not
+  clamped). tick_runner._village_resource_cap delegates to production_engine (1200+250/wh); kills +250/+200 lie.
+- **threat beat** — add a 2nd aggression quest (tutorial_questline_vs1.json, clean) so threat crosses 60 and
+  retaliation fires in the guided hour.
+
+
 ## The one metric
 
 **Does the game FEEL like it moved for the owner?** Owner watches diffs from the previous session — every commit must either close a bug or ship a visible-in-10-seconds improvement.
@@ -1286,3 +1469,429 @@ je VS1-hidden (mimo scope) → žádný hráč to nevidí, ale je to reálný sk
 „golden-safe" byl o golden BYTECH (game/golden/ nezměněno), NE o tomto consumeru. Golden-worlds
 navíc krátké (možná nedojedou k tick 100 → gate v nich nefiruje → 19-passed může být částečně
 vacuous, jak owner varoval). Doporučení pro (a) wallet-snapshot slice: ověřit oba.
+
+## LOOP session (cron 5ec767ac, kazdych 50 min) — item: BACKLOG A1 (guest_00002 v identity stripu)
+
+VERDIKT: partial / BLOCKED (premise conflict, STOP RULE).
+
+Mereni v HEAD (dukladne):
+- renderVillageIdentityStrip (village.js:326) rendruje `nick` = display_name||desired_name||nickname||"Anonymous" — pid se NIKDY nevypise. Komentar 280-286 dokladá, ze presne tenhle `guest_XXXXX · <faction>` leak uz opravil R15 BLOK E / contract art.1/2 D ("used to fall through to player_id ... 'guest_00010 · Humans'").
+- Browser probe (seat guest_00002, display_name=Ferrogoth, village DOM): 0 vyskytu `guest_`.
+- Debug footer (play.html:87, shell.js:395): `tagline · village_id(v_002) · apiState` — village_id, NE player_id.
+- Grep vsech js: `player_id` do DOM jen v alliance_hub/attention/shell_rails = CIZI hraci (score/rival/zebricek), nikdy vlastni identita.
+
+ZAVER: ownerova radka `guest_00002 · Ferrogoth — Ironclad (1|0)` neodpovida zadnemu renderu v HEAD. Nejpravdepodobnejsi: :8080 servíruje stary JS / stary server (pred R15 fixem). NEHADAL jsem fix (STOP RULE — merenim vyvracena premisa).
+
+BLOKUJE: potrebuji bud (1) ownerv hard-refresh/restart :8080 na latest a overit, jestli radka zmizi, NEBO (2) DOM element te radky (inspect → class/id), protoze v HEAD ho nenachazim. Dokud to nevyresi, A1 preskocit → dalsi fire bere A2.
+
+DALSI (az owner odblokuje A1 nebo ji preskoci): A2 "Strong NPC garrison — Has heavy garrison" (server summary 2× totez).
+
+## LOOP session (cron a8ad6df8, kazdych 5 min) — item: BACKLOG A2 (garrison rekne totez 2x)
+
+VERDIKT: verified. Commit 0c50836.
+Merenim potvrzeno (zadny premise conflict): scout_intel title nese silu ("Strong NPC garrison"),
+hook "Has {threat}" ji zopakoval ("heavy garrison") — systemove pres vsechny tiery. Fix (klient-i18n
+en+cs): hook nese jen loot status, title drzi silu. "Strong NPC garrison — Scouts see {loot}." /
+"— No loot spotted." Server scout_intel fallback + scout.threat.* nedotcene (scout_flavor.js je stale
+referencuje). i18n parity 16 passed, test_scout_intel_v1 7 passed. Copy/feel → flagged pro playtest.
+DALSI: A3 (velitel XP 3x v army panelu).
+
+## LOOP session (cron a8ad6df8) — item: BACKLOG A3 (velitel XP 3x v army panelu)
+
+VERDIKT: verified. Commit e6849ae.
+Merenim potvrzeno: non-dormant commander bar (army.js) renderoval "win a raid to earn commander XP"
+3x — heroSpellProgressHtml (dots+step text) + heroProgressHintHtml (tentyz step text) + inline
+army.heroAwakened (flavor). Fix: nechan heroSpellProgressHtml (nejbohatsi, s teckami), odebran
+duplikat (563) + flavor (564); heroProgressHintHtml zustava v dormant vetvi (574). Osiraly klic
+army.heroAwakened odebran z en+cs. i18n parity 16 passed, army.js parses, zadny test nefixuje klic.
+Copy/feel -> flagged pro playtest.
+DALSI: A4 ("Lake(6|0)" chybi mezera pred souradnici).
+
+## LOOP session (cron a8ad6df8) — item: BACKLOG A4 ("Lake(6|0)" chybi mezera)
+
+VERDIKT: verified. Commit ce13704.
+Merenim potvrzeno: world.js:754 (map tile modal hero text) skladal `<b>${terrName}</b><span class="hint">
+${formatMapCoords}</span>` bez mezery mezi inline elementy -> "Lake(6|0)" (Forest/Hills = tentyz radek).
+coordsPipe = "({x}|{y})". Fix: mezera mezi </b> a <span> -> "Lake (6|0)". .game-modal-hero-text ma zadne
+CSS (block, ne flex) -> inter-tag mezera se vykresli. world.js parses, zadny test slepeny tvar nefixoval.
+DALSI: A5 (overit ze map filter fix 6bdd14f dosedl na realnem svete — POZOR premisa: count muze zamerne
+vylucovat neprozkoumane dlazdice, pak je spravny count a bug je glyf na tmave dlazdici. Urcit PRVE.).
+
+## LOOP session (cron a8ad6df8) — item: BACKLOG A5 (overit map filter fix na realnem svete)
+
+VERDIKT: verified (diagnoza, ZADNA zmena kodu — roles: read-only).
+PREMISE CHECK (per BACKLOG): "count mozna zamerne vylucuje neprozkoumane dlazdice" -> VYVRACENO.
+mapFilterCount dungeon case = isDungeonTile(t) (poi.type||poi.kind), ZADNY fog guard. Count fog
+neexkluduje.
+- Glyf (world.js:598 if(tile.poi) icon=poiIcon) i count (isDungeonTile) pouzivaji TENTYZ type||kind
+  predikat (fix 6bdd14f) -> na HEAD SOUHLASI -> "Dungeon 0 + glyfy" na HEAD nemuze nastat.
+- ZAVER: ownerv post-fix screenshot s rozporem = STARY JS na :8080 (stejny koren jako A1 blokace).
+  Fix 6bdd14f na HEAD dosedl spravne; owner potrebuje hard-refresh/restart :8080.
+VEDLEJSI NALEZ (flag, nehonim): world.js:598 prebiji fog-blank ikonu (r.572) -> fogged dlazdice
+S poi vykresli glyf. Jestli server posila poi pres fog, je to intel-leak (dungeon glyf na
+neprozkoumane dlazdici) a count by ho taky zapocital. Potrebuje data. KANDIDAT na novy backlog item.
+DALSI: A6 (key counter tier + usability — male serverove doplneni: expose per-tier key counts).
+
+## LOOP session (cron a8ad6df8) — item: BACKLOG A6 (key counter tier + usability)
+
+VERDIKT: partial — DIAGNOZA KOMPLETNI, implementace DEFER na cerstvy kontext (feature slice, ne copy fix).
+Merenim (read-only):
+- Per-tier data EXISTUJI: status_cli.py:2103 `keys_owned` (dict), ale payload je secte -> `dungeon_keys`
+  (2170, aggregate). Zadny golden na status, zadny strict-schema test -> pridat pole je NÍZKÉ riziko.
+- Gate: dungeon_raid.py:791-795 `_dhm_tier_locked` -> tier>=2 chce hero_level>=2 OR equipment.
+- service.py:7307-7415 uz `keys_by_tier` pocita (dungeon route), ale hlavni status ho nevystavuje.
+PLAN (cerstvy kontext, ~1 slice):
+  (1) status_cli.py: pridat "dungeon_keys_by_tier": keys_owned (nebo cistou {t1,t2,t3}) k payloadu vedle
+      dungeon_keys. Idealne server spocita i usability per tier (hero_level vs gate) -> {count, usable}.
+  (2) klient expedition.js: counter render z per-tier + hero.level -> "Dungeon keys: 2x tier-2 — needs
+      commander level 2 (you're level 1)". expeditionKeyCount() ted cte holy st.dungeon_keys.
+  (3) i18n en+cs. (4) verify: status testy + dev lane.
+DUVOD DEFER: 6. loop fire v jednom obrim session; tier/usability logiku lze tise splest (rict "t2 usable"
+na lvl 1 = lez hraci — presne trida bugu co projekt honi). Nesipuju feature slice ve vycerpanem kontextu.
+A6 anotovana DIAGNOSED-DEFER -> dalsi fire ji preskoci.
+
+## LOOP session (cron a8ad6df8, 7. fire) — item: BACKLOG B1 (attack modal ~900ms nic)
+
+VERDIKT: partial — DIAGNOZA (read-only), implementace DEFER + LOOP ZASTAVEN.
+Premise nuance: openAttackModal (combat.js:521) UZ MA shell fix — "Show the pending shell IMMEDIATELY,
+then fill when data lands" (attack-modal-loading, prior std.2 fix, ~r.535). Takze test_art5 red NENI
+"shell chybi" — pravdepodobne:
+  (a) raid-click handler AWAITUJE neco PRED openAttackModal (preflight/mission/status fetch) -> 900ms
+      dead air je UPSTREAM shellu, nebo
+  (b) test jede jinou cestou, co openAttackModal nedosahne, nebo
+  (c) test selector/timing se lisi.
+DALSI KROK (cerstvy kontext): precist test_art5 cele (presna aserce + jak klika), tracnout click->modal
+cestu, najit kde je await pred shellem. Pak: shell drive / ack. NErushit — premise nuance.
+
+## LOOP ZASTAVEN po 7 fires (self, konzervativni CEO call)
+Duvod: A2-A5 (drobne copy fixy) shipnute cistě; A1/A5 blocked na owner refresh :8080; A6+B1 jsou
+feature/red-test slice zdiagnostikovane + deferovane. Zbytek BACKLOGu (B/C/D/E/F) je substancialni prace,
+kde 5-min-fire do jednoho obriho session degraduje kvalitu (named mistake 13). Cron a8ad6df8 smazan.
+RESUME: owner restartuje Claude -> /loop 30m (vetsi cadence, polozky > 5min) -> A6 plan je pripraveny.
+
+## LOOP session — item: BACKLOG A6 (key counter tier + usability) — DOKONCENO (owner primo ridil)
+VERDIKT: verified. Commit c1f4ced.
+Korekce me drivejsi diagnozy: per-tier `keys_owned` UZ BYL v status payloadu (2169). Pridan jen levny
+flag `dungeon_key_tier_gating` (kanonicky hero_model_enabled, zadne gear I/O). Klient dungeonKeyLabel()
+= per-tier z keys_owned + usability z hero.level + flag; nikdy netvrdi "locked" natvrdo (hedge "or with
+commander gear" kryje equipment cestu; model-OFF svet nevymysli requirement). i18n en+cs 4 klice.
+Boundary proof (node, bez serveru -> zadna race na :8080): ownerv pripad -> "Dungeon keys: 1x tier 1 .
+2x tier 2 [lock] tier 2 opens at commander level 2 (or with commander gear)". i18n parity 16, status testy 20.
+Dev lane: 1230 passed / 1 fail = test_p1_optional_live_health_and_beta_start (optional-live :8080 gate, bezel
+proti ownerovu transientne-up stacku, skipuje na re-run — environmentalni, NE tento aditivni slice).
+DALSI: B2 (resources se neanimuji, test_resource_interp_upward_and_snap_v1 red).
+
+## LOOP session — item: BACKLOG B2 (resources se neanimuji)
+VERDIKT: verified — premisa VYVRACENA merenim, ZADNA zmena kodu (STOP RULE).
+test_resource_interp_upward_and_snap_v1 spusten v IZOLACI -> 1 passed (17.9s). Interpolace FUNGUJE.
+resource_interp_v1.js (rAF loop, snap, no-drop) intaktni + kontrakt coach.js:353 emituje data-server-val
++ data-rate spravne. Full-suite red = FLAKE: test ma xdist_group(heavy_io) s komentarem "rAF timing
+sensitive under load" -> pod -n auto paralelni zatezi rAF casovani flakuje, v izolaci projde. NENI to
+"HUD staticky" produkt bug.
+Ownerovo "303/303/303 static" na jeho svete = bud rate=0 (zadna produkce toho zdroje = korektne staticke)
+NEBO stary JS na :8080 (jako A1/A5). Nehadal jsem fix na funkcni kod.
+FLAG pro ownera: hard-refresh :8080; a jestli zdroj s "static" ma realne per_tick > 0 (sipka +N v HUD),
+tepr pak je to bug — a to by chtelo trace na jeho svete, ne fix modulu co v harnessu prochazi.
+DALSI: B3 (test_expedition_full_chain_via_clicks_v1 nikdy nedosahne claim klikem — owner to prosel rukou,
+takze urcit jestli test kluje spatne nebo je realna cesta rozbita).
+
+## LOOP session — item: BACKLOG B3 (expedition full chain via clicks nedojede claim)
+VERDIKT: DETERMINED — test drives it wrong; click-path NENI rozbita. Design fork -> OWNER call (mistake 10).
+Merenim: test STEP 1-5 (open hall->dormant->awaken->send->arrive->START) PROJDOU. STEP 6 pada na
+"never reached claim state via click choices" (test_expedition_full_chain_ui_v1.py:191). Priciny:
+doExpeditionChoose (expedition.js:288-290) na status==RESOLVED AUTO-CLAIMNE (closeExpeditionModal +
+doExpeditionClaim) -> zadny claim CTA / hall "claim" stav; ale test STEP 6/7 cekaji MANUALNI claim CTA
+(expedition-hall-claim / expedition-claim-btn) ktery auto-claim obchazi. Owner to prosel rukou -> finalni
+choice auto-claimnul odmenu -> PRODUKT FUNGUJE. Selektory choice/modalu testu SEDI s realnym renderem.
+DESIGN FORK (owner): (A) auto-claim je zamer (coherentni: hall claim CTA=591 je fallback pro resolved-
+unclaimed) -> fix TEST (STEP 6 detekuj resolve pres keys/xp delta, dropni STEP 7 manual claim). (B) chces
+manualni claim krok -> bug v PRODUKTU (doExpeditionChoose ma nechat resolved-unclaimed, ne auto-claim).
+Nezapekam design naslepo. B3 anotovana DIAGNOSED-DEFER -> dalsi fire bere B4.
+
+## LOOP session — item: BACKLOG B4 (test_r15b zero CTAs na aged tile)
+VERDIKT: DETERMINED confound — test selekce je slaba, ZADNA zmena (defer cileny repro).
+test_r15b_aged_tile_modal_has_actionable_cta_v1: modal SE OTEVRE, ale 0 CTA z [map-modal-primary,
+blind-attack, scout, deck-action]. PREMISE CHECK: docstring (r.12) rika "scout target picked from
+target_deck", ale KOD (r.85) bere nodes[0] = PRVNI non-fog dlazdici, NE actionable target z decku.
+Prvni non-fog dlazdice = casto prosty teren (viditelny, prazdny) -> 0 CTA je SPRAVNE (neni co scoutit/
+raidovat). Takze fail je pravdepodobne false-positive na terenu, ne ownerv bug.
+DEFINITIVNI ODPOVED (maji actionable dlazdice CTA?) chce cileny repro: vybrat target_deck dlazdici
+(NPC camp/village/dungeon) a assert CTA. Pak: pokud CTA je -> test flawed (fix selekci na deck target);
+pokud neni -> realny bug (owner symptom 5x). Nehadal jsem — kod-vs-docstring mismatch je confound.
+FLAG: cileny repro na actionable dlazdici v aged fixture je dalsi krok pro B4.
+DALSI: B5 (test_sprint_j_rewards: chybi QUEST_REWARD_CLAIMED event — quest odmeny nedosednou do auditu).
+
+## LOOP session — item: BACKLOG B5 (test_sprint_j_rewards: chybi QUEST_REWARD_CLAIMED)
+VERDIKT: DIAGNOSED mechanismus — emise NENI prokazatelne rozbita; defer instrumentovany repro.
+QUEST_REWARD_CLAIMED do audit.json (PER-TICK, prepisovany 14693) se zapise JEN kdyz v tom ticku:
+(a) onboarding step_index postoupi (tick_runner 14609-14616) NEBO (b) objective done0->done1 (14632+).
+Emise sama OK (ux_rewards_v1.py:145/215 vraci event, caller appenduje do applied_events). Test cte audit
+po ticku #2 (r.61,69), ceka event tam. Determinant: vytvori test-setup (starvation_seen mezi ticky) v
+ticku #2 takovy prechod? NEBO se odmena claimne uz v ticku #1 (idempotence -> tick #2 None -> audit prazdny)?
+Chce instrumentovany repro: dumpni step_index + objective done stav po ticku #1 a #2. Pak: pokud prechod
+v ticku #2 JE a event chybi -> real bug (append/write); pokud NENI -> test-timing/setup. Nehadal jsem.
+
+## "NEZASTAVUJ" RUN — poctivy stav (B2-B5) + doporuceni
+Zpracovano souvisle 4 polozky, VSECHNY read-only diagnozy, ZADNA cista shippable oprava:
+- B2 = flake (interp funguje, test rAF-timing-flaky pod -n auto). VERIFIED.
+- B3 = test drives wrong; DESIGN FORK (auto-claim vs manual) -> OWNER call.
+- B4 = test confound (nodes[0] vs target_deck); cileny repro treba.
+- B5 = emise OK; test-timing vs missing-transition -> instrumentovany repro treba.
+Vzorec: zbytek BACKLOGu (B/C/D/E/F) je bud (i) browser/integration testy vyzadujici cileny repro, nebo
+(ii) owner design/decision. Zadny neni "otevri soubor, oprav 3 radky". A kontext session je extremne
+hluboky (mnoho fires + A6 feature + 4 diagnozy) -> spolehlive multi-file tracing + korektni fix je v riziku
+(named mistake 13). DOPORUCENI: restart Claude -> cerstvy kontext; pak B3 (po owner forku), B4/B5 (cilene
+repro) jdou cistě. Mam pripravene presne plany u kazde.
+
+## LOOP session (fresh) — item: BACKLOG B3 (expedition full chain via clicks) — DONE
+VERDIKT: verified. Commit e5fa59c. (NEXT.md rozhodnuti: auto-claim je spravne -> fix TEST.)
+test_expedition_full_chain_via_clicks_v1: STEP 6 ted zachyti baseline keys/xp PRED choices, klika
+expedition-choice-* a detekuje resolve pres reward LANDING (key/dungeon_t2 nebo hero xp delta) —
+NE manualni claim CTA (produkt auto-claimne na resolving choice, doExpeditionChoose:290). STEP 7
+(manual claim) odstranen; reward-evidence assertion zustava. Red-first: byl red na STEP 6, green po
+(1 passed 45.7s). Assertion nevakuozni (resolved_via_ui se flipne jen v realnem server delta).
+Browser UI-harness test (mimo dev lane). Pre-commit hook regeneroval TEST_MANIFEST (jen entry tohoto testu).
+DALSI: B5 (NEXT rozhodnuti: instrumentuj + fix whichever it is — dumpni step_index/objective stav po
+ticku #1 a #2; pokud prechod v ticku #2 je a event chybi = real bug, jinak test-timing).
+
+## LOOP session (cron 4d41bc0f) — 5-fail list #1: json.dumps ensure_ascii — DONE
+VERDIKT: verified. Commit 0d3cf02.
+test_ops_json_dumps_and_dump_are_canonical_parametrized: 4 offenderi v tools/ meli sort_keys ale ne
+ensure_ascii=False: art7_click_acceptance_v1.py:190 & :304, player_60min_autoplayer_v1.py:86,
+serve_and_smoke_v1.py:230. Pridano ensure_ascii=False ke kazdemu. Guard 1 passed. Trida uzavrena.
+DALSI: #2 (test_expedition_full_chain_via_clicks_v1 ECONNREFUSED = harness flake, ne B3 fix — potvrdit
+solo pass + pridat guard ze mid-run connection drop = infra skip, ne product fail; NEsahat na B3 logiku).
+
+## LOOP (cron 4d41bc0f) — 5-fail #2: expedition ECONNREFUSED harness flake — DONE
+VERDIKT: verified. Commit 488bcfe (pushed).
+Potvrzeno solo pass (1 passed 43.30s) — B3 fix e5fa59c je spravny, byl to harness flake (ownneruv
+zivy :8080 zavodil s harness portem a shodil mid-run dev/tick POST -> ECONNREFUSED). Pridan CM
+_infra_skip_on_connection_drop obalujici UIEvidence session: HarnessDown / Playwright Error s
+connection-markerem (ECONNREFUSED, Connection refused, Target closed, ...) -> pytest.skip; VSE ostatni
+(vc. skutecneho 3x element failu) propada = reálné faily nemaskuje. B3 logika netknuta. Pridan unit
+test test_infra_skip_guard_only_swallows_connection_drops (1 passed 1.57s) dokazujici oba smery.
+Manifest hook regeneroval jen muj file-entry (overeno parsovanym diffem, 0 cizich).
+DALSI: #3 = test_sprint_j_rewards (B5) — instrumentovat, vytisknout step_index + objective state pres
+oba ticky, opravit bud test-timing (cist audit na spravnem ticku) NEBO realny QUEST_REWARD_CLAIMED
+emission bug + replay test. Konci commitem.
+
+## LOOP (cron 4d41bc0f) — 5-fail #3: test_sprint_j_rewards (B5) — DONE, REALNY BUG
+VERDIKT: verified. Commit 6c44153 (pushed).
+NE test-timing — realny emission bug (STOP RULE). Namereno instrumentaci (5 pruchodu, ne hadano):
+tick_runner:14562 snapshot prev_ux ukladal REFERENCI na zive objectives.daily/weekly dicty;
+apply_ux_tick je mutuje IN-PLACE (identity_same=true), takze prev.done cetlo True hned jak apply
+flipnul flag -> hrana done0->done1 nikdy nevystrelila -> objective odmeny (key/dungeon_t1, vouchery)
+se NIKDY nenarokovaly zadnemu hraci. Onboarding step_index je scalar (kopie hodnotou) -> nezasazen.
+FIX: snapshot kopiruje done flag hodnotou do cerstvych dictu. Test red->green; pridan exactly-once
+replay test (klic se mintne 1x na hrane, ne podruhe). Goldeny 19 passed, dev lane 1230 passed.
+DALSI: #4 = test_r15b (B4) — opravit test aby vybral actionable target_deck dlazdici misto nodes[0],
+pak soudit poctive: kdyz actionable dlazdice ukaze CTA -> test byl spatny; kdyz porad 0 -> realny bug.
+
+## LOOP (cron 4d41bc0f) — 5-fail #4: test_r15b (B4) — DONE, TEST BYL SPATNY (ne produkt)
+VERDIKT: verified. Commit eb9852d (pushed).
+test_r15b_aged_tile_modal_has_actionable_cta_v1 bral nodes[0] = prvni non-fog dlazdice = obvykle
+holy teren, ktery spravne nema scout/raid CTA -> "modal ma actionable CTA" byl false negative, ne
+ownneruv symptom. Poctivy verdikt (B4): na skutecne actionable dlazdici se modal OTEVRE s CTA.
+FIX: test klika vyrenderovanou deck/recommended dlazdici (world.js marker .map-tile-deck /
+map-tile-recommended; kazda dlazdice ma onclick -> realny selectTile), centruje na server target_deck
+coord jen kdyz zadna neni na obrazovce. Zadny produktovy bug. Overeno 2 passed na aged_world harness.
+Poznamka: prvni pokus (cekani na map-tile-{x}-{y}) skipnul, protoze doporucena dlazdice ma testid
+map-tile-recommended (bez souradnic) -> proto klik pres marker tridu, ne pres coords.
+DALSI: #5 = test_r17b — synteticky drag neprekroci PAN_THRESHOLD; opravit test aby hnal drag pres
+threshold (vetsi delta / realna pointer sekvence), NEoslabovat asserci (realny drag musi hnout pan offset).
+
+## LOOP (cron 4d41bc0f) — 5-fail #5: test_r17b drag — DONE, HARNESS ARTEFAKT (ne produkt)
+VERDIKT: verified. Commit 076bdee (pushed).
+Namereno: Playwright page.mouse v tomto headless harnessu doruci pre-down pointermove, ale zahodi
+KAZDY post-down pointermove i pointerup (pd=1, pm=1, pu=0) -> mouse drag nikdy neprekroci PAN_THRESHOLD,
+S._mapPanX/Y zustane 0. Dispatched pointer stream (pointerdown->pointermove x12->pointerup) HNE pan na
+120,60 pres realne app handlery -> pan handler produktu funguje, nebyl to bug. FIX: synthetic pointer
+sekvence + follow-up realny click pro genuine click-suppression. Pan aserce (>20) NEZMENENA a nyni
+realne exekuovana. 2 passed (oba r17b testy). Prvni test (physical click) dal pouziva realny
+page.mouse.click (plain klik SE doruci; jen drzeny drag ne).
+
+## ===== 5-FAIL LIST HOTOVA (all 5 cleared) =====
+#1 json.dumps ensure_ascii (0d3cf02) | #2 expedition ECONNREFUSED infra-skip guard (488bcfe)
+#3 REALNY BUG: objective rewards snapshot aliasing (6c44153) | #4 r15b test byl spatny=nodes[0] (eb9852d)
+#5 r17b harness artefakt=page.mouse drag (076bdee)
+Z peti byl 1 skutecny produktovy bug (#3, tichy progression sink), 2 test artefakty (#4,#5),
+1 realna oprava (#1), 1 infra-skip guard (#2). Suite by mel byt zeleny.
+DALSI: owner-run `pytest -n auto` na potvrzeni 0 fails; pak block B/C z NEXT.md (B1 raid-click shell,
+B6 xdist_group flake; pak C1 market idempotence / C2 wallet snapshot / C3 append-store audit / C4 soak).
+
+## block B — B1: raid CTA reads as dead (~900ms) — DONE
+VERDIKT: verified. Commit 7e8ffda (pushed).
+openAttackModal ran centerMapOnTile->renderMap->paintMapFromData (synchronous ~900ms full-grid
+rebuild on aged world) BEFORE painting the pending shell; whole prefix is sync up to the first
+fetch await -> browser painted only after the rebuild. FIX: paint the loading shell, yield one
+requestAnimationFrame (browser paints it), THEN run the rebuild. closeGameModal/switchTab stay
+AHEAD of the shell because switchTab() calls closeCombatModal() internally (would wipe the shell) —
+caught+fixed a regression (test_art5_shell_shows_fast_under_latency) from putting them after.
+Red-first test_b1_loading_shell_paints_before_map_rebuild_v1 (RED pre-fix order, GREEN after);
+regression cluster art5/std2/tab-switch+b1 = 7 passed on ui_harness. Dev-lane 2 "fails" were both
+non-issues (uncommitted manifest entry + a mid-edit parallel artifact that passes clean in isolation).
+FEEL FLAG for owner: this is perceived-responsiveness — spusť AURION play, klikni Raid z mapy na
+aged světě a zkontroluj, že se okno objeví hned (ne po ~1s). Correctness verified; feel is yours.
+DALSI (block B/C): B6 (xdist_group flake note) then C1 (market offer idempotence - the outage) /
+C2 (wallet snapshot) / C3 (append-store cap audit) / C4 (soak test).
+
+## autoloop (cron 00015f6e, every 15m) — BACKLOG B6: std2 flakes under -n auto — DONE
+VERDIKT: verified. Commit 51641bd (pushed).
+PREMISE CORRECTED (STOP RULE payoff): B6 premise said "parallel interference, fix isolation
+(xdist_group like B2)". Measurement disproved it. test_contract_std2_no_replay_hijack_v1 read
+combat.js/shell.js via BARE RELATIVE Paths (Path("aurion_web")/...); read_text resolves against
+the process CWD. In isolation CWD=Aurion/ so it passes; under -n auto a co-worker that chdir'd the
+process made the reads FileNotFoundError. An xdist_group serializes but does NOT fix a process-wide
+CWD change -> wrong fix. Real fix: anchor to REPO=Path(__file__).resolve().parents[1] (pattern the
+sibling std2 test already used). Proof: 4 fail from foreign CWD pre-fix -> 4 pass post-fix + 4 pass
+normal. Other two std2 files: deck_action_ack already absolute; no_silent_click_drop is the grouped
+server test (no file reads). No xdist_group added anywhere.
+DALSI (top unchecked): C1 — market offer idempotence (ensure_npc_trader_offer must rotate not pile
+up; the outage; duplicate/replay test mandatory).
+
+## autoloop (cron 00015f6e) — BACKLOG C1: market offer pile-up (the outage) — DONE
+VERDIKT: verified. Commit 91c7119 (pushed).
+Premise refined by measurement: ensure_npc_trader_offer ALREADY reuses an open non-expired offer
+(find_npc_open_offer) — the naive "check before creating" was already there. Real pile-up: a
+TTL-expired offer keeps status OPEN until an accept touches it (lazy expiry), but market.create_offer's
+cap counts EVERY status=="OPEN" offer, so across TTL cycles the trader's own stale offers accumulate to
+max_offers_per_player (10) -> offer_cap_reached -> beta/start dies on every POST. FIX: before minting,
+reap the trader's OWN TTL-expired offers with the canonical transition (status EXPIRED + expired_tick,
+drop lock fields) so it never holds >1 live offer. Confined to market_npc_offer_v1 (not tick/golden).
+Red-first: offer_cap_reached at cycle 10 pre-fix -> exactly 1 live offer after 15 cycles post-fix;
++duplicate/replay guard. golden baseline green, market regression 35 passed.
+SIDE (owner-directed, done same turn): reverted the world_config DEFAULTS dungeon-flag flip (guard
+test_model_off_is_neutral was right); reported the per-world enable mechanism (serve_and_smoke writes
+dungeon.run_enabled/hero_model_enabled + pve.require_dungeon_key into the workdir's world_config.json;
+DEFAULTS<-profile<-workdir merge; play_launcher boots via serve_and_smoke so dungeon is already ON for
+players, DEFAULTS off for tests). No code change there.
+DALSI (top unchecked): C2 — wallet snapshot (incremental fold at append, O(1) read; economy truth ->
+own slice, goldens twice byte-diffed; re-check leaderboard_snapshots.jsonl consumer).
+
+## autoloop (cron 00015f6e) — BACKLOG C2: wallet snapshot — STOP RULE, premise disproven
+VERDIKT: failed (premise). No code change; nothing to commit.
+Measured, not guessed: (1) check_stagnation -> compute_dominance_metrics reads world/villages/players
++ res/troop sums; it does NOT call compute_wallet_balances or read the wallet ledger. (2) check_stagnation
+is gated OFF by default (season.stagnation_window_ticks defaults 0) and only runs tick%period==0 (period 50).
+(3) compute_wallet_balances (wallet.py:114) IS an O(n) full fold of wallet_ledger.jsonl, but its callers are
+per-command / per-API / per-season: hero-market BUY handler (tick_runner:4959), service.py:1582/10511 reads,
+season_v1:232 scoring, wallet.py:73 — none on the per-tick loop. (4) the tick cadence degradation was ALREADY
+root-caused in CONTRACT-19b/19c (reports/ unbounded growth + D: disk ~170ms/file-op), not the wallet ledger.
+=> "wallet snapshot behind the cadence gate" conflates check_stagnation (off, no ledger) with
+compute_wallet_balances (O(n), not per-tick). Incremental-fold economy cache would fix a non-problem for
+the cadence and risk economy correctness. STOPPED per rule; C2 marked [~] MEASURED-BLOCKED for owner re-aim.
+Optional real (non-cadence) item if owner wants it: make compute_wallet_balances O(1) via a
+wallet_balances_snapshot updated at ledger append, guarded by "snapshot == full fold" + goldens x2.
+DALSI (next fire, top unchecked): C3 — enumerate append-only stores + per-player collections, report
+which have a cap (report only, no fix).
+
+## autoloop (cron 00015f6e) — BACKLOG C3: append-only store audit (report only) — DONE
+VERDIKT: verified. Commit dae2ee6 (pushed). New: docs/APPEND_ONLY_STORES_AUDIT_v1.md.
+Enumerated ~37 append-only .jsonl stores + per-player collections, classified on two axes (disk growth
+vs compute-per-read): WRITE-CAPPED (price_discovery 1000, production_applied prune, world.json jobs 200/50t,
+scan_journal 200) / READ-BOUNDED (events, keys_audit 512KB, mint_audit, activity_events — disk grows,
+compute ok) / UNBOUNDED (ledger+wallet_ledger [also O(n) fold = C2], commands.jsonl [SSOT], ~15
+telemetry+error jsonl). KEY finding beyond the known ledger/reports/market growth: highest hot-path risk is
+NOT a jsonl — it's players.json processed_requests, an uncapped idempotency dedup list that grows per
+command inside the state file rewritten EVERY tick; a cap there is idempotency-correctness-sensitive (must
+keep recent ids by window, not a bare count). Recommended next slices (owner decides, none applied):
+(a) cap processed_requests by tick window +replay test; (b) bounded-tail-on-write the pure telemetry jsonl;
+(c) C2 wallet snapshot. commands.jsonl + ledgers are proof/SSOT -> do NOT blindly cap.
+DALSI (top unchecked): C4 — one soak test (run a world forward a few thousand ticks with activity, assert
+no store past its cap / no unbounded growth / tick time stable). The only class the fresh-world suite can't see.
+
+## autoloop (cron 00015f6e) — BACKLOG C4: the one soak test — DONE (block C closed)
+VERDIKT: verified. Commit 3e904ee (pushed). New: tests/test_soak_stores_stay_bounded_v1.py (longrun).
+Runs a single world forward 320 ticks (> 2x DEFAULT_KEEP_TICKS=120) and asserts the store CONTRACT-19b
+capped stays bounded: production_applied reports pruned to the 120-tick window (steady state, not linear).
+Non-vacuous: production writes ~12 reports/tick, so 320 ticks unpruned = ~320 distinct report ticks; the
+distinct<=125 + oldest-within-window asserts only pass because the prune holds. Spot-checks price_discovery
+(<=1000) + world.json jobs (<=200). Deterministic (fixed seed, no wall-clock), longrun (out of dev lane).
+This is the class the fresh-world suite structurally cannot see (every other test starts fresh). First soak
+guard; still-uncapped stores (players.json processed_requests etc., see C3 audit) need caps before they can
+be soak-asserted.
+BLOCK C STATUS: C1 done (91c7119 market pile-up), C2 [~] STOP-RULE (premise disproven), C3 done (dae2ee6
+audit), C4 done (3e904ee soak). 
+DALSI (top unchecked): D2 — build tools/architecture_map_gen_v1.py so ARCHITECTURE.json/.html regenerate
+from the repo (not hand-edited) + a guard test. (ARCHITECTURE.json/.html are still uncommitted on disk.)
+
+## autoloop (cron 00015f6e) — BACKLOG D2: ARCHITECTURE map generator — DONE
+VERDIKT: verified. Commit fffcc64 (pushed). New: tools/architecture_map_gen_v1.py + guard
+test_architecture_map_up_to_date_v1.py; ARCHITECTURE.json/.html first-committed in generated form.
+PREMISE-CHECKED (the item asked): the map is a HYBRID. ~70% is human analysis (layer roles/rules,
+data_flow, gotchas, where_do_i_add, conventions, truth hierarchy) that no script derives -> preserved
+verbatim. The generator mechanically refreshes ONLY the fields that rot as code moves: version (VERSION.txt)
++ key_files line/byte counts (per single resolvable path; glob/comma paths skipped), then re-embeds the JSON
+into ARCHITECTURE.html <script id="arch"> so the HTML is never hand-edited. Owner rule satisfied: edit prose
+in the JSON, run the gen; JSON+HTML are script-written. --check exits 1 if stale; guard mirrors tests_manifest
+and is wired into _DEV_GLOBS (a guard that doesn't run isn't a guard). Deepcopy (not json round-trip) keeps
+the ops-json-dumps guard green. Verified: --check clean, guard + ops guard 2 passed.
+BLOCK STATUS: block C closed last fires; D1 (serve_and_smoke fix) + D2 done. 
+DALSI: next fire re-scans BACKLOG for the next top unchecked [ ]. Known open/blocked: A1 [~]
+(owner-arbitrated guest_00002 strip — needs owner hard-refresh, do not chase), C2 [~] (STOP-RULE). If no
+[ ] remain above those, the queue's actionable block B/C/D is drained — report backlog state to owner.
+
+## NEXT TOP-PRIORITY — working playable world for owner — DONE
+Root cause confirmed: TWO python servers racing _aurion_work_root/serve_and_smoke/game_work
+(WinError 5 on world.json.tmp->world.json rename, tick 8223/8291/8425) + bloated world (185MB, tick
+8439, 303 players) -> beta/start could not persist -> village never founded ("Founding village..." hang).
+FIX (all on owner's machine, no owner steps): (1) taskkill both racing python (PID 16764 + 18492),
+:8080 freed. (2) renamed the bloated world aside game_work -> game_work.bloated_303players_2026-07-22
+(never deleted). (3) relaunched ONE clean server via play_launcher_v1 -> serve_and_smoke_v1 (dungeon
+overrides applied). (4) PROVED real :8080 flow: beta/start -> village founds (has_village True), resources
+{wood307,clay382,iron404,food205}, tick 13 fresh, map 289 tiles + 8 dungeon POIs, world_config
+dungeon.run_enabled=True/require_dungeon_key=True/hero_model_enabled=True. (5) stability: 1 listener on
+:8080, no dao_audit_errors in fresh world, ticker advancing 24->25, 3 players. URL given to owner:
+http://127.0.0.1:8080/play.html?fresh=1 (fresh clears his stale session from the renamed-away world).
+
+### 2026-07-23 GOLDEN BATCH — CAP DEFERRED (interp ripple). See the "GOLDEN BATCH" entries above for 1a/1b/heroXP.
+
+Shipped: `76ec227` train-time waves, `b167839` build costs x8 + starter cut, `1ee0ee7` hero XP one-formula
+(x10 scale). Golden --check clean each; FEEL-FLAGGED.
+
+CAP (Radek #3) attempted + REVERTED: tick_runner._village_resource_cap 1500+200 -> 1200+250 (kill +250/+200
+lie) is golden-safe but FROZE test_resource_interp_upward_and_snap ([100,100,100], "no upward interpolation").
+The CLIENT resource_interp_v1.js ceiling reads the storage cap; lowering the base ripples into it in a way
+not cleanly diagnosable in deep context -> reverted (mistake 13). FRESH-SESSION: trace where the client interp
+reads the ceiling + behaviour when sv is near it; also close _village_food_cap (base 1200/warehouse vs
+snapshot 900/granary) + storage_bonus (additive int no-op vs multiplicative fraction) — 3 inconsistencies,
+one delegation once the interp ripple is understood.
+
+Also pre-existing (NOT mine, worth a look): depth_loop causal_path + first_expedition_key = onboarding-key
+DOUBLE-MINT (key/dungeon_t1 -> 2) under some test orders; pass in the dev lane.
+
+Deferred queue: cap (interp) · upkeep (owner: flat unit_upkeep vs adaptive economy_governor — do NOT stack) ·
+threat beat (content) · onboarding-key double-mint flake.
+
+### 2026-07-23 — 6-ITEM AUTONOMY QUEUE WORKED TOP-TO-BOTTOM (owner: no playtest gate, feel locked in NEXT.md)
+
+Owner handed full autonomy on the deferred queue; feel-numbers are the CEO seat's (conservative +
+reversible), locked in NEXT.md — not re-litigated. Final status of all six:
+
+- **#1 key double-mint — DONE `e9dfaba`.** onboarding `step_first_expedition` and daily `daily_expedition`
+  both minted `key/dungeon_t1` at tick 16 (proven via mint_audit). Split the daily faucet to
+  `key/dungeon_t2` (objectives_rewards_v1.json) so the two sources mint different tiers. Test realigned.
+- **#2 cap honesty — DONE `84be0d6`.** The +250/+200 warehouse "lie" (HUD said one step, snapshot another):
+  `_village_resource_cap` and status_cli both now `1200 + wh*250 + bonus` (SSOT). New snapshot-match guard;
+  buildings-effects step 200→250. The interp "freeze" from the earlier attempt was a heavy_io rAF flake,
+  not the cap change (proven 3/3).
+- **#3 upkeep — NO-OP (verified already working).** economy_governor adaptive upkeep IS live and ratchets
+  (empirical: hoard → food_per_10 climbs 0→5, food drains 896→406). The flat `unit_upkeep_enabled` path
+  would DOUBLE-COUNT on top of it — correctly left disabled. No change was the right change.
+- **#4 threat beat — DONE `9d1fa1c`.** The guided hour never reached its defense beat (quest self-completed
+  at threat 35, retaliation fired at 60, CTA pointed at nothing). Raised `threat_gain_raid` 35→60 so the one
+  raid the chain already drives crosses the line; `t2_threat_noticed` threshold 35→60 ("They are marching",
+  CTA "Ready Your Defense"); at the threshold `over`=0 → strike is base militia only (survivable). The
+  2-quest "claim a frontier tile" idea was ABANDONED: `status.claim_suggestion` is never populated (checked
+  in real status, not just the test) so a claim quest would dead-end — driving it needs owner-dirty player_flow.
+- **#5 dirty-worktree triage — DONE (read-only).** 0 phantom-CRLF; ~34 real content changes, ALL owner WIP or
+  other slices (9 client JS, player_flow_v1.py +40/-4, tools/tests/reports). Nothing of mine to clean; touched
+  nothing (no clean/checkout/reset).
+- **#6 post-chain goal + CTA-opens-scene — DEFERRED TO OWNER (correct).** All three files it needs
+  (player_flow_v1.py, shell.js, next_action_chip.js) carry the owner's ACTIVE uncommitted WIP — and that WIP is
+  the exact same surface (goal-vs-primary split-brain, "dead click on the Play Loop Board", barracks-before-train
+  gating). A content-only post-chain goal isn't possible: the questline system resolves a single questline with
+  no chaining, so it would need either new chaining machinery (a forbidden new system) or those UI files.
+  Left untouched per "leave the owner's in-progress UI files alone."
+
+Queue complete; only residue is #6 (owner-owned). No new systems invented.
