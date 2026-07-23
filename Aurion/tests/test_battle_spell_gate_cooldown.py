@@ -93,13 +93,14 @@ def test_battle_spell_missing_item_skipped(tmp_path: Path) -> None:
     assert skipped_ev.get("required_item") == "scroll_siphon"
     
     # Verify no drain occurred (defender still has food)
-    # Note: food might be looted if attacker wins, but spell drain should not occur
+    # Note: food might be looted if attacker wins, but spell drain should not occur.
     villages_after = _load_json(wd / "villages.json")
     vmap_after = villages_after.get("villages") or {}
     food_after = int(vmap_after[v2].get("resources", {}).get("food", 0) or 0)
-    # Without spell drain, food should be 100 (or less if looted, but not drained by spell)
-    # Spell would drain 40, so if spell worked we'd see food <= 60, but without spell it should be >= 95
-    assert food_after >= 95, f"food should not be drained by spell without item (might be looted): {food_after}"
+    # The discriminator is the spell drain (40): if the spell had fired, food would be <= 60.
+    # It did not, so food stays well above 60 — minus ordinary raid loot (now a correct ~10-20%
+    # of stock, not the old ~0). Assert on the spell boundary, not a tight no-loot threshold.
+    assert food_after > 60, f"food must not be spell-drained without the item (spell would leave <=60): {food_after}"
 
 def test_battle_spell_with_item_applied(tmp_path: Path) -> None:
     """Spell with required item → spell_cast event and effect applied."""

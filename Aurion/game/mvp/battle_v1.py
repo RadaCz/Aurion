@@ -1071,21 +1071,30 @@ def resolve_battle_v1(
         # Basis points: 100 = 1%, 10_000 = 100%.
         # Accept int (bp) or float (0.30 = 30 bp = 0.30%).
         def _parse_pct_bp(val: Any, default_bp: int = 30) -> int:
-            """Parse percentage to basis points (100 = 1.0). Accepts int (bp) or float (0.30 = 30 bp)."""
+            """Parse a loot percentage to basis points (100 bp = 1%, 10_000 bp = 100%).
+
+            A float is a FRACTION of the defender's stock: 0.20 = 20% = 2000 bp. This
+            matches the world-creation default (0.12) and season_buff_vote's ".0%" render,
+            which both treat the value as a fraction. An int is already basis points.
+            Reading a float as a percent-VALUE (0.20 -> 20 bp -> 0.20%) was the loot bug:
+            every won raid looted stock*0.0020 -> rounded to 0 at first-hour stock sizes.
+            """
             if val is None:
+                return default_bp
+            if isinstance(val, bool):
                 return default_bp
             if isinstance(val, int):
                 return val  # Already in basis points
             if isinstance(val, float):
-                return int(round(val * 100))  # Convert float to bp (one-time parse)
+                return int(round(val * 10_000))  # fraction -> bp (0.20 -> 2000)
             try:
-                return int(round(float(val) * 100))
+                return int(round(float(val) * 10_000))
             except (ValueError, TypeError):
                 return default_bp
         
         params = world.get("params", {})
         pct_bp = _parse_pct_bp(params.get("loot_percent"), 80)  # Default 0.80% = 80 bp (owner-approved 2026-07-12, was 30bp)
-        max_pct_bp = _parse_pct_bp(params.get("max_loot_percent"), 100)  # Default 1.0% = 100 bp
+        max_pct_bp = _parse_pct_bp(params.get("max_loot_percent"), 10_000)  # Default cap 100% (was 100 bp = 1%, which silently capped loot)
         if max_pct_bp < pct_bp:
             pct_bp = max_pct_bp
         
