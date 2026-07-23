@@ -297,7 +297,7 @@
           "role": "deterministic integer build costs / unit train costs+durations (unit_economy shared with UI preview)"
         },
         {
-          "bytes": "60467 bytes",
+          "bytes": "61024 bytes",
           "path": "game/mvp/battle_v1.py",
           "role": "resolve_battle_v1: 3-phase deterministic combat (Approach/Clash/Morale), tactics, spells, replay timeline, no RNG"
         },
@@ -306,7 +306,7 @@
           "role": "resolve_raid = PvP/NPC raid resolver"
         },
         {
-          "bytes": "85988 bytes",
+          "bytes": "86671 bytes",
           "path": "game/mvp/dungeon_raid.py",
           "role": "3-room PvE dungeons (breach/hold/gamble), reuses resolve_battle_v1; canonical HERO_GEAR source"
         },
@@ -328,7 +328,7 @@
           "role": "UX surface gating via ux_config.json / objective+onboarding reward claiming / quest defs+state"
         },
         {
-          "bytes": "114376 bytes",
+          "bytes": "114682 bytes",
           "path": "game/mvp/status_cli.py",
           "role": "read_status_summary = builds the status projection (reporting, NOT truth)"
         },
@@ -382,7 +382,7 @@
       "id": "client",
       "key_files": [
         {
-          "lines": 186,
+          "lines": 185,
           "path": "aurion_web/play.html",
           "role": "single UI shell: HUD (resbar/tickPill/localeSwitch) + stage (rails + #view) + bottom nav (Village|Map|Army|Reports|More). Scripts cache-busted ?v=v708."
         },
@@ -391,12 +391,12 @@
           "role": "global S {sess,status,tab,busy,map,mapCenter,sel,selectedSquad,...} + API base + catalogs (BLD/RES/TERR) + toast"
         },
         {
-          "lines": 340,
+          "lines": 342,
           "path": "aurion_web/js/app.js",
           "role": "refresh(silent) poll/render loop, doFlowAction(a) deck dispatch, switchTab(name), tab click delegation, boot() call. interactiveOverlayOpen() = A5 guard (silent poll must not re-render over an open modal)"
         },
         {
-          "lines": 528,
+          "lines": 536,
           "path": "aurion_web/js/shell.js",
           "role": "boot(), apiGet/apiPost/apiPostConfirm, session restore + promptSessionExpired, rejection toasts"
         },
@@ -406,12 +406,12 @@
           "role": "renderMap (cached-paint then enrich), paintMapFromData, tile testids, tile onclick->selectTile, centerMapOnTile->renderMap (heavy sync)"
         },
         {
-          "lines": 1472,
+          "lines": 1507,
           "path": "aurion_web/js/combat.js",
           "role": "openAttackModal (pending-shell pattern), tactics/replay, interceptRaidFlowAction/interceptScoutFlowAction"
         },
         {
-          "lines": 1483,
+          "lines": 1528,
           "path": "aurion_web/js/village.js",
           "role": "biggest module: village scene render, iso building positions, projections, priority alerts"
         },
