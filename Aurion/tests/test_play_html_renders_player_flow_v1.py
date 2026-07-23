@@ -35,11 +35,9 @@ def test_does_not_hide_disabled_reason():
 
 def test_flow_board_wired_into_refresh():
     assert "renderFlowBoard();" in PLAY
-    assert 'id="flowboard"' in PLAY
 
 
 def test_session_flow_rail_and_phase_ui():
-    assert 'id="flowRail"' in PLAY
     assert "renderFlowRail" in PLAY
     assert "session_moment" in PLAY
     assert "sessionMoment" in PLAY

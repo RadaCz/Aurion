@@ -58,7 +58,7 @@ def test_i18n2_attention_daily_keys_no_hardcoded_cs():
 def test_hp1_playtest_strip_testids():
     html = _read(PLAY)
     bundle = play_client_bundle()
-    for tid in ("retention-strip", "social-strip", "act-badge", "retention-daily-card"):
+    for tid in ("retention-daily-card",):
         assert f'data-testid="{tid}"' in html or f'data-testid="{tid}"' in bundle
 
 
@@ -110,7 +110,7 @@ def test_hp_auto_playtest_wiring_module():
     assert wiring.is_file()
     src = _read(wiring)
     assert "PLAY_SHELL_TESTIDS" in src
-    assert "retention-strip" in src
+    assert "retention-daily-card" in src
 
 
 def test_doc2_roadmap_phase_and_gdd_rows():

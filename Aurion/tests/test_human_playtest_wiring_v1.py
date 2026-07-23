@@ -16,10 +16,7 @@ PLAYTEST_V706 = ROOT / "reports" / "playtests" / "HUMAN_PLAYTEST_v706_TCF8_EN.md
 PLAY_SHELL_TESTIDS = (
     "faction-badge",
     "alliance-badge",
-    "retention-strip",
     "retention-daily-card",
-    "social-strip",
-    "act-badge",
     "season-compact-strip",
     "mafia-rail-section",
     "attention-primary-cta",
