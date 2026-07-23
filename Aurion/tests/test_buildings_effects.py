@@ -74,14 +74,14 @@ def test_warehouse_increases_cap(tmp_path: Path):
     village = status.get("village", {})
     building_effects = village.get("building_effects", {})
     new_cap = building_effects.get("resource_cap", 500)
-    expected_cap_lvl1 = base_cap + (200 * target_lvl)
+    expected_cap_lvl1 = base_cap + (250 * target_lvl)  # 2026-07-23: SSOT +250/warehouse
     
     assert new_cap > base_cap, f"Cap should increase from {base_cap} to {new_cap}"
     assert new_cap == expected_cap_lvl1, f"Warehouse lvl {target_lvl} should result in cap {expected_cap_lvl1} (got {new_cap})"
     
     # Build warehouse level 2
     target_lvl2 = target_lvl + 1
-    expected_cap_lvl2 = base_cap + (200 * target_lvl2)
+    expected_cap_lvl2 = base_cap + (250 * target_lvl2)  # 2026-07-23: SSOT +250/warehouse
     write_command(
         str(wd),
         player_id="p1",

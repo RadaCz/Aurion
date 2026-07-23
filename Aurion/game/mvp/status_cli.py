@@ -332,11 +332,14 @@ def _calculate_building_effects(
     buildings = v.get("buildings") if isinstance(v.get("buildings"), dict) else {}
     effects = {}
     
-    # Warehouse: increases resource cap
+    # Warehouse: increases resource cap. SSOT is the production snapshot
+    # (production_engine._resource_cap = 1200 + 250/warehouse) — the same number the upgrade
+    # preview and the tick storage clamp use. This HUD value used to be 1500 + 200/warehouse,
+    # so the warehouse upgrade preview advertised +250 while the HUD cap and the stored cap
+    # moved +200 (the +250/+200 lie). One formula now.
     warehouse_lvl = int(buildings.get("warehouse", 0) or 0)
-    base_cap = int(params.get("resource_cap", 500) or 500)
-    effects["resource_cap"] = base_cap + (warehouse_lvl * 200)
-    effects["warehouse_bonus"] = warehouse_lvl * 200
+    effects["resource_cap"] = 1200 + (warehouse_lvl * 250)
+    effects["warehouse_bonus"] = warehouse_lvl * 250
 
     # Granary: raises the FOOD cap only, +500/level (mirrors tick_runner's
     # real enforcement in _village_food_cap; decoupled from buildings_d_enabled).

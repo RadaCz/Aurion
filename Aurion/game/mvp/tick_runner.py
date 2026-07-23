@@ -1269,11 +1269,11 @@ def _village_resource_cap(world_params: dict, buildings: dict, storage_bonus: in
     Base cap comes from world.params.resource_cap.
     Warehouse increases cap linearly (deterministic).
     """
-    base = int((world_params or {}).get("resource_cap", 500) or 500)
     wh = int((buildings or {}).get("warehouse", 0) or 0)
-    # 200 per level is enough for MVP.
     bonus = int(storage_bonus or 0)
-    return int(base + wh * 200 + bonus)
+    # SSOT: same 1200 base + 250/warehouse as the production snapshot (production_engine),
+    # so the displayed cap and the stored-resource clamp are one number (kills +250/+200 lie).
+    return int(1200 + wh * 250 + bonus)
 
 def _village_food_cap(world_params: dict, buildings: dict, storage_bonus: int = 0) -> int:
     """Per-village food cap.
