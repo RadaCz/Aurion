@@ -289,6 +289,14 @@ def build_player_flow(status: Dict[str, Any], *, player_id: str) -> Dict[str, An
     # --- phase + current goal (derived from real state, not a script) ---
     if not has_village:
         phase, goal = "spawn", {"id": "found_village", "label": "Found your village", "reason": "Your village is being founded."}
+    elif quest_rail.get("all_complete"):
+        # Post-chain: the guided questline is fully cleared. Do NOT fall through to the early-game
+        # branches below (they would regress the goal to "train your first army"/"send your first
+        # raid"). Pin the ongoing sandbox objective so a finished player always has a real next move;
+        # the raid target from the deck stays drivable (see the all_complete guards further down).
+        phase = "free_play"
+        goal = {"id": "keep_growing", "label": "Raid camps for loot and grow your realm",
+                "reason": "You've cleared the guided path — keep raiding, run dungeons, and climb the ladder."}
     elif econ_built < _ECONOMY_FIRST_BUILDINGS:
         phase = "building_economy"
         goal = {"id": "build_economy", "label": f"Build {rec_building}",
@@ -694,9 +702,11 @@ def build_player_flow(status: Dict[str, Any], *, player_id: str) -> Dict[str, An
             })
 
     if first_combat_done:
-        # Anti-farm: the cleared camp is on cooldown and is no longer the objective — drop the raid/scout
-        # target action and let the active quest take over as the goal.
-        actions = [a for a in actions if not str(a.get("id", "")).startswith("target_")]
+        if not quest_rail.get("all_complete"):
+            # Anti-farm: the cleared camp is on cooldown and is no longer the objective — drop the
+            # raid/scout target action and let the active quest take over as the goal. Post-chain
+            # (all_complete) there is no next quest — raiding IS the loop, so the target stays.
+            actions = [a for a in actions if not str(a.get("id", "")).startswith("target_")]
         if phase == "ready_to_raid":
             phase = "questing"
             if active_label:
@@ -734,6 +744,7 @@ def build_player_flow(status: Dict[str, Any], *, player_id: str) -> Dict[str, An
 
     # Put the goal-aligned action FIRST so the client's primary button matches current_goal.
     _primary_prefix = {"ready_to_raid": "target_", "first_scout": "target_",
+                       "free_play": "target_",
                        "training_scout": "train_scout",
                        "training_army": ("target_", "train_scout", "train_militia", "scout_"),
                        "building_economy": "build_", "spawn": "build_",
