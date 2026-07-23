@@ -1978,3 +1978,28 @@ strip): 4 small reversible slices, each own commit + dev lane green + DOM-struct
 - **Slice D SCOPED:** flatten .game-shell 3-col grid so #primaryScene fills the stage; open #attentionRail
   inspector on building click via existing #inspectorDrawer instead of a permanent column; mobile already
   1-col. Don't touch village.js scene.
+
+### 2026-07-23 (cont.) — UI-diet layout collapse: A, B, C DONE; D scoped for fresh session
+
+Executed the owner's 4-slice layout-collapse brief (DOM-report, no photos). A/B/C done + pushed, each
+own commit + dev lane green + arch regenerated:
+- **A `b1b3cb2` (+arch `f5dff5d`)** — removed 12 dead .legacy-strips panels. DOM: #primaryScene = #view +
+  #inspectorDrawer. Removed 7 dead-surface contract fns + 3 dead testids; kept player_flow/first-session
+  behaviour guards (dead-panel-id lines stripped).
+- **B `71d9403`** — removed .aurion-hud-brand ("AURION STRATEGY"). DOM: #aurionHud = .row#topRow only.
+- **C1 `ffc7d09`** — removed #buildQueueDock + #marchesDock (self-suppressed, subsumed by Active Orders).
+- **C2 `049ee66` (+audit `7bf7f68`)** — removed the floating #nextActionChip (script tag + bundle list),
+  shell.js victory lists → ["taskmasterDock"]. single_primary_cta_contract rewritten to FULFILL its intent
+  (taskmaster hides under hasBlockingOverlay; victory hides #travianEdgePanel; no competing chip loaded).
+  Edge panel = defense + taskmaster (goal+CTA) + Active Orders (one "what now" surface). Dev lane 1231/0.
+- **Slice D — NOT done, deferred (fresh session; extreme session depth on a structural slice).** Bigger than
+  CSS: #attentionRail is the LIVE building inspector (renderInspectorPanel → #attentionRailBody, shell_rails.js:317;
+  research.js:openResearchPanel opens it). Slice D = (1) re-point renderInspectorPanel to render into
+  #inspectorDrawer (already in #primaryScene, line 75, currently unused) + open it as a drawer on building
+  click, drop the #attentionRail column path; (2) flatten .game-shell grid at desktop (play.css:422
+  `minmax(176,210) minmax(0,1fr) minmax(196,260)` + the 1025px layer play.css:675 `22% 1fr 22%`) → single 1fr
+  column so #primaryScene fills; mobile play.css:428/498 already 1fr — leave. Test deps (~8): test_map_desktop_rails,
+  test_ui_unification, test_aurion_ui_reset, test_army_command_screen, test_play_village_first,
+  test_implementation_todo_v8b_layout_onboard, test_map_filter_legend_no_overlap, test_map_fullscreen_toggle —
+  read each; several are about the MAP rails (separate grid), not .game-shell. Don't touch village.js scene.
+  Regen arch after.
