@@ -1387,6 +1387,14 @@ async function openDungeonRaidModal(x,y,tier,name){
     <div class="panelhead"><h2>${t("expedition.dungeonRaidTitle")}</h2><span class="hint">${formatMapCoords(x,y)} · ${name?t("map.dungeonNamed",{name,tier:tier||1}):t("map.dungeon",{tier:tier||1})}</span></div>
     <div class="lead">${t("expedition.dungeonRaidLead")}</div>
     <div class="k"><span>${t("combat.squad")}</span><b>🗡️ ${milSend} · 🏹 ${archSend}</b></div>
+    <div class="dungeon-choice-picker" data-testid="dungeon-choice-picker">
+      <div class="legend"><span class="hint">${t("dungeon.choice.title")}</span></div>
+      <div class="tactic-picker-grid">
+        <button type="button" class="tactic-opt dungeon-choice on" data-choice="hold" data-testid="dungeon-choice-hold"><span class="tactic-card-label">${t("dungeon.choice.hold")}</span><span class="hint">${t("dungeon.choice.holdDesc")}</span></button>
+        <button type="button" class="tactic-opt dungeon-choice" data-choice="breach" data-testid="dungeon-choice-breach"><span class="tactic-card-label">${t("dungeon.choice.breach")}</span><span class="hint">${t("dungeon.choice.breachDesc")}</span></button>
+        <button type="button" class="tactic-opt dungeon-choice" data-choice="gamble" data-testid="dungeon-choice-gamble"><span class="tactic-card-label">${t("dungeon.choice.gamble")}</span><span class="hint">${t("dungeon.choice.gambleDesc")}</span></button>
+      </div>
+    </div>
     ${renderTacticPickerOptions(presets, selTac, preview)}
     <div class="combat-modal-actions">
       <button type="button" class="btn sm" data-testid="dungeon-modal-cancel">${t("combat.cancel")}</button>
@@ -1395,11 +1403,23 @@ async function openDungeonRaidModal(x,y,tier,name){
   </div>`;
   const modal=ov.querySelector(".combat-modal");
   wireTacticPicker(modal, presets, preview);
+  // Dungeon room approach (breach/hold/gamble) — the one pre-battle choice that
+  // actually flips marginal fights. The backend already applies these modifiers
+  // (dungeon_raid.apply_choice_modifiers); the modal used to hardcode "hold".
+  modal.dataset.dungeonChoice="hold";
+  modal.querySelectorAll(".dungeon-choice").forEach(b=>{
+    b.onclick=()=>{
+      modal.querySelectorAll(".dungeon-choice").forEach(x=>x.classList.remove("on"));
+      b.classList.add("on");
+      modal.dataset.dungeonChoice=b.getAttribute("data-choice")||"hold";
+    };
+  });
   ov.querySelector('[data-testid="dungeon-modal-cancel"]').onclick=closeCombatModal;
   ov.querySelector('[data-testid="dungeon-modal-confirm"]').onclick=async()=>{
     const tac=selectedAttackerTactic();
+    const choice=modal.dataset.dungeonChoice||"hold";
     closeCombatModal();
-    await executeDungeonRaidWithTactic(x,y,milSend,archSend,tac);
+    await executeDungeonRaidWithTactic(x,y,milSend,archSend,tac,choice);
   };
 }
 function interceptDungeonEnterFlowAction(a){
@@ -1422,17 +1442,18 @@ function interceptDungeonEnterFlowAction(a){
   }
   return false;
 }
-async function executeDungeonRaidWithTactic(x,y,mil,arch,tacticId){
+async function executeDungeonRaidWithTactic(x,y,mil,arch,tacticId,choice){
   if(busyGate()) return; S.busy=true;
   try{
     const payloadTroops={militia:mil||0};
     if(arch&&arch>0) payloadTroops.archer=arch;
+    const roomChoice=(choice==="breach"||choice==="gamble")?choice:"hold";
     const body={
       type:"DUNGEON_RAID",
       payload:{
         x:Number(x),y:Number(y),
         troops:payloadTroops,
-        choice:"hold",
+        choice:roomChoice,
         tactic:String(tacticId||"AGGRESSIVE_PUSH")
       }
     };
