@@ -9,6 +9,14 @@ from game.mvp.ledger import append_entry as append_ledger_entry
 
 ALLOWED_STATS = {"str", "dex", "int"}
 
+# Hero level is derived from total xp: level = 1 + xp // _HERO_XP_PER_LEVEL. This is the SAME
+# formula heroes.py (_level_from_xp) and the dungeon tier-gate use — the single source of truth.
+_HERO_XP_PER_LEVEL = 100
+# Raw expedition template xp is tiny (1-18) versus the 100/level threshold, so a hero would
+# need ~17 expeditions to reach level 2. Scale it (owner feel, flagged for playtest) so an early
+# expedition (raw 4-6 xp) reaches level 2 in ~2-3 runs and mid-game reaches ~level 5. Tunable.
+_EXPEDITION_XP_SCALE = 10
+
 
 def _sha256_hex(s: str) -> str:
     return hashlib.sha256(s.encode("utf-8")).hexdigest()
@@ -709,14 +717,21 @@ def apply_expedition_choose(world: Dict[str, Any], cmd: Dict[str, Any], workdir:
         fatigue_add = int(outcome.get("fatigue") or (0 if success else 5))
         hero["fatigue"] = int(hero.get("fatigue") or 0) + max(0, fatigue_add)
 
-        # Apply XP + deterministic leveling
-        xp_add = int(outcome.get("xp") or 0)
+        # Apply XP + deterministic leveling.
+        # Level is DERIVED from total xp (1 + xp//100) — the single formula heroes.py and the
+        # dungeon tier-gate already use. The old code SPENT xp in a `while xp >= 10*level` loop
+        # and wrote its own level, which heroes.py then overwrote on load: a hero at 95 xp
+        # "levelled up" in the toast, then read level 1 with 100 xp destroyed. XP now only
+        # accumulates. Expedition xp is scaled so ~3 early expeditions reach level 2 (the raw
+        # template values are 1-18, far below the 100/level threshold used by dungeon rooms).
+        xp_add = int((outcome.get("xp") or 0)) * _EXPEDITION_XP_SCALE
         hero["xp"] = int(hero.get("xp") or 0) + max(0, xp_add)
-        while int(hero.get("xp") or 0) >= (10 * int(hero.get("level") or 1)):
-            hero["xp"] = int(hero.get("xp") or 0) - (10 * int(hero.get("level") or 1))
-            hero["level"] = int(hero.get("level") or 1) + 1
+        _old_level = int(hero.get("level") or 1)
+        _new_level = 1 + (int(hero.get("xp") or 0) // _HERO_XP_PER_LEVEL)
+        if _new_level > _old_level:
             st = hero.setdefault("stats", {})
-            st["str"] = int(st.get("str") or 0) + 1
+            st["str"] = int(st.get("str") or 0) + (_new_level - _old_level)
+        hero["level"] = _new_level
 
         # Apply loot to first owned village deterministically
         loot = _pick_loot_variant(outcome.get("loot"), seed)
