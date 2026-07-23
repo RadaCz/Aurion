@@ -37,11 +37,19 @@ def unit_train_cost(unit: str, *, amount: int = 1) -> Dict[str, int]:
     return {k: int(v) * n for k, v in base.items()}
 
 
+_TRAIN_WAVE_SIZE = 5  # units per base-duration wave (matches the Army UI's +5 batch button)
+
+
 def unit_train_duration(unit: str, *, amount: int = 1, train_speed_mult: float = 1.0) -> int:
-    _ = max(1, int(amount))
+    # Duration scales with batch size in waves of _TRAIN_WAVE_SIZE: a bigger army is a bigger
+    # time investment, so mass instant-training (100 militia in one base tick) no longer
+    # trivialises the raid loop. Early builds (<=5) stay one base wave so onboarding tempo is
+    # unchanged; 100 militia now costs 20 waves. amount=1..5 keeps the base-duration contract.
+    n = max(1, int(amount))
+    waves = (n + _TRAIN_WAVE_SIZE - 1) // _TRAIN_WAVE_SIZE  # ceil(n / wave)
     u = str(unit or "militia")
     base = int(_UNIT_BASE_DURATION.get(u) or 2)
     mult = float(train_speed_mult or 1.0)
     if mult <= 0:
         mult = 1.0
-    return _div_int_ceil(base, mult)
+    return _div_int_ceil(base * waves, mult)
