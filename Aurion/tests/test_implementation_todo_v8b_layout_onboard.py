@@ -46,9 +46,20 @@ def test_lay2_travian_nav_under_hud():
 
 
 def test_lay3_1280px_shell_constraints():
+    """Desktop shell layout intent — UI-diet slice D deliberately supersedes the v8b 3-column split.
+
+    v8b encoded "the scene must dominate" as a 3-column grid (scene >=64%, side rails <=18%).
+    Slice D takes that SAME intent to 100%: .game-shell is ONE 1fr column, so the scene fills the
+    whole stage and the (display:none) side rails reserve no track. Recorded here so the decision
+    is superseded openly, not silently — this guard now pins the single-column layout instead.
+    """
     css = _read(CSS)
-    assert "minmax(64%,1fr)" in css or "min-width:64%" in css
-    assert "max-width:18%" in css
+    # the shell collapses to one full-width column (base rule + every desktop layer)
+    assert "grid-template-columns:1fr" in css
+    # the v8b 3-column split must not come back
+    assert "minmax(64%,1fr)" not in css
+    assert "minmax(0,22%)" not in css
+    assert "minmax(0,19%)" not in css
 
 
 def test_lay4_inspector_panel():

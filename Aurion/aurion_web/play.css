@@ -419,7 +419,9 @@
 /* ---------- Sprint V0/V1 game shell grid ---------- */
 .game-shell{
   display:grid;
-  grid-template-columns:minmax(176px,210px) minmax(0,1fr) minmax(196px,260px);
+  /* UI-diet slice D: one column — the scene is the hero and fills the stage. The
+     (display:none) side rails no longer reserve grid tracks. */
+  grid-template-columns:1fr;
   gap:12px;
   align-items:start;
   min-height:calc(100vh - 120px);
@@ -672,7 +674,7 @@
 /* ---------- 1280px: soudržný game shell ---------- */
 @media(min-width:1280px){
   .wrap{max-width:1400px;padding:0 16px 40px}
-  .game-shell{grid-template-columns:minmax(0,22%) minmax(0,1fr) minmax(0,22%);gap:10px}
+  .game-shell{grid-template-columns:1fr;gap:10px}
   .primary-scene{flex-grow:1;min-width:0}
   .activity-rail,.attention-rail{max-width:22%}
   .primary-scene #view{min-height:min(64vh,700px)}
@@ -951,7 +953,7 @@ body.game-play .village-slot[data-lvl-band="3"]{ box-shadow: 0 0 0 2px rgba(255,
   .rail-slim{padding:10px 9px;font-size:10.5px}
   .rail-slim .rail-label{font-size:9px;letter-spacing:1.4px}
   .rail-slim .rail-item{padding:5px 0}
-  .game-shell{grid-template-columns:minmax(0,19%) minmax(0,1fr) minmax(0,19%)}
+  .game-shell{grid-template-columns:1fr}
   .res-compact{min-width:78px;padding:4px 8px}
 }
 
@@ -1299,12 +1301,12 @@ body.game-play .village-slot[data-lvl-band="3"]{ box-shadow: 0 0 0 2px rgba(255,
   min-width:176px;max-width:240px;
 }
 @media(min-width:1280px){
+  /* UI-diet slice D: the v8b 3-column split (scene >=64%, rails <=18%) is deliberately
+     superseded — same scene-dominance intent taken to 100%: one 1fr column, scene fills
+     the stage. Selector kept (rail-collapse contract) with the flattened track. */
   .game-shell.rail-collapse-default{
-    grid-template-columns:minmax(40px,18%) minmax(64%,1fr) minmax(40px,18%);
+    grid-template-columns:1fr;
   }
-  .game-shell.rail-collapse-default .primary-scene{min-width:64%}
-  .game-shell.rail-collapse-default .activity-rail:not(.rail-collapsed),
-  .game-shell.rail-collapse-default .attention-rail:not(.rail-collapsed){max-width:18%}
   .primary-scene #view{min-height:min(72vh,780px)}
 }
 
