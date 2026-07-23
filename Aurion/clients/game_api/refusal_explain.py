@@ -22,7 +22,7 @@ REFUSAL_EXPLAIN: dict[str, str] = {
     "bad_origin": "Request origin not allowed",
     
     # Resource errors
-    "no_village_at_coords": "No village found at specified coordinates",
+    "no_village_at_coords": "No enemy village on that tile — scout the map for a target to raid.",
     "write_failed": "Failed to write command",
     
     # Rate limiting

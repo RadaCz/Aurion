@@ -114,10 +114,19 @@ function renderSocialSurface(){
   if(!headline){ el.style.display="none"; return; }
   const top=(soc.top_players||[]).slice(0,3).map((p,i)=>{
     const me=p.player_id===pid()?" style=\"border-color:var(--gold);color:var(--gold)\"":"";
-    return `<span class="soc-chip"${me}>#${i+1} ${escHtml(p.player_id)} · ${p.score_total||0}</span>`;
+    let label=String(p.display_name||p.name||p.desired_name||"").trim();
+    if(!label || /^guest_/i.test(label)) {
+      const raw=String(p.player_id||"");
+      label=(/^guest_/i.test(raw)?(typeof t==="function"?t("common.anonymous"):"Commander"):raw).slice(0,16);
+    } else label=label.slice(0,16);
+    return `<span class="soc-chip"${me}>#${i+1} ${escHtml(label)} · ${p.score_total||0}</span>`;
   }).join("");
   const rival=soc.rival_nearby;
-  const rivalTxt=rival?`<span class="soc-chip">⚔️ ${escHtml(rival.player_id)} @ ${escHtml(rival.distance||"?")} tiles</span>`:"";
+  let rivalLabel=rival?String(rival.display_name||rival.name||"").trim():"";
+  if(rival && (!rivalLabel || /^guest_/i.test(rivalLabel) || /^guest_/i.test(String(rival.player_id||"")))){
+    rivalLabel=(typeof t==="function"?t("common.anonymous"):"Commander");
+  } else if(rival && !rivalLabel) rivalLabel=String(rival.player_id||"?").slice(0,16);
+  const rivalTxt=rival?`<span class="soc-chip">⚔️ ${escHtml(rivalLabel)} @ ${escHtml(rival.distance||"?")} tiles</span>`:"";
   const teaseHeadline=soc.alliance_tease&&(soc.alliance_tease.headline_key&&t(soc.alliance_tease.headline_key)!==soc.alliance_tease.headline_key
     ?t(soc.alliance_tease.headline_key)
     :String(soc.alliance_tease.headline||""));

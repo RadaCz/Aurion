@@ -66,8 +66,9 @@ async function startFreshSession(opts){
   // label. Raw id kept accessible via data attribute for owner debug.
   const meEl=$("#meV");
   if(meEl){
-    const dispName=String(S.sess.display_name||S.sess.desired_name||"").trim();
-    meEl.textContent=dispName||(typeof t==="function"?t("common.anonymous"):"Anonymous");
+    let dispName=String(S.sess.display_name||S.sess.desired_name||"").trim();
+    if(!dispName || /^guest_/i.test(dispName)) dispName=(typeof t==="function"?t("common.anonymous"):"Anonymous");
+    meEl.textContent=dispName;
     try{ meEl.dataset.playerId=String(S.sess.player_id||""); }catch(_e){}
   }
   return d;
@@ -131,8 +132,15 @@ function rejectReasonLabel(lr){
   // Accepts a bare code ("no_scouts"), a code with detail ("no_scouts: ..."),
   // a code suffix ("Action rejected: no_scouts"), or an already-translated
   // message (returned as-is; reason codes never contain whitespace).
+  // Also map known English refusal_explain sentences → codes so a stale
+  // detail string never leaks as a dead-end toast.
+  const ENGLISH_TO_CODE={
+    "No village found at specified coordinates":"no_village_at_coords",
+    "No village found at the specified coordinates":"no_village_at_coords",
+  };
   const raw=rejectReasonCode(lr);
-  const candidates=[raw].concat(raw.split(":").map(function(s){ return s.trim(); }));
+  const mappedEn=ENGLISH_TO_CODE[raw.trim()];
+  const candidates=[mappedEn||"", raw].concat(raw.split(":").map(function(s){ return s.trim(); }));
   for(const c of candidates){ const k="reject."+c; if(c && t(k)!==k) return t(k); }
   if(/\s/.test(raw.trim())) return raw.trim();
   return t("reject.fallback");

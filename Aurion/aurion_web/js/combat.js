@@ -151,7 +151,7 @@ function armyMissionHtml(mission){
   const riskLabel=typeof resolveRiskLabel==="function"?resolveRiskLabel(target.risk):String(target.risk||"?");
   return `<div class="attack-mission card" data-testid="army-mission-preview" style="border-color:var(--gold);margin-bottom:10px">
     <div class="k"><span>${t("combat.missionReadiness")}: </span><b data-testid="army-mission-readiness">${escHtml(t("combat.readiness."+String(decision.readiness||"scout")))}</b></div>
-    <div class="k"><span>${t("combat.squadPower")}: </span><b>${Math.floor(Number(sq.power)||0)} · ${Math.floor(Number(sq.attack)||0)} / ${Math.floor(Number(sq.defense)||0)}</b></div>
+    <div class="k"><span>${t("army.battleRatingLbl")}: </span><b data-testid="army-mission-battle-rating">${Math.floor(Number(sq.power)||0)}</b><span class="hint" style="margin-left:6px">${Math.floor(Number(sq.attack)||0)} atk / ${Math.floor(Number(sq.defense)||0)} def</span></div>
     ${(Number(gear.attack)||Number(gear.defense))?`<div class="k" data-testid="army-mission-gear"><span>${t("combat.gearContribution")}: </span><b>+${Math.floor(Number(gear.attack)||0)} / +${Math.floor(Number(gear.defense)||0)}</b></div>`:""}
     <div class="k"><span>${t("combat.targetRisk")}: </span><b data-testid="army-mission-risk">${escHtml(riskLabel)}</b></div>
     <div class="k"><span>${t("combat.expectedLosses")}: </span><b data-testid="army-mission-losses">${escHtml(expectedLossesLabel(target.risk, target.known))}</b></div>
@@ -1325,6 +1325,20 @@ function interceptRaidFlowAction(a){
   const p=a.payload||{};
   const x=Number(p.x), y=Number(p.y);
   if(!Number.isFinite(x)||!Number.isFinite(y)) return false;
+  // Dungeon POIs have no village occupancy — quick/raid → no_village_at_coords.
+  // Route to DUNGEON_RAID modal whenever the tile (or payload) is a dungeon.
+  const tiles=(S.map&&Array.isArray(S.map.tiles))?S.map.tiles:[];
+  const tile=tiles.find(t=>t&&Number(t.x)===x&&Number(t.y)===y);
+  const isDungeon=!!(tile&&typeof isDungeonTile==="function"&&isDungeonTile(tile))
+    ||!!(tile&&tile.dungeon_tier)
+    ||!!(p.dungeon||p.dungeon_tier||p.tier);
+  if(isDungeon){
+    const tier=Number((tile&&tile.poi&&tile.poi.tier)||(tile&&tile.dungeon_tier)||p.tier||p.dungeon_tier)||1;
+    if(typeof openDungeonRaidModal==="function"){
+      openDungeonRaidModal(x,y,tier,(tile&&tile.poi&&tile.poi.title)||"");
+      return true;
+    }
+  }
   openAttackModal(x,y,Number(p.militia||0)||0);
   return true;
 }

@@ -34,11 +34,18 @@
     const st=(window.S&&S.status)||{};
     const arc=st.content_arc||{};
     const sup=Array.isArray(arc.suppress_ui)?arc.suppress_ui.map(String):[];
+    const qr=((st.player_flow||{}).quest_rail)||st.quest_rail||{};
+    const firstCombat=!!qr.first_combat_done;
+    const pf=st.player_flow||{};
+    const marketQuest=String(qr.active_id||"").includes("market")
+      || String((pf.current_goal&&pf.current_goal.id)||"").includes("market")
+      || String(pf.phase||"")==="market";
     const setShown=(id,shown)=>{
       const b=document.getElementById(id);
       if(b) b.style.display=shown?"":"none";
     };
-    setShown("navMarketBtn", sup.indexOf("market")===-1);
+    // UI dieta: Market stays hidden until first combat or an active market quest.
+    setShown("navMarketBtn", (firstCombat||marketQuest) && sup.indexOf("market")===-1);
     // CONTRACT std.5 (audit finding 5): onboarding step 6 says "Open
     // Kingdom" — while Act 1 suppresses the kingdom button, the tour was
     // pointing the player at a hidden control (next-action must always be
@@ -47,9 +54,10 @@
     const tourAtKingdomStep=(typeof onboardShouldRun==="function" && onboardShouldRun()
       && typeof onboardStoredStep==="function" && Number(onboardStoredStep())===6);
     setShown("navKingdomBtn", tourAtKingdomStep
-      || (sup.indexOf("alliance")===-1 && sup.indexOf("season_meta")===-1));
+      || (firstCombat && (sup.indexOf("alliance")===-1 && sup.indexOf("season_meta")===-1)));
     const researchHidden=(typeof vsUiHidden==="function")?vsUiHidden("research"):false;
-    setShown("navResearchBtn", !researchHidden);
+    // Research: only after first combat (VS1 combat-first).
+    setShown("navResearchBtn", firstCombat && !researchHidden);
   }
   window.navMoreApplyVisibility=navMoreApplyVisibility;
   // qBadge sits inside the collapsed menu — mirror its count on the More button.
