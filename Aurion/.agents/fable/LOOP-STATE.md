@@ -1951,3 +1951,30 @@ of all 7 → scratchpad/orphaned_remaining_2026-07-23.patch (reverse-check verif
 Next: UI/frontend diet slices a–e (NEXT.md) — footer out, Studio ui_hide config flag, collapse 3
 "what next" surfaces → one CTA, gate advanced behind More, one :root skin last. Each = its own
 before/after composite (desktop 1280x800 + mobile 390x844) in reports/ui_review/.
+
+### 2026-07-23 (cont.) — UI-diet LAYOUT-COLLAPSE brief (owner): 4 slices, DOM-assertion not photos
+
+Owner reframed the diet as a layout collapse (scene = hero, one goal + one CTA, one "in progress"
+strip): 4 small reversible slices, each own commit + dev lane green + DOM-structure report (NO photos).
+
+- **Slice A DONE `b1b3cb2` (+ arch `f5dff5d`).** Deleted the 12 dead `.legacy-strips` panels from
+  #primaryScene (all display:none + behind S.useLegacyStrips=false; every JS touch null-safe). DOM:
+  main#primaryScene → just #view + #inspectorDrawer. Guards: removed the 7 dead-surface contract
+  functions (retention/social/act-badge/midgame/season/governance/situation strip markup) + 3 dead
+  testids; kept the player_flow + first-session BEHAVIOUR guards (only their dead-panel-id lines
+  stripped). Dead render fns (renderRetentionSurface etc.) left for a follow-up JS cleanup.
+- **Slice B DONE `71d9403`.** Removed `.aurion-hud-brand` ("AURION STRATEGY") from #aurionHud (already
+  display:none!important under body.game-play). DOM: header#aurionHud → just div.row#topRow (resbar ·
+  season pill · tick · me · locale · ui_hide-gated studio CTA). Dev lane 1231 passed / 0 failed.
+- **Slice C SCOPED (not done — deferred, extreme session depth):** remove #buildQueueDock + #marchesDock
+  from play.html (null-safe; both self-suppress — "Subsumed by the consolidated Active Orders panel");
+  remove the `<script src="js/next_action_chip.js">` tag (all call sites are `if(typeof renderNextActionChip
+  ==="function")` guarded → chip stops rendering, file stays for reversibility). Edge panel then = defense
+  warning + taskmaster (goal+CTA) + activeOrders (in-progress). Entangled contract tests to update:
+  test_marches_dock_v708 (`marchesDock` in play), test_play_html_travian_core_screen (`id="buildQueueDock"`),
+  test_single_primary_cta_contract_v706 (buildQueueDock in shell — crown-jewel-adjacent, read carefully),
+  test_immersion_v5 (`next_action_chip.js` in html), test_css_single_authority (buildQueueDock CSS rule),
+  + the Playwright test_post_onboard_next_action_audit (queries `.next-action-chip`). Regen arch after.
+- **Slice D SCOPED:** flatten .game-shell 3-col grid so #primaryScene fills the stage; open #attentionRail
+  inspector on building click via existing #inspectorDrawer instead of a permanent column; mobile already
+  1-col. Don't touch village.js scene.
