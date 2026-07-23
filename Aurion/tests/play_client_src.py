@@ -49,7 +49,6 @@ JS_ORDER = (
     "js/taskmaster_dock.js",
     "js/build_queue_dock.js",
     "js/defense_decision.js",
-    "js/next_action_chip.js",
     "js/onboard_play.js",
     "js/onboard_funnel.js",
     "js/app.js",

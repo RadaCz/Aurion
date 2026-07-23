@@ -15,14 +15,14 @@ def _read(rel: str) -> str:
 
 
 def test_next_action_chip():
+    # UI-diet slice C: the floating next-action chip is no longer loaded by play.html — it
+    # duplicated the taskmaster goal, and the merged edge panel is the single "what now" surface.
+    # The chip code/CSS stay dormant for reversibility.
     js = _read("js/next_action_chip.js")
     css = _read("play-travian.css")
-    app = _read("js/app.js")
-    html = _read("play.html")
     assert "renderNextActionChip" in js
     assert "next-action-chip" in css
-    assert "renderNextActionChip()" in app
-    assert "next_action_chip.js" in html
+    assert "next_action_chip.js" not in _read("play.html")
 
 
 def test_tactic_cards_and_assets():

@@ -137,7 +137,7 @@ function dismissVictory(){
   document.body.classList.remove("victory-active");
   const edge=$("#travianEdgePanel");
   if(edge) edge.style.display="";
-  ["nextActionChip","taskmasterDock","buildQueueDock"].forEach(id=>{
+  ["taskmasterDock"].forEach(id=>{
     const e=$("#"+id);
     if(e){
       e.style.display=e.dataset.prevDisplay||"";
@@ -505,7 +505,7 @@ function checkVictoryMoment(){
   ov.classList.add("victory-scene-bleed");
   document.body.classList.add("victory-active");
   const edge=$("#travianEdgePanel"); if(edge) edge.style.display="none";
-  ["nextActionChip","taskmasterDock","buildQueueDock"].forEach(id=>{
+  ["taskmasterDock"].forEach(id=>{
     const e=$("#"+id);
     if(e){
       e.dataset.prevDisplay=e.style.display||"";
