@@ -1,7 +1,7 @@
 {
   "schema": "objectives_rewards_v1",
   "daily": {
-    "daily_expedition": {"key/dungeon_t1": 1},
+    "daily_expedition": {"key/dungeon_t2": 1},
     "daily_trade": {"voucher/craft_boost_t1": 1}
   },
   "weekly": {

@@ -104,12 +104,15 @@ def test_sprint_j_objective_reward_claimed_exactly_once(tmp_path: Path) -> None:
     run_tick(str(wd), contract_path=contract)
     claims1 = _quest_reward_claims(wd)
     assert claims1, "edge tick should claim the objective reward"
-    keys_after_first = int(_fungible(wd).get("key/dungeon_t1", 0) or 0)
+    # 2026-07-23: the daily_expedition reward is now a tier-2 key (t1 is the onboarding's
+    # one-time first-key; the daily grants the recurring higher-tier faucet so the first
+    # expedition no longer double-mints t1).
+    keys_after_first = int(_fungible(wd).get("key/dungeon_t2", 0) or 0)
     assert keys_after_first >= 1, "daily_expedition reward mints a dungeon key"
 
     # replay tick: objective already done, no done-edge -> no second claim, no re-mint.
     run_tick(str(wd), contract_path=contract)
     claims2 = _quest_reward_claims(wd)
     assert claims2 == [], f"replay tick must not re-claim, got {claims2!r}"
-    keys_after_replay = int(_fungible(wd).get("key/dungeon_t1", 0) or 0)
+    keys_after_replay = int(_fungible(wd).get("key/dungeon_t2", 0) or 0)
     assert keys_after_replay == keys_after_first, "reward must not double-mint on replay"
