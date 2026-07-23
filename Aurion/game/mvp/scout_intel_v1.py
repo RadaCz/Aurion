@@ -249,7 +249,13 @@ def build_scout_intel(*, tile: Dict[str, Any], scouted: bool, defender: Optional
         risk = "medium"
     else:
         risk = "high"
-    loot = {k: int(int(resources.get(k) or 0) * 0.3) for k in ("wood", "clay", "iron", "food") if k in resources}
+    # Loot estimate must match what a won raid actually pays. The engine loots a fraction of
+    # the defender's stock (world loot_percent; the played world runs 0.20 = 20%). The old 30%
+    # here overpromised vs. reality — scout intel is a promise the raid has to keep.
+    # NOTE (follow-up): read the world's loot_percent so the two can never drift; build_scout_intel
+    # would need the world params plumbed in. Until then this tracks the played-world value.
+    _LOOT_ESTIMATE_FRACTION = 0.20
+    loot = {k: int(int(resources.get(k) or 0) * _LOOT_ESTIMATE_FRACTION) for k in ("wood", "clay", "iron", "food") if k in resources}
     out.update({
         "defense_estimate": {"tier": tier, "known_units": dict(troops), "confidence": "scouted"},
         "risk": risk,
