@@ -46,6 +46,12 @@ def test_tile_explain_build_queue_preview_v1(tmp_path, monkeypatch) -> None:
 
     vid = _get_first_village_id(wd)
 
+    # 2026-07-23: entry build costs were scaled up — top up the demo village so all five
+    # builds enqueue (this test is about the queue_preview projection, not affordability).
+    _vdoc = json.loads((wd / "villages.json").read_text(encoding="utf-8"))
+    _vdoc["villages"][vid]["resources"] = {"wood": 800, "clay": 800, "iron": 800, "food": 800}
+    (wd / "villages.json").write_text(json.dumps(_vdoc), encoding="utf-8")
+
     # tx1 starts, tx2..tx5 enqueue -> queue_preview should show top3 queued items
     write_command(str(wd), "tg_1", "VILLAGE_BUILD_START", {"village_id": vid, "building": "lumberyard"}, client_request_id="tx1")
     run_tick(str(wd), contract_path=contract)

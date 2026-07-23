@@ -82,6 +82,15 @@ def test_village_panel_next_action_is_wait_when_build_active_v1(tmp_path, monkey
         _register_player(port=port, player_id="tg_1", x=0, y=0, client_request_id="tgmsg_1_1")
     run_tick(str(wd), contract_path=contract)
 
+    # 2026-07-23: entry build costs were scaled up; top up so a build option is startable and
+    # actually starts (this test is about the next-action priority when a build is ACTIVE, not
+    # about affordability).
+    _vd = json.loads((wd / "villages.json").read_text(encoding="utf-8"))
+    for _v in (_vd.get("villages") or {}).values():
+        if isinstance(_v, dict) and _v.get("owner_id") == "tg_1":
+            _v["resources"] = {"wood": 800, "clay": 800, "iron": 800, "food": 800}
+    (wd / "villages.json").write_text(json.dumps(_vd), encoding="utf-8")
+
     # Pick one startable build option and start it.
     with start_game_api_server(workdir=str(wd)) as (_httpd, port):
         data = _get_tile_explain(port=port, player_id="tg_1", x=0, y=0)

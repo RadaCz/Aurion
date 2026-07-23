@@ -20,11 +20,15 @@ from __future__ import annotations
 from game.mvp.economy_costs import build_cost, build_duration_ticks
 
 
-def test_cost_at_low_levels_close_to_baseline_v1() -> None:
-    # Preserve early-game friction shape: L1 is unchanged (base costs
-    # untouched); L2/L3 grow very slightly faster than the old curve.
+def test_entry_costs_are_a_real_decision_v1() -> None:
+    # 2026-07-23 economy-stakes rebase (owner): entry costs were scaled up (x8) so an early
+    # building is a real ~30-90s income decision against a lowered starting stock, not a
+    # free checkbox. The 1.75x compound curve shape is unchanged (see ratio test below).
     l1 = build_cost("farm", 1)
-    assert l1 == {"wood": 2, "clay": 2, "iron": 1, "food": 0}
+    assert l1 == {"wood": 16, "clay": 16, "iron": 8, "food": 0}, "farm L1 scaled 8x (2/2/1 -> 16/16/8)"
+    # Food producers must NEVER require food to build (P0-3 fresh-guest dead-end guard).
+    assert build_cost("crop_field", 1)["food"] == 0
+    assert build_cost("farm", 1)["food"] == 0
 
 
 def test_cost_ratio_steeper_than_prior_curve_v1() -> None:

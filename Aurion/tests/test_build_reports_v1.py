@@ -25,6 +25,11 @@ def test_build_writes_enqueue_and_finish_reports(tmp_path):
             break
     assert vid is not None
 
+    # 2026-07-23: entry build costs were scaled up; a FOUND_VILLAGE seed starts with ~10
+    # resources, so top up before building (this test is about build reports, not affordability).
+    villages["villages"][vid]["resources"] = {"wood": 500, "clay": 500, "iron": 500, "food": 500}
+    (wd / "villages.json").write_text(json.dumps(villages), encoding="utf-8")
+
     # Start canonical build
     tx = "b1"
     write_command(str(wd), "tg_1", "VILLAGE_BUILD_START", {"village_id": vid, "building": "lumberyard"}, client_request_id=tx)

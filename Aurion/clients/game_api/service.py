@@ -11227,7 +11227,7 @@ class _GameAPIHandler(http.server.BaseHTTPRequestHandler):
                 "x": int(sx) if sx is not None else 0,
                 "y": int(sy) if sy is not None else 0,
                 "reserved_village_id": reserved_vid,
-                "starter_pack": {"wood": 300, "clay": 300, "iron": 200, "crop": 200},
+                "starter_pack": {"wood": 150, "clay": 150, "iron": 120, "crop": 120},
                 "starter_troops": {"militia": 2},
             }
             if faction_id:
@@ -11646,7 +11646,7 @@ class _GameAPIHandler(http.server.BaseHTTPRequestHandler):
                 "village_name": village_name,
                 "x": int(sx) if sx is not None else 0,
                 "y": int(sy) if sy is not None else 0,
-                "starter_pack": {"wood": 300, "clay": 300, "iron": 200, "crop": 200},
+                "starter_pack": {"wood": 150, "clay": 150, "iron": 120, "crop": 120},
                 "starter_troops": {"militia": 2},
                 "telegram": {"user_id": int(uid), "username": username},
             }
@@ -12032,7 +12032,7 @@ class _GameAPIHandler(http.server.BaseHTTPRequestHandler):
                 "x": int(sx) if sx is not None else 0,
                 "y": int(sy) if sy is not None else 0,
                 "reserved_village_id": reserved_vid or "",
-                "starter_pack": {"wood": 300, "clay": 300, "iron": 200, "crop": 200},
+                "starter_pack": {"wood": 150, "clay": 150, "iron": 120, "crop": 120},
                 "starter_troops": {"militia": 2},
             }
             try:

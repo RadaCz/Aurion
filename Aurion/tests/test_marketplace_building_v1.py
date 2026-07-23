@@ -38,7 +38,7 @@ def test_market_in_canonical_catalog():
 def test_market_has_a_real_cost_curve():
     from game.mvp.economy_costs import build_cost
     c1 = build_cost("market", 1)
-    assert c1 == {"wood": 5, "clay": 5, "iron": 5, "food": 2}, (
+    assert c1 == {"wood": 40, "clay": 40, "iron": 40, "food": 16}, (  # 2026-07-23: entry costs scaled x8
         "must use the pre-existing market cost curve in economy_costs.py"
     )
 

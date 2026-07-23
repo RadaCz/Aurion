@@ -40,7 +40,14 @@ def test_warehouse_increases_cap(tmp_path: Path):
     # Get initial warehouse level
     buildings = village.get("buildings", {})
     initial_warehouse_lvl = int(buildings.get("warehouse", 0) or 0)
-    
+
+    # 2026-07-23: entry build costs were scaled up; top up so the warehouse affords (this test
+    # is about the warehouse cap EFFECT, not affordability).
+    _vp = wd / "villages.json"
+    _vd = json.loads(_vp.read_text(encoding="utf-8"))
+    _vd["villages"][village_id]["resources"] = {"wood": 500, "clay": 500, "iron": 500, "food": 500}
+    _vp.write_text(json.dumps(_vd), encoding="utf-8")
+
     # Build warehouse level 1 (if not already built)
     target_lvl = initial_warehouse_lvl + 1
     write_command(

@@ -40,7 +40,7 @@ def test_granary_has_a_real_cost_curve():
     from game.mvp.economy_costs import build_cost
     c1 = build_cost("granary", 1)
     c2 = build_cost("granary", 2)
-    assert c1 == {"wood": 4, "clay": 4, "iron": 2, "food": 1}, (
+    assert c1 == {"wood": 32, "clay": 32, "iron": 16, "food": 8}, (  # 2026-07-23: entry costs scaled x8
         "must use the pre-existing granary cost curve in economy_costs.py, "
         "not a newly-invented one"
     )

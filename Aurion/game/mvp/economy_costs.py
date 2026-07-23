@@ -7,6 +7,11 @@ Kept intentionally simple for beta: integer-only math, no floats.
 
 from typing import Dict
 
+# Entry-cost multiplier applied to the level-1 BASE below. Owner-tunable (feel); flagged for
+# playtest. 8x turns the trivial 2-8/resource entries into a real ~30-90s income decision
+# against a lowered starting stock, without changing the 1.75x compound curve shape.
+_ENTRY_COST_SCALE = 8
+
 
 def _pow_ratio_int(base: int, num: int, den: int, exp: int) -> int:
     """Return base * (num/den)**exp as an int using integer arithmetic (floor)."""
@@ -52,6 +57,12 @@ def build_cost(building: str, level_to: int) -> Dict[str, int]:
         # cost for a building that no code path can construct.
     }
     base = BASE.get(b) or {"wood": 3, "clay": 3, "iron": 3, "food": 2}
+    # 2026-07-23 economy-stakes rebase (owner): entry costs were 2-8/resource against a
+    # ~450-550 starting stock, so the whole first hour bought everything with no wait and no
+    # trade-off — the "no stake" flatness. Scale the base up so an early building is a real
+    # ~30-90s income decision. Food stays 0 for food producers (P0-3 dead-end guard).
+    scale = _ENTRY_COST_SCALE
+    base = {k: (int(v) * scale if k != "food" or int(v) > 0 else int(v)) for k, v in base.items()}
     exp = max(0, lvl - 1)
     # 2026-07-13 Round 3 friction rebase: 1.6x → 1.75x per level. Owner's
     # Round-3 finding said the L1→L8 curve existed but was trivial — 175/100
