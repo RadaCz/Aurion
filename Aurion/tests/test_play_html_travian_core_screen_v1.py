@@ -13,9 +13,10 @@ def _read(rel: str) -> str:
 
 
 def test_build_queue_dock_wired():
-    assert 'id="buildQueueDock"' in PLAY
-    assert "build_queue_dock.js" in PLAY
-    assert "renderBuildQueueDock" in _read("js/build_queue_dock.js")
+    # UI-diet slice C: the build queue is folded into the consolidated Active Orders panel — the
+    # dedicated dock element is gone and build_queue_dock.js self-suppresses into Active Orders.
+    assert 'id="buildQueueDock"' not in PLAY
+    assert "Subsumed by the consolidated Active Orders panel" in _read("js/build_queue_dock.js")
     assert "renderBuildQueueDock" in _read("js/app.js")
 
 
