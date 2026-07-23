@@ -283,7 +283,9 @@ function renderVillageIdentityStrip(){
   // as the village headline — while the name the player typed was never shown
   // anywhere. Same contract as the me-pill in shell.js (R15 BLOK E): prefer the
   // chosen name, never expose the raw id, fall back to a neutral label.
-  const nick=String((S.sess&&(S.sess.display_name||S.sess.desired_name||S.sess.nickname))||"").trim()||(typeof t==="function"?t("common.anonymous"):"Commander");
+  let nick=String((S.sess&&(S.sess.display_name||S.sess.desired_name||S.sess.nickname))||"").trim();
+  // beta/start may echo player_id into display_name when entry was skipped — never show it.
+  if(!nick || /^guest_/i.test(nick)) nick=(typeof t==="function"?t("common.anonymous"):"Commander");
   const fid=s.faction_id||"";
   const fac=fid&&typeof factionLabel==="function"?factionLabel(fid):"";
   const hx=Number(v.x), hy=Number(v.y);

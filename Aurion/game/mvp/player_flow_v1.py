@@ -302,9 +302,17 @@ def build_player_flow(status: Dict[str, Any], *, player_id: str) -> Dict[str, An
         goal = {"id": "fix_economy", "label": f"Build {rec_building}",
                 "reason": str(top_pressure.get("summary") or "Economy has a bottleneck.")}
     elif mil < raid_ready:
-        phase = "training_army"
-        goal = {"id": "train_army", "label": f"Train militia (you have {mil}, aim for ~{raid_ready} for first raid)",
-                "reason": "A weak army loses to NPCs — casualties are real."}
+        # Without barracks, train_* is stripped later — never claim "train army" while the only
+        # enabled CTA is still Build farm (split-brain: goal vs primary). Unlock barracks first.
+        if building_level(buildings, "barracks") < 1:
+            phase = "building_economy"
+            rec_building = "barracks"
+            goal = {"id": "build_barracks", "label": "Build barracks",
+                    "reason": "Barracks unlock militia training — you cannot train without them."}
+        else:
+            phase = "training_army"
+            goal = {"id": "train_army", "label": f"Train militia (you have {mil}, aim for ~{raid_ready} for first raid)",
+                    "reason": "A weak army loses to NPCs — casualties are real."}
     else:
         phase = "ready_to_raid"
         goal = {"id": "first_raid", "label": "Send your first raid on an NPC camp",
@@ -382,6 +390,21 @@ def build_player_flow(status: Dict[str, Any], *, player_id: str) -> Dict[str, An
             rec_building = _qb
             goal = {"id": active_id_str, "label": active_label or f"Build {_qb}",
                     "reason": active_desc or "Build the building your quest chain requires."}
+
+    # Combat quests need barracks before train can run — otherwise the quest sits
+    # on "train" while the only CTA is a leftover build_farm (goal≠primary).
+    if active_id_str in ("t2_train_militia", "t2_npc_win", "t2_train_scout") and building_level(buildings, "barracks") < 1:
+        actions = [a for a in actions if not str(a.get("id", "")).startswith(("target_", "train_"))]
+        actions = [a for a in actions if a.get("id") != "build_barracks"]
+        actions.insert(0, {
+            "id": "build_barracks", "label": "Build barracks",
+            "api": "/api/game/quick/build", "query": {"building": "barracks"},
+            "payload": {}, "enabled": True, "primary": True,
+        })
+        phase = "building_economy"
+        rec_building = "barracks"
+        goal = {"id": "build_barracks", "label": active_label or "Build barracks",
+                "reason": active_desc or "Barracks unlock training for your quest."}
 
     # Combat quests: train → scout → raid (target deck is authority, not build loop).
     if active_id_str in ("t2_train_militia", "t2_npc_win") and building_level(buildings, "barracks") >= 1 and not first_combat_done:
@@ -657,7 +680,8 @@ def build_player_flow(status: Dict[str, Any], *, player_id: str) -> Dict[str, An
                 "reason": active_desc or "Use shards from salvaged loot."}
 
     # Economy unblock: when clay is the bottleneck and wood is plentiful, offer NPC trade.
-    if active_id_str not in ("t2_accept_market_offer", "t2_create_market_offer"):
+    # Only after first combat — market noise must not compete with the VS1 combat loop.
+    if first_combat_done and active_id_str not in ("t2_accept_market_offer", "t2_create_market_offer"):
         ng = market_sugg.get("npc_give") if isinstance(market_sugg.get("npc_give"), dict) else {}
         nw = market_sugg.get("npc_want") if isinstance(market_sugg.get("npc_want"), dict) else {}
         res = village.get("resources") if isinstance(village.get("resources"), dict) else {}
@@ -784,7 +808,19 @@ def build_player_flow(status: Dict[str, Any], *, player_id: str) -> Dict[str, An
         })
 
     capped = _cap_actions_preserve_claim(actions, phase=phase)
+    # Never put a guidance-only (api:None) chip as primary when an executable
+    # action exists — that is a dead click on the Play Loop Board.
+    if capped:
+        exec_i = next(
+            (i for i, a in enumerate(capped)
+             if a.get("api") and a.get("enabled") is not False),
+            None,
+        )
+        if exec_i is not None and exec_i > 0 and not capped[0].get("api"):
+            capped.insert(0, capped.pop(exec_i))
     if capped and capped[0].get("enabled") is not False:
+        for a in capped:
+            a.pop("primary", None)
         capped[0]["primary"] = True
 
     return {

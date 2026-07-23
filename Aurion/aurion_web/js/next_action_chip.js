@@ -198,6 +198,10 @@ function shouldShowNextActionChip(){
   if(hasBlockingOverlay()) return false;
   if(typeof isTravianShell!=="function"||!isTravianShell()||!statusHasVillage()) return false;
   const pf=(S.status&&S.status.player_flow)||{};
+  // UI dieta: one brain — Play Loop / taskmaster owns the primary CTA.
+  // Never stack a floating chip on top when player_flow already has a next step.
+  const flowPrimary=(pf.available_actions||[]).find(a=>a&&a.primary&&a.enabled!==false&&a.api);
+  if(flowPrimary) return false;
   const claimAct=(pf.available_actions||[]).find(a=>a&&a.id==="claim_reward"&&a.enabled!==false);
   if(claimAct) return false;
   const tmDock=$("#taskmasterDock");

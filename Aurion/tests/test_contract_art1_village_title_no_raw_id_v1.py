@@ -14,7 +14,9 @@ pill (R15 BLOK E: "no raw player_id in the me pill") — the village title was s
 missed by that sweep.
 
 Pins: the title prefers display_name/desired_name/nickname, and NEVER falls back to
-player_id (a neutral i18n label is used instead).
+player_id (a neutral i18n label is used instead). It also rejects a raw `guest_` id
+even when `beta/start` echoes it into `display_name` (entry skipped) — the exact
+R15 BLOK E guard the me-pill uses in api.js:startFreshSession.
 """
 
 from __future__ import annotations
@@ -29,36 +31,57 @@ def _village_js() -> str:
     return (REPO / "aurion_web" / "js" / "village.js").read_text(encoding="utf-8")
 
 
-def _title_nick_expr() -> str:
-    """The expression feeding the vi-title span."""
+def _title_nick_block() -> str:
+    """The nick assignment block feeding the vi-title span — the `const|let nick = ...`
+    definition through its neutral-fallback assignment.
+
+    `//` line comments are stripped: the block is preceded/followed by an explanatory note
+    that legitimately mentions `player_id`, and a comment must never mask (or fake) a real
+    regression in the executable expression.
+    """
     src = _village_js()
-    m = re.search(r"const\s+nick\s*=\s*(.+?);", src)
+    m = re.search(r"(?:const|let)\s+nick\s*=.*?common\.anonymous[^;]*;", src, re.DOTALL)
     assert m, "village.js no longer defines `nick` for the village title — re-derive this test"
-    return m.group(1)
+    block = re.sub(r"//[^\n]*", "", m.group(0))
+    return block
 
 
 def test_village_title_never_falls_back_to_player_id_v1() -> None:
-    expr = _title_nick_expr()
-    assert "player_id" not in expr, (
+    block = _title_nick_block()
+    assert "player_id" not in block, (
         f"CONTRACT art.1/2 D FAIL: the village title falls back to the raw internal player id "
         f"(renders 'guest_000NN' as the village headline). Use the commander's display name and "
-        f"a neutral label instead. nick={expr!r}"
+        f"a neutral label instead. nick block={block!r}"
     )
 
 
 def test_village_title_uses_the_name_the_player_chose_v1() -> None:
-    expr = _title_nick_expr()
-    assert "display_name" in expr, (
+    block = _title_nick_block()
+    assert "display_name" in block, (
         f"CONTRACT art.1 D FAIL: the entry flow persists the chosen commander name as "
         f"`display_name`; the village title must render it (today it is stored but never shown). "
-        f"nick={expr!r}"
+        f"nick block={block!r}"
     )
 
 
 def test_village_title_has_neutral_fallback_label_v1() -> None:
     """With no name at all the title must still read as a person, not be empty."""
-    expr = _title_nick_expr()
-    assert "common.anonymous" in expr, (
+    block = _title_nick_block()
+    assert "common.anonymous" in block, (
         f"village title needs the neutral i18n fallback (common.anonymous) when no name is "
-        f"known — same contract as the me-pill in shell.js. nick={expr!r}"
+        f"known — same contract as the me-pill in shell.js. nick block={block!r}"
+    )
+
+
+def test_village_title_rejects_raw_guest_id_v1() -> None:
+    """Stronger R15 BLOK E parity: beta/start can echo the raw `guest_NNN` id into
+    `display_name` when entry was skipped, so a non-empty display_name is NOT enough — the
+    title must reject a `guest_`-prefixed value the same way api.js:startFreshSession does
+    for the me-pill, or the raw id leaks back into the headline through the display_name slot.
+    """
+    block = _title_nick_block()
+    assert re.search(r"guest_", block), (
+        f"CONTRACT art.1/2 D FAIL: the village title accepts a raw guest id echoed into "
+        f"display_name. It must guard `/^guest_/i` and fall back to the neutral label, matching "
+        f"R15 BLOK E in api.js:startFreshSession. nick block={block!r}"
     )

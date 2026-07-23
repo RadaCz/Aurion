@@ -280,8 +280,13 @@ async function apiPost(path, body){
     // generic "Action rejected: <code>" must not reach a toast (v709 preflight).
     const rcode=String((j&&(j.reason_code||j.error))||"").split(":")[0].trim();
     if(rcode && t("reject."+rcode)!==("reject."+rcode)){ throw new Error(t("reject."+rcode)); }
-    const code=(j&&(j.reason_text||j.detail||j.error))||("HTTP "+r.status);
-    throw new Error(String(code));
+    // Prefer mapping English detail through rejectReasonLabel before leaking it.
+    const detail=String((j&&(j.reason_text||j.detail||j.error))||("HTTP "+r.status));
+    if(typeof rejectReasonLabel==="function"){
+      const labeled=rejectReasonLabel({reason:detail});
+      if(labeled && labeled!==t("reject.fallback")) throw new Error(labeled);
+    }
+    throw new Error(detail);
   }
   return j||{};
 }
@@ -460,8 +465,12 @@ function checkVictoryMoment(){
   const sm=(S.status.player_flow||{}).session_moment||{};
   const phase=sm.phase||"";
   const feed=(S.status.player_feed)||[];
+  // Only real raid victories — never dungeon enqueue, expedition, or other feed noise.
   const victories=feed.filter(f=>{
-    if(!f||f.kind!=="RAID_RESULT"||!f.combat_outcome) return false;
+    if(!f||!f.combat_outcome) return false;
+    const kind=String(f.kind||"").toUpperCase();
+    if(kind.includes("DUNGEON")||kind.includes("EXPEDITION")) return false;
+    if(kind!=="RAID_RESULT"&&kind!=="ATTACK_RESULT"&&kind!=="RETALIATION_RESULT") return false;
     return String(f.combat_outcome.verdict||"")==="Victory";
   });
   S._lastSessionPhase=phase;
