@@ -1212,7 +1212,18 @@ def build_quest_rail(workdir: str, *, player_id: str, questline: str = "tutorial
     if active is None:
         active = next((q for q in quests if isinstance(q, dict) and not _done(q) and not q.get("claimed")), None)
     if active is None:
-        return {"schema": "quest_rail_v1", "all_complete": True}
+        # All quests complete — STILL carry first_combat_done. player_flow reads it to keep the
+        # anti-farm gate ON; dropping it here made the board regress to "Send your first raid"
+        # with first-timer copy once the chain was finished. The NPC_WINS milestone is done at
+        # all-complete; derive it (rather than hardcode True) so questlines without a combat
+        # quest correctly report False.
+        _first_combat_done = any(
+            isinstance(q, dict)
+            and str((q.get("complete_when") or {}).get("type") or "") == "NPC_WINS"
+            and bool(q.get("done") or q.get("completed"))
+            for q in quests
+        )
+        return {"schema": "quest_rail_v1", "all_complete": True, "first_combat_done": _first_combat_done}
 
     idx = quests.index(active)
     nxt = next((q for q in quests[idx + 1:] if isinstance(q, dict)), None)
