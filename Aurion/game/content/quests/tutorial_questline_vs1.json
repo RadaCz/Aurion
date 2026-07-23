@@ -63,11 +63,11 @@
         },
         {
           "id": "t2_threat_noticed",
-          "title": "You Are Being Noticed",
-          "description": "Raiding draws attention — an enemy is preparing to strike back.",
-          "complete_when": {"type": "THREAT_AT_LEAST", "gte": 35},
+          "title": "They Are Marching",
+          "description": "Your raid crossed the line — bandits are marching on your grain. Defend your village.",
+          "complete_when": {"type": "THREAT_AT_LEAST", "gte": 60},
           "reward": {"wood": 60, "clay": 60},
-          "cta": {"label": "Check the Map", "action": "tab:map"}
+          "cta": {"label": "Ready Your Defense", "action": "tab:map"}
         },
         {
           "id": "t2_build_workshop",

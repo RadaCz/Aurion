@@ -24,7 +24,7 @@ from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional
 
 DEFAULTS: Dict[str, int] = {
-    "threat_gain_raid": 35,
+    "threat_gain_raid": 60,
     "threat_gain_claim": 25,
     "retaliation_threshold": 60,
     "warning_ticks": 8,

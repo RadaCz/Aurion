@@ -29,9 +29,12 @@ def _prog(x=0, y=0, **kw):
 # ---- threat rules ----
 def test_raid_plus_claim_reaches_threshold_naturally():
     w = _world()
-    assert tr.record_aggression(w, player_id="p1", event_id="e_raid", kind="raid") == 35
+    # one raid now reaches the retaliation line on its own (the guided chain drives exactly one),
+    # and a follow-up claim stacks on top of it.
+    assert tr.record_aggression(w, player_id="p1", event_id="e_raid", kind="raid") == 60
     assert tr.record_aggression(w, player_id="p1", event_id="e_claim", kind="claim") == 25
-    assert tr.player_threat(w, "p1") == 60
+    assert tr.player_threat(w, "p1") == 85
+    assert tr.player_threat(w, "p1") >= tr.DEFAULTS["retaliation_threshold"]
 
 
 def test_rejected_kind_delta_zero():
@@ -42,9 +45,9 @@ def test_rejected_kind_delta_zero():
 
 def test_duplicate_aggression_event_delta_zero():
     w = _world()
-    assert tr.record_aggression(w, player_id="p1", event_id="same", kind="raid") == 35
+    assert tr.record_aggression(w, player_id="p1", event_id="same", kind="raid") == 60
     assert tr.record_aggression(w, player_id="p1", event_id="same", kind="raid") == 0
-    assert tr.player_threat(w, "p1") == 35
+    assert tr.player_threat(w, "p1") == 60
 
 
 def test_hook_never_fakes_success_on_bad_input():
