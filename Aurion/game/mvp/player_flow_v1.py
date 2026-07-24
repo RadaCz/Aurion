@@ -217,7 +217,7 @@ def _guided_expedition_action(s: Dict[str, Any], *, player_id: str) -> Optional[
                 return None
             return {
                 "id": "expedition_choose",
-                "label": "🗺️ Press on",
+                "label": "🗺️ Press on", "label_key": "flow.expedition_choose",
                 "api": "/api/game/command", "query": {},
                 "payload": {"type": "EXPEDITION_CHOOSE",
                             "payload": {"expedition_id": eid, "choice_id": choice}},
@@ -226,7 +226,7 @@ def _guided_expedition_action(s: Dict[str, Any], *, player_id: str) -> Optional[
         if str(live.get("status") or "") == "ARRIVED":
             return {
                 "id": "expedition_start",
-                "label": "🗺️ Begin the expedition",
+                "label": "🗺️ Begin the expedition", "label_key": "flow.expedition_start",
                 "api": "/api/game/command", "query": {},
                 "payload": {"type": "EXPEDITION_START", "payload": {"expedition_id": eid}},
                 "enabled": True, "primary": True,
@@ -237,7 +237,7 @@ def _guided_expedition_action(s: Dict[str, Any], *, player_id: str) -> Optional[
         # No dead CTA and no silent fail: say why, and offer the step that unblocks it.
         return {
             "id": "awaken_commander",
-            "label": "🧭 Wake your commander first",
+            "label": "🧭 Wake your commander first", "label_key": "flow.awaken_commander",
             "api": "/api/game/command", "query": {},
             "payload": {"type": "HERO_CREATE", "payload": {}},
             "enabled": True, "primary": True,
@@ -250,7 +250,7 @@ def _guided_expedition_action(s: Dict[str, Any], *, player_id: str) -> Optional[
         return None
     return {
         "id": "expedition_send",
-        "label": "🗺️ Send your commander out",
+        "label": "🗺️ Send your commander out", "label_key": "flow.expedition_send",
         "api": "/api/game/command", "query": {},
         "payload": {"type": "EXPEDITION_SEND",
                     "payload": {"hero_id": str(hero.get("id") or f"hero_{player_id}"),
@@ -428,6 +428,7 @@ def build_player_flow(status: Dict[str, Any], *, player_id: str) -> Dict[str, An
             actions = [a for a in actions if not str(a.get("id", "")).startswith("target_")]
             actions.insert(0, {
                 "id": "train_militia_5", "label": f"Train militia ({mil}/{raid_ready})",
+                "label_key": "flow.train_militia_progress", "label_params": {"have": mil, "target": raid_ready},
                 "api": "/api/game/quick/train", "query": {"unit": "militia", "n": need},
                 "payload": {}, "enabled": True, "primary": True,
             })
@@ -451,6 +452,7 @@ def build_player_flow(status: Dict[str, Any], *, player_id: str) -> Dict[str, An
                 actions = [a for a in actions if not str(a.get("id", "")).startswith(("build_", "train_", "target_", "scout_"))]
                 actions.insert(0, {
                     "id": "train_militia_5", "label": f"Train militia ({mil}/{recommended})",
+                    "label_key": "flow.train_militia_progress", "label_params": {"have": mil, "target": recommended},
                     "api": "/api/game/quick/train", "query": {"unit": "militia", "n": 2},
                     "payload": {}, "enabled": True, "primary": True,
                 })
@@ -505,7 +507,7 @@ def build_player_flow(status: Dict[str, Any], *, player_id: str) -> Dict[str, An
         if scouts_home < 1:
             actions = [a for a in actions if not str(a.get("id", "")).startswith(("target_", "scout_"))]
             actions.insert(0, {
-                "id": "train_scout_1", "label": "Train a scout",
+                "id": "train_scout_1", "label": "Train a scout", "label_key": "flow.train_scout",
                 "api": "/api/game/quick/train", "query": {"unit": "scout", "n": 1},
                 "payload": {}, "enabled": True, "primary": True,
             })
@@ -670,7 +672,7 @@ def build_player_flow(status: Dict[str, Any], *, player_id: str) -> Dict[str, An
             actions = [a for a in actions if not str(a.get("id", "")).startswith("target_")]
             actions.insert(0, {
                 "id": "equip_villagers",
-                "label": "🛡️ Arm a villager",
+                "label": "🛡️ Arm a villager", "label_key": "flow.arm_villager",
                 "api": "/api/game/command", "query": {},
                 "payload": {"type": "EQUIP_VILLAGERS",
                             "payload": {"village_id": _vid, "unitgear_id": _gear_id, "count": 1}},
