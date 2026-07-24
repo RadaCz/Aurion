@@ -67,6 +67,13 @@ def _quest_guidance(cta: str, label: str) -> Dict[str, Any] | None:
 # Minimum army we consider "ready" for a first NPC raid (VS1 uses 3).
 _RAID_READY_MILITIA = 5
 _VS1_RAID_READY_MILITIA = 3
+# B2 (playtest 2026-07-24): the guided first-raid "recommended" force is 1.5x the tutorial camp's LIVE
+# garrison, and that camp is drip-reinforced over world-time, so on an aged world "recommended" climbs
+# out of reach and the guided CTA trains militia forever (never advancing past t2_npc_win). Cap the
+# guided first-raid recommendation to a fixed, reachable force (the seeded weak camp's ~1.5x4) so the
+# rail reaches the raid CTA. Scoped to the tutorial's first raid only (the drip cap keeps the camp
+# genuinely beatable at this size). OWNER: tutorial-feel constant — flag for playtest.
+_GUIDED_FIRST_RAID_RECOMMENDED_CAP = 6
 
 
 def _raid_ready_militia(status: Dict[str, Any]) -> int:
@@ -433,6 +440,10 @@ def build_player_flow(status: Dict[str, Any], *, player_id: str) -> Dict[str, An
             tile = top_target.get("tile") if isinstance(top_target.get("tile"), dict) else {}
             tx, ty = tile.get("x"), tile.get("y")
             recommended = int((top_target.get("recommended_troops") or {}).get("militia") or 0)
+            # B2: clamp the guided first-raid recommendation to a reachable force so the drip-reinforced
+            # tutorial camp can't turn this into an endless train-wall (recommended climbs +1.5/50t).
+            if recommended:
+                recommended = min(recommended, _GUIDED_FIRST_RAID_RECOMMENDED_CAP)
             if ak != "raid" and known and recommended and mil < recommended:
                 # Scouted, but genuinely UNDER the camp's recommended force — the honest next step is to
                 # train more, THEN strike. (Re-scouting a KNOWN target reveals nothing and burns a

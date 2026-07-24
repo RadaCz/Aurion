@@ -13606,9 +13606,14 @@ def _run_tick_locked(workdir: str, contract_path: str) -> Dict[str, Any]:
     # -------------------------
     # NPC progression (P34.2) — deterministic, data-only.
     # Makes singleplayer evolve over time.
-    # - Every 50 ticks: +1 militia (cap 50)
+    # - Every 50 ticks: +1 militia (cap _NPC_FIRST_CAMP_MILITIA_CAP)
     # - Every 200 ticks: build wall lvl1 (once)
-    # -------------------------
+    # B2 (playtest 2026-07-24): this drip's ONLY target is npc_village_0 — which is the tutorial's
+    # deliberately-weak FIRST raid camp (seeded militia=4, "must be beatable by ~5 militia"). Letting it
+    # climb to 50 made the guided first raid unwinnable and the recommended-force CTA an endless wall, so
+    # the whole guided back half was unreachable. Cap the drip low so the first camp stays beatable by a
+    # rail-built army (train-to-6). OWNER: tutorial-feel constant — flag for playtest.
+    _NPC_FIRST_CAMP_MILITIA_CAP = 6
     try:
         npc_vid = 'npc_village_0'
         vmap = villages.get('villages') or {}
@@ -13616,10 +13621,10 @@ def _run_tick_locked(workdir: str, contract_path: str) -> Dict[str, Any]:
             nv = vmap[npc_vid]
             nt = (nv.get('troops') or {}) if isinstance(nv.get('troops'), dict) else {}
             nb = (nv.get('buildings') or {}) if isinstance(nv.get('buildings'), dict) else {}
-            # militia drip
+            # militia drip (capped so the tutorial's weak first camp stays beatable)
             if int(tick) > 0 and int(tick) % 50 == 0:
                 cur = int(nt.get('militia', 0) or 0)
-                nt['militia'] = int(min(50, cur + 1))
+                nt['militia'] = int(min(_NPC_FIRST_CAMP_MILITIA_CAP, cur + 1))
                 nv['troops'] = nt
             # wall once
             if int(tick) > 0 and int(tick) % 200 == 0:

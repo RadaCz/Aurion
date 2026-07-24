@@ -64,9 +64,11 @@ def test_guided_npc_win_offers_a_raid_when_army_meets_recommended():
 
 
 def test_guided_npc_win_still_trains_when_under_recommended():
-    # 8 militia (past the raid-ready baseline) but the camp recommends 15 — still train, not a doomed raid.
-    pf = build_player_flow(_status(militia=8, recommended=15), player_id="p1")
+    # B2: the guided first-raid recommendation is CAPPED (min(recommended, 6)) so a drip-reinforced camp
+    # can't make it an endless wall. 5 militia is still under the capped force -> honestly train first.
+    # (8 militia would now raid: past the cap, the reinforced camp is beatable — see the winnable test.)
+    pf = build_player_flow(_status(militia=5, recommended=15), player_id="p1")
     prim = _primary(pf)
     assert prim is not None and "train" in str(prim.get("id", "")).lower(), (
-        f"under the recommended force the primary should still be train; got {prim}"
+        f"under the capped recommended force the primary should still be train; got {prim}"
     )
