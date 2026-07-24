@@ -1233,12 +1233,26 @@ def read_status_summary(workdir: str, player_id: str, active_village_id: str | N
     reports_recent: List[dict] = []
     try:
         rep_ids = list_reports_for_player(str(wd), player_id=player_id)
-        if isinstance(rep_ids, list):
-            last_ids = list(rep_ids)[-5:]
+        if isinstance(rep_ids, list) and rep_ids:
+            # B1: "recent" must mean recent-by-tick, not alphabetically-last-by-filename. Battle and
+            # dungeon reports are hash-named (battle_<hash>), so the old last-5-by-filename could crowd a
+            # just-happened dungeon result out behind production_*/scout_* reports — the player opened
+            # Reports and saw NOTHING for a loss that ate their key + army. Order by the report's own
+            # deterministic `tick`, read from the CACHED slim scan (std.6 keeps status IO bounded: this
+            # adds NO extra full-report reads), then read only the newest 5 full docs.
+            from game.mvp.reports_scan_cache_v1 import scan_reports as _scan_reports
+            _tick_by_name: Dict[str, int] = {}
+            for _nm, _sd in _scan_reports(str(wd)):
+                if isinstance(_sd, dict):
+                    try:
+                        _tick_by_name[str(_nm)] = int(_sd.get("tick") or _sd.get("resolve_tick") or 0)
+                    except (ValueError, TypeError):
+                        _tick_by_name[str(_nm)] = 0
+            _ordered = sorted((str(rid) for rid in rep_ids if isinstance(rid, str)),
+                              key=lambda n: (int(_tick_by_name.get(n, 0)), n))
+            last_ids = _ordered[-5:]
             last_ids.reverse()
             for rid in last_ids:
-                if not isinstance(rid, str):
-                    continue
                 try:
                     r = read_report(str(wd), rid)
                 except (OSError, ValueError, TypeError, KeyError, json.JSONDecodeError, UnicodeDecodeError, AssertionError) as e:
@@ -1306,6 +1320,9 @@ def read_status_summary(workdir: str, player_id: str, active_village_id: str | N
                     # dungeon branch renders a DUNGEON_RESULT.
                     meta["kind"] = "dungeon"
                     meta["event_id"] = str(r.get("event_id") or "")
+                    # B1: carry the replay linkage so the feed item + the client's replay resolver can
+                    # open the dungeon replay (win or loss), the same way a raid replays battle_<id>.
+                    meta["replay_id"] = str(r.get("replay_id") or (f"battle_{r.get('event_id')}" if r.get("event_id") else ""))
                     meta["attacker_id"] = str(r.get("attacker_id") or "")
                     meta["winner"] = str(r.get("winner") or "")
                     meta["resolve_tick"] = int(r.get("tick") or 0)

@@ -483,6 +483,14 @@ def build_player_feed(
             "status": "completed", "tick": tick, "id": str(r.get("id") or r.get("event_id") or ""),
             "summary": summary, "next_hint": hint,
         }
+        if item["kind"] == "DUNGEON_RESULT":
+            # B1: relay the replay linkage so the client can open the dungeon replay (WIN or LOSS),
+            # exactly like a raid resolves battle_<event_id>. Without this the DUNGEON_RESULT item
+            # carried no event_id/replay_id, so the "watch replay" button never appeared.
+            _eid = str(r.get("event_id") or r.get("id") or "").strip()
+            if _eid:
+                item["event_id"] = _eid
+                item["replay_id"] = str(r.get("replay_id") or f"battle_{_eid}")
         # Same-target loop closers (UI audit #15): resolve the target village to
         # map coords so the report card can offer Raid again / Scout again /
         # Open target honestly. Read-time projection only.

@@ -1203,8 +1203,13 @@ async function resolveLatestBattleReplayId(){
   try{
     const d=await apiGet("/api/game/reports/recent?limit=8");
     const items=(d&&d.items)||[];
-    const battle=items.find(it=>it&&(it.schema==="battle_report_v1"||it.kind==="battle")&&it.event_id);
-    if(battle&&battle.event_id) return "battle_"+String(battle.event_id);
+    // B1: a dungeon result is replayable too — accept kind "dungeon" (report_v0) alongside battle,
+    // preferring its replay_id, else battle_<event_id> (the route id the dungeon now persists).
+    const battle=items.find(it=>it&&(it.schema==="battle_report_v1"||it.kind==="battle"||it.kind==="dungeon")&&(it.event_id||it.replay_id));
+    if(battle){
+      if(battle.replay_id) return String(battle.replay_id).replace(/\.json$/,"");
+      if(battle.event_id) return "battle_"+String(battle.event_id);
+    }
   }catch(_e){}
   try{
     const reports=await apiGet("/api/game/reports");

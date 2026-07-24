@@ -1141,7 +1141,12 @@ def apply_dungeon_raid(
         "dungeon_room": current_room,
         "dungeon_tier": tier,
         "choice": choice,
-        "replay_ref": f"replay_{battle_id}.json",
+        # B1: the viewer route GET /api/game/replay/<id> serves replays/<id>.json, and the client
+        # resolves a battle by "battle_"+event_id — so a dungeon result must (a) persist its replay to
+        # replays/battle_<battle_id>.json (below) and (b) advertise that route id, exactly like a raid,
+        # so a dungeon WIN and LOSS are replayable, not just a raid.
+        "replay_ref": f"battle_{battle_id}.json",
+        "replay_id": f"battle_{battle_id}",
         # KROK 124: End-of-run summary data (truth)
         "x": int(x),
         "y": int(y),
@@ -1166,7 +1171,13 @@ def apply_dungeon_raid(
         ),
     }
     
-    replay_file = reports_dir / f"replay_{battle_id}.json"
+    # B1: persist the replay where the viewer route can serve it (workdir/replays/battle_<id>.json),
+    # mirroring the raid path (tick_runner writes replays/battle_<event_id>.json). It used to land in
+    # reports/replay_<id>.json, which /api/game/replay/<id> never reads — so no dungeon replay ever
+    # opened (win or loss). Written on both CLEARED and FAILED (this runs before the outcome branch).
+    replays_dir = reports_dir.parent / "replays"
+    replays_dir.mkdir(parents=True, exist_ok=True)
+    replay_file = replays_dir / f"battle_{battle_id}.json"
     _write_json(replay_file, battle_replay)
     
     # KROK 124: Store key_drop and gear_shard in report after rewards calculation (if CLEARED)
@@ -1742,7 +1753,7 @@ def apply_dungeon_raid(
             "next_room": next_room if next_room <= 3 else None,
             "status": status,
             "report_id": report_id,
-            "replay_ref": f"replay_{battle_id}.json",
+            "replay_ref": f"battle_{battle_id}.json",
             "battle_result": battle_result,
             "rewards": rewards if status == "CLEARED" else None,  # KROK 85: Include rewards in response
             "key_consumed": bool(key_consumed),  # FIX #5: Signal key consumption to UI
@@ -1799,7 +1810,7 @@ def apply_dungeon_raid(
             "room": current_room,
             "status": "FAILED",
             "report_id": report_id,
-            "replay_ref": f"replay_{battle_id}.json",
+            "replay_ref": f"battle_{battle_id}.json",
             "battle_result": battle_result,
             "key_consumed": bool(key_consumed),  # KROK 101: Signal key consumption even on failure
             "consumed_key": consumed_key if key_consumed else None,

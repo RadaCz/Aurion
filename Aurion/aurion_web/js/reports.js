@@ -17,7 +17,9 @@ function isCombatFeedItem(it){
   if(!it||typeof it!=="object") return false;
   if(it.combat_outcome) return true;
   const kind=String(it.kind||"").toUpperCase();
-  return kind==="RAID_RESULT"||kind==="BATTLE"||kind==="COMBAT";
+  // B1: a dungeon result is a combat item too — it now carries a replay_id, so wire its watch-replay
+  // button. Without this a dungeon WIN or LOSS never got a replay button in Reports.
+  return kind==="RAID_RESULT"||kind==="BATTLE"||kind==="COMBAT"||kind==="DUNGEON_RESULT";
 }
 
 function detectCombatLootToast(){
