@@ -2060,21 +2060,57 @@ Fix order (owner): #1 done; #2-#5 diagnosed, taken in a FRESH session (extreme d
   canonical id) already mints a key — if yes, the real fix is to stop the guided flow / quick action from
   using the keyless bare EXPEDITION. Red-first: tick with EXPEDITION → assert expeditions_resolved==1 +
   daily_expedition done + key/dungeon_t2 in items.json.
-- **#3 GUIDED FLOW NEVER OFFERS THE FIRST RAID.** Active quest t2_npc_win ("Win Your First Battle"),
-  15 militia, but player_flow.available_actions = [claim_reward, train_militia_5] only, hasAttackAction
-  false, target_deck all scout. Stuck phase="claiming". The raid is reachable ONLY via Map → tile modal
-  (map-modal-primary "⚔️ Nájezd"). player_flow_v1 must surface an attack/target_raid action for the
-  t2_npc_win quest (the combat-quest branch offers train/scout but not the raid once army >= recommended).
-- **#4 RAID NET-NEGATIVE + INVISIBLE COUNTERATTACK (my threat-beat #4 overshoot).** Loot lands (~20%, not
-  0 — verified: tick 472 +{43,21,36,77} matching loot_gained), but the retaliation (threat_gain_raid=60 ==
-  retaliation_threshold, so every raid triggers it) drains 2-3x the loot at tick 481 (−{92,146,115,231}),
-  net ≈ flat. And status API returns threat:None / incoming:None / defense_warning:false despite world
-  threat=100 → player never warned. FIX: (a) wiring — expose threat/incoming/defense_warning in the
-  status payload so the defense beat is visible BEFORE the hit; (b) feel (owner decides) — soften
-  retaliation (smaller strike / higher threshold / cooldown) so a won raid stays NET POSITIVE, keep the
-  clear majority of loot. Pick a number, flag for playtest.
+- **#3 GUIDED FLOW NEVER OFFERS THE FIRST RAID — DONE `06e76f1`.** Active quest t2_npc_win, 15 militia,
+  but player_flow only offered [claim_reward, train_militia] because the target deck stamps
+  action_kind="scout" whenever the camp is "outmatched" (army_mission_v1:65) and the combat-quest branch
+  trained militia forever while it stayed "scout". Fix: the branch reads camp recommended_troops.militia —
+  under it → train; at/above it (or deck already a raid) → offer a drivable RAID (/api/game/quick/raid,
+  {x,y}) as the primary CTA (player-decides, mirrors the map modal); not scouted → scout. Red-first
+  test_guided_flow_offers_first_raid_v1 (15 vs rec-10 → raid primary; 8 vs rec-15 → train). Dev lane green.
+- **#4a THREAT NOW VISIBLE — DONE `d615256`.** The engine tracked a rising threat (world.threat.by_player,
+  served by /api/game/threat) that never reached the play UI (read_status_summary had no threat field; the
+  play JS never called /api/game/threat) — so the only feedback was the strike itself, during its ~14-tick
+  window. Wired a `threat` block into read_status_summary (threat_summary() SSOT; incoming/eta from the
+  retaliation projection already in status.travels) + a persistent threat-level chip in the village identity
+  strip (CALM quiet / WARY "Drawing attention" / DANGER "In danger", leads the strip). Red-first + browser
+  DOM proof + before/after screenshots (reports/ui_review/threat_visibility/).
+- **#4b RETALIATION FEEL — FLAGGED FOR PLAYTEST (not changed blind).** Measured: raid +{43,21,36,77} vs a
+  passive retaliation −{92,146,115,231} (net-negative if IGNORED). #4a now makes the strike visible AND the
+  existing PATROL action cancels it inside the warning window → keep ALL loot → net-positive if the player
+  REACTS. So the mechanism exists; what remains is a pure feel call: should the punishment for *ignoring* a
+  now-visible+cancellable warning still sting (it arguably should — that is the tension #4a surfaces), or be
+  softened? OWNER decides after playtest. Levers: `warning_ticks` (8) is GUARD-LOCKED
+  (test_defense_decision_c8_v1 asserts arrive==0+8+6) → lengthening the react window needs owner sign-off to
+  update that test; `retaliation_base_militia` (3) is the safe single-constant strength lever (tests read it
+  relatively) if a gentler strike is wanted; `cooldown_ticks`/`threat_relief_on_resolve` for repeat pressure.
+  Did NOT change balance blind — 9d1fa1c tuned threshold/gain so the guided-hour beat fires off one raid;
+  overriding that or nerfing the strike silently is his call.
 - **#5 goal != primary server-side.** player_flow current_goal (t2_train_militia) vs available_actions
   primary (claim_reward). Client masks it (card + gold CTA agree). Align in player_flow_v1. Low urgency.
+
+- **DUNGEON 6→7→8 — MECHANISM VERIFIED ✓ + REAL BACK-HALF BLOCKER FOUND (the tier-mismatch Radek
+  predicted). NEEDS A CAREFUL FIX SLICE (blast radius: golden + 14 test files).**
+  MECHANISM (green, current code): DUNGEON_RAID via /api/game/command {x,y,troops,choice,tactic} resolves
+  directly (troops in payload, no travel). Nearest dungeon on seed 1 = tier 1 at (6,0); with require_dungeon_key
+  (main_world profile) a tier-N run consumes the tier-matched key/dungeon_t{N}; key consumed 1×, run returns a
+  result, gear affects dungeon combat. Verified: test_art7_played_profile_key_consume + dungeon_run_returns_result
+  + dungeon_gear_damage_bonus (6 green). So tier-1 dungeon + key/dungeon_t1 works end to end.
+  THE BLOCKER (content, definitively traced): EVERY reachable dungeon near spawn is tier 1 (11/11 at r=8, all
+  need key/dungeon_t1), but the keyless player's guided expedition mints only t2/t3 keys —
+  `expedition.js:82` routes a keyless player to `tutorial_keyrun`; `tutorial_keyrun.json:22` guarantees
+  key/dungeon_t2 and its `key_drop_table:"tier_1"` (dungeon_key_drops_v1.json:9) grants t2/t3 (the table is
+  MIS-NAMED: "tier_1" contains NO key/dungeon_t1). daily_expedition/expedition_nodes/faucets → t2/t3 too. The
+  ONLY key/dungeon_t1 sources are onboarding step_first_expedition (t1×1) and the tick cadence (t1@12%/roll).
+  So the guided quest `t2_spend_dungeon_key` ("Use a dungeon key and enter tier 1 ruins" → needs t1) is
+  reachable only by luck (leftover onboarding t1 or a cadence roll) — the key the tutorial hands can't open the
+  tutorial dungeon. A player with only the t2 key it just earned is hard-blocked (no tier-2 dungeon in range).
+  FIX (minimal, matches the quest's own "tier 1 ruins" intent): tutorial_keyrun success grant t2→t1 (+ audit
+  the mis-named "tier_1" drop table). BLAST RADIUS — do carefully in a fresh slice: golden baseline_v4.json
+  snapshots the keyrun outcome; ~14 tests reference tutorial_keyrun (test_expedition_hall_offers asserts
+  reward.key True w/ a "drops key/dungeon_t2" comment; test_expedition_keys_stats mints+asserts). Each must be
+  checked (locked-decision vs incidental) and the golden updated deliberately. NOT changed blind at deep context
+  (named mistakes #2 guard-encodes-decision, #5 golden). Red-first target: keyless player's tutorial expedition
+  grants a key that opens the reachable tier-1 dungeon.
 
 Backups/receipts: rendered guard reproduces #1 deterministically. E2E used :8080 fresh played world
 (dungeon/hero/research ON). Attack-modal "stuck loading" in the CC pane was rAF-throttle (hidden tab),

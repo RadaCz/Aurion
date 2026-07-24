@@ -328,7 +328,7 @@
           "role": "UX surface gating via ux_config.json / objective+onboarding reward claiming / quest defs+state"
         },
         {
-          "bytes": "114682 bytes",
+          "bytes": "116168 bytes",
           "path": "game/mvp/status_cli.py",
           "role": "read_status_summary = builds the status projection (reporting, NOT truth)"
         },
@@ -411,7 +411,7 @@
           "role": "openAttackModal (pending-shell pattern), tactics/replay, interceptRaidFlowAction/interceptScoutFlowAction"
         },
         {
-          "lines": 1528,
+          "lines": 1538,
           "path": "aurion_web/js/village.js",
           "role": "biggest module: village scene render, iso building positions, projections, priority alerts"
         },
