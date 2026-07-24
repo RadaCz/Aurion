@@ -2031,3 +2031,51 @@ marches folded into Active Orders) · C2 `049ee66` + audit `7bf7f68` (duplicate 
 single_primary_cta_contract re-pointed to the merged CTA) · D `595ff09` (shell flattened). Final shape:
 header#aurionHud = resbar/tick/me/locale only · #travianEdgePanel = goal+one CTA (taskmaster) over one
 "in progress" card · .game-shell = one 1fr column · main#primaryScene = #view + #inspectorDrawer, full width.
+
+### 2026-07-24 — E2E playtest on a fresh world (:8080, real clicks): VERDICT NO. Fixing top-down.
+
+Drove the 8-step spine on a fresh played-profile world. Steps 1-4 pass (found village, barracks,
+militia, scout). Breaks: step 5 raid guidance, step 6 expedition→key (HARD), 7-8 unreachable.
+Fix order (owner): #1 done; #2-#5 diagnosed, taken in a FRESH session (extreme depth here).
+
+- **#1 DONE `ea40540` — desktop scene squeeze (slice-D regression).** play.css:506-508
+  `@media(min-width:1025px){ .game-shell .primary-scene{grid-column:2} }` pinned the scene to column
+  2 on the flattened 1-track grid → implicit 2nd col (~132px), 1fr track empty. Deleted the block.
+  RENDERED red-first guard test_scene_fills_stage_desktop_v1 (forces the grid layout at 1440px,
+  asserts scene >=80% of shell + not grid-column 2). RED (ratio 0.09) → GREEN. Static string tests had
+  passed while the live scene was 132px (named mistake #13). Dev lane 1231 passed / 0 failed.
+- **#2 EXPEDITION NEVER MINTS A KEY — root cause fully traced (unlocks 6→7→8).** Chain: daily_expedition
+  objective (game/content/ux/objectives_v1.json) metric=`expeditions_resolved`, target 1 → grants
+  key/dungeon_t2 (objectives_rewards_v1.json). Progress = per-player stat `expeditions_resolved`, bumped
+  ONLY in the event-resolution path at tick_runner:12384-12407, gated on
+  `counts_as_resolution = bool(expedition_id) and canonical_status=="RESOLVED"` (12318). The bare
+  `EXPEDITION` handler (tick_runner:9750, used by `/api/game/quick/expedition`) emits its
+  EXPEDITION_RESOLVED event with NO expedition_id + no canonical expeditions.json record → counts_as_resolution
+  False → stat never bumps → objective stuck 0/1 → key never mints. Verified live: guest_00002 per_player
+  stats = {pvp_wins} only, daily_expedition {done:false,progress:0,target:1}, items have voucher/basic but
+  no key/dungeon_*. FIX OPTIONS: (a) bare EXPEDITION creates a canonical expedition record + expedition_id
+  so it flows through the exactly-once resolution counter [proper, monolith work]; (b) route
+  /quick/expedition to the D&D EXPEDITION_START flow; (c) FIRST verify whether the guided D&D path
+  (quest t2_dd_expedition, CTA tab:season_meta → expedition.js EXPEDITION_START, which DOES create a
+  canonical id) already mints a key — if yes, the real fix is to stop the guided flow / quick action from
+  using the keyless bare EXPEDITION. Red-first: tick with EXPEDITION → assert expeditions_resolved==1 +
+  daily_expedition done + key/dungeon_t2 in items.json.
+- **#3 GUIDED FLOW NEVER OFFERS THE FIRST RAID.** Active quest t2_npc_win ("Win Your First Battle"),
+  15 militia, but player_flow.available_actions = [claim_reward, train_militia_5] only, hasAttackAction
+  false, target_deck all scout. Stuck phase="claiming". The raid is reachable ONLY via Map → tile modal
+  (map-modal-primary "⚔️ Nájezd"). player_flow_v1 must surface an attack/target_raid action for the
+  t2_npc_win quest (the combat-quest branch offers train/scout but not the raid once army >= recommended).
+- **#4 RAID NET-NEGATIVE + INVISIBLE COUNTERATTACK (my threat-beat #4 overshoot).** Loot lands (~20%, not
+  0 — verified: tick 472 +{43,21,36,77} matching loot_gained), but the retaliation (threat_gain_raid=60 ==
+  retaliation_threshold, so every raid triggers it) drains 2-3x the loot at tick 481 (−{92,146,115,231}),
+  net ≈ flat. And status API returns threat:None / incoming:None / defense_warning:false despite world
+  threat=100 → player never warned. FIX: (a) wiring — expose threat/incoming/defense_warning in the
+  status payload so the defense beat is visible BEFORE the hit; (b) feel (owner decides) — soften
+  retaliation (smaller strike / higher threshold / cooldown) so a won raid stays NET POSITIVE, keep the
+  clear majority of loot. Pick a number, flag for playtest.
+- **#5 goal != primary server-side.** player_flow current_goal (t2_train_militia) vs available_actions
+  primary (claim_reward). Client masks it (card + gold CTA agree). Align in player_flow_v1. Low urgency.
+
+Backups/receipts: rendered guard reproduces #1 deterministically. E2E used :8080 fresh played world
+(dungeon/hero/research ON). Attack-modal "stuck loading" in the CC pane was rAF-throttle (hidden tab),
+NOT a product bug — steps 5-8 verified via real HTTP to the live server, not unit tests.
