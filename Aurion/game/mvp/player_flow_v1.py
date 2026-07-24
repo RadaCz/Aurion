@@ -432,36 +432,58 @@ def build_player_flow(status: Dict[str, Any], *, player_id: str) -> Dict[str, An
             known = bool(top_target.get("known"))
             tile = top_target.get("tile") if isinstance(top_target.get("tile"), dict) else {}
             tx, ty = tile.get("x"), tile.get("y")
-            if ak != "raid" and known:
-                # Target already scouted but the deck deems us outmatched. Re-scouting a KNOWN target
-                # reveals nothing and burns a consumable scout (scout_ops slice 2) -> the flow used to
-                # loop here. Train more militia until the deck flips to a winnable raid, THEN strike.
+            recommended = int((top_target.get("recommended_troops") or {}).get("militia") or 0)
+            if ak != "raid" and known and recommended and mil < recommended:
+                # Scouted, but genuinely UNDER the camp's recommended force — the honest next step is to
+                # train more, THEN strike. (Re-scouting a KNOWN target reveals nothing and burns a
+                # consumable scout, so we never re-scout here.)
                 actions = [a for a in actions if not str(a.get("id", "")).startswith(("build_", "train_", "target_", "scout_"))]
                 actions.insert(0, {
-                    "id": "train_militia_5", "label": f"Train militia ({mil})",
+                    "id": "train_militia_5", "label": f"Train militia ({mil}/{recommended})",
                     "api": "/api/game/quick/train", "query": {"unit": "militia", "n": 2},
                     "payload": {}, "enabled": True, "primary": True,
                 })
                 phase = "training_army"
                 goal = {"id": active_id_str, "label": active_label or "Train a stronger army",
-                        "reason": active_desc or f"The camp outmatches {mil} militia — train more, then raid."}
+                        "reason": active_desc or f"The camp wants ~{recommended} militia — you have {mil}. Train more, then raid."}
+            elif known:
+                # Scouted and at (or above) the recommended force — OR the deck already calls it a raid.
+                # Offer the RAID and let the player decide (art.5, "the raid is the player's call"): the
+                # same call the map-tile modal makes. Without this the deck's conservative "scout/outmatched"
+                # stamp trapped the guided flow on an endless train loop, blocking the whole first battle.
+                outmatched = (ak != "raid")
+                actions = [a for a in actions if not str(a.get("id", "")).startswith(("build_", "train_", "target_", "scout_"))]
+                if ak == "raid":
+                    _raid_api = str(top_target["action"].get("api") or "/api/game/quick/raid")
+                    _raid_payload = top_target["action"].get("payload") or {"x": tx, "y": ty}
+                else:
+                    _raid_api = "/api/game/quick/raid"
+                    _raid_payload = {"x": tx, "y": ty}
+                actions.insert(0, {
+                    "id": "target_raid",
+                    "label": str(top_target.get("headline") or f"⚔️ Raid ({tx},{ty})"),
+                    "api": _raid_api, "query": {}, "payload": _raid_payload,
+                    "enabled": True, "primary": True,
+                })
+                phase = "ready_to_raid"
+                goal = {"id": active_id_str, "label": active_label or "Send your first raid",
+                        "reason": active_desc or (
+                            f"The camp outmatches {mil} militia — a bold strike, but the call is yours." if outmatched
+                            else f"You have {mil} militia — target ({tx},{ty}) is scouted, strike now.")}
             else:
+                # Not scouted yet — scout first, then a safer raid.
                 actions = [a for a in actions if not str(a.get("id", "")).startswith(("build_", "train_", "target_"))]
                 actions.insert(0, {
                     "id": f"target_{ak}",
-                    "label": str(top_target.get("headline") or (
-                        f"⚔️ Raid ({tx},{ty})" if ak == "raid" else f"🔭 Scout ({tx},{ty})")),
+                    "label": str(top_target.get("headline") or f"🔭 Scout ({tx},{ty})"),
                     "api": str(top_target["action"].get("api") or ""),
                     "query": {},
                     "payload": top_target["action"].get("payload") or {},
                     "enabled": True, "primary": True,
                 })
-                phase = "ready_to_raid" if ak == "raid" else "first_scout"
-                goal = {"id": active_id_str, "label": active_label or (
-                    "Send your first raid" if ak == "raid" else f"Scout target ({tx},{ty})"),
-                    "reason": active_desc or (
-                        f"You have {mil} militia — target ({tx},{ty}) is scouted, strike now." if ak == "raid"
-                        else "Scout the NPC camp first — then a safer raid.")}
+                phase = "first_scout"
+                goal = {"id": active_id_str, "label": active_label or f"Scout target ({tx},{ty})",
+                        "reason": active_desc or "Scout the NPC camp first — then a safer raid."}
 
     # Scout the target BEFORE the raid: the chain trains a scout unit (t2_train_scout) then sends it
     # (t2_scout_target). Scouting CONSUMES a scout (scout_ops slice 2), so recommending the deck's scout
