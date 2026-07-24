@@ -103,7 +103,12 @@ def test_real_battle_milli_emits_human_scale_damage_v1(tmp_path) -> None:
 
     replay_ref = str(rep.get("replay_ref") or "")
     if replay_ref:
-        rp = tmp_path / "reports" / replay_ref
+        # B1 (2026-07-24): the dungeon replay is now persisted where the viewer route serves it —
+        # replays/battle_<id>.json — so the route can open it (win or loss), like a raid. Prefer that
+        # location; fall back to the old reports/ path for any report that still points there.
+        rp = tmp_path / "replays" / replay_ref
+        if not rp.exists():
+            rp = tmp_path / "reports" / replay_ref
         if rp.exists():
             replay = json.loads(rp.read_text(encoding="utf-8"))
             amounts = [int(e.get("amount") or 0)
