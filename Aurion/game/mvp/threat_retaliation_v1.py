@@ -108,7 +108,8 @@ def threat_level_label(value: int, *, wary: int, danger: int) -> str:
 
 
 def threat_summary(world: Dict[str, Any], player_id: str, *,
-                   incoming: bool = False, eta_ticks: Optional[int] = None) -> Dict[str, Any]:
+                   incoming: bool = False, eta_ticks: Optional[int] = None,
+                   can_cancel: bool = False, cancel_deadline_tick: Optional[int] = None) -> Dict[str, Any]:
     """Player-facing threat block for the status payload — the SAME truth /api/game/threat serves,
     so a persistent 'drawing attention / in danger' signal is visible on the village view BEFORE a
     strike is even scheduled (not only during the retaliation's brief warning window).
@@ -127,6 +128,11 @@ def threat_summary(world: Dict[str, Any], player_id: str, *,
         "thresholds": {"wary": int(wary), "danger": int(danger)},
         "incoming": bool(incoming),
         "eta_ticks": (int(eta_ticks) if eta_ticks is not None else None),
+        # can_cancel: an inbound strike is still in its warning window, so a PATROL turns it back
+        # (keep all loot). Goes False in the travel phase while incoming stays True — so the guided
+        # flow offers PATROL only while it actually works.
+        "can_cancel": bool(can_cancel),
+        "cancel_deadline_tick": (int(cancel_deadline_tick) if cancel_deadline_tick is not None else None),
     }
 
 
@@ -479,6 +485,11 @@ def retaliation_projection(world: Dict[str, Any], player_id: str, tick: int) -> 
         "attacker_id": ATTACKER_ID, "defender_id": str(player_id),
         "mission": "retaliation", "troop_hint": "infantry",
         "hostile": True, "direction": "inbound", "eta_ticks": max(0, int(pl["arrive_tick"]) - int(tick)),
+        # A strike can be turned back by a PATROL only during its warning window (tick < deadline).
+        # Surfacing this lets status.threat / the guided flow offer PATROL only while it still works
+        # (not as a dead CTA in the travel phase). Same rule as can_cancel_retaliation / defense_projection.
+        "cancel_deadline_tick": int(pl.get("cancel_deadline_tick") or 0),
+        "can_cancel": bool(int(tick) < int(pl.get("cancel_deadline_tick") or 0)),
     }
 
 

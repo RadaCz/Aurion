@@ -60,6 +60,21 @@ def test_status_threat_level_tracks_the_real_value(tmp_path: Path):
     assert th["level"] == "WARY", "70 >= wary(60) < danger(120) is WARY"
 
 
+def test_threat_block_can_patrol_gates_on_food():
+    # #4b dead-CTA fix: can_patrol requires the strike be cancellable in TIME (can_cancel) AND the
+    # player afford the PATROL (food >= PATROL_FOOD_COST). Otherwise the guided CTA is a dead click —
+    # the PATROL command hard-rejects for missing food and the strike still lands.
+    from game.mvp.status_cli import _threat_summary_block
+    from game.mvp.defense_rules_v1 import PATROL_FOOD_COST
+
+    travels = [{"mission": "retaliation", "eta_ticks": 5, "can_cancel": True, "cancel_deadline_tick": 8}]
+    world = {"threat": {"by_player": {"p1": 80}}}
+    rich = _threat_summary_block(world, "p1", travels, village_food=int(PATROL_FOOD_COST))
+    poor = _threat_summary_block(world, "p1", travels, village_food=int(PATROL_FOOD_COST) - 1)
+    assert rich["can_cancel"] is True and rich["can_patrol"] is True, "affordable + cancellable -> can_patrol True"
+    assert poor["can_cancel"] is True and poor["can_patrol"] is False, "food < cost -> can_patrol False (no dead CTA)"
+
+
 def test_threat_summary_helper_bands_are_pure_and_incoming_passthrough():
     # Pure helper: level bands + incoming/eta passthrough, no IO.
     assert threat_level_label(0, wary=60, danger=120) == "CALM"

@@ -498,6 +498,7 @@ window.AURION_I18N_CS = {
   "flow.market_goal": "Splň tržní quest",
   "flow.equip_for_dungeon": "🛡️ Vyzbroj vesničany do dungeonu",
   "flow.scout_dungeon": "🔎 Prozkoumat ruiny ({x},{y})",
+  "flow.defend_patrol": "🛡 Hlídka — odražte nájezdníky ({eta}t)",
   "flow.dungeon_enter": "🏰 Vstoupit do dungeon ({x},{y})",
   "flow.dungeon_goal": "Dungeon výprava",
   "flow.salvage_item": "🔧 Rozlož gear",

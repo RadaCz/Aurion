@@ -506,6 +506,7 @@ window.AURION_I18N_EN = {
   "flow.market_goal": "Complete market quest",
   "flow.equip_for_dungeon": "🛡️ Arm villagers for the dungeon",
   "flow.scout_dungeon": "🔎 Scan the ruins ({x},{y})",
+  "flow.defend_patrol": "🛡 Patrol — turn back the raiders ({eta}t)",
   "flow.dungeon_enter": "🏰 Enter dungeon ({x},{y})",
   "flow.dungeon_goal": "Dungeon expedition",
   "flow.salvage_item": "🔧 Salvage gear",

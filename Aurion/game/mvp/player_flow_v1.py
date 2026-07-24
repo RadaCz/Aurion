@@ -840,6 +840,37 @@ def build_player_flow(status: Dict[str, Any], *, player_id: str) -> Dict[str, An
             "summary": f"Last {last_rejected.get('command_type') or 'action'} rejected: {last_rejected.get('reason')}",
         })
 
+    # #4b: an inbound NPC retaliation that the player can STILL turn back outranks every quest goal —
+    # surface a drivable PATROL as the primary CTA (mirrors #3's raid insert) so the guided rail leads
+    # the player to cancel the strike and keep their loot instead of silently eating it. Gate on
+    # threat.can_patrol (= cancellable in time AND food-affordable): PATROL is a no-op once the raiders
+    # leave the warning window, and it hard-rejects for missing food — offering it in either case is a
+    # dead click. Only fires with a village + an actionable strike — no flow-contract fixture sets
+    # status.threat.incoming, so the quest-drivability guards are untouched. Inserted AFTER all the
+    # phase/session sorts and right before the cap, so index 0 survives to the primary crown below.
+    _threat = s.get("threat") if isinstance(s.get("threat"), dict) else {}
+    if has_village and _threat.get("incoming") and _threat.get("can_patrol"):
+        _vid = str(s.get("village_id") or village.get("id") or "")
+        if _vid:
+            _eta = int(_threat.get("eta_ticks") or 0)
+            # Defense outranks a claimable reward this render (the loot you'd lose > the reward to bank);
+            # drop claim so the cap can't front it ahead of the defense CTA. Claim returns next poll.
+            actions = [a for a in actions if a.get("id") != "claim_reward"]
+            actions.insert(0, {
+                "id": "defend_patrol",
+                "label": f"\U0001f6e1 Patrol — turn back the raiders ({_eta}t)",
+                "label_key": "flow.defend_patrol",
+                "label_params": {"eta": _eta},
+                "api": "/api/game/command",
+                "query": {},
+                "payload": {"type": "PATROL", "payload": {"village_id": _vid}},
+                "enabled": True,
+                "primary": True,
+            })
+            phase = "defending"
+            goal = {"id": "defend_patrol", "label": "Turn back the raiders",
+                    "reason": f"An NPC raid lands in {_eta} ticks — patrol now to turn it back and keep your loot."}
+
     capped = _cap_actions_preserve_claim(actions, phase=phase)
     # Never put a guidance-only (api:None) chip as primary when an executable
     # action exists — that is a dead click on the Play Loop Board.

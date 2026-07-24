@@ -2074,17 +2074,21 @@ Fix order (owner): #1 done; #2-#5 diagnosed, taken in a FRESH session (extreme d
   retaliation projection already in status.travels) + a persistent threat-level chip in the village identity
   strip (CALM quiet / WARY "Drawing attention" / DANGER "In danger", leads the strip). Red-first + browser
   DOM proof + before/after screenshots (reports/ui_review/threat_visibility/).
-- **#4b RETALIATION FEEL — FLAGGED FOR PLAYTEST (not changed blind).** Measured: raid +{43,21,36,77} vs a
-  passive retaliation −{92,146,115,231} (net-negative if IGNORED). #4a now makes the strike visible AND the
-  existing PATROL action cancels it inside the warning window → keep ALL loot → net-positive if the player
-  REACTS. So the mechanism exists; what remains is a pure feel call: should the punishment for *ignoring* a
-  now-visible+cancellable warning still sting (it arguably should — that is the tension #4a surfaces), or be
-  softened? OWNER decides after playtest. Levers: `warning_ticks` (8) is GUARD-LOCKED
-  (test_defense_decision_c8_v1 asserts arrive==0+8+6) → lengthening the react window needs owner sign-off to
-  update that test; `retaliation_base_militia` (3) is the safe single-constant strength lever (tests read it
-  relatively) if a gentler strike is wanted; `cooldown_ticks`/`threat_relief_on_resolve` for repeat pressure.
-  Did NOT change balance blind — 9d1fa1c tuned threshold/gain so the guided-hour beat fires off one raid;
-  overriding that or nerfing the strike silently is his call.
+- **#4b RETALIATION — WARNING MADE ACTIONABLE (owner call: keep the bite, act on it). DONE (pending push).**
+  Owner decided: do NOT soften the number — the retaliation keeps its full bite (the tension is fair once
+  it's visible + cancellable). Instead, like #3 surfaces the first raid, the guided flow now surfaces the
+  DEFENSE: when a strike is inbound AND the player can still turn it back, player_flow inserts a drivable
+  PATROL as the primary CTA (id `defend_patrol`, POSTs {type:PATROL,payload:{village_id}} to
+  /api/game/command — the same command defense_decision.js sends). Plumbing: retaliation_projection now
+  exposes can_cancel + cancel_deadline_tick on the inbound-strike travel; threat_summary/_threat_summary_block
+  forward them AND compute `can_patrol` (= cancellable in time AND food ≥ PATROL_FOOD_COST=10); the threat
+  block is computed once and handed to build_player_flow + the envelope. The CTA gates on can_patrol so it is
+  NEVER a dead click. taskmaster_dock hides the quest reward chip during a defend_* interrupt (patrol ≠ +50
+  wood). retaliation_base_militia LEFT AT 3 — reduce only if playtest shows it's still overtuned even with
+  the defense offered (reversible). Built via a 5-agent understand workflow + a 5-skeptic adversarial verify
+  workflow: the verify REFUTED an early can_cancel-only gate (food-poor player → dead PATROL click); fixed
+  with the can_patrol food gate + a red-first guard. Verified: red-first, 70 flow-contract+defense green,
+  real-browser DOM render + before/after screenshots (reports/ui_review/defense_cta/), dev lane green.
 - **#5 goal != primary server-side.** player_flow current_goal (t2_train_militia) vs available_actions
   primary (claim_reward). Client masks it (card + gold CTA agree). Align in player_flow_v1. Low urgency.
 

@@ -82,7 +82,11 @@ function renderTaskmasterDock(){
   const effectiveLabel=effective&&(resolveLabel(effective)||effective.label||"");
   const title=effectiveLabel||goal.label||goal.title||resolveLabel(qr)||t("taskmaster.defaultTitle");
   const showClaimLink=taskmasterShouldShowClaimSecondary(effective, claimAct);
-  const rewardSource=(showClaimLink&&claimAct)?((qr.claimable||[])[0]||{}).reward:qr.reward||{};
+  // #4b: a defense interrupt (defend_*) is NOT the quest — hide the quest's pending reward chip so the
+  // patrol CTA doesn't read as "patrol grants +50 wood" (goal != reward). The reward returns once the
+  // strike is handled and the quest CTA is primary again.
+  const isDefenseInterrupt=effective&&String(effective.id||"").startsWith("defend_");
+  const rewardSource=isDefenseInterrupt?{}:((showClaimLink&&claimAct)?((qr.claimable||[])[0]||{}).reward:qr.reward||{});
   const rewards=taskmasterRewardHtml(rewardSource);
   const claimLinkHtml=showClaimLink?taskmasterClaimLinkHtml(claimAct):"";
   const stackHtml=taskmasterActionStackHtml(effective);

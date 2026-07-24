@@ -745,20 +745,39 @@ def _load_research_surface(wd: Path, v: Any, *, player_id: str,
     return research_surface, bool(research_active), list(research_queue)
 
 
-def _threat_summary_block(world: dict, player_id: str, travels: List[dict]) -> dict:
+def _threat_summary_block(world: dict, player_id: str, travels: List[dict], village_food: int = 0) -> dict:
     """Project the player's threat into the status envelope. Reads the incoming retaliation (if any)
     from the travels the caller already built — the retaliation projection is a travel with
-    mission=="retaliation" — so no second events.jsonl scan and all threat surfaces stay in agreement."""
+    mission=="retaliation" — so no second events.jsonl scan and all threat surfaces stay in agreement.
+
+    `can_patrol` is the guided-CTA gate: the strike is not just cancellable in time (can_cancel) but the
+    player can actually AFFORD the PATROL (food >= PATROL_FOOD_COST). Offering PATROL on can_cancel alone
+    would be a dead click when food < the cost — the command rejects (patrol_not_enough_food) and the
+    strike still lands. Food is the ONLY acceptance gate (defense_rules_v1.patrol_disabled_reason)."""
     try:
         from game.mvp.threat_retaliation_v1 import threat_summary as _threat_summary
         _retal = next((tv for tv in (travels or [])
                        if isinstance(tv, dict) and str(tv.get("mission") or "") == "retaliation"), None)
         eta = int(_retal.get("eta_ticks") or 0) if isinstance(_retal, dict) else None
-        return _threat_summary(world if isinstance(world, dict) else {}, str(player_id),
-                               incoming=bool(_retal), eta_ticks=eta)
+        _can_cancel = bool(_retal.get("can_cancel")) if isinstance(_retal, dict) else False
+        _deadline = (int(_retal.get("cancel_deadline_tick"))
+                     if isinstance(_retal, dict) and _retal.get("cancel_deadline_tick") is not None else None)
+        block = _threat_summary(world if isinstance(world, dict) else {}, str(player_id),
+                                incoming=bool(_retal), eta_ticks=eta,
+                                can_cancel=_can_cancel, cancel_deadline_tick=_deadline)
+        can_patrol = bool(_can_cancel)
+        if can_patrol:
+            try:
+                from game.mvp.defense_rules_v1 import patrol_rules
+                can_patrol = int(village_food or 0) >= int((patrol_rules() or {}).get("food_cost") or 0)
+            except (ImportError, OSError, ValueError, TypeError, KeyError):
+                can_patrol = False
+        block["can_patrol"] = bool(can_patrol)
+        return block
     except (ImportError, OSError, ValueError, TypeError, KeyError):
         return {"value": 0, "value_100": 0, "level": "CALM",
-                "thresholds": {"wary": 60, "danger": 120}, "incoming": False, "eta_ticks": None}
+                "thresholds": {"wary": 60, "danger": 120}, "incoming": False, "eta_ticks": None,
+                "can_cancel": False, "cancel_deadline_tick": None, "can_patrol": False}
 
 
 def read_status_summary(workdir: str, player_id: str, active_village_id: str | None = None) -> dict:
@@ -1606,6 +1625,14 @@ def read_status_summary(workdir: str, player_id: str, active_village_id: str | N
         wd, v, player_id=str(player_id), tick=int(tick))
     inventory_summary = _load_inventory_for_player(wd, player_id=player_id)
 
+    # #4b: the guided flow needs the threat block (inbound cancellable + AFFORDABLE strike) to offer a
+    # PATROL defense CTA. Compute it HERE (travels are ready) and hand it into build_player_flow; the
+    # final envelope reuses this same object so status.threat and player_flow can never disagree. The
+    # village food gates can_patrol so the CTA is never a dead click when the player can't afford PATROL.
+    threat_block = _threat_summary_block(
+        world, str(player_id), travels,
+        village_food=int((resources or {}).get("food") or 0) if isinstance(resources, dict) else 0)
+
     player_flow: dict = {}
     try:
         from game.mvp.player_flow_v1 import build_player_flow
@@ -1616,6 +1643,7 @@ def read_status_summary(workdir: str, player_id: str, active_village_id: str | N
             "troops": troops, "queues": queues, "economy_pressure": economy_pressure,
             "player_feed": player_feed, "last_rejected": last_rejected, "map_guidance": map_guidance,
             "quest_rail": quest_rail, "world_progress": world_progress, "target_deck": target_deck,
+            "threat": threat_block,
             "hero": hero_summary,
             # unitgear the expedition granted; the arm-a-villager action needs it
             "items_fungible": _load_items_fungible_for_player(wd, player_id=player_id),
@@ -2256,7 +2284,8 @@ def read_status_summary(workdir: str, player_id: str, active_village_id: str | N
         # Persistent threat signal (same truth /api/game/threat serves) so the defense beat is
         # visible on the village view BEFORE a strike schedules — not only during its warning window.
         # `incoming`/eta come from the retaliation projection already in travels (no second log scan).
-        "threat": _threat_summary_block(world, str(player_id), travels),
+        # Same object handed to build_player_flow above, so status.threat and player_flow agree.
+        "threat": threat_block,
         "sieges": sieges_view,
         "pvp": pvp,
         "villages_all": villages_all,
