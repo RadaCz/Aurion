@@ -503,9 +503,9 @@
   .tabs{position:sticky;bottom:0;z-index:20;background:rgba(10,11,24,.92);padding:8px 0;margin:0 -4px}
   .inspector-drawer.open{position:fixed;left:12px;right:12px;bottom:72px;z-index:25;margin:0}
 }
-@media(min-width:1025px){
-  .game-shell .primary-scene{grid-column:2}
-}
+/* UI-diet slice D fix: the scene used to be pinned to grid-column:2 (a leftover from the 3-column
+   shell). On the flattened single 1fr grid that pushed it into an implicit 2nd column and left the
+   1fr track empty, squeezing the scene to ~132px on desktop. The scene now takes the single track. */
 .map-scene .map-panel{min-height:min(68vh,720px)}
 .map-scene .mapgrid{min-height:320px;max-width:560px}
 .map-scene .target-cards{margin-bottom:8px}
