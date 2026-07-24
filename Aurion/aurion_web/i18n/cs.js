@@ -659,7 +659,7 @@ window.AURION_I18N_CS = {
   "buildQueue.instantHint": "Tutorial stavby proběhnou hned",
   "buildQueue.recommend": "Doporučeno: {name}",
   "buildQueue.noVillage": "Nejdřív založ vesnici",
-  "village.effectProd": "Výsledek: +{n} {res}/tick",
+  "village.effectProd": "+{n} {res}/tick",
   "village.effectCapacity": "Kapacita skladu +{n}",
   "village.effectUnlock": "Odemkne novou možnost",
   "village.wallHint": "Obrana vesnice",

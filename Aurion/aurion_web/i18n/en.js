@@ -751,7 +751,7 @@ window.AURION_I18N_EN = {
   "buildQueue.instantHint": "Tutorial builds apply immediately",
   "buildQueue.recommend": "Recommended: {name}",
   "buildQueue.noVillage": "Found a village first",
-  "village.effectProd": "Result: +{n} {res}/tick",
+  "village.effectProd": "+{n} {res}/tick",
   "village.effectCapacity": "Storage capacity +{n}",
   "village.effectUnlock": "Unlocks new capability",
   "village.wallHint": "Village defense",
