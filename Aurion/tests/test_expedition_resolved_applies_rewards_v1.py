@@ -266,9 +266,16 @@ def test_first_expedition_grants_t1_key_exactly_once_v1(tmp_path: Path) -> None:
     assert int(_items(wd).get("key/dungeon_t1") or 0) == 0
     _run_tutorial_expedition(wd, vid)
     _tick(wd, 2)  # allow ux step advance + reward claim
-    assert int(_items(wd).get("key/dungeon_t1") or 0) == 1, \
-        "first expedition must grant key/dungeon_t1 exactly once"
+    # #24: doing the first expedition now hands the player USABLE tier-1 keys — both the onboarding
+    # milestone (step_first_expedition) AND the tutorial expedition's own drop mint key/dungeon_t1
+    # (it used to mint a useless t2), so a fresh player can immediately open the reachable tier-1
+    # dungeons the guided quest t2_spend_dungeon_key sends them to. Floor is 2 (onboarding + drop);
+    # the tier_1 bonus roll may add one more.
+    after = int(_items(wd).get("key/dungeon_t1") or 0)
+    assert after >= 2, \
+        f"first expedition must grant usable t1 keys (onboarding + expedition drop); got {after}"
 
     _tick(wd, 4)
-    assert int(_items(wd).get("key/dungeon_t1") or 0) == 1, \
-        "extra ticks must not re-mint the onboarding key"
+    # exactly-once: extra ticks must NOT re-mint any key source (idempotent reward application).
+    assert int(_items(wd).get("key/dungeon_t1") or 0) == after, \
+        "extra ticks must not re-mint the keys"

@@ -7,7 +7,7 @@ proving a fresh guest can drive:
     → reward delta visible via /api/game/hero or /api/game/status
 
 Uses the tutorial_keyrun template (schema
-expedition_template_v1). Success drop includes book/basic + key/dungeon_t2
+expedition_template_v1). Success drop includes book/basic + key/dungeon_t1
 + loot {wood:12, food:6} + xp 4; either success OR fail path must produce
 a countable reward delta (both paths reward XP / drops per the template).
 

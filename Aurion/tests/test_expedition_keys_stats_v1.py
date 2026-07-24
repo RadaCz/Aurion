@@ -72,7 +72,9 @@ def test_expedition_tutorial_keyrun_mints_key_and_updates_world_stats(tmp_path: 
     assert int(stats.get("keys_minted_total") or 0) >= 1
     by_tier = stats.get("keys_minted_by_tier")
     assert isinstance(by_tier, dict)
-    assert int(by_tier.get("t2") or 0) >= 1
+    # #24: the tutorial expedition now mints a TIER-1 key (key/dungeon_t1) that opens the reachable
+    # tier-1 dungeons the guided quest sends the player to — it used to mint a useless t2.
+    assert int(by_tier.get("t1") or 0) >= 1
 
     # OPS audit must include KEY_MINTED
     kp = Path(wd) / "ops" / "keys_audit.jsonl"

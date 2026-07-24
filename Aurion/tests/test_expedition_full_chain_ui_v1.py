@@ -207,14 +207,14 @@ def test_expedition_full_chain_via_clicks_v1(ui_harness_base_url) -> None:
         # delta), not by waiting for a claim button. Baseline is captured BEFORE
         # the choices, because the auto-claim fires DURING this loop.
         keys_before = int(ev.eval(
-            "((window.S&&S.status&&(S.status.items||{}).players||{})[window.S.status.player_id]||{}).fungible?.['key/dungeon_t2']||0"
+            "((window.S&&S.status&&(S.status.items||{}).players||{})[window.S.status.player_id]||{}).fungible?.['key/dungeon_t1']||0"
         ) or 0)
         hero_xp_before_r = ev.api_get_json(f"/api/game/hero?player_id={pid}")
         xp_before = int((hero_xp_before_r.get("hero") or {}).get("xp") or 0)
 
         def _reward_landed():
             k = int(ev.eval(
-                "((window.S&&S.status&&(S.status.items||{}).players||{})[window.S.status.player_id]||{}).fungible?.['key/dungeon_t2']||0"
+                "((window.S&&S.status&&(S.status.items||{}).players||{})[window.S.status.player_id]||{}).fungible?.['key/dungeon_t1']||0"
             ) or 0)
             if k > keys_before:
                 return True
@@ -258,7 +258,7 @@ def test_expedition_full_chain_via_clicks_v1(ui_harness_base_url) -> None:
         hero_after = ev.api_get_json(f"/api/game/hero?player_id={pid}")
         xp_after = int((hero_after.get("hero") or {}).get("xp") or 0)
         keys_after = int(ev.eval(
-            "((window.S&&S.status&&(S.status.items||{}).players||{})[window.S.status.player_id]||{}).fungible?.['key/dungeon_t2']||0"
+            "((window.S&&S.status&&(S.status.items||{}).players||{})[window.S.status.player_id]||{}).fungible?.['key/dungeon_t1']||0"
         ) or 0)
 
         # Toast presence (client-visible)

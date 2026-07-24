@@ -50,7 +50,7 @@ def test_catalog_module_enriches_from_content_only():
     assert r1["reward"]["xp"] == int(src["rewards"]["success"]["xp"])
     # a key reward is only claimed when the content actually has one
     tut = by_key["tutorial_keyrun"]
-    assert tut["reward"]["key"] is True, "tutorial drops key/dungeon_t2 in content"
+    assert tut["reward"]["key"] is True, "tutorial drops key/dungeon_t1 in content"
     assert isinstance(r1["reward"]["key"], bool)
 
 

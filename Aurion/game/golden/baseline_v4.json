@@ -6,7 +6,7 @@
     "path": "game/contracts/game_contract_v0.json"
   },
   "meta": {
-    "content_hash": "a79efd7bb2ebb052176fdd2c1b4457365284b8458075007e9872986b52441cc1",
+    "content_hash": "9f9e78794d080a804b4feb4c6d3b69707781d3b635f07e695fc63e7d16415339",
     "content_snapshot": {
       "game/config": {
         "combined_hash": "ea428f3bdf7efd25ff0564642a471866a0cb41338ffc507fbeddcfa527e31157",
@@ -54,7 +54,7 @@
         ]
       },
       "game/content": {
-        "combined_hash": "b84a718628a18e90ce72d77382e7a9d5beb83216c6c00d54258b5e4b759310d8",
+        "combined_hash": "1d96286fe612990413710c4ea9547b87a962d59b720796532f3f1cd20a74ccac",
         "files": [
           {
             "hash": "05ef73d91eeebde63d710c95b1048e98f38eb30e16e92931b4ad2415ad23e666",
@@ -165,7 +165,7 @@
             "path": "game/content/expeditions/ruins_08.json"
           },
           {
-            "hash": "4e25d6a46c2d20588e58c5914b8960adf607af63abc583ab31b501fb7e156ddb",
+            "hash": "24d60e83efed946befead0fa12a21ada79eb6efe170c4cf6fca0840bc2352deb",
             "path": "game/content/expeditions/tutorial_keyrun.json"
           },
           {
@@ -197,7 +197,7 @@
             "path": "game/content/factions/factions_v1.json"
           },
           {
-            "hash": "91429a5c01e95f225fce00a636e093c913bd56f625c4e6e4d61dbe33f43406a8",
+            "hash": "96cebf16faa8bde93223e67d94a715a881aac032d0230f0746c13c8b9811e76b",
             "path": "game/content/faucets/dungeon_key_drops_v1.json"
           },
           {
@@ -213,7 +213,7 @@
             "path": "game/content/gear_drop_tables_v1.json"
           },
           {
-            "hash": "ed6447a7bcbff4f23f9ea244e148e3313be9ed0fcc5401e3a8112b714b4bc59e",
+            "hash": "96495e2c9844af0ed020eba701dc65e44f23ee3482c2afe8d229d5181b1a6cb6",
             "path": "game/content/gear_v1.json"
           },
           {
@@ -257,7 +257,7 @@
             "path": "game/content/quests/tutorial_questline_v2.json"
           },
           {
-            "hash": "da6bd6f9c5f4739665846b05e274ef7ef67548d81c9f06375d573c7f30908f09",
+            "hash": "ea89ae74efd19d40780e56814753ee961730d49dd39d58a5703839bed5e5b639",
             "path": "game/content/quests/tutorial_questline_vs1.json"
           },
           {
@@ -289,11 +289,11 @@
             "path": "game/content/units/counters_v1.json"
           },
           {
-            "hash": "50e3e70e7427cb5244b13ad3c1f4d4f3a7912639174fedb2c3bf034de32946cf",
+            "hash": "1cea8e10529e681cda46fe22665d11ef810635b460f266f6b85471d1f84233f2",
             "path": "game/content/units/units_v1.json"
           },
           {
-            "hash": "4a91d014405d198eb93e25bc0276ebb5ddc2db2073d6d0915835102824e38dd5",
+            "hash": "65ca0a3a4d95678d102fd5345f7ef06ef5babc28bdd85484fbf3c03d4120eda6",
             "path": "game/content/ux/objectives_rewards_v1.json"
           },
           {
@@ -305,7 +305,7 @@
             "path": "game/content/ux/onboarding_rewards_v1.json"
           },
           {
-            "hash": "033cbddd3eedd502fa79460b1275f97c931fe8d9c58e043923657c5fe4185cfe",
+            "hash": "d355f70456d3b7b784159dc22858216edfbe2ec9bd534eabea27c049f31177e4",
             "path": "game/content/ux/onboarding_v1.json"
           },
           {
@@ -321,7 +321,7 @@
             "path": "game/content/villages/alchemy_recipes_v1.json"
           },
           {
-            "hash": "d054fcd460a30bffece67aa827dca54dee4d458ae2849d6c66cca4636a353605",
+            "hash": "1032cecdad66b7d10ace8c62e5584bff280b57f3d7c7898223eeeec7ddc1f3d4",
             "path": "game/content/villages/buildings_v1.json"
           }
         ]

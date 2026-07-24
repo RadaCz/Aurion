@@ -2092,29 +2092,25 @@ Fix order (owner): #1 done; #2-#5 diagnosed, taken in a FRESH session (extreme d
 - **#5 goal != primary server-side.** player_flow current_goal (t2_train_militia) vs available_actions
   primary (claim_reward). Client masks it (card + gold CTA agree). Align in player_flow_v1. Low urgency.
 
-- **DUNGEON 6→7→8 — MECHANISM VERIFIED ✓ + REAL BACK-HALF BLOCKER FOUND (the tier-mismatch Radek
-  predicted). NEEDS A CAREFUL FIX SLICE (blast radius: golden + 14 test files).**
-  MECHANISM (green, current code): DUNGEON_RAID via /api/game/command {x,y,troops,choice,tactic} resolves
-  directly (troops in payload, no travel). Nearest dungeon on seed 1 = tier 1 at (6,0); with require_dungeon_key
-  (main_world profile) a tier-N run consumes the tier-matched key/dungeon_t{N}; key consumed 1×, run returns a
-  result, gear affects dungeon combat. Verified: test_art7_played_profile_key_consume + dungeon_run_returns_result
-  + dungeon_gear_damage_bonus (6 green). So tier-1 dungeon + key/dungeon_t1 works end to end.
-  THE BLOCKER (content, definitively traced): EVERY reachable dungeon near spawn is tier 1 (11/11 at r=8, all
-  need key/dungeon_t1), but the keyless player's guided expedition mints only t2/t3 keys —
-  `expedition.js:82` routes a keyless player to `tutorial_keyrun`; `tutorial_keyrun.json:22` guarantees
-  key/dungeon_t2 and its `key_drop_table:"tier_1"` (dungeon_key_drops_v1.json:9) grants t2/t3 (the table is
-  MIS-NAMED: "tier_1" contains NO key/dungeon_t1). daily_expedition/expedition_nodes/faucets → t2/t3 too. The
-  ONLY key/dungeon_t1 sources are onboarding step_first_expedition (t1×1) and the tick cadence (t1@12%/roll).
-  So the guided quest `t2_spend_dungeon_key` ("Use a dungeon key and enter tier 1 ruins" → needs t1) is
-  reachable only by luck (leftover onboarding t1 or a cadence roll) — the key the tutorial hands can't open the
-  tutorial dungeon. A player with only the t2 key it just earned is hard-blocked (no tier-2 dungeon in range).
-  FIX (minimal, matches the quest's own "tier 1 ruins" intent): tutorial_keyrun success grant t2→t1 (+ audit
-  the mis-named "tier_1" drop table). BLAST RADIUS — do carefully in a fresh slice: golden baseline_v4.json
-  snapshots the keyrun outcome; ~14 tests reference tutorial_keyrun (test_expedition_hall_offers asserts
-  reward.key True w/ a "drops key/dungeon_t2" comment; test_expedition_keys_stats mints+asserts). Each must be
-  checked (locked-decision vs incidental) and the golden updated deliberately. NOT changed blind at deep context
-  (named mistakes #2 guard-encodes-decision, #5 golden). Red-first target: keyless player's tutorial expedition
-  grants a key that opens the reachable tier-1 dungeon.
+- **DUNGEON BACK-HALF KEY-TIER MISMATCH — FIXED `(pending push)`. The last real progression blocker is closed;
+  the spine runs spawn → gear, proven live.**
+  THE BLOCKER (was): every reachable dungeon near spawn is tier 1 (11/11 at r=8, needs key/dungeon_t1), but the
+  keyless player's tutorial expedition (game/alpha/expeditions.py::apply_expedition_choose resolves it) minted a
+  guaranteed key/dungeon_t2 (tutorial_keyrun.json:22) + a "tier_1" drop table (dungeon_key_drops_v1.json:9) that
+  was MIS-NAMED — it granted t2, no t1. So the earned key couldn't open the tier-1 dungeon the guided quest
+  t2_spend_dungeon_key points at. THE FIX (content, data-only, code untouched): tutorial_keyrun success drop
+  t2→t1 (the guaranteed key) + the tier_1 drop table t2→t1 (now grants tier-1 keys as its name says; note it is
+  SHARED by 13 early expeditions — woods_01-06/ruins_01-06/tutorial — so all early expeditions now hand
+  tier-consistent t1 keys; owner-authorized). tier_2/tier_3 tables (→t3) left as-is — flag for owner review if
+  they read off-tier. Tests: updated test_expedition_keys_stats (t1 bucket) + test_first_expedition_grants_t1_key
+  (floor≥2 + idempotency); added a key-mint exactly-once guard (test_expedition_resolved_durable_idempotency) and
+  soft-cleaned stale t2 refs. Golden re-derived (game_golden_baseline --write) 2× byte-identical — content-only,
+  world `state`/combined sim UNCHANGED. NEW spine guard test_dungeon_spine_earned_key_opens_tier1_v1 drives the
+  whole chain through the real DUNGEON_RAID handler: 6 expedition mints key/dungeon_t1; 7 that key opens the
+  tier-1 dungeon at (6,0), consumed EXACTLY ONCE at run creation (clearing re-grants the next key = progression);
+  8 a developed hero clears it → gear drops. (A fresh starter can't clear tier-1 — cap 8 vs 8-10/room — correct
+  difficulty; the FIX is 6→7, which holds for the starter too.) Built via a 5-agent understand workflow. Dev
+  lane 1232 green.
 
 Backups/receipts: rendered guard reproduces #1 deterministically. E2E used :8080 fresh played world
 (dungeon/hero/research ON). Attack-modal "stuck loading" in the CC pane was rAF-throttle (hidden tab),

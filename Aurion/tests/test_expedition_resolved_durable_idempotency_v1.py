@@ -187,13 +187,22 @@ def test_canonical_resolution_sets_durable_marker_v1(tmp_path: Path) -> None:
     world = _rj(wd / "world.json")
     assert _stats(world)[0] == 1
 
-    # Restart-equivalent replay via the event log: still exactly once.
+    # #24: the tutorial expedition mints its tier-1 dungeon key exactly once. Anything that mints on
+    # every resolution replay would let a player farm free dungeon keys by restarting the world.
+    def _t1_keys() -> int:
+        idoc = _rj(wd / "items.json")
+        return int((((idoc.get("players") or {}).get(PID) or {}).get("fungible") or {}).get("key/dungeon_t1") or 0)
+    keys_after_resolve = _t1_keys()
+    assert keys_after_resolve >= 1, "canonical tutorial_keyrun success must mint key/dungeon_t1"
+
+    # Restart-equivalent replay via the event log: stats AND the minted key stay exactly once.
     cur_tick = int(world.get("tick") or 0)
     with (wd / "events.jsonl").open("a", encoding="utf-8") as f:
         f.write(json.dumps(_ev(eid, "ev_manual_replay", execute_tick=cur_tick + 1),
                            sort_keys=True, separators=(",", ":")) + "\n")
     _tick(wd, 2)
     assert _stats(_rj(wd / "world.json"))[0] == 1
+    assert _t1_keys() == keys_after_resolve, "resolution replay must not re-mint the dungeon key"
 
 
 def test_legacy_counted_list_migrates_to_record_marker_v1(tmp_path: Path) -> None:
