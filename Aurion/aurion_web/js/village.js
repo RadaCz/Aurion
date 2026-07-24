@@ -311,6 +311,13 @@ function renderVillageIdentityStrip(){
     if(effLabel) goal=effLabel;
   }
   const threatName=(((s.target_deck||[]).find(e=>e&&String(e.threat_name||"").trim()))||{}).threat_name||"";
+  // #4a: persistent threat-level chip (status.threat, same truth /api/game/threat serves) so the
+  // player sees the defense beat rising BEFORE a strike schedules — not only during its brief warning
+  // window. CALM stays quiet (no chip); the prominent incoming alert + defense banner cover imminence.
+  const threatLevel=String(((s.threat||{}).level)||"CALM");
+  const threatLevelChip=(threatLevel==="WARY"||threatLevel==="DANGER")
+    ?`<span class="vi-chip vi-threat-level vi-threat-${threatLevel.toLowerCase()}" data-testid="village-identity-threat-level">${escHtml(t("village.identity.threatLevel."+threatLevel.toLowerCase()))}</span>`
+    :"";
   // army/hero/wall status chips (v713 slice 5) — existing aggregates only
   const troops=s.troops||{};
   const home=["militia","archer","scout"].reduce((n,k)=>n+Math.max(0,Math.floor(Number(troops[k])||0)),0);
@@ -327,6 +334,9 @@ function renderVillageIdentityStrip(){
   const wallChip=wallLv?`<span class="vi-chip vi-wall" data-testid="village-identity-wall">🧱 ${escHtml(t("village.identity.wall",{n:wallLv}))}</span>`:"";
   strip.innerHTML=
     `<span class="vi-title" data-testid="village-identity-title">${escHtml(nick)}${fac?` · ${escHtml(fac)}`:""}</span>`+
+    // #4a: the danger signal LEADS the strip (never trails behind the wider chips where the
+    // right-side task panel would occlude it on desktop) — a threat you can't see is no warning.
+    threatLevelChip+
     (coords?`<span class="vi-chip vi-coords">${coords}</span>`:"")+
     (pop?`<span class="vi-chip vi-pop" title="${escHtml(t("village.identity.population",{n:pop}))}"><span class="ui-ic ui-ic-user" aria-hidden="true"></span> ${pop}</span>`:"")+
     (prodHtml?`<span class="vi-chip vi-prod">${prodHtml}</span>`:"")+

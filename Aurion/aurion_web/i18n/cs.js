@@ -691,6 +691,8 @@ window.AURION_I18N_CS = {
   "village.identity.population": "Populace: {n}",
   "village.identity.focus": "Cíl: {label}",
   "village.identity.threat": "⚑ Hrozba: {name}",
+  "village.identity.threatLevel.wary": "⚠ Přitahuješ pozornost",
+  "village.identity.threatLevel.danger": "🔥 V ohrožení",
   "hud.coords": "Tvoje domovská vesnice — kliknutím vycentruješ mapu",
   "kingdom.hubHint": "Aliance, sezóna, dungeony, rally, obchod a pořadí — na jednom místě.",
   "kingdom.hubModalTitle": "Království",

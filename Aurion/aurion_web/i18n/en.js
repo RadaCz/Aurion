@@ -783,6 +783,8 @@ window.AURION_I18N_EN = {
   "village.identity.population": "Population: {n}",
   "village.identity.focus": "Focus: {label}",
   "village.identity.threat": "⚑ Threat: {name}",
+  "village.identity.threatLevel.wary": "⚠ Drawing attention",
+  "village.identity.threatLevel.danger": "🔥 In danger",
   "hud.coords": "Your home village — click to center the map",
   "kingdom.hubHint": "Alliance, season, dungeons, rally, trade, and rank — one place.",
   "kingdom.hubModalTitle": "Kingdom",

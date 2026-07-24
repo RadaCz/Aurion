@@ -745,6 +745,22 @@ def _load_research_surface(wd: Path, v: Any, *, player_id: str,
     return research_surface, bool(research_active), list(research_queue)
 
 
+def _threat_summary_block(world: dict, player_id: str, travels: List[dict]) -> dict:
+    """Project the player's threat into the status envelope. Reads the incoming retaliation (if any)
+    from the travels the caller already built — the retaliation projection is a travel with
+    mission=="retaliation" — so no second events.jsonl scan and all threat surfaces stay in agreement."""
+    try:
+        from game.mvp.threat_retaliation_v1 import threat_summary as _threat_summary
+        _retal = next((tv for tv in (travels or [])
+                       if isinstance(tv, dict) and str(tv.get("mission") or "") == "retaliation"), None)
+        eta = int(_retal.get("eta_ticks") or 0) if isinstance(_retal, dict) else None
+        return _threat_summary(world if isinstance(world, dict) else {}, str(player_id),
+                               incoming=bool(_retal), eta_ticks=eta)
+    except (ImportError, OSError, ValueError, TypeError, KeyError):
+        return {"value": 0, "value_100": 0, "level": "CALM",
+                "thresholds": {"wary": 60, "danger": 120}, "incoming": False, "eta_ticks": None}
+
+
 def read_status_summary(workdir: str, player_id: str, active_village_id: str | None = None) -> dict:
     """Return a stable UI-oriented status envelope (SSOT for MiniApp cockpit).
 
@@ -2237,6 +2253,10 @@ def read_status_summary(workdir: str, player_id: str, active_village_id: str | N
         "world_progress": world_progress,
         # Map-facing derived objects (READ-ONLY)
         "travels": travels,
+        # Persistent threat signal (same truth /api/game/threat serves) so the defense beat is
+        # visible on the village view BEFORE a strike schedules — not only during its warning window.
+        # `incoming`/eta come from the retaliation projection already in travels (no second log scan).
+        "threat": _threat_summary_block(world, str(player_id), travels),
         "sieges": sieges_view,
         "pvp": pvp,
         "villages_all": villages_all,

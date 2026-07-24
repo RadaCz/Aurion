@@ -96,6 +96,40 @@ def player_threat(world: Dict[str, Any], player_id: str) -> int:
     return int(bp.get(str(player_id)) or 0) if isinstance(bp, dict) else 0
 
 
+def threat_level_label(value: int, *, wary: int, danger: int) -> str:
+    """UX-only band for a threat number. CALM = quiet; WARY = a retaliation can now be provoked
+    (>= retaliation_threshold); DANGER = well past the line. Numeric value stays the SSOT."""
+    v = int(value)
+    if v >= int(danger):
+        return "DANGER"
+    if v >= int(wary):
+        return "WARY"
+    return "CALM"
+
+
+def threat_summary(world: Dict[str, Any], player_id: str, *,
+                   incoming: bool = False, eta_ticks: Optional[int] = None) -> Dict[str, Any]:
+    """Player-facing threat block for the status payload — the SAME truth /api/game/threat serves,
+    so a persistent 'drawing attention / in danger' signal is visible on the village view BEFORE a
+    strike is even scheduled (not only during the retaliation's brief warning window).
+
+    ``incoming``/``eta_ticks`` are supplied by the caller from the already-projected travels (the
+    queue-authoritative retaliation projection), so status.travels, the defense banner and this block
+    can never disagree, and no second events.jsonl scan is needed."""
+    value = player_threat(world, str(player_id))
+    p = _params(world)
+    wary = int(p["retaliation_threshold"])
+    danger = wary * 2
+    return {
+        "value": int(value),
+        "value_100": int(min(100, max(0, value))),
+        "level": threat_level_label(value, wary=wary, danger=danger),
+        "thresholds": {"wary": int(wary), "danger": int(danger)},
+        "incoming": bool(incoming),
+        "eta_ticks": (int(eta_ticks) if eta_ticks is not None else None),
+    }
+
+
 def record_aggression(world: Dict[str, Any], *, player_id: str, event_id: str, kind: str) -> int:
     """Add threat for a really-applied aggression. Idempotent by aggression event_id. Returns delta."""
     if not player_id or not event_id:

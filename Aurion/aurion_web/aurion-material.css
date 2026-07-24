@@ -331,6 +331,15 @@ body.game-play .village-identity .vi-threat{
   color:#7a1f1a;border-color:var(--owner-enemy);
   box-shadow:0 0 8px rgba(177,58,49,.25);
 }
+/* #4a: persistent threat-level chip — the defense beat rising, visible before a strike schedules. */
+body.game-play .village-identity .vi-threat-level{ font-weight:800; }
+body.game-play .village-identity .vi-threat-wary{
+  color:#7a5200;border-color:#c99a2e;background:rgba(201,154,46,.18);
+}
+body.game-play .village-identity .vi-threat-danger{
+  color:#7a1f1a;border-color:var(--owner-enemy);background:rgba(177,58,49,.16);
+  box-shadow:0 0 8px rgba(177,58,49,.3);
+}
 body.game-play .village-identity .vi-prod-item{ display:inline-flex;align-items:center;gap:2px; }
 body.game-play .village-identity .res-ic{ width:16px;height:16px;background-size:14px; }
 /* mobile density (#45): identity collapses to who/where/threat — prod lives in the HUD,
