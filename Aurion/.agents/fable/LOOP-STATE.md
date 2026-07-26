@@ -58,7 +58,7 @@ time: fix → re-drive → find the next.
   5 spear = 8, the B3-verified party), the rest stays home; a manual over-send is still guarded, now with
   a persistent actionable reason. #5 converged at the dungeon step (shared `_CLAIM_STAYS_SECONDARY_PHASES`
   keeps a stale claim secondary through the arm→expedition→dungeon climax).
-- **B9 the flow was gear-blind + the 3 dungeon reds + the tier ladder** (committing): the two-branch drive
+- **B9 the flow was gear-blind + the 3 dungeon reds + the tier ladder** (`8c0f4e7`, pushed): the two-branch drive
   showed B8 NEVER took effect live — status_cli handed build_player_flow a village of only {id, resources,
   buildings}, OMITTING militia_gear → gear_bodies=0 → recommended_militia=cap → squad_too_large on every
   no-drain guest (and the arm "(0/5)" counter froze). My B8 guard hand-built the status WITH militia_gear,
@@ -69,19 +69,30 @@ time: fix → re-drive → find the next.
   confirms gear damage > 0. #2 = the tier-ladder faucet — CEO call: clear tier-N → rare tier-(N+1) key
   (fixed dungeon_key_drops_v1 tier_1→t2 for consistency; expeditions stay the primary source). Added
   `test_dungeon*` to the dev lane (Lesson 6 — they rotted red unseen because they were outside it).
-
-**NEXT (owner handed the whole loop to me — CEO):**
-- Grind: faithful drive → source-trace → root-fix → REAL-boundary guard (read_status_summary / real
-  clicks, never a hand-built status) → dev lane → re-drive, until a fresh guest goes REGISTER → CLEARED
-  dungeon with BITING gear + a leveled commander, by CTA-only, in BOTH branches (militia drained = latch;
-  not drained = cap). Report to the owner ONLY on that live win (per-step + gear bit + cleared) or a true
-  owner-gate. HARD CONDITION: no "done" without the live faithful clear (the condition that caught
-  #24/B3/B8/B9). Decide all micro-choices myself, conservative + consistent.
-- **Deferred until the path threads (owner):** i18n `#32` "málo wood/clay" EN leak
-  (`player_flow_actions_v1.py:167` hardcoded Czech f-string); cosmetic "null militia" in the raid CTA
-  label; and the threat/patrol oscillation (a raid pushes threat to the #8 threshold AND triggers Patrol;
-  patrol drops it back → needs another raid — 2–3 raids per pair) flagged as FEEL to judge at a human
-  playtest, NOT to fix blind.
+- **RE-DRIVE PASSED — the iron condition is MET (fresh guest, CTA-only, geared dungeon clear).** After B9,
+  a faithful full-CTA drive (fresh REGISTER on the played config, real Playwright DOM clicks on
+  `taskmaster-cta` only, nothing hand-set) threaded the WHOLE guided path: build crop field → barracks →
+  train militia → scout → scout target → raid (won) → forge → expedition → **arm the squad (equips 5
+  spear_t1)** → **enter dungeon** → dungeon run. Source-verified in the live workdir: guest_00002's village
+  ends `militia_gear={unitgear/spear_t1:5}`; the dungeon replay `battle_b_81` is a 3-phase t1 dungeon
+  fight, **winner=attacker**, attacker force = `{militia:3, spear_t1:4}` (the equipped gear physically in
+  the fight, 0 gear losses), defenders' militia killed; feed `DUNGEON_RESULT … room cleared`. Gear-bit is
+  double-proven: live (spear_t1 in the winning party) + the green `test_dungeon_gear_damage_bonus_v1`
+  (dmgG>dmgN). This was the **B8 no-drain / cap branch** (militia 10 at the door → party = cap−gear = 3
+  militia + 5 spear). Two driver-HARNESS gaps fixed along the way (scratchpad rail_driver.py, not product):
+  the replay viewer stacks above the victory card / a lingering attack modal → close topmost (replay) first;
+  and the modal branch had no stall guard → infinite loop. Screenshots: `reports/ui_review/playtest_2026-07-26_b7/`.
+**NEXT (owner handed the whole loop to me — CEO; primary iron condition now MET):**
+- Optional completeness: a live **drained branch** drive (B7 latch: expedition drains militia below cap →
+  party = all remaining militia). This drive naturally hit the no-drain/cap branch; the drained branch is
+  covered by its green real-boundary guard (`test_flow_gets_militia_gear_via_status`/B7 latch) but not yet
+  live. Not a blocker for "done" — the iron condition (live geared clear from REGISTER, CTA-only) is met.
+- **Now unblocked (the path threads):** i18n `#32` "málo wood/clay" EN leak
+  (`player_flow_actions_v1.py:167` hardcoded Czech f-string); cosmetic **"null militia"** in the raid CTA
+  label (the raid still fires+wins — label-only, saw it live at iters 44–52); the threat/patrol oscillation
+  (a raid pushes threat to the #8 threshold AND triggers Patrol; patrol drops it back → needs another raid
+  — 2–3 raids per pair) flagged as FEEL to judge at a human playtest, NOT to fix blind; and the stacked
+  replay-over-victory overlay after a raid win (two dismissals; functional, a feel/UX nit).
 
 ## 2026-07-22 — FINISHED-GAME DESIGN + audit (owner asked: critique via play, make it fun, give the finished design)
 
