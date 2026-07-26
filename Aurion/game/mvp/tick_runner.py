@@ -14690,6 +14690,16 @@ def _run_tick_locked(workdir: str, contract_path: str) -> Dict[str, Any]:
     except (OSError, ValueError, TypeError, ImportError) as e:
         _ = e  # retention is best-effort; never fail a tick over report cleanup
 
+    # B7: latch tutorial-quest completion into quest_latch.json (a side file, NOT hashed by the audit
+    # post_state / golden) so a learned step never re-opens when its live condition later regresses
+    # (e.g. an expedition drains the militia). Runs AFTER save_state so it reads the current tick's
+    # state; best-effort, never fails a tick.
+    try:
+        from game.mvp.quest_latch_v1 import latch_tutorial_quests
+        latch_tutorial_quests(str(workdir))
+    except (OSError, ValueError, TypeError, KeyError, ImportError) as e:
+        _ = e
+
     post_state = canonical_dumps({"world":world,"players":players,"villages":villages}).encode("utf-8")
     post_hash = _sha256_bytes(post_state)
 

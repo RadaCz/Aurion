@@ -1071,12 +1071,17 @@ def _eval_complete(
     return False
 
 
-def compute_player_quests(workdir: str, *, player_id: str, questline: Optional[str] = None) -> Dict[str, Any]:
+def compute_player_quests(workdir: str, *, player_id: str, questline: Optional[str] = None,
+                          apply_latch: bool = True) -> Dict[str, Any]:
     """Compute quest list for a player.
 
     Inputs:
       workdir: path to a game workdir
       player_id: player identifier
+      apply_latch: OR the persisted tutorial-completion latch into `done` (B7). Default True so every
+        reader sees a completed tutorial step as done even if its live condition later regressed
+        (e.g. an expedition drained the militia). The tick-side latch writer passes False to read the
+        pure LIVE completion.
 
     Output:
       dict with keys:
@@ -1099,6 +1104,17 @@ def compute_player_quests(workdir: str, *, player_id: str, questline: Optional[s
 
     owned = _find_owned_village(vdoc if isinstance(vdoc, dict) else {}, player_id=pid)
     claimed = _player_claimed_quests(pdoc if isinstance(pdoc, dict) else {}, player_id=pid)
+
+    # B7 latch: a completed tutorial step stays done even if its live condition later regresses (e.g.
+    # an expedition drains the militia below the "Train 3 militia" gate). Only tutorial questlines
+    # latch; living midgame goals stay live.
+    latched: set = set()
+    if apply_latch and str(questline or "") in ("tutorial_vs1", "tutorial_v2"):
+        try:
+            from game.mvp.quest_latch_v1 import latched_quest_ids
+            latched = latched_quest_ids(str(workdir), pid)
+        except (ImportError, OSError, ValueError, TypeError):
+            latched = set()
 
     stats = _player_stats(sdoc if isinstance(sdoc, dict) else {}, player_id=pid)
     mk = _market_counts(mdoc if isinstance(mdoc, dict) else {}, player_id=pid)
@@ -1129,7 +1145,9 @@ def compute_player_quests(workdir: str, *, player_id: str, questline: Optional[s
             workdir=str(workdir),
             player_id=pid,
         )
-        
+        if not done and qid in latched:
+            done = True  # B7 latch: once learned, a tutorial step never re-opens on live regression
+
         # Compute progress for enrichment
         progress = _compute_progress(
             cond,

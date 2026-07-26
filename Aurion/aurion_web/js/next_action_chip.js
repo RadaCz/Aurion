@@ -188,7 +188,16 @@ function runNextActionChip(item){
 }
 
 function hasBlockingOverlay(){
+  // B7 (2026-07-26): the post-raid battle-replay modal (and the attack / dungeon-raid modals) are
+  // `.combat-modal-overlay` elements at z-index:8700, above the taskmaster (z-index:25/45). While one
+  // is open the guided gold CTA rendered VISIBLE but pointer-dead behind it — a real player read the
+  // dead button as broken until they pressed Close. Treat any OPEN combat modal as blocking so the
+  // taskmaster CTA + next-action chip stand down under it (single_primary_cta contract).
+  var combatOpen = Array.prototype.some.call(
+    document.querySelectorAll(".combat-modal-overlay"),
+    function(el){ return el && getComputedStyle(el).display !== "none"; });
   return document.body.classList.contains("victory-active")
+    || combatOpen
     || !!document.querySelector("#gameModalRoot.open")
     || !!document.querySelector(".game-modal-box.open")
     || !!document.querySelector(".map-bottom-sheet.open");

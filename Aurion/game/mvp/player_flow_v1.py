@@ -928,6 +928,21 @@ def build_player_flow(status: Dict[str, Any], *, player_id: str) -> Dict[str, An
         for a in capped:
             a.pop("primary", None)
         capped[0]["primary"] = True
+        # #5 (B7): the quest card (current_goal) and the gold button (capped[0]) must tell ONE story.
+        # Keep the rich quest goal when the button is just its mechanism, but if the goal is missing —
+        # or drifted to a stale 'claim_reward' while the primary is a different action (the desync the
+        # expedition regression produced) — realign current_goal to the button the player actually sees.
+        _prim = capped[0]
+        _gid = str(goal.get("id") or "") if isinstance(goal, dict) else ""
+        if _prim.get("api") and (
+            not _gid or (_gid == "claim_reward" and str(_prim.get("id") or "") != "claim_reward")
+        ):
+            goal = {
+                "id": str(_prim.get("id") or "next_step"),
+                "label": _prim.get("label") or (goal.get("label") if isinstance(goal, dict) else None)
+                or "Your next step",
+                "reason": (goal.get("reason") if isinstance(goal, dict) else None) or "This is your next step.",
+            }
 
     return {
         "schema": "player_flow_v1",
