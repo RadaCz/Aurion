@@ -2,6 +2,31 @@
 
 > **Covers:** the Technical Director's audit loop. Current state of open work + shipped closures per round. Read this first on every session. Source of truth for what's next.
 
+## 2026-07-26 — PLAYTEST BLOCKERS B1–B4 SHIPPED (guided first-hour reward loop reaches + clears the dungeon)
+
+Fresh-eyes playtest (2026-07-24) found the guided first hour dead-ends at the dungeon. Fixed in order
+behind a hard verify condition (re-drive with a REAL rail-built squad + fresh commander, never hand-set).
+**All pushed to origin/main.**
+
+- **B1 dungeon result visible** (`b91d39b`+`37ab14f`): WIN and LOSS now replayable like a raid (was a
+  silent key+army wipe). **B2 rail reaches + wins the first raid** (`b837814`): cap runaway "recommended"
+  so the raid CTA fires + cap the tutorial camp so a forced raid still wins. **B4 i18n CTA labels**
+  (`d17d570`): CS locale stopped leaking English. Warmup `6447274` (doubled "Result: Result:").
+- **B3 arm the squad before the dungeon** (`23e46a1`): ROOT CAUSE corrected — REGISTER already grants a
+  starter kit (bp/unit_spear_t1 + 5 unitgear/spear_t1, `tick_runner.py:6711`); the rail just never told
+  the player to EQUIP it → bare-militia silent wipe. NOT a content gap, NOT a difficulty change (dungeon
+  calibration untouched). Fix wires the arm step to EQUIP up to 5 (FORGE fallback from the blueprint).
+  Verified live x2 (real rail, fresh L1 commander leveling in-run) → both CLEAR the t1 dungeon. dev lane
+  1231 passed / 0 failed.
+
+**NEXT (lower-severity playtest items, deferred by owner until the 3 blockers landed — now they have):**
+- **#5 goal != primary** server-side in player_flow (task #23, still pending) — the flow's `goal` and its
+  `primary` action can disagree; low severity but reads as confusing guidance.
+- Playtest cosmetics found but not yet actioned: threat chip shows at CALM; replay swallows the patrol
+  window; expedition rejects `choice` on the 1st click (accepts on retry). None are blockers.
+- Optional receipt still open: a live browser screenshot of the new arm-step CTA copy on :8099 for the
+  owner to judge feel (the correctness is proven headless via the real rail + dev lane).
+
 ## 2026-07-22 — FINISHED-GAME DESIGN + audit (owner asked: critique via play, make it fun, give the finished design)
 
 7-dimension critical audit of the RUNNING game (1 live Playwright playtest to tick 159 + 6
