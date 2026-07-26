@@ -1655,8 +1655,14 @@ def read_status_summary(workdir: str, player_id: str, active_village_id: str | N
         from game.mvp.player_flow_v1 import build_player_flow
         player_flow = build_player_flow({
             "tick": tick, "village_id": (village_id or None),
+            # B9: the village MUST carry militia_gear — the guided dungeon party sizes itself as
+            # cap - equipped_gear_bodies, and the arm step's "(x/5)" counter reads the equipped count.
+            # Omitting it made both gear-blind (recommended_militia = cap → squad_too_large; counter
+            # frozen at 0/5) even though the flow logic was correct (2026-07-26 faithful drive).
             "village": {"id": village_id, "resources": resources,
-                        "buildings": _as_int_map(v.get("buildings") if isinstance(v, dict) else {})},
+                        "buildings": _as_int_map(v.get("buildings") if isinstance(v, dict) else {}),
+                        "militia_gear": _as_int_map(v.get("militia_gear")
+                                                    if isinstance(v, dict) and isinstance(v.get("militia_gear"), dict) else {})},
             "troops": troops, "queues": queues, "economy_pressure": economy_pressure,
             "player_feed": player_feed, "last_rejected": last_rejected, "map_guidance": map_guidance,
             "quest_rail": quest_rail, "world_progress": world_progress, "target_deck": target_deck,

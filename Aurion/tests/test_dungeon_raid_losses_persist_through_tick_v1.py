@@ -79,7 +79,9 @@ def test_dungeon_raid_losses_persist_through_tick(tmp_path: Path):
     run_tick(str(wd), contract_path=str(wd / "contract.json"))
 
     # The replay (written for win or loss) carries the authoritative attacker losses.
-    replays = sorted((wd / "reports").glob("replay_*.json"))
+    # B1 relocated replays to replays/battle_*.json (was reports/replay_*.json); read the new location,
+    # fall back to the legacy one.
+    replays = sorted((wd / "replays").glob("battle_*.json")) or sorted((wd / "reports").glob("replay_*.json"))
     assert replays, "raid did not produce a replay (was the command rejected?)"
     replay = json.loads(replays[-1].read_text(encoding="utf-8"))
     losses = (((replay.get("outcome") or {}).get("losses") or {}).get("attacker") or {})

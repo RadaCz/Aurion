@@ -57,6 +57,11 @@ _DEV_GLOBS = (
     "tests/test_implementation_todo_v10.py",
     "tests/test_implementation_todo_v11.py",
     "tests/test_expedition_dungeon_ui_v1.py",
+    # B9 / Lesson 6 (2026-07-26): dungeon core-mechanic tests (gear damage, dungeon clear, raid
+    # resolution, key drop) were OUTSIDE the lane, so B1's replay-location move rotted 3 of them red
+    # across sessions unseen. They are on the critical path — glob them all so the next replay/key move
+    # is caught immediately.
+    "tests/test_dungeon*.py",
     "tests/test_playable_beta_gate_v1.py",
     "tests/test_human_playtest_wiring_v1.py",
     "tests/test_test_manifest_v1.py",

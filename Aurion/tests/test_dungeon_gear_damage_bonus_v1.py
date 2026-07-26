@@ -122,7 +122,12 @@ def test_no_gear_parity_and_equipped_damage_delta_v1(tmp_path: Path) -> None:
     # differs.
     def _first_strike(wd: Path, rep: dict) -> int:
         ref = str(rep.get("replay_ref") or "")
-        replay = _rj(wd / "reports" / ref)
+        # B1 relocated replays to replays/<battle_id>.json (route: /api/game/replay/<id>). Read the new
+        # location, fall back to the legacy reports/ path.
+        rp = wd / "replays" / ref
+        if not rp.is_file():
+            rp = wd / "reports" / ref
+        replay = _rj(rp)
         for ph in (replay.get("phases") or []):
             for e in (ph.get("events") or []):
                 if (str(e.get("type") or "") == "damage"

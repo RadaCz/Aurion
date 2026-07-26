@@ -8,7 +8,7 @@
   "drops": {
     "tier_1": [
       {"weight": 8000, "item_id": null},
-      {"weight": 2000, "item_id": "key/dungeon_t1"}
+      {"weight": 2000, "item_id": "key/dungeon_t2"}
     ],
     "tier_2": [
       {"weight": 7000, "item_id": null},
