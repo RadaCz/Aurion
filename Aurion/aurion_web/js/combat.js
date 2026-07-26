@@ -1386,7 +1386,7 @@ function renderVsProgressWidget(){
   host.dataset.testid="vs-progress-widget";
   host.innerHTML=`<button type="button" class="vs-progress-toggle" onclick="this.parentElement.classList.toggle('collapsed')"><span>${t("vs.title")}</span><span class="vs-prog">${done}/8</span></button><div class="vs-progress-body">${rows}</div>`;
 }
-async function openDungeonRaidModal(x,y,tier,name){
+async function openDungeonRaidModal(x,y,tier,name,recMilitia){
   if(!statusHasVillage()){ toast(t("common.needVillageFirst"),true); return; }
   // Same fix as openAttackModal (2026-07-07): dismiss any open tile/game
   // panel so the dungeon raid modal does not stack over it.
@@ -1398,7 +1398,11 @@ async function openDungeonRaidModal(x,y,tier,name){
   const preview=cat.tactic_preview_effects||[];
   const selTac=selectedAttackerTactic();
   const troops=expeditionTroops();
-  const milSend=troops.militia||0;
+  // B8: the guided rail passes recommended_militia = squad_cap - equipped gear bodies, so the party
+  // exactly fills the command capacity and the rest of the army stays home (no squad_too_large).
+  // Manual dungeon entry (from the map) passes nothing → sends the full home army, and the backend's
+  // cap guard still defends against an over-sized manual squad.
+  const milSend=(recMilitia!=null && Number(recMilitia)>=0)?Number(recMilitia):(troops.militia||0);
   const archSend=troops.archer||0;
   const ov=ensureCombatModalShell();
   ov.style.display="flex";
@@ -1456,7 +1460,9 @@ function interceptDungeonEnterFlowAction(a){
   if(!isFinite(x)||!isFinite(y)) return false;
   const tier=Number(p.tier!=null?p.tier:q.tier)||1;
   if(typeof openDungeonRaidModal==="function"){
-    openDungeonRaidModal(x,y,tier);
+    // B8: the guided CTA carries recommended_militia (squad_cap - gear bodies) so the party fits the cap.
+    const _rec=(p.recommended_militia!=null?p.recommended_militia:(q.recommended_militia!=null?q.recommended_militia:null));
+    openDungeonRaidModal(x,y,tier,undefined,(_rec!=null?Number(_rec):null));
     return true;
   }
   return false;

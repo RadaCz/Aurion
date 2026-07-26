@@ -52,4 +52,7 @@ def test_dungeon_enter_when_quest_and_suggestion():
     ), player_id="p1")
     act = next((a for a in pf["available_actions"] if a["id"] == "dungeon_enter"), None)
     assert act is not None
-    assert act["payload"] == {"x": 4, "y": 5}
+    # B8: the guided dungeon-enter now carries recommended_militia (squad_cap - equipped gear bodies) so
+    # the client sends a party that fits the command cap instead of the whole army (squad_too_large).
+    assert act["payload"].get("x") == 4 and act["payload"].get("y") == 5
+    assert isinstance(act["payload"].get("recommended_militia"), int)

@@ -406,7 +406,7 @@
           "role": "renderMap (cached-paint then enrich), paintMapFromData, tile testids, tile onclick->selectTile, centerMapOnTile->renderMap (heavy sync)"
         },
         {
-          "lines": 1512,
+          "lines": 1518,
           "path": "aurion_web/js/combat.js",
           "role": "openAttackModal (pending-shell pattern), tactics/replay, interceptRaidFlowAction/interceptScoutFlowAction"
         },

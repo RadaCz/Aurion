@@ -98,6 +98,14 @@ def _quick_build_id(building: str) -> str:
     return "crop_field" if b == "farm" else b
 
 
+# Phases where a claimable reward stays a SECONDARY action, never the primary gold button: economy
+# bootstrap AND every guided climax step (arm → expedition → dungeon). #5/B8 — a stale first-quest
+# reward must not hijack current_goal/primary away from the step the rail is driving.
+_CLAIM_STAYS_SECONDARY_PHASES = frozenset({
+    "spawn", "building_economy", "arming", "crafting", "expedition", "dungeon",
+})
+
+
 def _cap_actions_preserve_claim(actions: List[Dict[str, Any]], *, phase: str, max_n: int = 4) -> List[Dict[str, Any]]:
     """Cap actions but never drop claim_reward — it must stay visible in the flow board."""
     claim = next((a for a in actions if a.get("id") == "claim_reward"), None)
@@ -105,7 +113,7 @@ def _cap_actions_preserve_claim(actions: List[Dict[str, Any]], *, phase: str, ma
     if not claim:
         return rest[:max_n]
     kept = rest[: max_n - 1]
-    slot = min(1 if phase in ("spawn", "building_economy") else 0, len(kept))
+    slot = min(1 if phase in _CLAIM_STAYS_SECONDARY_PHASES else 0, len(kept))
     return kept[:slot] + [claim] + kept[slot:]
 
 
@@ -624,6 +632,15 @@ def build_player_flow(status: Dict[str, Any], *, player_id: str) -> Dict[str, An
         # party is rejected at the door). A leveled hero's extra slots are
         # filled with militia by the quick route, which computes the real cap.
         _cap_d = 8
+        # B8: dynamic command capacity — 8 at hero L1, +1 per level (played-config default). The guided
+        # dungeon party = the equipped gear bodies + exactly (cap - gear) militia, so it FILLS the cap
+        # and no more (B3: 3 militia + 5 spear = 8 at L1); the rest of the army stays home. This is what
+        # `dungeon_enter` carries so the client never sends the whole army into an 8-slot dungeon
+        # (squad_too_large). It scales as the commander levels and the cap grows.
+        _hero_lvl_d = int((s.get("hero") or {}).get("level") or 1) if isinstance(s.get("hero"), dict) else 1
+        _dyn_cap_d = 8 + max(0, _hero_lvl_d - 1)
+        _home_mil_d = int((s.get("troops") or {}).get("militia") or 0) if isinstance(s.get("troops"), dict) else 0
+        _rec_mil_d = max(0, min(_home_mil_d, _dyn_cap_d - _gear_bodies_d))
         _vid_d = str(s.get("village_id") or village.get("id") or "")
         if _stock_id and _vid_d and _gear_bodies_d < _cap_d:
             # id carries the dungeon_ prefix ON PURPOSE: the phase sort at the
@@ -641,7 +658,7 @@ def build_player_flow(status: Dict[str, Any], *, player_id: str) -> Dict[str, An
         actions.insert(0 if not (_stock_id and _vid_d and _gear_bodies_d < _cap_d) else 1, {
             "id": "dungeon_enter", "label": f"🏰 Enter dungeon ({dx},{dy})",
             "api": "/api/game/quick/dungeon_enter", "query": {},
-            "payload": {"x": dx, "y": dy}, "enabled": True,
+            "payload": {"x": dx, "y": dy, "recommended_militia": _rec_mil_d}, "enabled": True,
         })
         phase = "dungeon"
         goal = {"id": active_id_str or "dungeon_enter", "label": active_label or "Dungeon expedition",
@@ -794,8 +811,11 @@ def build_player_flow(status: Dict[str, Any], *, player_id: str) -> Dict[str, An
             "api": "/api/game/quests/claim", "query": {},
             "payload": {"quest_id": c0.get("id")}, "enabled": True,
         }
-        if phase in ("spawn", "building_economy") or _combat_prep:
-            # Don't interrupt economy bootstrap or pre-raid army buildup — claim stays secondary.
+        if phase in _CLAIM_STAYS_SECONDARY_PHASES or _combat_prep:
+            # Don't interrupt economy bootstrap, pre-raid army buildup, OR a guided climax step (arm →
+            # expedition → dungeon): a stale first-quest reward must not hijack current_goal/primary away
+            # from "Enter dungeon" (#5 — the card and the button must tell one story). Claim stays a
+            # reachable SECONDARY action; it just isn't the goal here.
             actions.append(claim_action)
         else:
             # Past the bootstrap, collecting a finished reward is the highest-value next tap; make the
@@ -877,10 +897,23 @@ def build_player_flow(status: Dict[str, Any], *, player_id: str) -> Dict[str, An
         if str(p.get("severity")) in ("high", "medium"):
             warnings.append({"kind": str(p.get("kind") or "economy"), "summary": str(p.get("summary") or "")})
     if last_rejected and last_rejected.get("reason"):
-        warnings.append({
-            "kind": "command_rejected",
-            "summary": f"Last {last_rejected.get('command_type') or 'action'} rejected: {last_rejected.get('reason')}",
-        })
+        _rej_reason = str(last_rejected.get("reason") or "")
+        if _rej_reason == "squad_too_large":
+            # B8: a MANUALLY over-sent dungeon party (the guided rail already sends within cap). Surface a
+            # persistent, ACTIONABLE reason — not a vanishing toast (same no-silent-stall principle as B1):
+            # tell the player the command capacity and to send a smaller strike force.
+            _hl_w = int((s.get("hero") or {}).get("level") or 1) if isinstance(s.get("hero"), dict) else 1
+            _cap_w = 8 + max(0, _hl_w - 1)
+            warnings.append({
+                "kind": "squad_too_large",
+                "summary": f"Too many units for the dungeon — your commander leads at most {_cap_w} "
+                           f"(militia + equipped gear). Send a smaller strike force.",
+            })
+        else:
+            warnings.append({
+                "kind": "command_rejected",
+                "summary": f"Last {last_rejected.get('command_type') or 'action'} rejected: {_rej_reason}",
+            })
 
     # #4b: an inbound NPC retaliation that the player can STILL turn back outranks every quest goal —
     # surface a drivable PATROL as the primary CTA (mirrors #3's raid insert) so the guided rail leads
