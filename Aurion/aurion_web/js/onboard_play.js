@@ -109,7 +109,13 @@ function firstVisibleOnboardTarget(step){
     const el = document.querySelector(sel);
     if(el && el.offsetParent !== null && el.getBoundingClientRect().width > 0) return el;
   }
-  return document.querySelector("#primaryScene") || document.body;
+  // B6 (2026-07-26): NEVER fall back to highlighting the whole #primaryScene. A step whose target is
+  // currently hidden/locked (e.g. Kingdom behind "More" before it is unlocked) used to spotlight the
+  // ENTIRE scene, which then painted over + pointer-intercepted the guided taskmaster CTA at the
+  // village->map handoff (.onboard-play-highlight z-index:8602 vs the dock's 25/45). Returning null
+  // lets renderOnboardPlay SKIP the step so the tour respects progressive disclosure and never blocks
+  // the guided CTA. The step's spotlight resumes if/when its target becomes visible.
+  return null;
 }
 
 function positionOnboardRing(target){
@@ -181,6 +187,22 @@ function renderOnboardPlay(){
   const step = syncOnboardPlayStep();
   if(step === ONBOARD_DONE_VAL){ hideOnboardOverlay(); return; }
 
+  // B6 (2026-07-26): the tour is no longer a linear "STEP X OF 6" march — it is contextual hints that
+  // subordinate to the taskmaster rail (one leading voice). Resolve the target FIRST; if none is
+  // visible, this step's feature is hidden/locked (e.g. Kingdom behind "More") — SKIP it: no backdrop,
+  // no ring, no whole-scene highlight blocking the guided CTA. The step resumes on a later render if
+  // its target appears (progressive disclosure). And once the player is clearly progressing via the
+  // rail (they have fought), retire a tour that can only sit dormant on a hidden step, so it never
+  // re-triggers later when they finally open "More".
+  const target = firstVisibleOnboardTarget(step);
+  if(!target){
+    if(typeof onboardHadCombat === "function" && onboardHadCombat()){
+      onboardSetStep(ONBOARD_DONE_VAL);
+    }
+    hideOnboardOverlay();
+    return;
+  }
+
   let ov = document.getElementById("onboardOverlay");
   if(!ov) return;
   if(!ov.querySelector("#onboardRing")){
@@ -193,8 +215,7 @@ function renderOnboardPlay(){
   ov.classList.add("onboard-on");
 
   clearOnboardHighlights();
-  const target = firstVisibleOnboardTarget(step);
-  if(target) target.classList.add("onboard-play-highlight");
+  target.classList.add("onboard-play-highlight");
   if(step === 1){
     const cta = document.querySelector('[data-testid="attention-primary-cta"]');
     if(cta) cta.classList.add("onboard-play-highlight");

@@ -1,18 +1,23 @@
-"""Round-14 BLOK A (owner: "STEP 1 OF 6" končí na 1 — pravda v
-onboardingu, žádný text v UI nesmí slibovat, co není).
+"""Round-14 BLOK A → B6 progressive rewrite (owner 2026-07-26).
 
-R13-D real-arc playtester finding F3: the onboarding overlay shows
-"Step 1 of 6" but clicking "Got it" doesn't advance to step 2 — the
-tour ends after step 1. Root cause: `onboardShouldRun()` in
-`aurion_web/js/onboard_play.js` returned false as soon as the stored
-step became a number (not null and not "done"), so `renderOnboardPlay`
-early-exited and hid the overlay. The whole 6-step tour was
-inaccessible past step 1.
+ORIGINAL (R13-D finding F3): the onboarding overlay showed "Step 1 of 6" but clicking "Got it"
+didn't advance — the tour died after step 1 (`onboardShouldRun()` early-exited once the stored step
+became a number). That guard still holds: the tour must be ALIVE on a fresh guest.
 
-This test drives the full click chain from step 1 through step N,
-asserting the overlay's step tag advances on each Next click. It
-proves both that steps 2-6 exist (i18n copy present + card renders)
-and that the wiring advances cleanly — no false promise in "1 of 6".
+B6 (owner decision): the tour is no longer a linear "STEP X OF 6" march driven by clicking Next
+through every step. It is CONTEXTUAL HINTS that subordinate to the taskmaster rail (one leading
+voice): a feature is spotlighted only when it is actually available, a step whose target is
+hidden/locked (e.g. Kingdom behind a collapsed "More") is SKIPPED, and the tour NEVER falls back to
+spotlighting the whole `#primaryScene` — that fallback painted over and pointer-intercepted the
+guided CTA at the village→map handoff, deadening the rail's through-line.
+
+This drives the REAL page and asserts the PROGRESSIVE contract (meaningfully, not gutted):
+  1. fresh guest → the step-1 hint renders and honestly advertises the tour size (tour is alive),
+  2. the tour never adds `.onboard-play-highlight` to the whole scene (`#primaryScene` / body),
+  3. a step whose target is HIDDEN (Kingdom behind collapsed "More") is SKIPPED — no card, and no
+     whole-scene fallback highlight,
+  4. PROGRESSIVE DISCLOSURE: revealing that target (open "More") makes the step's hint appear —
+     spotlighting the real control, still never the whole scene.
 """
 
 from __future__ import annotations
@@ -20,93 +25,86 @@ from __future__ import annotations
 import pytest
 
 
-@pytest.mark.xdist_group(name="heavy_io")  # cross-worker serialize per R13-END-post hardening
-def test_onboarding_all_six_steps_advance_via_click_v1(ui_harness_base_url) -> None:
+def _no_whole_scene_highlight(ev) -> bool:
+    return ev.eval(
+        "(function(){return !document.querySelector('#primaryScene.onboard-play-highlight') "
+        "&& !document.querySelector('body.onboard-play-highlight') "
+        "&& !(document.body.classList.contains('onboard-play-highlight'));})()"
+    )
+
+
+@pytest.mark.xdist_group(name="heavy_io")
+def test_onboarding_tour_is_progressive_and_never_whole_scene_v1(ui_harness_base_url) -> None:
     from tools.ui_evidence_v1 import UIEvidence
 
-    with UIEvidence(slice="p1_r14_onboarding_all_steps", base_url=ui_harness_base_url, headless=True) as ev:
+    with UIEvidence(slice="p1_r14_onboarding_progressive", base_url=ui_harness_base_url, headless=True) as ev:
         boot = ev.api_post_json("/api/game/beta/start", {})
         pid, tok = boot["player_id"], boot["session_token"]
 
         ev.set_viewport("desktop_hd")
         ev.goto("/play.html")
-        # Fresh guest — onboarding_step localStorage NOT set, so the
-        # overlay auto-runs. entry_done skips the intro modal so we land
-        # on play.html with the overlay live.
         ev.eval(
             f"localStorage.setItem('aurion.play.session.v1', JSON.stringify({{player_id: {pid!r}, session_token: {tok!r}}}));"
             f"localStorage.setItem('aurion.entry_done','1');"
-            # Clear any prior onboarding progress on this browser origin
+            f"localStorage.setItem('aurion.locale','en');"
             f"localStorage.removeItem('aurion_onboard_step');"
         )
         ev.goto("/play.html")
         ev.wait_load(extra_wait_ms=3500)
 
-        # STEP 0: overlay is up on step 1
+        # (1) tour is ALIVE on a fresh guest — the step-1 hint renders (the R13-D guard).
         for _ in range(20):
             ev.eval("new Promise(r=>setTimeout(r,300))")
             if ev.eval("!!document.querySelector('[data-testid=\"onboard-step-1\"]')"):
                 break
         assert ev.eval("!!document.querySelector('[data-testid=\"onboard-step-1\"]')"), (
-            "R14-A STEP 0 FAIL: onboard-step-1 card didn't render on fresh guest boot"
+            "R14/B6 FAIL: the onboarding tour did not render step 1 on a fresh guest (tour died / never started)"
         )
-        step1_label = ev.eval(
+        label1 = ev.eval(
             "(function(){const c=document.querySelector('[data-testid=\"onboard-step-1\"]');"
-            "if(!c) return null; const t=c.querySelector('.onboard-step-tag');"
-            "return t ? (t.textContent||'').trim() : null;})()"
+            "const t=c&&c.querySelector('.onboard-step-tag');return t?(t.textContent||'').trim():null;})()"
         )
-        # Contract: label promises "Step 1 of 6" (or CS equivalent) — the
-        # bug this fix closes was that this promise wasn't kept.
-        assert step1_label and ("of 6" in step1_label or "z 6" in step1_label or "6" in step1_label), (
-            f"R14-A STEP 0 FAIL: step-1 label doesn't advertise a 6-step tour. label={step1_label!r}"
+        assert label1 and "6" in label1, (
+            f"R14 FAIL: step-1 hint must honestly advertise the tour size ('of 6'); got {label1!r}"
         )
-        ev.screenshot("step_1_of_6")
 
-        # Walk all 6 steps. Each click of Next must land the next card
-        # within ~2s. Before the fix, click 1→2 would hide the overlay
-        # entirely (onboardShouldRun early-exited when stored != null).
-        for next_step in range(2, 7):
-            btn = ev.eval("!!document.querySelector('[data-testid=\"onboard-next\"]')")
-            assert btn, f"R14-A STEP {next_step} FAIL: onboard-next button missing before click"
-            ev.eval("document.querySelector('[data-testid=\"onboard-next\"]').click()")
-            landed = False
-            for _ in range(20):
-                ev.eval("new Promise(r=>setTimeout(r,150))")
-                if ev.eval(f"!!document.querySelector('[data-testid=\"onboard-step-{next_step}\"]')"):
-                    landed = True
-                    break
-            assert landed, (
-                f"R14-A STEP {next_step} FAIL: overlay did not advance to onboard-step-{next_step} within 3s of "
-                f"clicking Next. This is the exact bug the playtester found — tour ends after step 1."
-            )
-            # And the tag must honestly claim "N of 6"
-            label = ev.eval(
-                f"(function(){{const c=document.querySelector('[data-testid=\"onboard-step-{next_step}\"]');"
-                f"if(!c) return null; const t=c.querySelector('.onboard-step-tag');"
-                f"return t ? (t.textContent||'').trim() : null;}})()"
-            )
-            assert label and str(next_step) in label and ("6" in label), (
-                f"R14-A STEP {next_step} FAIL: label doesn't say '{next_step} of 6'. label={label!r}"
-            )
-            ev.screenshot(f"step_{next_step}_of_6")
+        # (2) core B6 invariant — the tour must NEVER spotlight the whole scene.
+        assert _no_whole_scene_highlight(ev), (
+            "B6 FAIL: the tour added onboard-play-highlight to the whole scene on step 1"
+        )
+        ev.screenshot("progressive_step1")
 
-        # STEP 7 (final): clicking Next on step 6 must set 'done' and
-        # close the overlay. No promise of a 7th step.
-        assert ev.eval("!!document.querySelector('[data-testid=\"onboard-next\"]')"), (
-            "R14-A final: Next button missing on step 6"
+        # (3) a HIDDEN-target step (Kingdom behind collapsed 'More') is SKIPPED — no card, no fallback.
+        ev.eval("localStorage.setItem('aurion_onboard_step','6'); if(typeof renderOnboardPlay==='function') renderOnboardPlay();")
+        ev.eval("new Promise(r=>setTimeout(r,500))")
+        assert ev.eval("!document.querySelector('[data-testid=\"onboard-step-6\"]')"), (
+            "B6 FAIL: step 6 (Kingdom hidden behind collapsed 'More') must be SKIPPED — no card should render"
         )
-        ev.eval("document.querySelector('[data-testid=\"onboard-next\"]').click()")
-        for _ in range(20):
-            ev.eval("new Promise(r=>setTimeout(r,150))")
-            if ev.eval("localStorage.getItem('aurion_onboard_step')") == "done":
-                break
-        assert ev.eval("localStorage.getItem('aurion_onboard_step')") == "done", (
-            "R14-A final FAIL: clicking Next on step 6 didn't mark tour done"
+        assert _no_whole_scene_highlight(ev), (
+            "B6 FAIL: skipping a hidden step must NOT fall back to spotlighting the whole #primaryScene "
+            "(that intercepts the guided CTA in the map scene)"
         )
-        # Overlay hidden after done
+
+        # (4) progressive disclosure — reveal the target (open 'More') and the step-6 hint appears,
+        # spotlighting the real control, still never the whole scene.
+        ev.eval(
+            "localStorage.setItem('aurion_onboard_step','6');"
+            "if(typeof navMoreApplyVisibility==='function') navMoreApplyVisibility();"
+            "var m=document.getElementById('navMoreBtn'); if(m) m.click();"
+        )
         ev.eval("new Promise(r=>setTimeout(r,300))")
-        overlay_visible = ev.eval(
-            "(function(){const ov=document.getElementById('onboardOverlay');"
-            "return !!(ov && ov.style.display !== 'none' && ov.classList.contains('onboard-on'));})()"
+        ev.eval("if(typeof renderOnboardPlay==='function') renderOnboardPlay();")
+        shown = False
+        for _ in range(15):
+            ev.eval("new Promise(r=>setTimeout(r,200))")
+            if ev.eval("!!document.querySelector('[data-testid=\"onboard-step-6\"]')"):
+                shown = True
+                break
+        assert shown, (
+            "B6 progressive FAIL: once Kingdom is revealed (More open), the step-6 hint must appear "
+            "(progressive disclosure — the step resumes when its target becomes available)"
         )
-        assert not overlay_visible, "R14-A final FAIL: overlay still visible after tour done"
+        assert _no_whole_scene_highlight(ev), (
+            "B6 FAIL: even when shown, step 6 must spotlight nav-kingdom-btn, never the whole scene"
+        )
+        ev.screenshot("progressive_step6_after_reveal")
