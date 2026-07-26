@@ -50,10 +50,22 @@ time: fix → re-drive → find the next.
   stays done — new `quest_latch_v1.py` module + tick hook writes `quest_latch.json` (side file, golden-
   safe); `compute_player_quests` ORs it. Bundled: #5 (current_goal realigns to the primary button) +
   side-finding #1 (`hasBlockingOverlay` covers the combat/replay overlays so the CTA stands down).
+- **B8 guided dungeon party fits the command cap** (`8dcfd3a`): the drive threaded to the dungeon, then
+  every "Enter dungeon" was rejected squad_too_large — the arm step equips 5 spear but the guided entry
+  sent the WHOLE home army (6-8 militia) + 5 gear = 11-13 vs the L1 cap of 8 (the boundary B3's hand-set
+  militia:3 masked — the real guided path sends the full army). Owner decision (party-to-cap, don't touch
+  the combat model/cap): the guided entry sends `militia = cap - gear_bodies` (dynamic, L1 → 3 militia +
+  5 spear = 8, the B3-verified party), the rest stays home; a manual over-send is still guarded, now with
+  a persistent actionable reason. #5 converged at the dungeon step (shared `_CLAIM_STAYS_SECONDARY_PHASES`
+  keeps a stale claim secondary through the arm→expedition→dungeon climax).
 
 **NEXT:**
-- **A final faithful drive is running on the B7 fix** — verifying the chain now threads REGISTER →
-  cleared dungeon with equipped gear by CTA presses alone, or finding the next seam (B8).
+- **A two-branch final drive is running on the B8 fix** — must thread REGISTER → cleared dungeon with
+  equipped gear by CTA alone in BOTH branches (expedition drains militia = tests B7 latch; expedition
+  doesn't = tests B8 cap fit), or find B9.
+- **Pre-existing (task #35, NOT from B5-B8):** 3 dungeon-combat ENGINE tests fail (gear damage 0, no
+  clear, a small raid rejected) — OUTSIDE the dev lane, verified not from B7/B8 (engine untouched; the
+  B7 hook disabled still reproduces them); left red, tracked for a focused engine look.
 - **Deferred until the path threads (owner):** i18n `#32` "málo wood/clay" EN leak
   (`player_flow_actions_v1.py:167` hardcoded Czech f-string); cosmetic "null militia" in the raid CTA
   label; and the threat/patrol oscillation (a raid pushes threat to the #8 threshold AND triggers Patrol;
