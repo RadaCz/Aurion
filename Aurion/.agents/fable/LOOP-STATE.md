@@ -27,6 +27,39 @@ behind a hard verify condition (re-drive with a REAL rail-built squad + fresh co
 - Optional receipt still open: a live browser screenshot of the new arm-step CTA copy on :8099 for the
   owner to judge feel (the correctness is proven headless via the real rail + dev lane).
 
+## 2026-07-26 (cont.) — FAITHFUL FULL-CTA DRIVE exposed the real seams B5→B6→B7 (all pushed)
+
+Owner set a hard rule: prove the WALK, not the legs — one faithful pass, fresh guest on the real played
+config, driven ONLY by pressing the guided taskmaster CTA (real DOM clicks via the playtester harness),
+grant NOTHING (key earned via the expedition, no hand-set squad). The strict pass peels one seam at a
+time: fix → re-drive → find the next.
+
+- **B5 guided CTA reachable in map/army/reports** (`3abfec9`): the taskmaster CTA was trapped in
+  `#travianEdgePanel` (`display:none` off-village, play-travian-ui.css M7, pre-existing 990d72b), so the
+  scout step stranded the player in the map scene with a 0×0 CTA. Fix: off-village hide only the
+  space-eating siblings, keep `#taskmasterDock` compacted to a slim strip (desktop top-center, mobile
+  static-bottom). Verified live both scenes clickable + a real click fired /quick/build.
+- **B6 onboarding tour is progressive** (`b6cd69f`): the tour's "STEP 6 OF 6: Open Kingdom" spotlighted
+  the whole `#primaryScene` (z-index:8602) and pointer-intercepted the now-visible CTA. Owner decision:
+  the tour is contextual hints subordinate to the rail — a step whose target is hidden/locked (Kingdom
+  behind "More") is SKIPPED, never a whole-scene fallback; self-retires once the player has fought. R14
+  rewritten comply-forward; std5 still green.
+- **B7 latch tutorial-quest completion** (`444e330`): the drive threaded to the expedition (#10/19), then
+  the expedition drained militia 5→2 and RE-OPENED the passed "Train 3 militia" quest (TROOP_COUNT
+  evaluated live), regressing the rail backwards. Owner decision (latch-once): a learned tutorial step
+  stays done — new `quest_latch_v1.py` module + tick hook writes `quest_latch.json` (side file, golden-
+  safe); `compute_player_quests` ORs it. Bundled: #5 (current_goal realigns to the primary button) +
+  side-finding #1 (`hasBlockingOverlay` covers the combat/replay overlays so the CTA stands down).
+
+**NEXT:**
+- **A final faithful drive is running on the B7 fix** — verifying the chain now threads REGISTER →
+  cleared dungeon with equipped gear by CTA presses alone, or finding the next seam (B8).
+- **Deferred until the path threads (owner):** i18n `#32` "málo wood/clay" EN leak
+  (`player_flow_actions_v1.py:167` hardcoded Czech f-string); cosmetic "null militia" in the raid CTA
+  label; and the threat/patrol oscillation (a raid pushes threat to the #8 threshold AND triggers Patrol;
+  patrol drops it back → needs another raid — 2–3 raids per pair) flagged as FEEL to judge at a human
+  playtest, NOT to fix blind.
+
 ## 2026-07-22 — FINISHED-GAME DESIGN + audit (owner asked: critique via play, make it fun, give the finished design)
 
 7-dimension critical audit of the RUNNING game (1 live Playwright playtest to tick 159 + 6
