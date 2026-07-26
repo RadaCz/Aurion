@@ -80,14 +80,75 @@ body.game-play .reports-scene-full .reports-feed{
 body.game-play .map-scene-full{
   position:relative;
 }
-/* M7 — the village taskmaster / idle build queue / marches edge panel is a
-   village-scene surface; hide it whenever we leave the village so it never eats
-   space on Map/Army/Reports. It is restored automatically on return to Village
-   (applySceneChrome re-applies body.game-scene-village). */
-body.game-play.game-scene-map .travian-edge-panel,
-body.game-play.game-scene-army .travian-edge-panel,
-body.game-play.game-scene-reports .travian-edge-panel{
+/* M7 (revised B5, 2026-07-26 — owner: "the guided CTA must follow the player everywhere").
+   The taskmaster CTA is the guided rail's THROUGH-LINE: a step that lands the player on the
+   map (scout → first raid) used to strand them because the whole edge panel was hidden here,
+   leaving no clickable next-step. Off-village we now hide only the space-eating siblings
+   (defense-warning host + active-orders / marches dock) and keep #taskmasterDock, compacted
+   to a slim top-center strip so the next step is always one click away without covering the
+   scene. The full panel is restored on return to Village (applySceneChrome re-applies
+   body.game-scene-village). */
+body.game-play.game-scene-map .travian-edge-panel > #defenseWarningHost,
+body.game-play.game-scene-map .travian-edge-panel > #activeOrdersDock,
+body.game-play.game-scene-army .travian-edge-panel > #defenseWarningHost,
+body.game-play.game-scene-army .travian-edge-panel > #activeOrdersDock,
+body.game-play.game-scene-reports .travian-edge-panel > #defenseWarningHost,
+body.game-play.game-scene-reports .travian-edge-panel > #activeOrdersDock{
   display:none!important;
+}
+/* Desktop only: float the guided strip top-center. Mobile keeps its static-bottom edge-panel
+   layout (the @media (max-width:720px) block below) — repositioning there would let the
+   translateX leak onto the now-static panel and shove it off-screen. */
+@media (min-width:721px){
+  body.game-play.game-scene-map .travian-edge-panel,
+  body.game-play.game-scene-army .travian-edge-panel,
+  body.game-play.game-scene-reports .travian-edge-panel{
+    right:auto;
+    left:50%;
+    transform:translateX(-50%);
+    width:auto;
+    max-width:min(560px, calc(100% - 24px));
+    max-height:none;
+    overflow:visible;
+  }
+}
+/* compact the taskmaster card to just its title + gold CTA (a slim strip) off-village */
+body.game-play.game-scene-map #taskmasterDock .task-kicker,
+body.game-play.game-scene-map #taskmasterDock .task-detail-collapsible,
+body.game-play.game-scene-map #taskmasterDock .task-all-quests,
+body.game-play.game-scene-map #taskmasterDock .task-expand-toggle,
+body.game-play.game-scene-army #taskmasterDock .task-kicker,
+body.game-play.game-scene-army #taskmasterDock .task-detail-collapsible,
+body.game-play.game-scene-army #taskmasterDock .task-all-quests,
+body.game-play.game-scene-army #taskmasterDock .task-expand-toggle,
+body.game-play.game-scene-reports #taskmasterDock .task-kicker,
+body.game-play.game-scene-reports #taskmasterDock .task-detail-collapsible,
+body.game-play.game-scene-reports #taskmasterDock .task-all-quests,
+body.game-play.game-scene-reports #taskmasterDock .task-expand-toggle{
+  display:none!important;
+}
+body.game-play.game-scene-map #taskmasterDock .task-card,
+body.game-play.game-scene-army #taskmasterDock .task-card,
+body.game-play.game-scene-reports #taskmasterDock .task-card{
+  display:flex;
+  flex-direction:row;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+  padding:8px 12px;
+}
+body.game-play.game-scene-map #taskmasterDock .task-title,
+body.game-play.game-scene-army #taskmasterDock .task-title,
+body.game-play.game-scene-reports #taskmasterDock .task-title{
+  margin:0;
+  flex:1 1 auto;
+  min-width:0;
+}
+body.game-play.game-scene-map #taskmasterDock .task-actions,
+body.game-play.game-scene-army #taskmasterDock .task-actions,
+body.game-play.game-scene-reports #taskmasterDock .task-actions{
+  margin:0;
+  flex:0 0 auto;
 }
 body.game-play .map-bottom-sheet{
   position:fixed;
