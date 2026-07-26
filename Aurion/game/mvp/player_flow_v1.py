@@ -74,6 +74,12 @@ _VS1_RAID_READY_MILITIA = 3
 # rail reaches the raid CTA. Scoped to the tutorial's first raid only (the drip cap keeps the camp
 # genuinely beatable at this size). OWNER: tutorial-feel constant — flag for playtest.
 _GUIDED_FIRST_RAID_RECOMMENDED_CAP = 6
+# B3 (playtest 2026-07-24): the first t1 dungeon is calibrated for a GEARED corridor party — "3 militia +
+# 5 spear_t1" that levels the hero within the run (verified: it clears; a bare party wipes). The spear
+# gear is CRAFTED from the onboarding blueprint (bp/unit_spear_t1), but the rail never guided craft+equip,
+# so the guided player arrived bare and wiped. The arm-villager step now forges + equips up to this many
+# spear_t1 before the dungeon. OWNER: tutorial-feel constant — flag for playtest.
+_ARM_SQUAD_SPEAR_TARGET = 5
 
 
 def _raid_ready_militia(status: Dict[str, Any]) -> int:
@@ -659,28 +665,51 @@ def build_player_flow(status: Dict[str, Any], *, player_id: str) -> Dict[str, An
             goal = {"id": active_id_str, "label": active_label or "Run an expedition",
                     "reason": active_desc or "Send your commander out to bring back a dungeon key."}
 
-    # Arm a villager (art. 7 tail). GEAR_EQUIPPED counts village.militia_gear
-    # (quests_v1.py:340-347) — villagers armed with unit gear, NOT hero equipment.
-    # The tutorial expedition already grants unitgear/spear_t1, so this is
-    # reachable without the dungeon.
+    # Arm the squad (art. 7 tail). GEAR_EQUIPPED counts village.militia_gear (quests_v1.py:340-347) —
+    # villagers armed with unit gear, NOT hero equipment. B3: the first t1 dungeon is calibrated for a
+    # geared corridor party (~5 spear_t1). The gear is CRAFTED from the onboarding blueprint
+    # (bp/unit_spear_t1, a permanent recipe unlock) — so the rail must guide FORGE, then EQUIP, up to the
+    # target, or the player reaches the dungeon bare and wipes (the silent-wipe the playtest hit).
     elif active_id_str == "t2_arm_villager":
-        _fung = s.get("items_fungible") if isinstance(s.get("items_fungible"), dict) else {}
-        _gear_id = next((str(k) for k in sorted(_fung or {})
-                         if str(k).startswith("unitgear/") and int(_fung.get(k) or 0) > 0), None)
         _vid = str(s.get("village_id") or village.get("id") or "")
-        if _gear_id and _vid:
+        _mg = village.get("militia_gear") if isinstance(village.get("militia_gear"), dict) else {}
+        _equipped = int(_mg.get("unitgear/spear_t1") or 0)
+        _fung = s.get("items_fungible") if isinstance(s.get("items_fungible"), dict) else {}
+        _owned = int(_fung.get("unitgear/spear_t1") or 0)  # forged, not yet equipped
+        if _vid and _equipped < _ARM_SQUAD_SPEAR_TARGET:
             actions = [a for a in actions if not str(a.get("id", "")).startswith("target_")]
-            actions.insert(0, {
-                "id": "equip_villagers",
-                "label": "🛡️ Arm a villager", "label_key": "flow.arm_villager",
-                "api": "/api/game/command", "query": {},
-                "payload": {"type": "EQUIP_VILLAGERS",
-                            "payload": {"village_id": _vid, "unitgear_id": _gear_id, "count": 1}},
-                "enabled": True, "primary": True,
-            })
-            phase = "arming"
-            goal = {"id": active_id_str, "label": active_label or "Arm a villager",
-                    "reason": active_desc or "Give a villager the gear your expedition brought back."}
+            if (_equipped + _owned) < _ARM_SQUAD_SPEAR_TARGET:
+                # Forge more spear gear from the blueprint (first forge consumes 1 bp to unlock the recipe;
+                # after that it repeats for resources only — so ~5 is reachable in early gameplay).
+                actions.insert(0, {
+                    "id": "craft_spear",
+                    "label": f"⚒️ Forge a spear ({_equipped}/{_ARM_SQUAD_SPEAR_TARGET})",
+                    "label_key": "flow.craft_spear",
+                    "label_params": {"have": _equipped, "target": _ARM_SQUAD_SPEAR_TARGET},
+                    "api": "/api/game/command", "query": {},
+                    "payload": {"type": "CRAFT_UNIT_GEAR",
+                                "payload": {"village_id": _vid, "blueprint_id": "bp/unit_spear_t1", "quantity": 1}},
+                    "enabled": True, "primary": True,
+                })
+                phase = "crafting"
+                goal = {"id": active_id_str, "label": active_label or "Forge spears for your squad",
+                        "reason": active_desc or "Forge spear gear from your blueprint — a geared squad clears the dungeon."}
+            else:
+                # Equip the forged spears onto the squad, up to the target.
+                _n = min(_owned, _ARM_SQUAD_SPEAR_TARGET - _equipped)
+                actions.insert(0, {
+                    "id": "equip_villagers",
+                    "label": f"🛡️ Arm the squad ({_equipped}/{_ARM_SQUAD_SPEAR_TARGET})",
+                    "label_key": "flow.arm_squad_progress",
+                    "label_params": {"have": _equipped, "target": _ARM_SQUAD_SPEAR_TARGET},
+                    "api": "/api/game/command", "query": {},
+                    "payload": {"type": "EQUIP_VILLAGERS",
+                                "payload": {"village_id": _vid, "unitgear_id": "unitgear/spear_t1", "count": _n}},
+                    "enabled": True, "primary": True,
+                })
+                phase = "arming"
+                goal = {"id": active_id_str, "label": active_label or "Arm your squad",
+                        "reason": active_desc or f"Equip your spears — a geared squad ({_ARM_SQUAD_SPEAR_TARGET}) clears the dungeon."}
 
     # Research (art. 8): first node the tree reports as available.
     elif active_id_str == "t2_research":

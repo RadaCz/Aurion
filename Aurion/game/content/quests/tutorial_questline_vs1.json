@@ -87,9 +87,9 @@
         },
         {
           "id": "t2_arm_villager",
-          "title": "Arm a Villager",
-          "description": "Craft gear in the Forge and equip a villager into a stronger role unit.",
-          "complete_when": {"type": "GEAR_EQUIPPED", "gte": 1},
+          "title": "Arm Your Squad",
+          "description": "Forge spear gear and equip your squad — a geared party clears the ruins.",
+          "complete_when": {"type": "GEAR_EQUIPPED", "gte": 5},
           "reward": {"iron": 60, "wood": 40},
           "cta": {"label": "Open the Forge", "action": "tab:army"}
         },
