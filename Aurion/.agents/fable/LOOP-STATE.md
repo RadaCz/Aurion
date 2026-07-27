@@ -2,6 +2,60 @@
 
 > **Covers:** the Technical Director's audit loop. Current state of open work + shipped closures per round. Read this first on every session. Source of truth for what's next.
 
+## 2026-07-27 — FULL-PYTEST GREEN PUSH: 26 out-of-lane reds → 7 (25 fixed, all pushed)
+
+Owner ran the FULL `pytest -n auto --run-ui --run-ops` (not the dev lane): 26 failed / 4219 passed — the
+Lesson-6 blind spot (tests OUTSIDE the running lane rot silently after train-wave / UI-diet / tier-ladder
+changes). Traced EACH at source (test-lag vs real regression), fixed in phases, hardened the lane. After the
+push: **7 failed / 4320 passed** — 3 are the depth_loop family (held, below); 4 are pre-existing browser
+flakes (NONE from this push — see hygiene).
+
+- **B ops-compliance** (`79d034c`): f6_human_acceptance_walk (new tool) tripped ops guards outside the lane —
+  specific `_F6_ERRS` tuple (ops scope forbids catching `Exception` base type, not just bare) + surfaced errors
+  + sort_keys. test-lag.
+- **A battle-report class** (`004cd49`): ALL 8 reds test-lag, NOT a player bug — the report IS written
+  (`reports/battle_<ev>.json`) AND surfaced (`tile_explain` recent-reports + `last_result` show the player's own
+  raid). Roots: train-wave timing (76ec227: 10 militia=4 ticks; tests ran ticks=3 before ATTACK → rejected → no
+  battle), NPC-retaliation test-helper mis-pick, tier-ladder PR#24 (world_v1 wanted t2/t3, tutorial mints t1).
+- **C experience bots** (`e067b3a`): red on STATIC play.html greps for 4 diet-removed panels (#flowboard,
+  #first10MinPlan, #playerFirstRewardPanel, #nextStepPanel — first_session.js render fns now dead-return).
+  Comply-forward to the consolidated surfaces (taskmasterDock + current_goal, victoryMoment, quest_rail);
+  LIVE-confirmed a fresh guest sees the flow CTA + next-goal + reward. Not a friction regression.
+- **D victory-overlay + squad-gear** (`e832e63`): comply-forward (diet moved competing-CTA suppression to CSS
+  `victory-active`; feed filter to a `kind` local) + d3_squad_gear was train-wave timing (militia 0@t4 / 20@t5;
+  path intact, NOT a hole). onboarding_all_steps already green.
+- **E hygiene** (`9871415`): moved the `longrun` soak test to `tests_longrun/`.
+- **Lane hardening** (`7e08d8d`): globbed the battle-report / experience-bot / squad-gear / onboarding tests
+  into `run_dev_tests_v1` so the next report/UI/economy move is caught in the dev lane, not a week later.
+
+**OPEN — depth_loop key-economy overhaul (owner DECISION: "keys ONLY from expeditions" — binding, do as its own
+careful slice, NOT rushed into the combat chokepoint):**
+- The first tutorial expedition currently mints `t1:2 + t2:1` (onboarding step t1 + PR#24 duplicate t1 in
+  tutorial_keyrun success.drops + a bonus t2 from `key_drop_table:"tier_1"` = my B9). The gate's "exactly one
+  onboarding t1" invariant is CORRECT → real economy inconsistency, not test-lag. Plan for a fresh session:
+  1. Tutorial → ONE t1 via the **onboarding step** (`onboarding_rewards_v1.json` step_first_expedition — the
+     GUARDED source, `test_expedition_resolved_applies_rewards_v1` asserts it mints t1 exactly once). Remove the
+     PR#24 duplicate (`tutorial_keyrun.json` success.drops key/dungeon_t1) + the `key_drop_table` bonus.
+  2. Revert my B9 faucet change: `dungeon_key_drops_v1.json` tier_1 `t2 → t1` (so tier-1 expeditions mint t1).
+  3. **Disable the dungeon-clear key drop** in `game/mvp/dungeon_raid.py` KROK 81 (clear = gear only, no key).
+     COMBAT CHOKEPOINT — map the authority of all three combat paths (battle_v1 / raids / dungeon_raid) BEFORE
+     editing; it is NOT flag-gated today.
+  4. **Rewrite the depth_loop gate's causal flow** (`tools/depth_loop_causal_gate_v1.py`) off the B9 model:
+     `TUTORIAL_KEY_ITEM="key/dungeon_t2"` + the tutorial→t2→tier-2 progression (lines 64/441-452) → tutorial→t1→
+     **t1**-dungeon, and get the t2 step from a **tier-2 expedition** (ruins_07). Also bump the militia TRAIN
+     ticks (line 459 tick(4)→enough; 50 militia is wave-scaled, reaches 45+ ~tick 6).
+  5. Comply-forward the 5 dependent tests: the 2 UPA gates (`test_unified_product_alpha_gate_v1`) + faucet/contract
+     (`test_dungeon_key_faucet_v1`, `test_contract_art7_calibration_v1`, `test_dungeon_key_drop_mints_to_items_store_v1`)
+     — assert "clear gives no key" / the reverted tier ladder.
+  6. Golden re-verify ×2; then the full pytest 0-failed ×2. Add depth_loop to the dev lane once green.
+- **Ladder finding (holds under expedition-only keys):** escalating tiers ARE reachable — `ruins_07 → tier_2`,
+  `ruins_08 → tier_3` (their `key_drop_table`); the shared faucet MUST stay for expeditions (do NOT null it — it
+  is their only key source). Only the CLEAR path is disabled.
+- **Flaky browser tests (hygiene, separate from this push — stabilize under `-n auto`):** `test_r17_map_selection_
+  fsm_acceptance_v1::...close_transitions_to_idle`, `test_first_15min_browser_loop_v1`, `test_scoreboard_objective_
+  reasons...deterministic_v1`, `test_r16b_...tooltip_max_one_visible_v1`. All pass in isolation / are timing-polled
+  browser tests unrelated to this push's files — contention flakes, not regressions.
+
 ## 2026-07-26 — PLAYTEST BLOCKERS B1–B4 SHIPPED (guided first-hour reward loop reaches + clears the dungeon)
 
 Fresh-eyes playtest (2026-07-24) found the guided first hour dead-ends at the dungeon. Fixed in order
