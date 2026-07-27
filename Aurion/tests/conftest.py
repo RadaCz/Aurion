@@ -370,6 +370,12 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
         if uses_browser_fixture or _module_launches_browser(item):
             item.add_marker(pytest.mark.xdist_group(name="heavy_io"))
 
+    if skip_slow_io:
+        skip = pytest.mark.skip(reason="slow_io tests skipped via --skip-slow-io")
+        for item in items:
+            if item.get_closest_marker("slow_io") is not None:
+                item.add_marker(skip)
+
 
 # Cache: test-module file -> whether it drives a browser (playwright / UIEvidence). Many browser tests
 # import playwright LAZILY inside the test body, so fixture/marker inspection misses them; the reliable
@@ -390,12 +396,6 @@ def _module_launches_browser(item: pytest.Item) -> bool:
         cached = ("playwright" in src) or ("UIEvidence" in src)
         _BROWSER_MODULE_CACHE[path] = cached
     return cached
-
-    if skip_slow_io:
-        skip = pytest.mark.skip(reason="slow_io tests skipped via --skip-slow-io")
-        for item in items:
-            if item.get_closest_marker("slow_io") is not None:
-                item.add_marker(skip)
 
 
 @pytest.fixture(scope="session")
