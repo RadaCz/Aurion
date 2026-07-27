@@ -21,10 +21,39 @@ dungeon_raid / faucet / tutorial edits — golden unchanged. Comply-forwarded `t
   tick read the squad one wave early).
 - **Verified:** depth_loop test green ×2 (deterministic), golden baseline OK, manifest regenerated + guard green.
 
-**NEXT (in progress):** stabilize the 4 flaky browser tests (below) → full `pytest -n auto --run-ui --run-ops`
-0-failed ×2 → North Star Phase 1 (feedback & visual juice: live countdowns, optimistic UI, resource-interp + HUD
-poll-lag fix, visual juice on moments — NO SFX). Full-suite run #1 (post-depth_loop) is running now to get the
-real current red set before touching the flakes.
+### Full-pytest triage after depth_loop: the "4 flakes" were actually 6 flakes + 3 real deterministic reds
+
+Full `pytest -n auto --run-ui --run-ops` run #1 (post-depth_loop): **9 failed / 4318 passed** — depth_loop NOT
+among them (fix holds). Triaged EACH at the source (serial `-n0` isolation run, then each truly alone):
+
+- **6 CONTENTION flakes** (pass in zero-contention isolation — NOT game bugs): `curl_player_loop_smoke` (its own
+  comment calls the tick budget a wall-clock budget that a saturated `-n auto` blows), `std2_rapid_train_clicks`,
+  `aurion_online_ready_gate` (`game_export_proof st=0` = a connection failure), `first_15min_browser_loop`
+  (`WinError 10053` client-aborted asset → 500 in the console-clean assert), `onboarding_all_steps`,
+  `game_loop_gate`/`713_research` (boots an HTTP server). MITIGATION `74d1c2d`: pinned the 3 ungrouped ones
+  (first_15min, aurion_online, game_loop_gate) to the `heavy_io` xdist worker so they stop being extra concurrent
+  browsers. Residual: `heavy_io` vs `ui_harness` are two parallel browser groups by design (throughput) — grouping
+  lowers the flake *rate*, doesn't zero it. Deterministic 0-failed on this Windows box under `-n auto` would need
+  all ~116 browser tests serialised onto one worker (≈2× wall-clock) — a throughput/stability call for the owner.
+- **3 REAL deterministic reds** (fail even truly alone — the prior session MISFILED these as "browser flakes"):
+  - **r17** `close_transitions_to_idle` (`af4c5a5`): TEST-LAG. The map tile sheet is a persistent singleton;
+    close() removes `.open` + slides it off-screen but keeps the element (+ data-testid) in the DOM. The test
+    asserted element ABSENCE. Live-verified on :8099: after close `.open` gone, off-screen, not in viewport,
+    FSM=IDLE. Comply-forwarded the close/no-reopen checks to assert on `.open`.
+  - **r16b** `rule3_tooltip_max_one` (`af4c5a5`): TEST-ROBUSTNESS. `.parcel-tip` fades over 140ms; the test
+    sampled opacity at a fixed 200ms and caught the outgoing tip mid-fade (worse under headless throttle) → n2=2.
+    Live with transitions off: exactly the selected slot's tip shows. Comply-forwarded: disable the fade before
+    measuring.
+  - **scoreboard** `objective_reasons...deterministic` (`bd063a2`): PROOF-vs-SSOT ROT (same class as depth_loop).
+    `village_buildings_catalog_proof` flagged granary+market "missing cost table", failing the ship scoreboard.
+    But the engine's cost SSOT is `game/mvp/economy_costs.build_cost` (tick_runner._build_costs), which resolves
+    granary/market fine — live-verified: POST quick/build for both returns 200. The static
+    `upgrade_cost_by_building_level` table (which the proof read) is a secondary artifact that never got those two.
+    Fixed the proof to validate SSOT-only buildings against `build_cost`/`build_duration_ticks`. NOT balance.
+
+**NEXT:** full run #2 (post-fixes) is running to confirm the 3 reds are green in-context + measure residual flakes
+→ then North Star Phase 1 (feedback & visual juice: live countdowns, optimistic UI, resource-interp + HUD poll-lag
+fix, visual juice on moments — NO SFX).
 
 ## 2026-07-27 — FULL-PYTEST GREEN PUSH: 26 out-of-lane reds → 7 (25 fixed, all pushed)
 
