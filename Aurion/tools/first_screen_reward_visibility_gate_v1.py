@@ -137,12 +137,15 @@ def _play_html_steps() -> list[dict[str, Any]]:
         return []
     bundle = read_canonical_play_client()
     return [
-        _step("play_html_flowboard", 'id="flowboard"' in bundle and "doFlowAction" in bundle, "Canonical play client has server flow board."),
+        # UI diet consolidated #flowboard/#first10MinPlan/#playerFirstRewardPanel/#nextStepPanel into
+        # the taskmaster dock (flow CTA + current_goal), quest rail (progression), and victory moment
+        # (reward). Assert those surfaces (verified live: taskmaster CTA + current_goal render fresh).
+        _step("play_html_flowboard", "taskmasterDock" in bundle and "doFlowAction" in bundle and "current_goal" in bundle, "Canonical play client has the server flow CTA (taskmaster dock)."),
         _step("play_html_auto_start", "/api/game/beta/start" in bundle, "Canonical play client auto-starts guest session."),
-        _step("play_html_first_plan", 'id="first10MinPlan"' in bundle and all(x in bundle for x in ("firstSession.step.village", "firstSession.step.farm", "firstSession.step.map")), "Canonical first-ten-minutes plan exists."),
-        _step("play_html_reward_panel", 'id="playerFirstRewardPanel"' in bundle and "betaPlayerSetReward" in bundle, "Canonical reward panel + helper exist."),
+        _step("play_html_first_plan", "quest_rail" in bundle and "current_goal" in bundle, "Canonical client shows progressive guidance (quest rail + current goal)."),
+        _step("play_html_reward_panel", 'id="victoryMoment"' in bundle and claim_reward_in_bundle(bundle), "Canonical client surfaces the reward moment (victory card + claim CTA)."),
         _step("play_html_reward_hook", "betaPlayerFirstGoalStarted" in bundle, "Canonical start flow triggers first-goal panel."),
-        _step("play_html_next_step", 'id="nextStepPanel"' in bundle and "next_hint" in bundle, "Canonical next-step panel exists."),
+        _step("play_html_next_step", "current_goal" in bundle and "next_hint" in bundle, "Canonical client renders the next-step hint (taskmaster current goal + next_hint)."),
         _step("play_html_claim_secondary", claim_reward_in_bundle(bundle), "Canonical client can show claim-reward button on flow board."),
     ]
 

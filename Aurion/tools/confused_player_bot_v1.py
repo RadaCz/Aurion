@@ -130,17 +130,22 @@ def _play_html_steps() -> list[dict[str, Any]]:
     if not PLAY_HTML.is_file():
         return []
     bundle = read_canonical_play_client()
+    # UI diet (2026-07-26 slices) consolidated the dedicated first-session panels (#flowboard,
+    # #first10MinPlan, #playerFirstRewardPanel, #nextStepPanel — all removed) into the always-on
+    # taskmaster dock (server flow CTA + current_goal), the victory moment (reward), and the quest
+    # rail (progression). These assertions follow the guidance to those surfaces (verified live: the
+    # taskmaster CTA + current_goal render for a fresh guest; the victory card shows the reward).
     return [
-        _step("play_html_flowboard_cta", 'id="flowboard"' in bundle and "doFlowAction" in bundle and "current_goal" in bundle,
-              "Canonical play client exposes server-driven flow board CTA."),
+        _step("play_html_flowboard_cta", "taskmasterDock" in bundle and "doFlowAction" in bundle and "current_goal" in bundle,
+              "Canonical play client exposes the server-driven flow CTA (taskmaster dock)."),
         _step("play_html_auto_start", "/api/game/beta/start" in bundle and "Developer tools" not in bundle,
               "Canonical client auto-starts without developer-tool dominance."),
-        _step("play_html_first_plan", 'id="first10MinPlan"' in bundle and "firstSession.plan.title" in bundle,
-              "Canonical client shows a first-ten-minutes plan."),
-        _step("play_html_reward_surface", 'id="playerFirstRewardPanel"' in bundle and "betaPlayerSetReward" in bundle,
-              "Canonical client has reward panel + helper."),
-        _step("play_html_next_step", 'id="nextStepPanel"' in bundle and "next_hint" in bundle,
-              "Canonical client renders next-step hint surface."),
+        _step("play_html_first_plan", "quest_rail" in bundle and "current_goal" in bundle,
+              "Canonical client shows progressive guidance (quest rail sequence + current goal)."),
+        _step("play_html_reward_surface", 'id="victoryMoment"' in bundle and claim_reward_in_bundle(bundle),
+              "Canonical client surfaces the reward moment (victory card + claim-reward CTA)."),
+        _step("play_html_next_step", "current_goal" in bundle and "next_hint" in bundle,
+              "Canonical client renders the next-step hint (taskmaster current goal + next_hint)."),
         _step("play_html_claim_button", claim_reward_in_bundle(bundle),
               "Canonical flow board can surface claim-reward as secondary CTA."),
     ]
