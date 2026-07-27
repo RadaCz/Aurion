@@ -14,7 +14,7 @@ Deterministic manifest of critical files at Wave 3 completion.
 | clients/game_api/season_route.py | 04182aa74e288ed80dfa8941a338e64be5e775ed848192f31e15f0c0c1e1c973 | 2741 |
 | clients/game_api/service.py | 9498b8b87a6835585a31a9b784a5c51d0b9e127046c52055cb04be826ff55b42 | 681612 |
 | clients/game_api/village_route.py | 1a8787ef072d7ee92e7835ea83d673e9b9545e716d1b7a40102a05d368c66853 | 2744 |
-| pytest.ini | 7b157514f39fb043728c40ccd4b25be81b5fafc1281d78a5ed1c054c011071df | 2268 |
+| pytest.ini | b31f7e413087a585ed53d7417e2a29998d16ea17f7faa41b7cc6d051bb9feb1c | 2285 |
 | scripts/beta_readiness_gate.py | d67709bb4e9d6096e6598ac9bab0cd12368f1a6376c64ed7c1882b7ef9ab9b7c | 15631 |
 | studio/bundle_verify.py | 032eff24ac4f0347b23746d238aff546f810589ef09148329c2a84f14118fbf3 | 2573 |
 | studio/bundle_verify_cli.py | d9b8d546eb2bab0c79df7fb420ef83e6764a1cf6db80b57fdf9f31a37f0d03ad | 1098 |

@@ -323,8 +323,14 @@ def _is_ui_browser_item(item: pytest.Item) -> bool:
 _BROWSER_SERIAL_FIXTURES = frozenset({"ui_harness_base_url", "aged_world"})
 
 
+@pytest.hookimpl(tryfirst=True)
 def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
-    """Enforce test-lane defaults: deselect expensive lanes (no skip spam in summary)."""
+    """Enforce test-lane defaults: deselect expensive lanes (no skip spam in summary).
+
+    tryfirst: the browser-serialization block below adds xdist_group markers to un-marked browser
+    tests; pytest-xdist reads those markers to place tests on workers, so this hook must run BEFORE
+    xdist's own collection hook for the added markers to take effect.
+    """
 
     run_longrun = bool(config.getoption("--run-longrun"))
     skip_slow_io = bool(config.getoption("--skip-slow-io"))
@@ -358,8 +364,32 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
     for item in items:
         if item.get_closest_marker("xdist_group") is not None:
             continue
-        if _BROWSER_SERIAL_FIXTURES & set(getattr(item, "fixturenames", ()) or ()):
+        uses_browser_fixture = bool(
+            _BROWSER_SERIAL_FIXTURES & set(getattr(item, "fixturenames", ()) or ())
+        )
+        if uses_browser_fixture or _module_launches_browser(item):
             item.add_marker(pytest.mark.xdist_group(name="heavy_io"))
+
+
+# Cache: test-module file -> whether it drives a browser (playwright / UIEvidence). Many browser tests
+# import playwright LAZILY inside the test body, so fixture/marker inspection misses them; the reliable
+# signal is the module source. Read once per file.
+_BROWSER_MODULE_CACHE: dict = {}
+
+
+def _module_launches_browser(item: pytest.Item) -> bool:
+    path = getattr(getattr(item, "module", None), "__file__", None)
+    if not path:
+        return False
+    cached = _BROWSER_MODULE_CACHE.get(path)
+    if cached is None:
+        try:
+            src = open(path, encoding="utf-8", errors="replace").read()
+        except OSError:
+            src = ""
+        cached = ("playwright" in src) or ("UIEvidence" in src)
+        _BROWSER_MODULE_CACHE[path] = cached
+    return cached
 
     if skip_slow_io:
         skip = pytest.mark.skip(reason="slow_io tests skipped via --skip-slow-io")
