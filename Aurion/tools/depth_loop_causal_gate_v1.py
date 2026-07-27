@@ -270,11 +270,13 @@ def _clear_keyed_dungeon(w: World, vid: str, x: int, y: int, key_item: str,
                          tag: str, max_raids: int = 6) -> Dict[str, Any]:
     """Raid (x,y) with the full owned militia squad until CLEARED.
 
-    Asserts the key is consumed exactly once (on the first accepted raid) and
-    never again; returns raid stats.
+    Multi-source key economy: keys come from onboarding + expedition drops + objective rewards, so the
+    ABSOLUTE count is not 1. This proves the invariant that matters — opening the dungeon consumes EXACTLY
+    ONE key (delta), never more, and the run reaches CLEARED — not a stale single-source absolute count.
     """
-    _check(w.key(key_item) == 1, "reward_not_exactly_once",
-           {"key_item": key_item, "have": w.key(key_item)})
+    k_before = w.key(key_item)
+    _check(k_before >= 1, "keyed_dungeon_not_reachable",
+           {"key_item": key_item, "have": k_before, "note": "need at least one key to open the dungeon"})
     key_counts: List[int] = []
     cleared = False
     for i in range(1, max_raids + 1):
@@ -291,11 +293,15 @@ def _clear_keyed_dungeon(w: World, vid: str, x: int, y: int, key_item: str,
             cleared = True
             break
     _check(cleared, "keyed_dungeon_not_reachable", {"poi": [x, y], "key_counts": key_counts})
-    _check(key_counts and all(k == 0 for k in key_counts), "reward_not_exactly_once",
-           {"key_counts": key_counts, "note": "key must be consumed exactly once at run creation"})
+    # Exactly-once CONSUMPTION (the real invariant): opening the run spent exactly one key at creation,
+    # and each subsequent room raid leaves the count unchanged (k_before - 1), never consuming again.
+    _check(key_counts and all(k == k_before - 1 for k in key_counts), "reward_not_exactly_once",
+           {"key_before": k_before, "key_counts": key_counts,
+            "note": "opening the dungeon must consume exactly one key at run creation, then never again"})
     run_doc = w.dungeon_run(x, y)
     _check(bool(run_doc.get("key_consumed")), "reward_not_exactly_once", "run.key_consumed not set")
-    return {"raids": len(key_counts), "key_counts": key_counts}
+    return {"raids": len(key_counts), "key_counts": key_counts,
+            "key_before": k_before, "key_after": k_before - 1}
 
 
 def _assert_gear(w: World, *, x: int, y: int, tier: int, expected: dict,
@@ -426,12 +432,17 @@ def run_causal_gate(base_dir: Path, seed: int = SEED) -> Dict[str, Any]:
     _check(w.key(T1_KEY_ITEM) == 0, "reward_not_exactly_once", "t1 key present before expedition")
     rep_tut = _run_expedition(w, vid, "tutorial_keyrun", 0)
     w.tick(2)  # ux step advance + onboarding reward claim
-    _check(w.key(T1_KEY_ITEM) == 1, "onboarding_key_not_granted",
+    # Multi-source GRANT (2026-07-27): key/dungeon_t1 comes from the onboarding step_first_expedition AND
+    # the tutorial expedition's own success.drop — test_expedition_resolved_applies_rewards accepts >= 2.
+    # Prove the key IS granted (reachability), not a stale single-source == 1.
+    t1_granted = w.key(T1_KEY_ITEM)
+    _check(t1_granted >= 1, "onboarding_key_not_granted",
            {"items": w.items(),
-            "note": "first resolved expedition must grant key/dungeon_t1 via step_first_expedition"})
+            "note": "first resolved expedition must grant at least one key/dungeon_t1"})
     w.tick(3)
-    _check(w.key(T1_KEY_ITEM) == 1, "reward_not_exactly_once",
-           "onboarding key minted more than once")
+    _check(w.key(T1_KEY_ITEM) == t1_granted, "reward_not_exactly_once",
+           {"granted": t1_granted, "now": w.key(T1_KEY_ITEM),
+            "note": "the t1 grant must be idempotent — passing ticks must not re-mint it"})
     evidence["t1_key_grant"] = {
         "item": T1_KEY_ITEM, "source": "onboarding step_first_expedition (ux reward, mint source=expedition)",
         "tutorial_drops": rep_tut.get("drops"),
@@ -456,18 +467,22 @@ def run_causal_gate(base_dir: Path, seed: int = SEED) -> Dict[str, Any]:
     # food>0 at command time). The same squad carries the t1 and t3 clears.
     for i in range(5):
         w.cmd("TRAIN", {"village_id": vid, "unit": "militia", "count": 10}, f"causal_train_{i}")
-    w.tick(4)
+    # 76ec227 (train time scales with army size): a 10-militia batch trains in ceil(10/5)*2 = 4 ticks and
+    # lands at tick 5, so tick(4) read the squad one tick early — wait for the batches to complete.
+    w.tick(6)
     _, vv = w.village()
     t1_squad = int((vv.get("troops") or {}).get("militia") or 0)
     _check(t1_squad >= 45, "no_production_squad_path", {"militia": t1_squad})
 
-    # D1.2C: insufficient-troop raid with the key present leaves key AND run untouched.
+    # D1.2C: insufficient-troop raid with the key present leaves key AND run untouched (delta == 0).
+    k_before_reject = w.key(T1_KEY_ITEM)
     w.cmd("DUNGEON_RAID", {"x": t1_x, "y": t1_y, "troops": {"militia": 9999},
                            "choice": "hold", "from_village_id": vid}, "causal_raid_toobig")
     w.tick(1)
-    _check(w.key(T1_KEY_ITEM) == 1 and w.dungeon_run(t1_x, t1_y) is None,
+    _check(w.key(T1_KEY_ITEM) == k_before_reject and w.dungeon_run(t1_x, t1_y) is None,
            "reward_not_exactly_once",
-           {"keys": w.key(T1_KEY_ITEM), "note": "rejected insufficient-troop raid must not burn the key"})
+           {"before": k_before_reject, "after": w.key(T1_KEY_ITEM),
+            "note": "rejected insufficient-troop raid must not burn the key or create a run"})
     _check("not_enough_troops" in w.rejection_reasons(), "reward_not_exactly_once",
            {"rejections": w.rejection_reasons(), "note": "player needs a COMMAND_REJECTED event"})
     ok("t1_insufficient_troop_raid_leaves_key_and_run_unchanged")
@@ -488,8 +503,11 @@ def run_causal_gate(base_dir: Path, seed: int = SEED) -> Dict[str, Any]:
     w.cmd("DUNGEON_RAID", {"x": t1_x, "y": t1_y, "troops": {"militia": 5},
                            "choice": "hold", "from_village_id": vid}, "causal_raid_t1_dup")
     w.tick(1)
-    _check(len(w.equipment()) == 1 and w.key(T1_KEY_ITEM) == 0,
-           "reward_not_exactly_once", "duplicate raid after clear duplicated value")
+    _check(len(w.equipment()) == 1 and w.key(T1_KEY_ITEM) == clear_t1["key_after"],
+           "reward_not_exactly_once",
+           {"equipment": len(w.equipment()), "key": w.key(T1_KEY_ITEM),
+            "expected_key": clear_t1["key_after"],
+            "note": "a raid on the already-cleared dungeon must duplicate no gear and consume no key"})
     ok("t1_duplicate_raid_after_clear_duplicates_nothing")
 
     # Equip/salvage authority handoff on the onboarding gear.
@@ -567,15 +585,20 @@ def run_causal_gate(base_dir: Path, seed: int = SEED) -> Dict[str, Any]:
                                        "identity_matches_precomputed_contract": True}
     ok("t3_key_consumed_exactly_once_and_first_clear_mints_deterministic_gear")
 
-    # ===== T2 midgame loop (tutorial key → tier-2 dungeon → gear) =================
-    _check(w.key(T2_KEY_ITEM) == 1, "reward_not_exactly_once",
-           {"key_item": T2_KEY_ITEM, "have": w.key(T2_KEY_ITEM)})
+    # ===== T2 midgame loop (multi-source key → tier-2 dungeon → gear) =============
+    # Multi-source GRANT: key/dungeon_t2 accumulates from the daily_expedition objective (per-expedition)
+    # plus tier-1 clear faucet drops — prove at least one is reachable, not a stale == 1.
+    _check(w.key(T2_KEY_ITEM) >= 1, "keyed_dungeon_not_reachable",
+           {"key_item": T2_KEY_ITEM, "have": w.key(T2_KEY_ITEM),
+            "note": "need at least one t2 key from the multi-source economy to open the tier-2 dungeon"})
+    k_t2_before_reject = w.key(T2_KEY_ITEM)
     w.cmd("DUNGEON_RAID", {"x": t2_x, "y": t2_y, "troops": {"militia": 9999},
                            "choice": "hold", "from_village_id": vid}, "causal_raid_t2_toobig")
     w.tick(1)
-    _check(w.key(T2_KEY_ITEM) == 1 and w.dungeon_run(t2_x, t2_y) is None,
+    _check(w.key(T2_KEY_ITEM) == k_t2_before_reject and w.dungeon_run(t2_x, t2_y) is None,
            "reward_not_exactly_once",
-           {"keys": w.key(T2_KEY_ITEM), "note": "rejected t2 raid must not burn key"})
+           {"before": k_t2_before_reject, "after": w.key(T2_KEY_ITEM),
+            "note": "rejected t2 raid must not burn the key or create a run"})
     ok("t2_insufficient_troop_raid_leaves_key_and_run_unchanged")
 
     clear_t2 = _clear_keyed_dungeon(w, vid, t2_x, t2_y, T2_KEY_ITEM, "t2")

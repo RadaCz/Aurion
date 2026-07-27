@@ -52,10 +52,15 @@ def test_depth_loop_causal_path_v1(tmp_path: Path) -> None:
     assert ev["t1_key_grant"]["item"] == "key/dungeon_t1"
     assert ev["t1_target_dungeon"]["required_key"] == "key/dungeon_t1"
     assert ev["t1_target_dungeon"]["tier"] == 1
-    # Key consumed exactly once per clear (zero after first accepted raid, stays zero).
+    # Exactly-once CONSUMPTION per clear. The key economy is multi-source (onboarding step + expedition
+    # drops + objective rewards), so the ABSOLUTE count after opening a run is not zero — the invariant
+    # that matters is the DELTA: opening the run spends exactly one key at creation (key_before - 1), and
+    # every subsequent room raid leaves the count there, never consuming again.
     for loop in ("t1_keyed_clear", "t2_keyed_clear", "t3_keyed_clear"):
         counts = ev[loop]["key_counts"]
-        assert counts and all(k == 0 for k in counts), (loop, counts)
+        key_after = ev[loop]["key_after"]
+        assert key_after == ev[loop]["key_before"] - 1, (loop, ev[loop]["key_before"], key_after)
+        assert counts and all(k == key_after for k in counts), (loop, counts, key_after)
     # First-clear gear identities match the precomputed production seed contract.
     for loop in ("t1_first_clear_gear", "t2_first_clear_gear", "t3_first_clear_gear"):
         assert ev[loop]["identity_matches_precomputed_contract"] is True
