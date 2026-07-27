@@ -275,13 +275,16 @@ def test_r17_fsm_close_transitions_to_idle_no_auto_reopen_v1(aged_world) -> None
         _select_tile_via_fsm(ev, x, y)
         assert _await_sheet(ev), "R17 FAIL: initial sheet did not open"
 
+        # "Closed" is the ABSENCE of an OPEN sheet, not the absence of the element: the map bottom-sheet
+        # is a persistent singleton that close() slides off-screen by removing `.open` (it keeps its
+        # data-testid in the DOM). Assert on `.open` — the real visibility signal — not element presence.
         ev.eval("closeMapBottomSheet();")
         for _ in range(10):
             ev.eval("new Promise(r=>setTimeout(r,100))")
-            if not ev.eval("!!document.querySelector('[data-testid=\"map-tile-modal\"]')"):
+            if not ev.eval("!!document.querySelector('[data-testid=\"map-tile-modal\"].open')"):
                 break
-        assert not ev.eval("!!document.querySelector('[data-testid=\"map-tile-modal\"]')"), (
-            "R17 FAIL: sheet still visible after closeMapBottomSheet"
+        assert not ev.eval("!!document.querySelector('[data-testid=\"map-tile-modal\"].open')"), (
+            "R17 FAIL: sheet still open (visible) after closeMapBottomSheet"
         )
         state = ev.eval("window.MapSelectionFSM.state")
         assert state == "IDLE", (
@@ -292,7 +295,7 @@ def test_r17_fsm_close_transitions_to_idle_no_auto_reopen_v1(aged_world) -> None
         ev.eval("if(typeof renderMap==='function') renderMap();")
         for _ in range(15):
             ev.eval("new Promise(r=>setTimeout(r,200))")
-        assert not ev.eval("!!document.querySelector('[data-testid=\"map-tile-modal\"]')"), (
+        assert not ev.eval("!!document.querySelector('[data-testid=\"map-tile-modal\"].open')"), (
             "R17 FAIL: FSM auto-reopened sheet after user closed it — "
             "violates R7 P1-4 no-auto-reopen contract."
         )

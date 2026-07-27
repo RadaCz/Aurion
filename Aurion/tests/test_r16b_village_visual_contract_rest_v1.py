@@ -79,6 +79,17 @@ def test_r16b_rule3_tooltip_max_one_visible_v1(ui_harness_base_url) -> None:
         pid, tok = boot["player_id"], boot["session_token"]
         _boot_play(ev, ui_harness_base_url, pid, tok)
 
+        # Rule 3 is a STEADY-STATE contract ("at most one tip visible"), but `.parcel-tip` fades over a
+        # 140ms opacity transition. A fixed-wait opacity sample can catch the outgoing tip mid-fade — and
+        # under headless animation-clock throttling that fade barely advances, so a just-deselected tip
+        # still reads opacity>0.1. Kill the transition so computed opacity reflects the steady state we
+        # actually assert on (verified live: with transitions off, exactly the selected slot's tip shows).
+        ev.eval(
+            "(function(){var s=document.getElementById('__r16b_notrans')||document.createElement('style');"
+            "s.id='__r16b_notrans';s.textContent='.village-slot .parcel-tip{transition:none !important;}';"
+            "document.head.appendChild(s);})()"
+        )
+
         # Find two distinct village slots
         slot_ids = ev.eval(
             "Array.from(document.querySelectorAll('.village-slot')).slice(0,3).map(s => s.dataset.bid).filter(Boolean)"
