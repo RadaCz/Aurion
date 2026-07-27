@@ -145,7 +145,10 @@ def run_gate(base_dir: Path, seed: int = 1) -> Dict[str, Any]:
 
     for i in range(2):
         w.cmd("TRAIN", {"village_id": vid, "unit": "militia", "count": 10}, f"train_{i}")
-    w.tick(4)
+    # 76ec227 (train time scales with army size): a 10-militia batch now trains in ceil(10/5)*2 = 4
+    # ticks and lands at tick 5, so tick(4) read militia=0 one tick early (verified: 0 at t4, 20 at t5).
+    # The squad-gear PRODUCTION PATH is intact — this was a timing lag, not a missing militia source.
+    w.tick(5)
     militia = int((w.village().get("troops") or {}).get("militia") or 0)
     _check(militia >= 20, "no_production_squad_path", {"militia": militia})
     ok("villagers_trained")

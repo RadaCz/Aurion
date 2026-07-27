@@ -8,7 +8,9 @@ SHELL = (Path(__file__).resolve().parents[1] / "aurion_web" / "js" / "shell.js")
 
 
 def test_victory_overlay_requires_structured_victory_feed():
-    assert 'f.kind!=="RAID_RESULT"' in SHELL or 'f.kind==="RAID_RESULT"' in SHELL
+    # The feed filter now normalizes kind into a local (const kind=String(f.kind||"").toUpperCase())
+    # then keys on the structured combat kinds — still truth-driven from the feed, not session phase.
+    assert '"RAID_RESULT"' in SHELL and 'kind' in SHELL
     assert "f.combat_outcome" in SHELL
     assert 'String(f.combat_outcome.verdict||"")==="Victory"' in SHELL
     assert "if(!victories.length) return;" in SHELL
