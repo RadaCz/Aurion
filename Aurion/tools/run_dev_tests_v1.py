@@ -62,6 +62,21 @@ _DEV_GLOBS = (
     # across sessions unseen. They are on the critical path — glob them all so the next replay/key move
     # is caught immediately.
     "tests/test_dungeon*.py",
+    # Lesson 6 hardening (2026-07-27): the full pytest found 26 reds that had silently rotted OUTSIDE
+    # this lane after train-wave / diet / tier-ladder changes. Glob the battle-report class, the
+    # experience bots, and the squad-gear + onboarding slices into the lane so the next report/UI/economy
+    # move is caught HERE, not a week later in the full suite. (depth_loop is held for a tier-ladder
+    # decision and is added once green.)
+    "tests/test_battle_v1_*.py",
+    "tests/test_raid_loot_pays_meaningful_share_v1.py",
+    "tests/test_pvp_attack_creates_report_and_replay_link_v1.py",
+    "tests/test_world_v1_*_tool_smoke.py",
+    "tests/test_confused_player_bot_v1.py",
+    "tests/test_boredom_proxy_bot_v1.py",
+    "tests/test_first_screen_reward_visibility_gate_v1.py",
+    "tests/test_auto_closed_alpha_candidate_v1.py",
+    "tests/test_d3_squad_gear_vertical_slice_v1.py",
+    "tests/test_onboarding_all_steps_v1.py",
     "tests/test_playable_beta_gate_v1.py",
     "tests/test_human_playtest_wiring_v1.py",
     "tests/test_test_manifest_v1.py",
