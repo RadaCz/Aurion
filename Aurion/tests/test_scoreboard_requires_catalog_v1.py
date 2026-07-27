@@ -6,6 +6,14 @@ import sys
 import tempfile
 from pathlib import Path
 
+import pytest
+
+# heavy_io: this runs tools.scoreboard_verify as a subprocess — dozens of collectors, ~35s alone. Pin it to
+# the heavy_io worker so it isn't scattered as extra concurrent load, and give the subprocess generous
+# headroom: conftest defaults subprocess.run to a 120s timeout, which `-n auto` saturation can blow (the
+# subprocess is slow-but-valid, not hung). It passes in zero-contention isolation.
+pytestmark = [pytest.mark.xdist_group(name="heavy_io")]
+
 
 def _run_scoreboard_verify(repo_root: Path, work_root: Path) -> None:
     cmd = [
@@ -17,7 +25,7 @@ def _run_scoreboard_verify(repo_root: Path, work_root: Path) -> None:
         "--seed",
         "1",
     ]
-    proc = subprocess.run(cmd, cwd=str(repo_root), capture_output=True, text=True)
+    proc = subprocess.run(cmd, cwd=str(repo_root), capture_output=True, text=True, timeout=600)
     assert proc.returncode == 0, (
         f"scoreboard_verify failed\nSTDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}"
     )
