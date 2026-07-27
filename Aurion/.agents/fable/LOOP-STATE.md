@@ -2,6 +2,32 @@
 
 > **Covers:** the Technical Director's audit loop. Current state of open work + shipped closures per round. Read this first on every session. Source of truth for what's next.
 
+## 2026-07-28 — DETERMINISTIC 0-FAILED: serialized the whole browser/heavy lane onto one xdist worker
+
+Owner asked for `pytest -n auto --run-ui --run-ops` = 0-failed ×2 (peace-of-mind > suite speed). Root cause of
+the stochastic flakes: the `xdist_group` markers were INERT — they only group under `--dist loadgroup`, which
+was never set, so `-n auto` used `--dist load` and scattered ~116 browser tests across all 8 workers (max
+concurrency). Fix arrived in layers, each found by a full run (~31-35 min each):
+- `220252d`: add `--dist loadgroup` to pytest.ini addopts + fold the two browser groups (`ui_harness` →
+  `heavy_io`) into one across 38 files → one browser worker.
+- `b852fdb`: 6 tests launch playwright DIRECTLY (lazy import, no fixture/marker) — conftest safety net now
+  groups any test whose MODULE SOURCE references playwright/UIEvidence (`tryfirst` so xdist reads the added
+  marker); re-froze pytest.ini's hash in GOLD_0.md.
+- `3884b28`: F821 self-regression (the safety-net edit orphaned the `if skip_slow_io:` block after a `return`).
+- `8832cb3`: run #6 flaked `open_beta_candidate` — a DIFFERENT heavy class (aggregator gates that `run_gate(...)`
+  / subprocess a gate tool, booting their own servers). Broadened `_module_is_heavy` to catch them too.
+- `64b17a3`: run #8 flaked the two `resource_interp` tests (already serialized) — rAF-timing fragility under
+  headless throttling. Made STEP 1 kick-and-poll over a generous budget (real invariants preserved); bumped the
+  reconcile test's budget 20→30. **This is also North Star 1c (resource interpolation) hardening.**
+
+**Run tally:** #5 CLEAN, #6 open_beta straggler, #7 CLEAN, #8 resource_interp straggler, **#9 CLEAN (0-failed
+/ 4327 passed), #10 CLEAN (0-failed / 4327 passed) — CONSECUTIVE 0-failed ×2 ACHIEVED (2026-07-28).** Every
+straggler passed in isolation and was a distinct heavy class now serialized. Cost: the heavy worker runs ~100
+tests serially → suite ~25 → ~35 min. The model: ALL heavy work (browser + aggregator gates) on ONE worker,
+the ~4300 fast tests load-distributed across the rest. Guard for the future: any NEW browser/gate test is
+auto-serialised by conftest's `_module_is_heavy` (source references playwright/UIEvidence/`run_gate(`), so this
+does not silently rot.
+
 ## 2026-07-27 — depth_loop CLOSED via comply-forward (gate reconciled to the multi-source economy) — `e7215d0` pushed
 
 The owner confirmed my corrected diagnosis: **the gate was the out-of-sync guard, NOT the economy.** No economy /
