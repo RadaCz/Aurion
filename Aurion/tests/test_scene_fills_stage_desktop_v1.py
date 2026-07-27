@@ -22,7 +22,7 @@ def _boot_play(ev, pid, tok):
     ev.wait_load(extra_wait_ms=3500)
 
 
-@pytest.mark.xdist_group(name="ui_harness")
+@pytest.mark.xdist_group(name="heavy_io")
 def test_scene_fills_stage_at_desktop_width_v1(ui_harness_base_url) -> None:
     from tools.ui_evidence_v1 import UIEvidence
 

@@ -61,7 +61,7 @@ def _measure_pending_latency(ev, test_id):
     )
 
 
-@pytest.mark.xdist_group(name="ui_harness")
+@pytest.mark.xdist_group(name="heavy_io")
 def test_r13c1_expedition_send_ack_v1(ui_harness_base_url) -> None:
     """R13-C1: expedition-send-btn (village side panel + hall modal)."""
     from tools.ui_evidence_v1 import UIEvidence
@@ -150,7 +150,7 @@ def test_r13c1_expedition_send_ack_v1(ui_harness_base_url) -> None:
         )
 
 
-@pytest.mark.xdist_group(name="ui_harness")
+@pytest.mark.xdist_group(name="heavy_io")
 def test_r13c2_expedition_start_ack_v1(ui_harness_base_url) -> None:
     """R13-C2: expedition-start-btn (side panel, arrival banner, hall)."""
     from tools.ui_evidence_v1 import UIEvidence
@@ -210,7 +210,7 @@ def test_r13c2_expedition_start_ack_v1(ui_harness_base_url) -> None:
         )
 
 
-@pytest.mark.xdist_group(name="ui_harness")
+@pytest.mark.xdist_group(name="heavy_io")
 def test_r13c3_research_start_ack_v1(ui_harness_base_url) -> None:
     """R13-C3: research-tree-start-<key> (research tree row Start button)."""
     from tools.ui_evidence_v1 import UIEvidence
@@ -262,7 +262,7 @@ def test_r13c3_research_start_ack_v1(ui_harness_base_url) -> None:
         )
 
 
-@pytest.mark.xdist_group(name="ui_harness")
+@pytest.mark.xdist_group(name="heavy_io")
 def test_r13c4_quick_build_ack_v1(ui_harness_base_url) -> None:
     """R13-C4: inspector-build-cta (village building inspector Build/Upgrade
     button — the only doBuild onclick call site)."""
@@ -315,7 +315,7 @@ def test_r13c4_quick_build_ack_v1(ui_harness_base_url) -> None:
         )
 
 
-@pytest.mark.xdist_group(name="ui_harness")
+@pytest.mark.xdist_group(name="heavy_io")
 def test_r13c5_quick_train_ack_v1(ui_harness_base_url) -> None:
     """R13-C5: army-train-<unit>-<n> (army panel Train buttons — two
     onclick call sites in army.js: the innerHTML template rows and the

@@ -17,7 +17,7 @@ from __future__ import annotations
 import pytest
 
 
-@pytest.mark.xdist_group(name="ui_harness")
+@pytest.mark.xdist_group(name="heavy_io")
 def test_replay_modal_opens_polished_v1(ui_harness_base_url) -> None:
     from tools.ui_evidence_v1 import UIEvidence
 

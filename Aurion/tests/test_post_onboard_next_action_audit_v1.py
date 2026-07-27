@@ -19,7 +19,7 @@ import pathlib
 import pytest
 
 
-@pytest.mark.xdist_group(name="ui_harness")
+@pytest.mark.xdist_group(name="heavy_io")
 def test_post_onboard_next_action_is_visible_v1(ui_harness_base_url) -> None:
     from tools.ui_evidence_v1 import UIEvidence
 

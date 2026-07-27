@@ -36,7 +36,7 @@ def _preview_up() -> bool:
         return False
 
 
-@pytest.mark.xdist_group(name="ui_harness")
+@pytest.mark.xdist_group(name="heavy_io")
 def test_map_rails_collapsed_map_fills_width_v1(ui_harness_base_url) -> None:
     from tools.ui_evidence_v1 import UIEvidence
 

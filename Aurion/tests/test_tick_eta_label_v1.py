@@ -15,7 +15,7 @@ import uuid
 import pytest
 
 
-@pytest.mark.xdist_group(name="ui_harness")
+@pytest.mark.xdist_group(name="heavy_io")
 def test_active_orders_eta_label_has_minutes_v1(ui_harness_base_url) -> None:
     from tools.ui_evidence_v1 import UIEvidence
 

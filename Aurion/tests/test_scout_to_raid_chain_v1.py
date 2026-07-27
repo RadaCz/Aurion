@@ -71,7 +71,7 @@ def re_matches_npc(poi: Dict[str, Any]) -> bool:
     return "npc" in typ or "camp" in typ
 
 
-@pytest.mark.xdist_group(name="ui_harness")
+@pytest.mark.xdist_group(name="heavy_io")
 def test_scout_to_raid_chain_e2e_v1(ui_harness_base_url) -> None:
     from tools.ui_evidence_v1 import UIEvidence
 

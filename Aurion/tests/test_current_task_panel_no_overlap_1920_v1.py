@@ -30,7 +30,7 @@ def _preview_up() -> bool:
         return False
 
 
-@pytest.mark.xdist_group(name="ui_harness")
+@pytest.mark.xdist_group(name="heavy_io")
 def test_current_task_panel_no_overlap_at_1920x1080_v1(ui_harness_base_url) -> None:
     from tools.ui_evidence_v1 import UIEvidence
 

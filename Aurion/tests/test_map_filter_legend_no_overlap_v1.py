@@ -73,7 +73,7 @@ def _check_no_overlap(ev) -> None:
         )
 
 
-@pytest.mark.xdist_group(name="ui_harness")
+@pytest.mark.xdist_group(name="heavy_io")
 def test_filter_legend_no_overlap_1280x800_v1(ui_harness_base_url) -> None:
     from tools.ui_evidence_v1 import UIEvidence
     with UIEvidence(slice="p1_5_filter_legend_1280", base_url=ui_harness_base_url, headless=True) as ev:
@@ -92,7 +92,7 @@ def test_filter_legend_no_overlap_1280x800_v1(ui_harness_base_url) -> None:
         ev.screenshot("after")
 
 
-@pytest.mark.xdist_group(name="ui_harness")
+@pytest.mark.xdist_group(name="heavy_io")
 def test_filter_legend_no_overlap_1920x1080_v1(ui_harness_base_url) -> None:
     from tools.ui_evidence_v1 import UIEvidence
     with UIEvidence(slice="p1_5_filter_legend_1920", base_url=ui_harness_base_url, headless=True) as ev:

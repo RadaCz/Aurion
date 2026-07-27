@@ -90,7 +90,7 @@ def _run_at(ev, pid: str, tok: str, viewport: str, tag: str) -> list:
     return _measure(ev)
 
 
-@pytest.mark.xdist_group(name="ui_harness")
+@pytest.mark.xdist_group(name="heavy_io")
 def test_village_scene_all_slots_in_viewport_1920_v1(ui_harness_base_url) -> None:
     from tools.ui_evidence_v1 import UIEvidence
 
@@ -117,7 +117,7 @@ def test_village_scene_all_slots_in_viewport_1920_v1(ui_harness_base_url) -> Non
         )
 
 
-@pytest.mark.xdist_group(name="ui_harness")
+@pytest.mark.xdist_group(name="heavy_io")
 def test_village_scene_all_slots_in_viewport_1280_v1(ui_harness_base_url) -> None:
     from tools.ui_evidence_v1 import UIEvidence
 

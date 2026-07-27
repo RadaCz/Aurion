@@ -30,7 +30,7 @@ def _preview_up() -> bool:
         return False
 
 
-@pytest.mark.xdist_group(name="ui_harness")
+@pytest.mark.xdist_group(name="heavy_io")
 def test_all_three_unit_sils_have_visual_v1(ui_harness_base_url) -> None:
     from tools.ui_evidence_v1 import UIEvidence
 

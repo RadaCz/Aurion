@@ -36,7 +36,7 @@ def _preview_up() -> bool:
         return False
 
 
-@pytest.mark.xdist_group(name="ui_harness")
+@pytest.mark.xdist_group(name="heavy_io")
 def test_ui_evidence_smoke_v1(ui_harness_base_url) -> None:
     """Round-7 KROK 0: uses per-test ephemeral server (no dependency on
     shared preview at :8099). Fixture defined in tests/conftest.py."""

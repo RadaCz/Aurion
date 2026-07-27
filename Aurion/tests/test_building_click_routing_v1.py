@@ -26,7 +26,7 @@ import uuid
 import pytest
 
 
-@pytest.mark.xdist_group(name="ui_harness")
+@pytest.mark.xdist_group(name="heavy_io")
 def test_click_kovarna_opens_workshop_direct_v1(ui_harness_base_url) -> None:
     from tools.ui_evidence_v1 import UIEvidence
 
@@ -76,7 +76,7 @@ def test_click_kovarna_opens_workshop_direct_v1(ui_harness_base_url) -> None:
         )
 
 
-@pytest.mark.xdist_group(name="ui_harness")
+@pytest.mark.xdist_group(name="heavy_io")
 def test_click_kovarna_opens_workshop_drawer_when_unlocked_v1(ui_harness_base_url) -> None:
     """R15 slot-contract, BUILT-building variant: clicking a slot whose
     building is already built opens the building inspector with the
@@ -158,7 +158,7 @@ def test_click_kovarna_opens_workshop_drawer_when_unlocked_v1(ui_harness_base_ur
         )
 
 
-@pytest.mark.xdist_group(name="ui_harness")
+@pytest.mark.xdist_group(name="heavy_io")
 def test_click_kasarna_opens_army_training_v1(ui_harness_base_url) -> None:
     from tools.ui_evidence_v1 import UIEvidence
 
@@ -202,7 +202,7 @@ def test_click_kasarna_opens_army_training_v1(ui_harness_base_url) -> None:
         )
 
 
-@pytest.mark.xdist_group(name="ui_harness")
+@pytest.mark.xdist_group(name="heavy_io")
 def test_no_zbrojnice_label_leaks_to_ui_v1(ui_harness_base_url) -> None:
     """Guard: after R11-3 i18n rename, no 'Zbrojnice' should appear anywhere in
     rendered UI (owner: one name per building, Kovárna is the canonical CZ)."""

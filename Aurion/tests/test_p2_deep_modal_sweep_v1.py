@@ -92,7 +92,7 @@ def _run_sweep(ev) -> list:
     return issues
 
 
-@pytest.mark.xdist_group(name="ui_harness")
+@pytest.mark.xdist_group(name="heavy_io")
 def test_modal_sweep_desktop_hd_v1(ui_harness_base_url) -> None:
     from tools.ui_evidence_v1 import UIEvidence
 
@@ -117,7 +117,7 @@ def test_modal_sweep_desktop_hd_v1(ui_harness_base_url) -> None:
         assert not issues, f"R9-4 sweep desktop: {issues}"
 
 
-@pytest.mark.xdist_group(name="ui_harness")
+@pytest.mark.xdist_group(name="heavy_io")
 def test_modal_nav_buttons_open_expected_modal_v1(ui_harness_base_url) -> None:
     """R11-audit (2026-07-15, owner rule): the sweep tests above use JS
     openers directly — architecturally correct for the "modal component
@@ -180,7 +180,7 @@ def test_modal_nav_buttons_open_expected_modal_v1(ui_harness_base_url) -> None:
         ev.screenshot("nav_button_wiring_last")
 
 
-@pytest.mark.xdist_group(name="ui_harness")
+@pytest.mark.xdist_group(name="heavy_io")
 def test_modal_sweep_mobile_v1(ui_harness_base_url) -> None:
     from tools.ui_evidence_v1 import UIEvidence
 

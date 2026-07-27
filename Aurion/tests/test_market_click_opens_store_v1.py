@@ -19,7 +19,7 @@ from __future__ import annotations
 import pytest
 
 
-@pytest.mark.xdist_group(name="ui_harness")
+@pytest.mark.xdist_group(name="heavy_io")
 def test_click_market_building_opens_store_v1(ui_harness_base_url) -> None:
     """R15-A: fresh guest empty market click opens the BUILD inspector
     (not the store). The market-modal must NOT auto-open — that was
@@ -72,7 +72,7 @@ def test_click_market_building_opens_store_v1(ui_harness_base_url) -> None:
         )
 
 
-@pytest.mark.xdist_group(name="ui_harness")
+@pytest.mark.xdist_group(name="heavy_io")
 def test_click_nav_market_button_opens_store_v1(ui_harness_base_url) -> None:
     """Secondary path: the Market entry in the More menu also opens the store."""
     from tools.ui_evidence_v1 import UIEvidence

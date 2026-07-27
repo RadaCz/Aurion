@@ -16,7 +16,7 @@ if ROOT not in sys.path:
 # guest via /api/game/beta/start compounds server state. This fixture gives
 # each harness test its own isolated game_api_server on a random port with
 # its own fresh workdir under pytest's tmp_path. Combined with the
-# @pytest.mark.xdist_group(name="ui_harness") marker on each test, this
+# @pytest.mark.xdist_group(name="heavy_io") marker on each test, this
 # eliminates the cross-test contention that broke Round-7 stability run #2.
 @pytest.fixture
 def ui_harness_base_url(tmp_path, monkeypatch):
@@ -318,6 +318,11 @@ def _is_ui_browser_item(item: pytest.Item) -> bool:
     return "browser" in base and base.startswith("test_")
 
 
+# Tests requesting any of these fixtures boot a headless browser / ephemeral game server and must be
+# serialised onto one xdist worker (see the serialization block in pytest_collection_modifyitems).
+_BROWSER_SERIAL_FIXTURES = frozenset({"ui_harness_base_url", "aged_world"})
+
+
 def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
     """Enforce test-lane defaults: deselect expensive lanes (no skip spam in summary)."""
 
@@ -339,6 +344,22 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
             continue
         kept.append(item)
     items[:] = kept
+
+    # --- Owner-requested browser serialization (2026-07-27) -----------------------
+    # Under `-n auto` the browser/heavy tests must NEVER run concurrently: headless chromium +
+    # ephemeral game_api servers on this Windows box saturate CPU and cause stochastic socket aborts /
+    # WinError 10053 / subprocess timeouts (each such test passes in isolation). With `--dist loadgroup`
+    # (pytest.ini addopts) all tests sharing one xdist_group run on a SINGLE worker; the whole browser/
+    # heavy suite carries the unified `xdist_group(name="heavy_io")` marker (ui_harness was folded into it),
+    # so they run strictly serially — never two browsers at once. This safety net catches any browser-
+    # fixture test that FORGOT the marker: give it the same group so it can't leak onto another worker and
+    # reintroduce concurrency. (Only fires when the item has no xdist_group yet — xdist concatenates
+    # multiple group markers into a distinct compound group, which would defeat the serialization.)
+    for item in items:
+        if item.get_closest_marker("xdist_group") is not None:
+            continue
+        if _BROWSER_SERIAL_FIXTURES & set(getattr(item, "fixturenames", ()) or ()):
+            item.add_marker(pytest.mark.xdist_group(name="heavy_io"))
 
     if skip_slow_io:
         skip = pytest.mark.skip(reason="slow_io tests skipped via --skip-slow-io")

@@ -26,7 +26,7 @@ from __future__ import annotations
 import pytest
 
 
-@pytest.mark.xdist_group(name="ui_harness")
+@pytest.mark.xdist_group(name="heavy_io")
 def test_chapter1_end_overlay_after_dungeon_win_v1(ui_harness_base_url) -> None:
     from tools.ui_evidence_v1 import UIEvidence
 
@@ -148,7 +148,7 @@ def test_chapter1_end_overlay_after_dungeon_win_v1(ui_harness_base_url) -> None:
         )
 
 
-@pytest.mark.xdist_group(name="ui_harness")
+@pytest.mark.xdist_group(name="heavy_io")
 def test_chapter1_end_overlay_later_button_v1(ui_harness_base_url) -> None:
     """Same scenario but user clicks "Write later" — overlay still closes,
     flag still set (so it doesn't nag on next poll)."""
