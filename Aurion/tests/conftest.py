@@ -367,7 +367,7 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
         uses_browser_fixture = bool(
             _BROWSER_SERIAL_FIXTURES & set(getattr(item, "fixturenames", ()) or ())
         )
-        if uses_browser_fixture or _module_launches_browser(item):
+        if uses_browser_fixture or _module_is_heavy(item):
             item.add_marker(pytest.mark.xdist_group(name="heavy_io"))
 
     if skip_slow_io:
@@ -377,24 +377,31 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
                 item.add_marker(skip)
 
 
-# Cache: test-module file -> whether it drives a browser (playwright / UIEvidence). Many browser tests
-# import playwright LAZILY inside the test body, so fixture/marker inspection misses them; the reliable
-# signal is the module source. Read once per file.
-_BROWSER_MODULE_CACHE: dict = {}
+# Cache: test-module file -> whether it is "heavy" (must serialise onto the one heavy_io worker). Heavy =
+# drives a headless browser (playwright / UIEvidence — often imported LAZILY inside the test body, so
+# fixture/marker inspection misses them) OR executes a full aggregator gate that boots its own servers /
+# subprocesses (run_gate(...) or a subprocess of a heavy gate tool). The reliable signal is the module
+# source, read once per file. Over-matching a fast test here is harmless (it just runs serially on the
+# heavy worker); UNDER-matching a heavy one leaves a concurrent-load flake, so we err broad.
+_HEAVY_MODULE_CACHE: dict = {}
+_HEAVY_MODULE_SIGNALS = ("playwright", "UIEvidence", "run_gate(")
+_HEAVY_SUBPROC_TOOLS = ("scoreboard_verify", "release_candidate_gate", "beta_readiness_gate", "candidate_gate")
 
 
-def _module_launches_browser(item: pytest.Item) -> bool:
+def _module_is_heavy(item: pytest.Item) -> bool:
     path = getattr(getattr(item, "module", None), "__file__", None)
     if not path:
         return False
-    cached = _BROWSER_MODULE_CACHE.get(path)
+    cached = _HEAVY_MODULE_CACHE.get(path)
     if cached is None:
         try:
             src = open(path, encoding="utf-8", errors="replace").read()
         except OSError:
             src = ""
-        cached = ("playwright" in src) or ("UIEvidence" in src)
-        _BROWSER_MODULE_CACHE[path] = cached
+        cached = any(s in src for s in _HEAVY_MODULE_SIGNALS) or (
+            "subprocess" in src and any(t in src for t in _HEAVY_SUBPROC_TOOLS)
+        )
+        _HEAVY_MODULE_CACHE[path] = cached
     return cached
 
 
