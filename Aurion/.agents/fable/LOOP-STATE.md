@@ -28,26 +28,33 @@ flakes (NONE from this push — see hygiene).
 - **Lane hardening** (`7e08d8d`): globbed the battle-report / experience-bot / squad-gear / onboarding tests
   into `run_dev_tests_v1` so the next report/UI/economy move is caught in the dev lane, not a week later.
 
-**OPEN — depth_loop key-economy overhaul (owner DECISION: "keys ONLY from expeditions" — binding, do as its own
-careful slice, NOT rushed into the combat chokepoint):**
-- The first tutorial expedition currently mints `t1:2 + t2:1` (onboarding step t1 + PR#24 duplicate t1 in
-  tutorial_keyrun success.drops + a bonus t2 from `key_drop_table:"tier_1"` = my B9). The gate's "exactly one
-  onboarding t1" invariant is CORRECT → real economy inconsistency, not test-lag. Plan for a fresh session:
-  1. Tutorial → ONE t1 via the **onboarding step** (`onboarding_rewards_v1.json` step_first_expedition — the
-     GUARDED source, `test_expedition_resolved_applies_rewards_v1` asserts it mints t1 exactly once). Remove the
-     PR#24 duplicate (`tutorial_keyrun.json` success.drops key/dungeon_t1) + the `key_drop_table` bonus.
-  2. Revert my B9 faucet change: `dungeon_key_drops_v1.json` tier_1 `t2 → t1` (so tier-1 expeditions mint t1).
-  3. **Disable the dungeon-clear key drop** in `game/mvp/dungeon_raid.py` KROK 81 (clear = gear only, no key).
-     COMBAT CHOKEPOINT — map the authority of all three combat paths (battle_v1 / raids / dungeon_raid) BEFORE
-     editing; it is NOT flag-gated today.
-  4. **Rewrite the depth_loop gate's causal flow** (`tools/depth_loop_causal_gate_v1.py`) off the B9 model:
-     `TUTORIAL_KEY_ITEM="key/dungeon_t2"` + the tutorial→t2→tier-2 progression (lines 64/441-452) → tutorial→t1→
-     **t1**-dungeon, and get the t2 step from a **tier-2 expedition** (ruins_07). Also bump the militia TRAIN
-     ticks (line 459 tick(4)→enough; 50 militia is wave-scaled, reaches 45+ ~tick 6).
-  5. Comply-forward the 5 dependent tests: the 2 UPA gates (`test_unified_product_alpha_gate_v1`) + faucet/contract
-     (`test_dungeon_key_faucet_v1`, `test_contract_art7_calibration_v1`, `test_dungeon_key_drop_mints_to_items_store_v1`)
-     — assert "clear gives no key" / the reverted tier ladder.
-  6. Golden re-verify ×2; then the full pytest 0-failed ×2. Add depth_loop to the dev lane once green.
+**OPEN — depth_loop is DEEPLY out of sync with the real key economy (Lesson-6 rot; needs the economy MAPPED +
+an owner design decision BEFORE any code — do NOT rush it; I whack-a-moled it once and reverted, see below).**
+The depth_loop `_check`s (grant/consume "exactly once", `w.key(X)==1`) assume an OLDER single-source economy.
+The ACTUAL current economy has MULTIPLE key sources, so every strict count check is wrong:
+- **t1** comes from TWO sources → `t1:2`: the onboarding step (`onboarding_rewards_v1.json` step_first_expedition,
+  fires only after the farm/train onboarding steps) AND the tutorial expedition's own `success.drops` (added by
+  PR#24 `e47d51d`, which flipped that drop t2→t1). The gate's `t1==1` (line 429) breaks on this — the FIRST
+  failing check, so it hides everything downstream. `test_expedition_resolved_applies_rewards_v1:275` was
+  comply-forwarded to EXPECT both (`>= 2`, "floor is 2 = onboarding + drop"), so the two guards DISAGREE.
+  ~6 other tests (`test_expedition_keys_stats`, `test_dungeon_spine_earned_key_opens_tier1`, expedition_hall,
+  durable_idempotency, …) assert the tutorial EXPEDITION mints the key directly, so removing the drop breaks them;
+  removing the onboarding step instead breaks only `test_expedition_resolved`.
+- **t2** comes from the `daily_expedition` OBJECTIVE (`objectives_rewards_v1.json` → key/dungeon_t2), which fires
+  **per expedition** — so across the gate's tutorial + 8× ruins_07 runs, t2 ACCUMULATES (`t2:2+`), and the gate's
+  `t2==1` (line 578) breaks once the t1 block is fixed. NOT a single-tutorial t2 source (the B9 model the gate assumed).
+- **t3** = ruins_07 via faucet `tier_2` table (offset ladder: tier_N table → tier_(N+1) key). Reachable, fine.
+- Combat authority mapped (this part IS done + safe): among battle_v1/raids/dungeon_raid, **only dungeon_raid mints
+  dungeon keys** (KROK 81, faucet-driven on clear); it is not flag-gated.
+- **My earlier diagnosis ("the gate's exactly-one-t1 invariant is CORRECT") was WRONG** — the design (per
+  test_expedition_resolved) accepts 2 t1 keys. My whole "6-step slice / t2 ladder gap" plan was built on that error.
+  I implemented + reverted twice (removing the drop broke ~6 tests; removing the onboarding step surfaced the t2
+  accumulation). All reverted to clean HEAD — no economy left half-changed, suite no worse than the 26→7 push.
+- **What it actually needs (a real session, not a quick fix):** map ALL key sources (onboarding steps, expedition
+  success.drops, objective rewards, faucet clear-drops, PR#24) → OWNER decides the canonical model (which source is
+  authoritative per tier; is objective-per-expedition t2 intended) → then reconcile the gate's count checks to that
+  model (likely: track earned-vs-spent deltas, not absolute `==1`) + comply-forward the disagreeing guards. This is
+  a key-economy DESIGN decision, owner-gated — surface it, do not guess the model.
 - **Ladder finding (holds under expedition-only keys):** escalating tiers ARE reachable — `ruins_07 → tier_2`,
   `ruins_08 → tier_3` (their `key_drop_table`); the shared faucet MUST stay for expeditions (do NOT null it — it
   is their only key source). Only the CLEAR path is disabled.
