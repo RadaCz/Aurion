@@ -4,6 +4,12 @@ import pytest
 from tests._helpers.cmd_text import read_root_cmd, root_cmd_exists
 from tools.game_loop_gate_v1 import run_gate
 
+# The module fixture boots an HTTP server and runs the full game-loop gate (incl. the research-progression
+# contract, which round-trips a live server). Pin the whole module to the heavy_io worker so it serialises
+# with the other browser/HTTP-heavy tests instead of racing them under `-n auto` (713_research flaked on a
+# transient connection failure otherwise; it passes in zero-contention isolation).
+pytestmark = [pytest.mark.xdist_group(name="heavy_io")]
+
 
 @pytest.fixture(scope="module")
 def _result(tmp_path_factory):

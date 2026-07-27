@@ -23,7 +23,10 @@ import pytest
 from game.mvp.tick_runner import init_workdir
 from tests._helpers.game_api_server import start_game_api_server
 
-pytestmark = [pytest.mark.gate]
+# heavy_io: launches headless chromium against its own server; pin to the heavy_io worker so it isn't a
+# third concurrent browser under `-n auto`. Otherwise a client-aborted asset fetch (WinError 10053) surfaces
+# as a 500 in the console-clean assertion; it passes in zero-contention isolation.
+pytestmark = [pytest.mark.gate, pytest.mark.xdist_group(name="heavy_io")]
 
 ROOT = Path(__file__).resolve().parents[1]
 

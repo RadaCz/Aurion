@@ -12,7 +12,10 @@ from pathlib import Path
 
 import pytest
 
-pytestmark = [pytest.mark.gate, pytest.mark.e2e, pytest.mark.slow_io]
+# heavy_io: boots a full local stack and probes many endpoints over HTTP; pin to the heavy_io worker so a
+# single endpoint probe doesn't hit a transient connection failure racing other browsers (game_export_proof
+# came back st=0 under `-n auto`; the whole smoke passes in zero-contention isolation).
+pytestmark = [pytest.mark.gate, pytest.mark.e2e, pytest.mark.slow_io, pytest.mark.xdist_group(name="heavy_io")]
 
 
 def test_local_dryrun_smoke_is_online_truth_pass() -> None:
