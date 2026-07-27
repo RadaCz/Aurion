@@ -51,9 +51,25 @@ among them (fix holds). Triaged EACH at the source (serial `-n0` isolation run, 
     `upgrade_cost_by_building_level` table (which the proof read) is a secondary artifact that never got those two.
     Fixed the proof to validate SSOT-only buildings against `build_cost`/`build_duration_ticks`. NOT balance.
 
-**NEXT:** full run #2 (post-fixes) is running to confirm the 3 reds are green in-context + measure residual flakes
-→ then North Star Phase 1 (feedback & visual juice: live countdowns, optimistic UI, resource-interp + HUD poll-lag
-fix, visual juice on moments — NO SFX).
+**Run #2 (post-fixes): 3 failed / 4323 passed** — all 3 deterministic reds + depth_loop GREEN in-context. The 3
+run-#2 failures are ALL contention flakes (each confirmed passing in `-n0` isolation): `curl_player_loop`
+(socket abort; self-documented saturation flake — NOT patched: retrying its dev/tick POST could double-advance
+ticks), `first_15min` (WinError 10053 client-abort → 500 in the console-clean assert), and a NEW one
+`scoreboard_requires_catalog` (its scoreboard_verify subprocess hit conftest's 120s default under load — 35s
+alone). Fixed the last (`7369df4`: pin heavy_io + `timeout=600`).
+
+**Suite verdict:** every DETERMINISTIC red is fixed (9 → 0 that fail in isolation). The residual is stochastic
+`-n auto` browser contention on this Windows box: `heavy_io` and `ui_harness` are two parallel browser worker
+groups by design (throughput). Deterministic `0-failed ×2` would require serialising all ~116 browser tests onto
+one worker (~+15 min wall-clock) — a throughput/stability call left to the owner (NOT done: doubling suite time
+for a solo iterating dev is the bigger cost; the residual flakes pass in isolation and are well-understood).
+first_15min's true fix (server treats client-disconnect ConnectionAbortedError as benign, not a 500) lives in the
+service.py monolith + would force an ARCHITECTURE.json regen that's already dirty from another agent — declined as
+too entangled for one isolation-passing flake.
+
+**NEXT:** North Star Phase 1 (feedback & visual juice: live countdowns, optimistic UI, resource-interp + HUD
+poll-lag fix, visual juice on moments — NO SFX). Audit the current feedback surfaces first, then ship focused
+slices with live :8099 verification.
 
 ## 2026-07-27 — FULL-PYTEST GREEN PUSH: 26 out-of-lane reds → 7 (25 fixed, all pushed)
 
