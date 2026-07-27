@@ -48,6 +48,43 @@ def _building_max_level(spec: Dict[str, Any], *, max_contract: int) -> int:
     return max(0, int(m))
 
 
+def _validate_costs_via_engine_ssot(bid: str, max_lvl: int, issues: List[_Issue]) -> None:
+    """Validate a building's per-level upgrade cost + duration against the engine's SSOT.
+
+    The static village_rules.upgrade_cost_by_building_level / _duration tables are a SECONDARY
+    artifact; the source of truth the game actually charges is game/mvp/economy_costs
+    (tick_runner._build_costs -> build_cost; build_duration_ticks). Some buildable buildings
+    (granary, market) resolve valid costs through that SSOT but were never added to the static
+    tables. When a building is absent from the static tables, prove it is genuinely upgradeable
+    by checking the SSOT resolves complete, non-negative int costs + a positive duration at every
+    level — exactly what a player is charged. Deterministic: both functions are pure formulas.
+    """
+    from game.mvp.economy_costs import build_cost, build_duration_ticks
+
+    for lvl in range(1, int(max_lvl) + 1):
+        cc = build_cost(bid, lvl)
+        if not isinstance(cc, dict):
+            issues.append(_Issue("upgrade_cost_missing_level", f"{bid}: SSOT missing cost for level {lvl}"))
+            continue
+        for rk in ("wood", "clay", "iron", "food"):
+            if rk not in cc:
+                issues.append(_Issue("upgrade_cost_missing_key", f"{bid}: level {lvl} missing {rk}"))
+                continue
+            try:
+                v = int(cc.get(rk) or 0)
+            except (OSError, ValueError, TypeError):
+                issues.append(_Issue("upgrade_cost_not_int", f"{bid}: level {lvl} {rk} not int"))
+                continue
+            if v < 0:
+                issues.append(_Issue("upgrade_cost_negative", f"{bid}: level {lvl} {rk} negative"))
+        try:
+            dt = int(build_duration_ticks(lvl))
+        except (OSError, ValueError, TypeError):
+            dt = 0
+        if dt <= 0:
+            issues.append(_Issue("upgrade_duration_invalid", f"{bid}: level {lvl} duration <= 0"))
+
+
 def export_village_buildings_catalog_proof(*, repo_root: Path, work_root: Path) -> Path:
     """Generate village_buildings_catalog_proof.json.
 
@@ -107,13 +144,13 @@ def export_village_buildings_catalog_proof(*, repo_root: Path, work_root: Path) 
             continue
 
         bc = costs_all.get(bid)
-        if not isinstance(bc, dict):
-            issues.append(_Issue("upgrade_cost_missing_building", f"{bid}: missing cost table"))
-            continue
-
         bd = durs_all.get(bid)
-        if not isinstance(bd, dict):
-            issues.append(_Issue("upgrade_duration_missing_building", f"{bid}: missing duration table"))
+        if not isinstance(bc, dict) or not isinstance(bd, dict):
+            # Absent from the static contract tables. Those are a SECONDARY artifact — the engine
+            # charges via the game/mvp/economy_costs SSOT (tick_runner._build_costs). granary/market
+            # build fine in-game through it but were never tabled. Validate against the SSOT instead
+            # of failing on a stale, incomplete table.
+            _validate_costs_via_engine_ssot(bid, int(max_lvl), issues)
             continue
 
         for lvl in range(1, int(max_lvl) + 1):
