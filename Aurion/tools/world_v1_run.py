@@ -532,7 +532,7 @@ def _world_v1_flow(*, workdir: str, seed: int) -> Dict[str, Any]:
             items_doc = _read_json(Path(workdir) / "items.json", {})
             p = (items_doc.get("players") or {}).get(player_id) if isinstance(items_doc, dict) else None
             fung = (p.get("fungible") or {}) if isinstance(p, dict) else {}
-            for k in ("key/dungeon_t3", "key/dungeon_t2"):
+            for k in ("key/dungeon_t3", "key/dungeon_t2", "key/dungeon_t1"):
                 if int(fung.get(k) or 0) > 0:
                     seen_key_item = k
                     break
@@ -552,7 +552,9 @@ def _world_v1_flow(*, workdir: str, seed: int) -> Dict[str, Any]:
     alice_items = exp_alice.get("fungible") if isinstance(exp_alice.get("fungible"), dict) else {}
     bob_items = exp_bob.get("fungible") if isinstance(exp_bob.get("fungible"), dict) else {}
     key_item = ""
-    for k in ("key/dungeon_t3", "key/dungeon_t2"):
+    # PR #24 (e47d51d) lowered the tutorial expedition's guaranteed key to key/dungeon_t1 (t1 enters
+    # the first dungeon; a clear then drops the next tier). Accept t1 so the tool matches the decided ladder.
+    for k in ("key/dungeon_t3", "key/dungeon_t2", "key/dungeon_t1"):
         if int(alice_items.get(k) or 0) > 0:
             key_item = k
             break

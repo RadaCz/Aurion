@@ -53,7 +53,13 @@ def test_world_v1_vertical_slice_tool_smoke(tmp_path: Path) -> None:
     assert isinstance(bob_exp, dict) and bob_exp.get("ok") is True
     alice_f = alice_exp.get("fungible") or {}
     bob_f = bob_exp.get("fungible") or {}
-    assert (int(alice_f.get("key/dungeon_t2") or 0) >= 1) or (int(alice_f.get("key/dungeon_t3") or 0) >= 1)
+    # PR #24 (e47d51d) lowered the tutorial expedition's guaranteed key to key/dungeon_t1 (enters the
+    # first dungeon; a clear then drops the next tier). Accept any dungeon key tier.
+    assert (
+        int(alice_f.get("key/dungeon_t1") or 0) >= 1
+        or int(alice_f.get("key/dungeon_t2") or 0) >= 1
+        or int(alice_f.get("key/dungeon_t3") or 0) >= 1
+    )
     assert int(bob_f.get("book/basic") or 0) >= 1
 
     # Item market proof

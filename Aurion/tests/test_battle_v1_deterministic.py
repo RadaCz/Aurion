@@ -62,7 +62,9 @@ def test_battle_v1_same_state_same_cmd_produces_identical_replay(tmp_path: Path)
     # Train troops
     write_command(str(baseline), "p1", "TRAIN", {"village_id": v1, "unit": "militia", "count": 10}, client_request_id="t_train1")
     write_command(str(baseline), "p2", "TRAIN", {"village_id": v2, "unit": "militia", "count": 5}, client_request_id="t_train2")
-    run(str(baseline), contract_path=contract, ticks=3)
+    # 76ec227 (train time scales with army size): 10 militia now trains in ceil(10/5)*2 = 4 ticks,
+    # completing at tick 5 — run long enough that the army is ready before the copy+ATTACK below.
+    run(str(baseline), contract_path=contract, ticks=5)
     
     # Copy baseline to two independent workdirs
     wdA = tmp_path / "wdA"
@@ -170,7 +172,8 @@ def test_battle_v1_different_tactic_produces_different_outcome(tmp_path: Path) -
     # Train troops
     write_command(str(wd), "p1", "TRAIN", {"village_id": v1, "unit": "militia", "count": 10}, client_request_id="t_train1")
     write_command(str(wd), "p2", "TRAIN", {"village_id": v2, "unit": "militia", "count": 5}, client_request_id="t_train2")
-    run(str(wd), contract_path=contract, ticks=3)
+    # 76ec227: 10 militia trains in 4 ticks (wave-scaled) — wait for it before the ATTACK below.
+    run(str(wd), contract_path=contract, ticks=5)
     
     # Attack with AGGRESSIVE_PUSH
     write_command(

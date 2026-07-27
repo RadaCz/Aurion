@@ -53,7 +53,8 @@ def test_aggressive_push_vs_fortify_delay_damage_difference(tmp_path: Path) -> N
     # Train equal troops
     write_command(str(base), "p1", "TRAIN", {"village_id": v1, "unit": "militia", "count": 10}, client_request_id="t_train1")
     write_command(str(base), "p2", "TRAIN", {"village_id": v2, "unit": "militia", "count": 10}, client_request_id="t_train2")
-    run(str(base), contract_path=contract, ticks=3)
+    # 76ec227: 10 militia trains in ceil(10/5)*2 = 4 ticks — run long enough for the army to be ready.
+    run(str(base), contract_path=contract, ticks=5)
 
     # Compare tactics using two independent workdirs (avoid rollback/cursor hacks)
     wd_agg = tmp_path / "wd_agg"

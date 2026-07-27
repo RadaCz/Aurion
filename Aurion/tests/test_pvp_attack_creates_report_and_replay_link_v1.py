@@ -116,9 +116,18 @@ def _resolve_and_get_battle_report(*, workdir: Path, contract: str) -> dict:
             obj["__path"] = p
             battle_reports.append(obj)
     assert battle_reports
+    # The player's OWN attack (atk -> def) is what the recent-reports panel + last_result surface.
+    # A won raid raises the attacker's threat, so an NPC threat-retaliation strike resolves at a LATER
+    # tick and writes its own battle_report; a plain newest-by-tick pick would grab that NPC counter
+    # instead of the player's raid. Select the player's own, non-retaliation attack.
+    own_attacks = [
+        r for r in battle_reports
+        if str(r.get("attacker_id") or "") == "atk" and not bool(r.get("retaliation"))
+    ]
+    candidates = own_attacks or battle_reports
     # Deterministic pick: newest by tick then report_id.
     battle_reports_sorted = sorted(
-        battle_reports,
+        candidates,
         key=lambda r: (-int(r.get("tick") or 0), str((r.get("__path") or Path("x")).name)),
     )
     return dict(battle_reports_sorted[0])

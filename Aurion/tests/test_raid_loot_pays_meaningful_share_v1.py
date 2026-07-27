@@ -70,12 +70,19 @@ def test_won_raid_loots_meaningful_share_of_defender_stock(tmp_path: Path) -> No
     write_command(str(wd), "def", "TRAIN", {"village_id": vd, "unit": "militia", "count": 1}, client_request_id="td")
     run(str(wd), contract_path=contract, ticks=3)
 
-    # Re-seed the defender's stock right before the raid (production/upkeep may have moved it).
+    # Re-seed the defender's stock right before the raid (production/upkeep may have moved it), and
+    # seed the attacker's army DIRECTLY. 76ec227 (train time scales with army size) made 60 militia
+    # take ceil(60/5)*2 = 24 ticks, so the old TRAIN+run(ticks=3) left 0 troops and the ATTACK was
+    # rejected (not_enough_troops) — no battle, no report. This test is about raid LOOT, not training
+    # time, so seed the army the same way the sibling PvP test does.
     villages = _load(wd / "villages.json")
     vmap = villages.get("villages") or {}
     dv = vmap.get(vd) or {}
     dv["resources"] = {"wood": 1000, "clay": 1000, "iron": 1000, "food": 1000}
     vmap[vd] = dv
+    av = vmap.get(va) or {}
+    av["troops"] = {"militia": 60}
+    vmap[va] = av
     villages["villages"] = vmap
     (wd / "villages.json").write_text(json.dumps(villages, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
 
