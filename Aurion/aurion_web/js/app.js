@@ -51,6 +51,18 @@ async function refresh(silent){
     // status/village/etc. describe it instead of always the default-first.
     const _vSel=S.activeVillageId?("?village_id="+encodeURIComponent(S.activeVillageId)):"";
     S.status = await apiGet("/api/game/status"+_vSel);
+    // i18n #32: the backend emits disabled_reason_key + params (English-SSOT fallback string);
+    // resolve it in-place to locale copy here so every string-render site (village cards,
+    // taskmaster dock) shows the localized reason instead of the fallback or a raw key.
+    try{
+      const _acts=((S.status&&S.status.player_flow)||{}).available_actions;
+      if(Array.isArray(_acts)) for(const a of _acts){
+        if(a&&a.disabled_reason_key&&typeof t==="function"){
+          const s=t(a.disabled_reason_key, a.disabled_reason_params||{});
+          if(s&&s!==a.disabled_reason_key) a.disabled_reason=s;
+        }
+      }
+    }catch(_e){}
     if(statusHasVillage()){
       try{ S.uiHome = await apiGet("/api/game/ui/home"); }catch(_e){ S.uiHome=null; }
     } else {

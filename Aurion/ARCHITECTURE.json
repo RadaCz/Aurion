@@ -391,7 +391,7 @@
           "role": "global S {sess,status,tab,busy,map,mapCenter,sel,selectedSquad,...} + API base + catalogs (BLD/RES/TERR) + toast"
         },
         {
-          "lines": 342,
+          "lines": 354,
           "path": "aurion_web/js/app.js",
           "role": "refresh(silent) poll/render loop, doFlowAction(a) deck dispatch, switchTab(name), tab click delegation, boot() call. interactiveOverlayOpen() = A5 guard (silent poll must not re-render over an open modal)"
         },

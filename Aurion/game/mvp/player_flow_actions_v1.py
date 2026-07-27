@@ -160,11 +160,27 @@ def disabled_reason(
         buildings=buildings,
         get_tile=get_tile,
     )
-    if cost:
-        for k, need in cost.items():
-            have = int(res.get(k) or 0)
-            if have < int(need or 0):
-                return f"málo {k} ({have}/{need})"
+    ru = _first_unaffordable(cost, res)
+    if ru:
+        k, have, need = ru
+        # English is SSOT — the client localizes via disabled_reason_key (set in enrich_action_economy);
+        # this string is the fallback for key-unaware renderers. Never a Czech literal (#32 EN leak).
+        return f"Not enough {k} ({have}/{need})"
+    return None
+
+
+def _first_unaffordable(
+    cost: Optional[Dict[str, Any]], res: Optional[Dict[str, Any]]
+) -> Optional[tuple]:
+    """(resource_key, have, need) for the first cost item the player cannot afford, else None."""
+    if not isinstance(cost, dict):
+        return None
+    r = res if isinstance(res, dict) else {}
+    for k, need in cost.items():
+        have = int(r.get(k) or 0)
+        need_i = int(need or 0)
+        if have < need_i:
+            return (str(k), have, need_i)
     return None
 
 
@@ -223,6 +239,14 @@ def enrich_action_economy(
     )
     if dr:
         out["disabled_reason"] = dr
+        # Structured i18n: the client resolves disabled_reason_key per locale (EN "Not enough" /
+        # CS "Málo"); disabled_reason stays as the English-SSOT fallback. Only the affordability
+        # reason is keyed here — other (upstream) reasons pass through unchanged.
+        ru = _first_unaffordable(out.get("cost"), resources)
+        if ru:
+            k, have, need = ru
+            out["disabled_reason_key"] = "flow.reason.insufficient_resource"
+            out["disabled_reason_params"] = {"res": k, "have": have, "need": need}
         if out.get("enabled") is not False:
             out["enabled"] = False
     return out

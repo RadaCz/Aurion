@@ -82,17 +82,39 @@ time: fix → re-drive → find the next.
   militia + 5 spear). Two driver-HARNESS gaps fixed along the way (scratchpad rail_driver.py, not product):
   the replay viewer stacks above the victory card / a lingering attack modal → close topmost (replay) first;
   and the modal branch had no stall guard → infinite loop. Screenshots: `reports/ui_review/playtest_2026-07-26_b7/`.
-**NEXT (owner handed the whole loop to me — CEO; primary iron condition now MET):**
-- Optional completeness: a live **drained branch** drive (B7 latch: expedition drains militia below cap →
-  party = all remaining militia). This drive naturally hit the no-drain/cap branch; the drained branch is
-  covered by its green real-boundary guard (`test_flow_gets_militia_gear_via_status`/B7 latch) but not yet
-  live. Not a blocker for "done" — the iron condition (live geared clear from REGISTER, CTA-only) is met.
-- **Now unblocked (the path threads):** i18n `#32` "málo wood/clay" EN leak
-  (`player_flow_actions_v1.py:167` hardcoded Czech f-string); cosmetic **"null militia"** in the raid CTA
-  label (the raid still fires+wins — label-only, saw it live at iters 44–52); the threat/patrol oscillation
-  (a raid pushes threat to the #8 threshold AND triggers Patrol; patrol drops it back → needs another raid
-  — 2–3 raids per pair) flagged as FEEL to judge at a human playtest, NOT to fix blind; and the stacked
-  replay-over-victory overlay after a raid win (two dismissals; functional, a feel/UX nit).
+## 2026-07-27 — post-win autonomous grind (owner: land the copy fixes, HOLD feel for human playtest)
+
+Owner reviewed the verified win and directed: autonomously land the B7 drained-branch drive + the
+null-militia label + i18n #32 (each small, red-first, lane green, commit+push); HOLD the two FEEL items
+for his human playtest (do not fix blind); then take further audit findings and write to LOOP-STATE.
+
+- **B7 drained branch — RESOLVED, not CTA-reachable (no hand-set).** Source: the guided `dd_expedition`
+  (`game/content/expeditions/dd_expeditions_v1.json`) is a narrative HERO expedition — `injury_bp`/loot/key,
+  ZERO militia/troop cost. The rail trains militia up + barracks replenishes; frozen drive log shows militia
+  FLAT at 11 through expedition→arm→dungeon door. Guided raid wins (B2 cap), counterattack repelled by Patrol
+  → militia never drops below cap−gear(3). So the drained branch cannot be reached by pure CTA; the B7 latch
+  stays correct general insurance (any live TROOP_COUNT drop after a passed tutorial quest) with a green
+  real-boundary guard. Faking it would need a hand-set militia — refused (violates the iron faithfulness rule).
+- **Flow-CTA copy leaks fixed** (one cohesive i18n slice, both red-first, live-verified on :8099):
+  (a) **null-militia raid label** — the outmatched "bold strike" branch (`player_flow_v1.py:488`) omits an
+  explicit militia count, so `ui_labels.py:151` interpolated the literal "null" ("⚔️ Raid (5,0) with null
+  militia"). LABEL-ONLY fix (no combat change — the client already sends the full home army): `ui_labels`
+  emits the count-free `flow.raid_target_nocount` when militia is None. (b) **i18n #32** — `disabled_reason`
+  returned a hardcoded Czech "málo {k}" shown verbatim in the EN locale on disabled build/train CTAs. Root
+  fix: English-SSOT fallback string + structured `disabled_reason_key=flow.reason.insufficient_resource` +
+  params; one client normalization at `app.js` (after status fetch) resolves the key in-place so every
+  render site gets locale copy. Keys added to en.js + cs.js. Guards: `test_player_flow_raid_cta_no_null_militia_v1`,
+  `test_player_flow_insufficient_resource_i18n_v1` (both through the real enrich boundary).
+
+**NEXT (CEO grind continues):**
+- **HOLD for the owner's human playtest (do NOT fix blind — his feel call):** (1) dungeon room "cleared" is a
+  `MAX_PHASES` phase-resolution win with defenders still ALIVE (not an enemy wipe) — is that satisfying? (2)
+  threat/patrol oscillation: a raid pushes threat to the #8 threshold AND triggers Patrol; patrol drops it
+  back → 2–3 raids per pair. Both are game-feel decisions only the owner can judge at the controls.
+- Minor deferred nits (not feel, safe when picked up): the stacked replay-over-victory overlay after a raid
+  win (two dismissals; functional); 0-coordinate tile-param coalescing in `_tile_params` / `player_flow_v1`
+  (`0 or fallback` can render "None" — latent, not observed live).
+- Then: take the next audit finding from a fresh walk of the player path; smallest honest slice; write here.
 
 ## 2026-07-22 — FINISHED-GAME DESIGN + audit (owner asked: critique via play, make it fun, give the finished design)
 

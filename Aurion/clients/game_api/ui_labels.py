@@ -150,8 +150,14 @@ def enrich_flow_action(action: Dict[str, Any], *, buildings: Optional[Dict[str, 
         payload = action.get("payload") if isinstance(action.get("payload"), dict) else {}
         mil = payload.get("militia")
         tp = _tile_params(action)
-        tp["n"] = mil
-        _set_label_fields(action, key="flow.raid_target", params=tp)
+        if mil is None:
+            # The guided "bold strike" branch (player_flow_v1.py:488) omits an explicit militia
+            # count — the client sends the full home army — so there is no number to show. Use the
+            # count-free label instead of interpolating the literal "null" into "with {n} militia".
+            _set_label_fields(action, key="flow.raid_target_nocount", params=tp)
+        else:
+            tp["n"] = mil
+            _set_label_fields(action, key="flow.raid_target", params=tp)
     elif aid == "scout_explore":
         _set_label_fields(action, key="flow.scout_explore", params=_tile_params(action))
     elif aid == "claim_tile":
