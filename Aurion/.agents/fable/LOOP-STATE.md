@@ -2,6 +2,30 @@
 
 > **Covers:** the Technical Director's audit loop. Current state of open work + shipped closures per round. Read this first on every session. Source of truth for what's next.
 
+## 2026-07-27 — depth_loop CLOSED via comply-forward (gate reconciled to the multi-source economy) — `e7215d0` pushed
+
+The owner confirmed my corrected diagnosis: **the gate was the out-of-sync guard, NOT the economy.** No economy /
+dungeon_raid / faucet / tutorial edits — golden unchanged. Comply-forwarded `tools/depth_loop_causal_gate_v1.py`
+(+ its test) from the stale single-source assumption to the real multi-source model:
+- **GRANT checks** (`t1==1`, `t2==1`) → **reachability + idempotence**: `w.key(X) >= 1` (the key IS earned) and a
+  grant must not re-mint on passing ticks (`== t1_granted`), not a single-source absolute count. This matches
+  `test_expedition_resolved_applies_rewards:275` (accepts `>= 2` t1 = onboarding step + tutorial drop).
+- **CONSUMPTION checks** (`all(k==0)`, cleared-key `==0`) → **per-key DELTA**: `_clear_keyed_dungeon` captures
+  `k_before`, requires `>= 1`, asserts every raid leaves the count at `k_before - 1` (opening spends exactly one
+  key at run creation, then never again). Rejected insufficient-troop raids assert `delta == 0`. The dup-raid /
+  cleared-dungeon checks assert the post-consumption count, not `0`. This preserves the REAL exactly-once-consumption
+  invariant and the full causal chain (earn → open → clear → gear) while dropping the stale absolute count.
+- **test** `test_depth_loop_causal_path_v1` consumption assertion moved from `all(k==0)` to the `key_before/key_after`
+  delta the gate now returns.
+- **train-wave lag**: militia squad read `tick(4)` → `tick(6)` (76ec227 scaled train time with army size; the old
+  tick read the squad one wave early).
+- **Verified:** depth_loop test green ×2 (deterministic), golden baseline OK, manifest regenerated + guard green.
+
+**NEXT (in progress):** stabilize the 4 flaky browser tests (below) → full `pytest -n auto --run-ui --run-ops`
+0-failed ×2 → North Star Phase 1 (feedback & visual juice: live countdowns, optimistic UI, resource-interp + HUD
+poll-lag fix, visual juice on moments — NO SFX). Full-suite run #1 (post-depth_loop) is running now to get the
+real current red set before touching the flakes.
+
 ## 2026-07-27 — FULL-PYTEST GREEN PUSH: 26 out-of-lane reds → 7 (25 fixed, all pushed)
 
 Owner ran the FULL `pytest -n auto --run-ui --run-ops` (not the dev lane): 26 failed / 4219 passed — the
