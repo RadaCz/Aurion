@@ -1507,8 +1507,27 @@ def read_status_summary(workdir: str, player_id: str, active_village_id: str | N
         _ql = resolve_player_questline(str(wd))
         questline_id = _ql
         quest_rail = build_quest_rail(str(wd), player_id=str(player_id), questline=_ql)
+        # Phase C (second beat): when the primary questline is all_complete (rail
+        # done), switch to the Depths chapter — the post-tutorial arc. The old
+        # behavior returned `{all_complete: True}` and player_flow pinned one
+        # hardcoded goal for the rest of the game; now the Depths rail drives
+        # until IT is also all_complete (then the sandbox goal kicks in again).
+        if (isinstance(quest_rail, dict)
+                and quest_rail.get("all_complete")
+                and _ql in ("tutorial_vs1", "tutorial_v2")):
+            _depths = build_quest_rail(str(wd), player_id=str(player_id), questline="depths_v1")
+            if isinstance(_depths, dict) and _depths.get("active_id"):
+                # Depths chapter still has work — surface it as the rail. Carry
+                # first_combat_done from the tutorial run so the anti-farm gate stays honest.
+                _depths["first_combat_done"] = bool(quest_rail.get("first_combat_done") or _depths.get("first_combat_done"))
+                _depths["prev_questline_id"] = _ql
+                _depths["parent_all_complete"] = True
+                quest_rail = _depths
+                questline_id = "depths_v1"
+            # else: Depths also all_complete (or unreadable) — keep the old envelope so player_flow
+            # falls through to the sandbox "keep_growing" goal exactly as before.
         if isinstance(quest_rail, dict):
-            quest_rail["questline_id"] = _ql
+            quest_rail["questline_id"] = questline_id
     except (OSError, ValueError, TypeError, KeyError, ImportError, json.JSONDecodeError, UnicodeDecodeError, AssertionError):
         quest_rail = {}
 

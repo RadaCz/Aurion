@@ -9549,13 +9549,23 @@ def apply_command(world, players, villages, cmd: Dict[str, Any], cmd_index: int,
             reward = {}
             try:
                 from game.mvp.quests_v1 import _load_quest_defs
-                _qln = "tutorial_v2" if str(quest_id).startswith("t2_") else "open_beta_v1"
-                for _qd in (_load_quest_defs(questline=_qln) or []):
-                    if isinstance(_qd, dict) and _qd.get("id") == quest_id and isinstance(_qd.get("reward"), dict):
-                        _rw = _qd["reward"]
-                        reward = {k: int(_rw.get(k) or 0)
-                                  for k in ("wood", "clay", "iron", "food", "storage_bonus", "score_bonus")
-                                  if int(_rw.get(k) or 0)}
+                # Route by prefix: t2_* = tutorial questlines (v2 + vs1 share the same ids),
+                # d_* = Phase C Depths chapter (depths_v1), everything else = open_beta_v1.
+                if str(quest_id).startswith("t2_"):
+                    _candidates = ("tutorial_v2", "tutorial_vs1")
+                elif str(quest_id).startswith("d_"):
+                    _candidates = ("depths_v1",)
+                else:
+                    _candidates = ("open_beta_v1",)
+                for _qln in _candidates:
+                    for _qd in (_load_quest_defs(questline=_qln) or []):
+                        if isinstance(_qd, dict) and _qd.get("id") == quest_id and isinstance(_qd.get("reward"), dict):
+                            _rw = _qd["reward"]
+                            reward = {k: int(_rw.get(k) or 0)
+                                      for k in ("wood", "clay", "iron", "food", "storage_bonus", "score_bonus")
+                                      if int(_rw.get(k) or 0)}
+                            break
+                    if reward:
                         break
             except (OSError, ValueError, TypeError, KeyError, ImportError):
                 reward = {}

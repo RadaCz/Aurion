@@ -168,6 +168,11 @@ def _load_quest_defs(questline: Optional[str] = None) -> List[Dict[str, Any]]:
         qpath = _repo_root() / "game" / "content" / "quests" / "tutorial_questline_v2.json"
     elif questline == "tutorial_vs1":
         qpath = _repo_root() / "game" / "content" / "quests" / "tutorial_questline_vs1.json"
+    elif questline == "depths_v1":
+        # Phase C second beat: the post-tutorial Depths chapter. Same
+        # questline_v2 schema; loaded on demand when the tutorial rail is
+        # all_complete AND vertical_slice.enabled — see build_quest_rail.
+        qpath = _repo_root() / "game" / "content" / "quests" / "depths_chapter_v1.json"
     else:
         # Default to open_beta_v1 for back-compat
         qpath = _repo_root() / "game" / "content" / "quests" / "open_beta_quests_v1.json"
@@ -625,7 +630,16 @@ def _compute_progress(
         
         if ctype == "DUNGEON_RUN_COMPLETED":
             gte = int(cond.get("gte") or 0)
-            # Prefer world.stats counters (SSOT, fast)
+            # Phase C additive: optional {"tier": N} filter — restricts progress
+            # counting to CLEARED runs on that tier. Aggregate stats can't answer
+            # per-tier questions, so when tier_req is set we skip stats and go
+            # straight to the runs SSOT.
+            tier_req = cond.get("tier")
+            try:
+                tier_req = int(tier_req) if tier_req is not None else None
+            except (ValueError, TypeError):
+                tier_req = None
+            # Prefer world.stats counters (SSOT, fast) — only when no tier filter
             world = _read_json(wd / "world.json", {"schema": "world_v0", "stats": {}})
             stats = world.get("stats") if isinstance(world, dict) else {}
             if not isinstance(stats, dict):
@@ -635,7 +649,10 @@ def _compute_progress(
             # satisfy a "run completed" quest. dungeon_runs_won_total is bumped
             # iff the run reached CLEARED (regression: clearing room 1 of 3
             # used to complete the quest and strand the run mid-dungeon).
-            have = int(stats.get("dungeon_runs_completed_total") or stats.get("dungeon_runs_won_total") or stats.get("dungeons_completed_total") or 0)
+            if tier_req is None:
+                have = int(stats.get("dungeon_runs_completed_total") or stats.get("dungeon_runs_won_total") or stats.get("dungeons_completed_total") or 0)
+            else:
+                have = 0
             
             # Fallback 1: count from dungeon_runs.json (SSOT)
             if have == 0:
@@ -655,6 +672,13 @@ def _compute_progress(
                                 continue
                             status = str(run.get("status") or "")
                             if status == "CLEARED":
+                                if tier_req is not None:
+                                    try:
+                                        run_tier = int(run.get("dungeon_tier") or 0)
+                                    except (ValueError, TypeError):
+                                        run_tier = 0
+                                    if run_tier != tier_req:
+                                        continue
                                 have += 1
                                 if have >= gte:
                                     break
@@ -1000,16 +1024,30 @@ def _eval_complete(
 
         if ctype == "DUNGEON_RUN_COMPLETED":
             gte = int(cond.get("gte") or 0)
+            # Phase C additive: optional {"tier": N} filter — restricts counting
+            # to CLEARED runs on that tier. When absent, behavior is unchanged
+            # (any-tier completion) so tutorial_vs1 and open_beta questlines
+            # stay identical.
+            tier_req = cond.get("tier")
+            try:
+                tier_req = int(tier_req) if tier_req is not None else None
+            except (ValueError, TypeError):
+                tier_req = None
             world = _read_json(wd / "world.json", {"schema": "world_v0", "stats": {}})
             stats = world.get("stats") if isinstance(world, dict) else {}
             if not isinstance(stats, dict):
                 stats = {}
-            # dungeon_runs_total counts ATTEMPTS (bumped once per resolved room
-            # battle, win or lose — dungeon_raid.py:1621), so it must never
-            # satisfy a "run completed" quest. dungeon_runs_won_total is bumped
-            # iff the run reached CLEARED (regression: clearing room 1 of 3
-            # used to complete the quest and strand the run mid-dungeon).
-            have = int(stats.get("dungeon_runs_completed_total") or stats.get("dungeon_runs_won_total") or stats.get("dungeons_completed_total") or 0)
+            # The stats counter is aggregate (all tiers), so use it only when
+            # the quest doesn't restrict tier — otherwise scan for the tier.
+            if tier_req is None:
+                # dungeon_runs_total counts ATTEMPTS (bumped once per resolved room
+                # battle, win or lose — dungeon_raid.py:1621), so it must never
+                # satisfy a "run completed" quest. dungeon_runs_won_total is bumped
+                # iff the run reached CLEARED (regression: clearing room 1 of 3
+                # used to complete the quest and strand the run mid-dungeon).
+                have = int(stats.get("dungeon_runs_completed_total") or stats.get("dungeon_runs_won_total") or stats.get("dungeons_completed_total") or 0)
+            else:
+                have = 0
             # Fallback 1 (same as the progress evaluator above): CLEARED runs in
             # dungeon_runs.json are the run-state SSOT; reports are a weaker,
             # bounded heuristic and stay as the last resort.
@@ -1024,12 +1062,20 @@ def _eval_complete(
                     if not isinstance(runs, dict):
                         runs = {}
                     for _rid, run in sorted(runs.items(), key=lambda kv: str(kv[0])):
-                        if (isinstance(run, dict)
+                        if not (isinstance(run, dict)
                                 and str(run.get("player_id") or "") == pid
                                 and str(run.get("status") or "") == "CLEARED"):
-                            have += 1
-                            if have >= gte:
-                                break
+                            continue
+                        if tier_req is not None:
+                            try:
+                                run_tier = int(run.get("dungeon_tier") or 0)
+                            except (ValueError, TypeError):
+                                run_tier = 0
+                            if run_tier != tier_req:
+                                continue
+                        have += 1
+                        if have >= gte:
+                            break
             if have == 0:
                 reports_dir = wd / "reports"
                 if reports_dir.exists() and reports_dir.is_dir():
@@ -1064,6 +1110,13 @@ def _eval_complete(
                             if dungeon_room == 3:
                                 is_completed = True
                         if is_dungeon and is_completed and report_player_id == pid:
+                            if tier_req is not None:
+                                try:
+                                    rep_tier = int(dungeon_tier) if dungeon_tier is not None else 0
+                                except (ValueError, TypeError):
+                                    rep_tier = 0
+                                if rep_tier != tier_req:
+                                    continue
                             have += 1
                             if have >= gte:
                                 break

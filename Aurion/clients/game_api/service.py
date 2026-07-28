@@ -12930,7 +12930,14 @@ class _GameAPIHandler(http.server.BaseHTTPRequestHandler):
                 return
             try:
                 from game.mvp.quests_v1 import compute_player_quests, resolve_player_questline
-                questline = resolve_player_questline(self._get_workdir()) if quest_id.startswith("t2_") else None
+                # Route by prefix: t2_* uses the vs1/v2 tutorial questline picked by world_config;
+                # d_* is the Phase C Depths chapter; anything else falls back to legacy open_beta.
+                if quest_id.startswith("t2_"):
+                    questline = resolve_player_questline(self._get_workdir())
+                elif quest_id.startswith("d_"):
+                    questline = "depths_v1"
+                else:
+                    questline = None
                 qres = compute_player_quests(self._get_workdir(), player_id=player_id, questline=questline)
                 quests = qres.get("quests") if isinstance(qres, dict) else None
                 qrow = next((q for q in (quests or []) if isinstance(q, dict) and q.get("id") == quest_id), None)

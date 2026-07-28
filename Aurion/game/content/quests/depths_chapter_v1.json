@@ -1,0 +1,59 @@
+{
+  "schema": "questline_v2",
+  "version": 1,
+  "questlines": {
+    "depths_v1": {
+      "title": "The Depths — the second beat",
+      "quests": [
+        {
+          "id": "d_depths_i_clear_t1",
+          "title": "Depths I · Break the shallow ruins",
+          "description": "You've cleared the guided path. The Depths open: clear a Tier-1 dungeon to prove your commander is ready.",
+          "complete_when": {"type": "DUNGEON_RUN_COMPLETED", "gte": 1, "tier": 1},
+          "reward": {"iron": 30, "food": 20},
+          "cta": {"label": "Find a Tier-1 dungeon", "action": "tab:map"}
+        },
+        {
+          "id": "d_depths_i_craft_gear",
+          "title": "Depths I · Forge your first gear",
+          "description": "Salvage what drops, then craft a shard recipe — your commander wears what you earned.",
+          "complete_when": {"type": "HERO_SHARD_RECIPE_CRAFTED", "gte": 1},
+          "reward": {"clay": 40, "wood": 30},
+          "cta": {"label": "Open the Forge", "action": "tab:army"}
+        },
+        {
+          "id": "d_depths_ii_clear_t2",
+          "title": "Depths II · The mid ways",
+          "description": "The middle tier holds sharper teeth. Clear a Tier-2 dungeon to earn your name in the deep places.",
+          "complete_when": {"type": "DUNGEON_RUN_COMPLETED", "gte": 1, "tier": 2},
+          "reward": {"iron": 60, "food": 40},
+          "cta": {"label": "Find a Tier-2 dungeon", "action": "tab:map"}
+        },
+        {
+          "id": "d_depths_ii_win_three_raids",
+          "title": "Depths II · Own the surface",
+          "description": "You can't hold the deep if you can't hold the light. Win three NPC raids while the second tier runs open.",
+          "complete_when": {"type": "NPC_WINS", "gte": 3},
+          "reward": {"iron": 40, "wood": 40, "clay": 40},
+          "cta": {"label": "Find a raid target", "action": "tab:map"}
+        },
+        {
+          "id": "d_depths_iii_clear_t3",
+          "title": "Depths III · The black throat",
+          "description": "The final tier. Clear a Tier-3 dungeon — the current end of the ladder.",
+          "complete_when": {"type": "DUNGEON_RUN_COMPLETED", "gte": 1, "tier": 3},
+          "reward": {"iron": 120, "food": 80, "clay": 60},
+          "cta": {"label": "Find a Tier-3 dungeon", "action": "tab:map"}
+        },
+        {
+          "id": "d_depths_iii_salvage",
+          "title": "Depths III · Break the crown",
+          "description": "Salvage a piece you've outgrown — every crown you break sharpens the next.",
+          "complete_when": {"type": "HERO_SALVAGE_COMPLETED", "gte": 1},
+          "reward": {"iron": 60, "wood": 40, "food": 40},
+          "cta": {"label": "Open the stash", "action": "tab:army"}
+        }
+      ]
+    }
+  }
+}
