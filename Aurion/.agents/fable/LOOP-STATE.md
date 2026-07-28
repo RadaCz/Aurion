@@ -79,13 +79,38 @@ wherever the engine is touched; no overclaim.
   xp 0→60, voucher minted exactly once, replay written); test_expedition_templates_integrity_v1 locks
   walkability of ALL 19 indexed templates + the A4 contract; expedition family 143 green; GOLDEN OK ×2.
 
-**PHASE A GATE SENT (2026-07-28).** Final suite: **4334 passed, 1 residual straggler** (report_target_browser —
-passes in isolation; the documented environment-sensitive class). Mechanical fixes en route: architecture map
-regen + hermetic resource_interp STEPs 1-3 (the test raced the page's own late render — renderTop stubbed for
-the mid-tick window, restored for STEP 4; `8957e90`). Gate screenshots in reports/ui_review/phaseA_gate/
-(expedition hall with the new narrative offers + army/commander). Owner playtest question: "svižné, živé,
-odměňující — a expedice mě baví, ne zdržuje?" After the verdict: Phase B (content: 3-4 dungeon templates per
-tier, hero perk paths, gear synergies).
+**PHASE A GATE PASSED (owner playtest 2026-07-28).** Owner confirmed svižné/živé/odměňující + expedice fajn.
+Two A-finish tasks landed before Phase B:
+
+- **A5 (`3b4febc`):** gear + workshop promoted to first-class in Army tab (were buried in a `<details>` under
+  training — a fresh player never saw the core payoff loop). New order: commander → HERO GEAR (paperdoll +
+  stash + shards) → roster (train) → SQUAD WORKSHOP → squad/rally → drawer (roles-only reference). Wrappers
+  preserve inner testids (hero-gear-panel, squad-workshop still locked by their guards). `test_a5_gear_
+  promoted_v1` live-verifies paperdoll + workshop render at rest with drawer closed. Old command-screen
+  ordering guard comply-forwarded (previous "gear as 2nd layer" decision retracted by owner).
+
+- **A6 (`4b549e5`):** balance sanity sweep — one gross inversion found. **Scout** was 30W + 20F (total 50) =
+  8× militia while HP 60% / attack 50% / power 40% / **same speed 1000** — strictly worse in every dimension
+  except map fog. Rebased to `4W 2C 1I 2F = 9` (mild premium over militia, ratio 1.5x not 8x) + speed
+  1000 → 1200 (recon > frontline). Two "final design number" guards comply-forwarded; new
+  `test_unit_cost_sanity_v1` locks the CLASS: core-unit cost spread ≤2×, no resource >10 for a core unit,
+  scout speed > frontline. **No other inversions found** — buildings/units/expeditions in-band.
+
+**PHASE B DONE (`50cfc0b`) — CONTENT only, no engine change:**
+- **B1 dungeon templates 5 → 14**: watchtower_01, ruins_03/04 (t1); crypt_01, beastden_01, mineshaft_01 (t2);
+  darkforge_01, sunkentemple_01, dragonlair_01 (t3). Each has own step topology + flavor identity.
+- **B2 hero perks 12 → 18 with path tags**: tank (4) / damage (2) / utility (12); new perks use only the 7
+  engine-supported effect keys.
+- **B3 gear 18 → 27 in 3 discoverable sets**: Vanguard (damage_boost, uncommon), Warden (loss_reduction,
+  rare), Sovereign (loot_boost, legendary). Affix contract untouched; `set` field is metadata a future
+  set-bonus engine can pick up.
+- Locked by test_phaseB_content_v1 (8 asserts: ≥3 per tier walkable, ≥2 perks per path, supported effect
+  keys, 3 complete sets with matching theme). Golden ×2 OK. 377 gear/dungeon/perk tests green.
+
+**NEXT (Phase C — druhý beat):** rail ends after 19 quests — mid-game progression: escalating dungeon ladder,
+visible progression track (hero level / gear tier / dungeon tier), clear ambition + repeatable/daily goals
+(player_flow_v1.py + tutorial_questline extension or successor). Full serialized suite runs before the Phase B
+verify — will land with the Phase B/C bridge.
 
 ## 2026-07-28 — SHIP-PATH BRIEF ADOPTED (owner directive; durable copy — /goal rejected it at the 4k char limit)
 
