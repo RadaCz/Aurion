@@ -1,1 +1,7 @@
 * text=auto eol=lf
+
+# Windows batch files REQUIRE CRLF — cmd.exe mis-parses bare-LF scripts
+# (garbled "not recognized" spray; the canonical AURION.cmd launcher was
+# broken on every fresh checkout under the blanket eol=lf above).
+*.cmd text eol=crlf
+*.bat text eol=crlf
