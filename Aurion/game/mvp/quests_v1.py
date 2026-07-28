@@ -728,6 +728,19 @@ def _compute_progress(
                                     is_completed = True
                             
                             if is_dungeon and is_completed and report_player_id == pid:
+                                # Phase C4: same tier_req guard the completion
+                                # evaluator applies in its reports fallback —
+                                # without this the progress bar would show 1/1
+                                # while _eval_complete keeps returning False
+                                # (progress lies to the player, "why isn't my
+                                # T2 clear ticking the T3 quest?").
+                                if tier_req is not None:
+                                    try:
+                                        rep_tier = int(dungeon_tier) if dungeon_tier is not None else 0
+                                    except (ValueError, TypeError):
+                                        rep_tier = 0
+                                    if rep_tier != tier_req:
+                                        continue
                                 have += 1
                                 # Stop early if we found enough
                                 if have >= gte:

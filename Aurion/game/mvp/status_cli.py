@@ -705,32 +705,45 @@ def _load_hero_for_player(wd: Path, *, player_id: str, tick: int) -> Dict[str, A
                 "awakened": False, "registered": False, "spell_cooldowns": {}}
 
 
-def _progression_summary(world: Any, hero_summary: Any) -> Dict[str, Any]:
+def _progression_summary(wd: Path, *, player_id: str, hero_summary: Any) -> Dict[str, Any]:
     """Phase C3 progression-arc chips: what tier ladder is the player on?
 
-    Reads world.stats for the by-tier win counters that `dungeon_raid.py`
-    bumps on CLEARED. Everything else the top HUD needs (village building
-    levels, hero XP progress, gear rarity) lives on state the client
-    already reads, so keep this block minimal.
+    Reads `dungeon_runs.json` (the run-state SSOT) filtered by
+    `player_id`. World.stats.dungeon_wins_by_tier is WORLD-scoped and
+    aggregates every player's clears — it would answer the wrong
+    question here (the C4 review caught this). NaN/Inf-safe: every
+    coercion is wrapped, so a corrupt counter can't 500 /api/game/status.
     """
-    stats = world.get("stats") if isinstance(world, dict) else {}
-    if not isinstance(stats, dict):
-        stats = {}
-    wins_by_tier = stats.get("dungeon_wins_by_tier") if isinstance(stats.get("dungeon_wins_by_tier"), dict) else {}
+    tiers_cleared: Dict[str, int] = {}
     highest_tier_cleared = 0
-    for _k in sorted(wins_by_tier.keys(), key=lambda x: str(x)):
-        try:
-            _n = int(wins_by_tier.get(_k) or 0)
-        except (ValueError, TypeError):
-            _n = 0
-        if _n > 0:
-            try:
-                _t = int(_k)
-            except (ValueError, TypeError):
-                _t = 0
-            if _t > highest_tier_cleared:
-                highest_tier_cleared = _t
-    tiers_cleared = {str(k): int(v) for k, v in wins_by_tier.items() if isinstance(v, (int, float))}
+    try:
+        runs_path = wd / "dungeon_runs.json"
+        if runs_path.exists():
+            runs_doc = _read_json_safe(runs_path, {}) or {}
+            runs = runs_doc.get("runs") if isinstance(runs_doc, dict) else {}
+            if isinstance(runs, dict):
+                for _rid, run in sorted(runs.items(), key=lambda kv: str(kv[0])):
+                    if not isinstance(run, dict):
+                        continue
+                    if str(run.get("player_id") or "") != str(player_id):
+                        continue
+                    if str(run.get("status") or "") != "CLEARED":
+                        continue
+                    try:
+                        run_tier = int(run.get("dungeon_tier") or 0)
+                    except (ValueError, TypeError):
+                        run_tier = 0
+                    if run_tier <= 0:
+                        continue
+                    key = str(run_tier)
+                    tiers_cleared[key] = int(tiers_cleared.get(key, 0)) + 1
+                    if run_tier > highest_tier_cleared:
+                        highest_tier_cleared = run_tier
+    except (OSError, ValueError, TypeError, KeyError, json.JSONDecodeError, UnicodeDecodeError):
+        # Fail-open: an empty progression block is better than a 500 —
+        # the chip just shows "0/3" and the player keeps playing.
+        tiers_cleared = {}
+        highest_tier_cleared = 0
     # Hero XP to next: level = 1 + xp//100 (spend rule elsewhere in engine).
     hero = hero_summary if isinstance(hero_summary, dict) else {}
     try:
@@ -2422,5 +2435,5 @@ def read_status_summary(workdir: str, player_id: str, active_village_id: str | N
         # to answer "what's my ambition arc right now" without another endpoint.
         # Kept minimal on purpose; the client can already read village.buildings,
         # hero.level / xp, and inventory rarity itself.
-        "progression": _progression_summary(world, hero_summary),
+        "progression": _progression_summary(wd, player_id=str(player_id), hero_summary=hero_summary),
     }

@@ -1,15 +1,19 @@
-"""LOCK (Phase C3, 2026-07-28): progression chips give the player a
-one-glance answer to "what ladder am I on" without opening any panel.
-Pins:
+"""LOCK (Phase C3, 2026-07-28; C4-hardened): progression chips give the
+player a one-glance answer to "what ladder am I on" without opening any
+panel. Pins:
 
   1. status_cli emits a `progression` block with dungeon_tier_max=3,
-     highest_dungeon_tier_cleared read from world.stats.dungeon_wins_by_tier,
-     and hero_xp_in_level/hero_xp_to_next derived from hero.xp.
-  2. Absent stats or an empty by-tier map → cleared=0 (no crash).
+     highest_dungeon_tier_cleared filtered PER-PLAYER from
+     dungeon_runs.json (SSOT), and hero_xp_in_level/hero_xp_to_next
+     derived from hero.xp.
+  2. Absent dungeon_runs.json or no CLEARED runs → cleared=0 (no crash).
   3. play.html loads progression_chips_v1.js after the perks panel and
      mounts an anchor pill #progressionChipsPill in the topbar.
   4. coach.js's topbar refresh calls renderProgressionChips() so chips
      stay in sync with every status tick.
+  5. C4-review pin: another player's CLEARED runs do NOT count toward
+     this player's tier ladder (dungeon_wins_by_tier in world.stats is
+     world-scoped and would give the wrong answer here).
 """
 
 from __future__ import annotations
@@ -21,44 +25,69 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def _summary(world_stats: dict, hero_xp: int) -> dict:
+def _summary(tmp_path: Path, runs: dict | None, hero_xp: int, *, player_id: str = "p1") -> dict:
     from game.mvp.status_cli import _progression_summary
+    if runs is not None:
+        (tmp_path / "dungeon_runs.json").write_text(
+            json.dumps({"schema": "dungeon_runs_v1", "runs": runs}, sort_keys=True) + "\n",
+            encoding="utf-8",
+        )
     return _progression_summary(
-        {"stats": world_stats},
-        {"level": 1 + max(0, hero_xp) // 100, "xp": int(hero_xp)},
+        tmp_path, player_id=player_id,
+        hero_summary={"level": 1 + max(0, hero_xp) // 100, "xp": int(hero_xp)},
     )
 
 
-def test_progression_reports_highest_tier_cleared_v1() -> None:
-    s = _summary({"dungeon_wins_by_tier": {"1": 2, "2": 1}}, 0)
+def test_progression_reports_highest_tier_cleared_v1(tmp_path) -> None:
+    s = _summary(tmp_path, {
+        "r1": {"player_id": "p1", "status": "CLEARED", "dungeon_tier": 1},
+        "r2": {"player_id": "p1", "status": "CLEARED", "dungeon_tier": 1},
+        "r3": {"player_id": "p1", "status": "CLEARED", "dungeon_tier": 2},
+    }, 0)
     assert s["highest_dungeon_tier_cleared"] == 2, s
     assert s["dungeon_wins_by_tier"] == {"1": 2, "2": 1}, s
     assert s["dungeon_tier_max"] == 3, s
 
 
-def test_progression_absent_wins_map_is_zero_v1() -> None:
-    s = _summary({}, 0)
+def test_progression_absent_runs_file_is_zero_v1(tmp_path) -> None:
+    s = _summary(tmp_path, None, 0)
     assert s["highest_dungeon_tier_cleared"] == 0, s
     assert s["dungeon_wins_by_tier"] == {}, s
 
 
-def test_progression_zero_win_counter_ignored_v1() -> None:
-    # A tier can appear in the by-tier dict with a 0 counter (e.g. after
-    # a run that started tier-3 but wiped) — that must NOT bump
-    # highest_tier_cleared to 3.
-    s = _summary({"dungeon_wins_by_tier": {"1": 5, "3": 0}}, 0)
+def test_progression_non_cleared_runs_ignored_v1(tmp_path) -> None:
+    # ACTIVE / FAILED runs must NOT bump the tier ladder — otherwise
+    # starting a T3 run would flip the chip to 3/3 before the player
+    # actually cleared it.
+    s = _summary(tmp_path, {
+        "r1": {"player_id": "p1", "status": "CLEARED", "dungeon_tier": 1},
+        "r2": {"player_id": "p1", "status": "ACTIVE",  "dungeon_tier": 3},
+        "r3": {"player_id": "p1", "status": "FAILED",  "dungeon_tier": 3},
+    }, 0)
     assert s["highest_dungeon_tier_cleared"] == 1, s
 
 
-def test_progression_hero_xp_progress_v1() -> None:
+def test_progression_other_players_runs_never_count_v1(tmp_path) -> None:
+    # C4-review pin: world.stats.dungeon_wins_by_tier is world-scoped,
+    # so if two players share a world their chips would fight; this
+    # tests that the derivation is filtered by owner.
+    s = _summary(tmp_path, {
+        "r_other_t3": {"player_id": "p_other", "status": "CLEARED", "dungeon_tier": 3},
+        "r_mine_t1":  {"player_id": "p1",      "status": "CLEARED", "dungeon_tier": 1},
+    }, 0, player_id="p1")
+    assert s["highest_dungeon_tier_cleared"] == 1, s
+    assert s["dungeon_wins_by_tier"] == {"1": 1}, s
+
+
+def test_progression_hero_xp_progress_v1(tmp_path) -> None:
     # Level derivation is 1 + xp//100; XP-in-level cycles 0..99.
-    s0 = _summary({}, 0)
+    s0 = _summary(tmp_path, None, 0)
     assert s0["hero_xp_in_level"] == 0 and s0["hero_xp_to_next"] == 100, s0
-    s37 = _summary({}, 37)
+    s37 = _summary(tmp_path, None, 37)
     assert s37["hero_xp_in_level"] == 37 and s37["hero_xp_to_next"] == 63, s37
-    s99 = _summary({}, 99)
+    s99 = _summary(tmp_path, None, 99)
     assert s99["hero_xp_in_level"] == 99 and s99["hero_xp_to_next"] == 1, s99
-    s100 = _summary({}, 100)
+    s100 = _summary(tmp_path, None, 100)
     assert s100["hero_xp_in_level"] == 0 and s100["hero_xp_to_next"] == 100, s100
 
 

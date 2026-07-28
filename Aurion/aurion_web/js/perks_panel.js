@@ -65,14 +65,23 @@ function _perksEffectDescr(effect) {
 function _perksLoadCatalog() {
   // Cache once per session. The catalog is deterministic static content —
   // no need to refetch across renderPerksPanel() calls.
-  if (window.S && S._perksCatalog && S._perksCatalog.perks) {
+  //
+  // C4 review: only cache when we got a non-empty catalog. Caching an
+  // empty perks map on transient network failure poisons the panel for
+  // the whole session (the guard would treat `{}` as "already loaded"
+  // because .perks is truthy). Refetching on empty is cheap.
+  if (window.S && S._perksCatalog && S._perksCatalog.perks &&
+      Object.keys(S._perksCatalog.perks).length > 0) {
     return Promise.resolve(S._perksCatalog);
   }
   return fetch("/api/game/hero/perks_catalog", { credentials: "same-origin" })
     .then((r) => (r.ok ? r.json() : { perks: {} }))
     .then((doc) => {
-      if (window.S) S._perksCatalog = doc || { perks: {} };
-      return doc || { perks: {} };
+      const safe = (doc && doc.perks && typeof doc.perks === "object") ? doc : { perks: {} };
+      if (window.S && safe.perks && Object.keys(safe.perks).length > 0) {
+        S._perksCatalog = safe;
+      }
+      return safe;
     })
     .catch(() => ({ perks: {} }));
 }

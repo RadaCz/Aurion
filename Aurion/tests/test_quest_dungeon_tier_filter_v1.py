@@ -97,6 +97,67 @@ def test_tier3_filter_ignores_aggregate_stats_v1(tmp_path) -> None:
                      {"type": "DUNGEON_RUN_COMPLETED", "gte": 1, "tier": 3}) is True
 
 
+def test_progress_reports_fallback_honors_tier_filter_v1(tmp_path) -> None:
+    # C4-review pin. Regression from the shipped Phase C1 code:
+    # _compute_progress' reports-fallback did not apply the tier filter
+    # — so the progress bar could show 1/1 while _eval_complete kept
+    # returning False. This flag now exists on both sites; a T2 CLEARED
+    # dungeon report must NOT tick a T3 quest's progress.
+    from game.mvp.quests_v1 import _compute_progress
+    # No stats, no dungeon_runs.json — force the code into the reports
+    # fallback path.
+    _world_with_stats(tmp_path, {})
+    reports = tmp_path / "reports"
+    reports.mkdir()
+    (reports / "a.json").write_text(
+        json.dumps({"schema": "dungeon_report_v0",
+                    "status": "CLEARED",
+                    "dungeon_tier": 2,
+                    "player_id": "p1"}, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
+    prog = _compute_progress(
+        {"type": "DUNGEON_RUN_COMPLETED", "gte": 1, "tier": 3},
+        owned=OWNED, npc_tier1_wins=0, market_created=0, market_accepted=0,
+        is_alliance_member=False,
+        workdir=str(tmp_path), player_id="p1",
+    )
+    assert prog == {"have": 0, "need": 1}, (
+        "reports fallback ticked progress on wrong-tier clear — the bar lies "
+        f"to the player: {prog}"
+    )
+    # And a MATCHING tier still ticks (behaviour still correct without lie).
+    prog_ok = _compute_progress(
+        {"type": "DUNGEON_RUN_COMPLETED", "gte": 1, "tier": 2},
+        owned=OWNED, npc_tier1_wins=0, market_created=0, market_accepted=0,
+        is_alliance_member=False,
+        workdir=str(tmp_path), player_id="p1",
+    )
+    assert prog_ok == {"have": 1, "need": 1}, prog_ok
+
+
+def test_depths_ii_win_three_raids_has_tier_filter_v1() -> None:
+    # C4-review pin. The NPC_WINS handler hard-requires tier==1 in the
+    # condition (else returns False regardless of raid count) — shipping
+    # this quest without a tier field would freeze the entire Depths
+    # chapter mid-run.
+    import json as _j
+    from pathlib import Path as _P
+    root = _P(__file__).resolve().parents[1]
+    doc = _j.loads((root / "game" / "content" / "quests" / "depths_chapter_v1.json").read_text(encoding="utf-8"))
+    quests = doc["questlines"]["depths_v1"]["quests"]
+    row = next(q for q in quests if q.get("id") == "d_depths_ii_win_three_raids")
+    cond = row.get("complete_when") or {}
+    assert cond.get("type") == "NPC_WINS", cond
+    # The engine only credits NPC_WINS when the condition names tier 1.
+    # Any other value (or absent) is a shipped-broken quest.
+    assert cond.get("tier") == 1, (
+        "d_depths_ii_win_three_raids is missing the required tier:1 gate — "
+        "engine's NPC_WINS branch (quests_v1.py _eval_complete) returns False "
+        "when tier != 1, so the quest can never complete: " + repr(cond)
+    )
+
+
 def test_depths_chapter_defs_load_and_have_expected_ids_v1() -> None:
     from game.mvp.quests_v1 import _load_quest_defs
     defs = _load_quest_defs(questline="depths_v1")

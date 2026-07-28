@@ -33,7 +33,7 @@
           "id": "d_depths_ii_win_three_raids",
           "title": "Depths II · Own the surface",
           "description": "You can't hold the deep if you can't hold the light. Win three NPC raids while the second tier runs open.",
-          "complete_when": {"type": "NPC_WINS", "gte": 3},
+          "complete_when": {"type": "NPC_WINS", "gte": 3, "tier": 1},
           "reward": {"iron": 40, "wood": 40, "clay": 40},
           "cta": {"label": "Find a raid target", "action": "tab:map"}
         },
