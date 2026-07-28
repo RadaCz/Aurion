@@ -39,8 +39,28 @@ wherever the engine is touched; no overclaim.
 - **F VERIFY:** a full solo run across several dungeons — "does it stay fun, does it not run out?" Side check:
   research is probably thin — verify, then minimally fill or de-emphasize in the rail.
 
-**NOW: Phase 0** — worktree backup + triage, root AURION.cmd. Then Phase A with A1 (tick/immediacy) first.
-Report at the phase gates, not in between.
+**PROGRESS (2026-07-28):**
+- **F0 DONE:** full backup (`_aurion_work_root/worktree_backup_2026-07-28`: 188KB patch + 987 untracked files).
+  Adopted the orphaned played-profile refactor + its tests (`3057b3e`), report artifacts + NEXT.md (`29911b7`),
+  agent defs + root docs + .gitignore for asset packs (`049e3b3`). Root `AURION.cmd` launcher (`2937580`).
+  **Systemic find:** `.gitattributes` blanket `eol=lf` broke ALL 95 `.cmd` files on every checkout (cmd.exe
+  requires CRLF — the owner's double-click launcher was broken on disk); fixed with `*.cmd eol=crlf` (`937b105`).
+  Worktree now clean (only the owner's personal note stays untracked; strays moved to `_aurion_work_root/stray`).
+- **A1 DONE (`2ae3fe1`):** default tick 3-4s → **1.5s** (play_launcher, serve_and_smoke, _preview_launch) with a
+  drift-corrected ticker (sleeps the remainder, not interval+tick-cost; measured exactly 1.50s). Client constants
+  1500ms. **Real bug found by the fast tick:** both cadence estimators (poll_scheduler + coach) measured wall time
+  per OBSERVATION instead of per TICK — self-reinforcing lock-in to 10s polls once the server outpaced the poll
+  loop; both now normalize by tick delta. Dungeon result polls 4200/2200 → 1600/1100ms (~2-3s to outcome).
+  Guards comply-forwarded (r13 strict-cap 3000→1500 — the owner's A1 brief re-set the tempo decision).
+  duration_ticks intentionally unchanged (uniform 2× real-time speedup = the new pacing; fine-tune in Phase D).
+  **A-polish residual:** client-visible tick lags ~1.9s vs server 1.5s (status read path) and the cadence estimate
+  settles ~2.7s — countdowns run slightly slow mid-tick, snap correct on poll. Revisit while in A2-A4 live work.
+  **Deeper-immediacy lever (if the gate says still sluggish):** command pickup takes 2-3 ticks (write-mid-tick
+  boundary) — same-tick resolution for the ACTIVE layer would need careful tick_runner work; not touched in A1.
+
+**NEXT: A2** (dungeon clear = decisive win, MAX_PHASES enemy falls + flourish) → **A3** (gear paper-doll +
+before/after power) → **A4** (expedition narrative pillar) → ONE Phase-A owner gate (10-min playtest: "svižné,
+živé, odměňující — a expedice mě baví?"). Full serialized suite runs at the gate, not per-slice.
 
 ## 2026-07-28 — SHIP-PATH BRIEF ADOPTED (owner directive; durable copy — /goal rejected it at the 4k char limit)
 
