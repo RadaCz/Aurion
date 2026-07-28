@@ -2,6 +2,23 @@
 
 > **Covers:** the Technical Director's audit loop. Current state of open work + shipped closures per round. Read this first on every session. Source of truth for what's next.
 
+## 2026-07-28 — NORTH STAR Phase 1 (feedback & juice) STARTED — train-complete badge shipped (`a14dea4`)
+
+Audit-first (finish what exists, don't add systems): most of Phase 1 is ALREADY built — **1c** (resource
+interpolation `resource_interp_v1.js` R13-A + tick-aligned poll `poll_scheduler_v1.js` R13-B, both wired;
+1c also hardened this round in `64b17a3`), and juice already covers build-complete flash, resource-gain pulse,
+key-earned badge, victory overlay, production floaters. The one clear GAP was **1d train-complete**: a TRAIN
+order landing (troops arriving — the army-loop payoff) had NO feedback. Shipped `a14dea4`: `detectTrainCompletions()`
+fires a floating "⚔️ +N" badge on garrison increase (mirrors the build-complete pattern), live-verified on :8099,
+before/after desktop+mobile in `reports/ui_review/train_complete_juice/`. **Owner to judge FEEL by playtest** (AURION
+play → Train). Emoji+number so no i18n; no SFX.
+
+**Phase 1 remaining (audit live, then ship focused slices with before/after):** 1a live countdowns (ETA systems
+exist in `active_orders.js`/`coach.js` — verify they tick live vs snap-on-poll), 1b optimistic UI (does a build/train
+click update the HUD before the server round-trip?), more 1d moments if a playtest finds dead ones (quest/objective
+complete + rank-up currently have text only, no juice). Then Phase 2 (dungeon/gear "one more round"), 3 (balance),
+4 (squad-gear surface).
+
 ## 2026-07-28 — DETERMINISTIC 0-FAILED: serialized the whole browser/heavy lane onto one xdist worker
 
 Owner asked for `pytest -n auto --run-ui --run-ops` = 0-failed ×2 (peace-of-mind > suite speed). Root cause of
