@@ -67,16 +67,21 @@ wherever the engine is touched; no overclaim.
   ("⚡ item · +N%" badge + portrait/rating pulses; delta captured pre-command since EQUIP_GEAR is tick-applied).
   DOM-API-only per the file's XSS guard (it caught my first draft — complied). Guards + gear family green.
 
-**NEXT: A4 — expedition as a rewarding narrative PILLAR.** Engine audit (expedition_engine.py, 343 lines):
-d20 roll + stat_mod vs per-choice DC → bands EPIC_SUCCESS(≥dc+3)/SUCCESS(≥dc)/FAIL(≥dc-3)/EPIC_FAIL;
-template rewards.{success,fail} (loot/drops/xp/key_drop_table); fail bands add injury/fatigue/lock_ticks;
-resolve_run takes stat_mod + loot_mult. Content: 18 files in game/content/expeditions (ruins_01-08, woods_01-06,
-tutorial_keyrun, + registries dd_expeditions/expedition_nodes/expeditions_v1/index). Existing choices are
-trivial (dc=1). A4 plan: author 3-4 NEW narrative templates with REAL risk/reward texture (safe low-DC/low-loot
-vs risky high-DC/rich-loot paths, fight/sneak/parley flavors, own loot identity beyond keys), register them in
-the index/offer surfaces, verify epic-band reward differentiation in the engine (bonus visibility), live-drive
-one full expedition. THEN: Phase-A gate = full serialized suite + bots + screenshots + ONE owner playtest
-("svižné, živé, odměňující — a expedice mě baví?").
+- **A4 DONE (`dbb2c8b`):** four narrative expeditions with real risk/reward texture — crossroads_01 (Toll
+  Bridge: parley/fight/ford → three ends, safe dc3-4 vs greedy dc6-7), caves_01 (Glowworm Vein greed ladder,
+  dc7 + injury risk), hunt_01 (White Stag, food+xp identity), shrine_01 (Sunken Idol gamble, voucher loot,
+  biggest fail cost). KEY MECHANIC (audited): the LIVE walker is `game/alpha/expeditions.py` — d6 + hero stat
+  vs per-choice DC, per-choice rolls, the FINAL step's roll gates success/fail rewards, next_step_id branches,
+  multiple is_end steps allowed (expedition_engine.py's d20 path is legacy). NO key drops — own loot identity
+  (resources/books/VOUCHERS; item-registry faucet deliberately extended: voucher/* sources += "expedition",
+  fail-closed mint + audit unchanged). Also fixed a pre-existing catalog bug (weighted-LIST loot showed as
+  empty on offer cards — ruins_07 included). Probe-first full drive via real commands (seed 123: RESOLVED,
+  xp 0→60, voucher minted exactly once, replay written); test_expedition_templates_integrity_v1 locks
+  walkability of ALL 19 indexed templates + the A4 contract; expedition family 143 green; GOLDEN OK ×2.
+
+**PHASE A IMPLEMENTATION COMPLETE — AT THE GATE.** Full serialized suite running; then gate screenshots +
+ONE owner playtest message ("svižné, živé, odměňující — a expedice mě baví?"). After the gate verdict:
+Phase B (content: more dungeon templates, hero perk paths, gear synergies).
 
 ## 2026-07-28 — SHIP-PATH BRIEF ADOPTED (owner directive; durable copy — /goal rejected it at the 4k char limit)
 
