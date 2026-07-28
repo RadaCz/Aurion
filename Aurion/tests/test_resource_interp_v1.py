@@ -262,8 +262,17 @@ def test_resource_interp_reconciles_after_renderTop_reset_v1(ui_harness_base_url
 
         # Real closure state must be exposed (previously the R13-A test
         # was a false-green because it wrote to window._resInterpState
-        # which was a decoy — the module never assigned it).
-        assert ev.eval("!!window._resInterpState"), (
+        # which was a decoy — the module never assigned it). The module assigns
+        # it on the FIRST renderTop; under a loaded serialized lane the fixed
+        # wait_load window can end before that first render, so poll for it
+        # (bounded) instead of asserting a single snapshot.
+        exposed = False
+        for _ in range(20):  # up to ~6s beyond wait_load
+            if ev.eval("!!window._resInterpState"):
+                exposed = True
+                break
+            ev.eval("new Promise(r=>setTimeout(r,300))")
+        assert exposed, (
             "R13-A-FIX pre: window._resInterpState missing. The module must "
             "expose its closure state so harness proofs aren't false-greens."
         )
