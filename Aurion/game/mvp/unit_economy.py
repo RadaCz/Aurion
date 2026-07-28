@@ -10,10 +10,15 @@ _UNIT_COST_PER: Dict[str, Dict[str, int]] = {
     # militia was 0/0/0/0 → next to +3/tick production it was effectively
     # free and killed choice. Bumped to cheap-but-non-zero (~1 tick of
     # production). Archer 2/1/1/1 → 4/2/3/1 keeps wood-dominant Travian
-    # analog with meaningful step from militia. Scout unchanged.
+    # analog with meaningful step from militia.
     "militia": {"wood": 2, "clay": 2, "iron": 1, "food": 1},
     "archer": {"wood": 4, "clay": 2, "iron": 3, "food": 1},
-    "scout": {"wood": 30, "clay": 0, "iron": 0, "food": 20},
+    # 2026-07-28 A6 balance sanity — scout was 30W 0C 0I 20F (total 50), so
+    # 8× militia (6) despite 60% hp / 50% attack / 40% combat power. Recon-
+    # only utility at a soldier-column price = strictly worse in every
+    # dimension EXCEPT map fog. Rebased to a mild premium over militia
+    # (recon > frontline, but not 5×): 4W 2C 1I 2F = 9 total.
+    "scout": {"wood": 4, "clay": 2, "iron": 1, "food": 2},
 }
 
 _UNIT_BASE_DURATION: Dict[str, int] = {

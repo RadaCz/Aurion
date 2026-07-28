@@ -42,6 +42,8 @@ def test_archer_is_more_expensive_than_militia_v1() -> None:
     assert a > m, f"archer cost ({a}) must exceed militia cost ({m})"
 
 
-def test_scout_unchanged_v1() -> None:
-    # Owner-approved scout tuning stays.
-    assert unit_train_cost("scout") == {"wood": 30, "clay": 0, "iron": 0, "food": 20}
+def test_scout_a6_balance_sanity_v1() -> None:
+    # A6 (2026-07-28): scout rebased from 30W/20F (total 50, 8x militia while
+    # strictly weaker) to a mild premium — 4W 2C 1I 2F = 9 total. See
+    # test_scout_trainable_unit_v1 for the full A6 rationale.
+    assert unit_train_cost("scout") == {"wood": 4, "clay": 2, "iron": 1, "food": 2}

@@ -124,21 +124,26 @@ def test_train_amount_cap_rejected(tmp_path: Path):
 
 def test_scout_cost_deducted_exactly_once(tmp_path: Path):
     wd = _boot(tmp_path)
-    _patch_village(wd, buildings={"barracks": 1}, resources={"wood": 200, "food": 200})
+    # A6 rebase: scout cost is 4W 2C 1I 2F per unit; patched village needs
+    # all four resources (was wood+food only under the pre-A6 30W/20F cost).
+    _patch_village(wd, buildings={"barracks": 1},
+                   resources={"wood": 200, "clay": 200, "iron": 200, "food": 200})
     # Control tick first: production adds resources every tick, so measure the
     # per-tick delta with NO command, then train and assert the exact cost gap.
     _vid, s0 = _village(wd)
     _tick(wd)
     _vid, s1 = _village(wd)
-    prod = {k: int(s1["resources"][k]) - int(s0["resources"][k]) for k in ("wood", "food")}
+    prod = {k: int(s1["resources"][k]) - int(s0["resources"][k])
+            for k in ("wood", "clay", "iron", "food")}
     _train(wd, "scout", 2, "t_cost")
     _tick(wd)
     _vid, s2 = _village(wd)
     from game.mvp.unit_economy import unit_train_cost
     cost = unit_train_cost("scout", amount=2)
-    paid = {k: int(s1["resources"][k]) + prod[k] - int(s2["resources"][k]) for k in ("wood", "food")}
-    assert paid["wood"] == int(cost.get("wood", 0)), f"wood cost paid exactly once, got {paid} vs {cost}"
-    assert paid["food"] == int(cost.get("food", 0)), f"food cost paid exactly once, got {paid} vs {cost}"
+    paid = {k: int(s1["resources"][k]) + prod[k] - int(s2["resources"][k])
+            for k in ("wood", "clay", "iron", "food")}
+    for k in ("wood", "clay", "iron", "food"):
+        assert paid[k] == int(cost.get(k, 0)), f"{k} cost paid exactly once, got {paid} vs {cost}"
     queue = s2.get("train_queue") or []
     assert len(queue) == 1 and queue[0].get("unit") == "scout" and queue[0].get("amount") == 2
     completes = [e for e in _events(wd) if e.get("type") == "TRAIN_COMPLETE"
