@@ -138,6 +138,50 @@ Two A-finish tasks landed before Phase B:
 All three slices XSS-safe (createElement + textContent), i18n en/cs mirrored, guard tests + dev lane green.
 Pushed to origin/main. Session dev lane run started `2026-07-28` after C3.
 
+**PHASE C ADVERSARIAL AUDIT (2026-07-28) + REMEDIATION.** After C3 landed, ran a 39-agent multi-lens audit
+(six lenses × 8 max findings, adversarial verify with two skeptics per finding, completeness critic). 35 raw
+findings → dedup → top 16 verified → **12 confirmed**. Two batched fix slices:
+
+- **C4 (`49b6b5d`) — engine correctness (5 real bugs):**
+  1. `d_depths_ii_win_three_raids` shipped as NPC_WINS without `"tier": 1` — the engine's NPC_WINS handler
+     hard-requires tier==1, so this quest could NEVER complete. Depths chapter would have frozen at quest
+     4/6 on the owner's next playtest. Fixed content + added lock test.
+  2. `_compute_progress` reports-fallback didn't apply tier filter — progress bar could show 1/1 while
+     `_eval_complete` kept returning False (the bar LIED to the player). Same guard now on both sites.
+  3. `_progression_summary` read world.stats.dungeon_wins_by_tier (world-scoped) — chip would show another
+     player's clears on a multi-player world. Rewrote to derive per-player from `dungeon_runs.json`
+     filtered by player_id + CLEARED. Also drops ACTIVE/FAILED runs.
+  4. Perks catalog cache poisoned on empty fetch — the empty-object guard treated `{}` as loaded and served
+     it for the whole session. Now only cache non-empty perks maps.
+  5. Latent NaN/Inf → 500 on `/api/game/status` from unguarded `int(v)`. Rewrite (fix #3) wraps every
+     coercion and fails open.
+  4 new failing-first lock tests, all pinned.
+
+- **C5 (`0607f09`) — i18n breadth (5 real gaps):**
+  1. Depths CS translations were DEAD CODE. resolveLabel's raw regex fallback only matches `t2_|q[0-9B]|
+     GUIDE_`, not `d_`. Fix: extend `QUEST_TITLE_KEYS` with the 6 depths ids + add a `DEPTHS_QUEST_COPY_IDS`
+     frozenset (separate from tutorial so the 1:1 tutorial guard stays honest). enrich_quest_item now sets
+     title_key + desc_key + cta.label_key on depths items too.
+  2. All 18 perk names were English-only (JS humanizer only path). Added `perks.name.<ID>` for every perk
+     in en.js + cs.js.
+  3. Perk effect labels ("+5% wood", "-1 cooldown", etc.) were hardcoded English. Added 8
+     `perks.effect.<key>` templates + a `_perksLocaleEffect` helper.
+  4. Perks meta + state chips mixed English fragments (" · Lv ", " points"). Added `perks.meta` and
+     `perks.state.{owned,available,locked}` templates.
+  5. cs.js `progression.buildings` shipped as English "Bld Lv {n}". Both locales now use a real word
+     ("Village · Lv {n}" / "Vesnice · Lv {n}").
+  3 new lock tests, tutorial 1:1 guard rediscovered mid-fix (correctly refused my scope creep — split into
+  two sets).
+
+Live-verified on :8099 after each slice; `/api/game/quests?questline=depths_v1` returns all six items with
+`title_key`+`desc_key`+`cta.label_key`, CS renders "Hlubiny I · Prolom mělké zříceniny", "Odhodlání I",
+"+5 % dřevo", "Vesnice · Lv 7". Golden ×2 identical after C4 engine change. Full quest/perks/progression/
+ui-guard/i18n/localization sweep: **382 passed, 2 skipped (historical), 0 failed**. Everything pushed.
+
+Deferred (critic call-out, worth a spawn): a live click-through smoke of Phase C (bootstrap → complete
+depths quest → claim → spend perk point → assert DOM state at each step with before/after screenshots to
+`reports/ui_review/phase_c_smoke/`).
+
 **NEXT (Phase D — balance):** economy_costs, train times, `balance_first_hour_v1.json`, dungeon difficulty
 ramp t1→t3 — CC preps knobs + recommended values, owner tunes by playing. Since owner said "final hodnoty
 doladí ve Fázi D", the A6 scout numbers (4W 2C 1I 2F, speed 1200) are candidates too.
