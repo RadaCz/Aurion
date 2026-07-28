@@ -38,3 +38,22 @@ def test_client_has_actionable_label_in_both_locales():
     for locale in ("i18n/en.js", "i18n/cs.js"):
         src = (WEB / locale).read_text(encoding="utf-8")
         assert key in src, f"{locale} missing {key} — the raw refusal code/sentence would leak to the raid toast"
+
+
+def test_english_refusal_sentence_is_mapped_in_client():
+    """Stale English detail must not bypass i18n (api.js ENGLISH_TO_CODE)."""
+    api = (WEB / "js" / "api.js").read_text(encoding="utf-8")
+    assert "No village found at specified coordinates" in api
+    assert RAID_EMPTY_TILE_CODE in api
+
+
+def test_raid_intercept_routes_dungeon_away_from_quick_raid():
+    combat = (WEB / "js" / "combat.js").read_text(encoding="utf-8")
+    assert "openDungeonRaidModal" in combat
+    assert "isDungeonTile" in combat
+    # The dungeon branch must sit inside interceptRaidFlowAction.
+    i = combat.find("function interceptRaidFlowAction")
+    assert i >= 0
+    chunk = combat[i : i + 900]
+    assert "openDungeonRaidModal" in chunk
+    assert "quick/raid" in chunk

@@ -200,40 +200,10 @@ def run(*, serve_port: int, base: str, ops_key: Optional[str], workdir: Path,
     gwd, swd, reused = prepare_workdirs(workdir)
     print(f"[serve_and_smoke] game_work: {'REUSED existing world' if reused else 'fresh init'} at {gwd}")
 
-    # Live-demo world config: enable the PvE dungeon raid loop so players can
-    # raid the dungeon POIs surfaced on the map (gate defaults off for golden
-    # baseline stability; this is a demo-only override, not a golden change).
-    _cfg = load_world_config(str(gwd))
-    _dng = _cfg.get("dungeon") if isinstance(_cfg.get("dungeon"), dict) else {}
-    _dng["run_enabled"] = True
-    # P10 step 5 (2026-07-20): the transplanted hero model goes live in the
-    # PLAYED world only (same pattern as run_enabled; baseline + goldens stay
-    # untouched). Command capacity grows with hero level, tier 2+ gates behind
-    # hero level or equipment, rooms feed hero XP.
-    _dng["hero_model_enabled"] = True
-    _cfg["dungeon"] = _dng
-    # Article 7 accessibility (2026-07-20): the key economy goes live in the
-    # played world. Entering a dungeon consumes key/dungeon_t{tier} exactly once
-    # per run (dungeon_raid._consume_dungeon_key -> keys_spent_total), which is
-    # what the t2_spend_dungeon_key quest counts. Without this flag keys are
-    # never burned and the quest is unsatisfiable.
-    _pve = _cfg.get("pve") if isinstance(_cfg.get("pve"), dict) else {}
-    _pve["require_dungeon_key"] = True
-    _cfg["pve"] = _pve
-    save_world_config(str(gwd), _cfg)
-    # The onboarding reward machine (ux_rewards_v1) is the designed t1-key
-    # source — step_first_expedition mints {bp/unit_spear_t1, key/dungeon_t1}
-    # exactly once (depth_loop_causal_gate pins it). Until now only that gate's
-    # synthetic world ever wrote ux_config.json, so the brain never ran where a
-    # player actually plays. Profile-only, reversible; baseline worlds have no
-    # ux_config.json and goldens stay byte-identical.
-    (gwd / "ux_config.json").write_text(json.dumps({
-        "schema": "ux_config_v1",
-        "enable": {"onboarding_objectives": True, "quest_rewards": True},
-    }, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
-    # Fun Sprint demo slice: first-blood + VS1 UI gating (does not touch golden baseline init).
-    from tools.enable_vertical_slice_v1 import enable_vs1
-    enable_vs1(str(gwd))
+    # Played-world profile (dungeon/key/hero/research/VS1/ux) — shared helper so
+    # every human launch path gets the same flags. Does NOT mutate DEFAULTS.
+    from tools.apply_played_world_profile_v1 import apply_played_world_profile
+    apply_played_world_profile(gwd)
 
     # Hardened public posture: public mode on, and BOTH ops + admin secrets set so the
     # ops/admin/destructive surface is gated (see tools.public_surface_exposure_gate_v1).

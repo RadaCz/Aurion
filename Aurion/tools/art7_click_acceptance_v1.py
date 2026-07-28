@@ -158,7 +158,6 @@ def run_acceptance(*, workdir: Path, headless: bool = True,
                    tick_interval: float = 0.7, max_clicks: int = 1200) -> Dict[str, Any]:
     from playwright.sync_api import sync_playwright
     from game.mvp.tick_runner import init_workdir, run_tick
-    from game.mvp.world_config import load_world_config, save_world_config
     from tests._helpers.game_api_server import start_game_api_server
     from tools.local_reverse_proxy_v1 import ProxyHTTPServer, _make_handler
     import studio.http_api as smod
@@ -177,20 +176,9 @@ def run_acceptance(*, workdir: Path, headless: bool = True,
             shutil.rmtree(d)
         d.mkdir(parents=True, exist_ok=True)
     init_workdir(str(gwd), seed=1, season_length_ticks=2000)
-    # PLAYED-world profile (mirror of serve_and_smoke — never baseline).
-    cfg = load_world_config(str(gwd))
-    dng = cfg.get("dungeon") if isinstance(cfg.get("dungeon"), dict) else {}
-    dng["run_enabled"] = True
-    dng["hero_model_enabled"] = True
-    cfg["dungeon"] = dng
-    pve = cfg.get("pve") if isinstance(cfg.get("pve"), dict) else {}
-    pve["require_dungeon_key"] = True
-    cfg["pve"] = pve
-    save_world_config(str(gwd), cfg)
-    (gwd / "ux_config.json").write_text(json.dumps({
-        "schema": "ux_config_v1",
-        "enable": {"onboarding_objectives": True, "quest_rewards": True},
-    }, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
+    # PLAYED-world profile (same helper as serve_and_smoke — never baseline DEFAULTS).
+    from tools.apply_played_world_profile_v1 import apply_played_world_profile
+    apply_played_world_profile(gwd)
 
     stop = threading.Event()
 
