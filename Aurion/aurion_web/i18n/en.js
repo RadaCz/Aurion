@@ -1573,6 +1573,7 @@ window.AURION_I18N_EN = {
   "combat.phase.clash": "⚔️ Clash",
   "combat.phase.morale": "🚩 Morale",
   "combat.phase.retreat": "🏃 Retreat",
+  "combat.phase.rout": "The enemy breaks and scatters!",
   "combat.replayPause": "Pause",
   "combat.replaySideAtk": "Attackers",
   "combat.replaySideDef": "Defenders",

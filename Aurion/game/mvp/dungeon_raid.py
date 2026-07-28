@@ -1111,6 +1111,41 @@ def apply_dungeon_raid(
         except (OSError, ValueError, TypeError, KeyError, json.JSONDecodeError, UnicodeDecodeError, AssertionError, ImportError) as e:
             raise AssertionError("DUNGEON_RAID_PVE_STATE_FAILED") from e
     
+    # A2 (solo-core brief 2026-07-28): a WON dungeon room is CONQUERED — the enemy
+    # falls or scatters, never "stands". A MAX_PHASES points-win used to leave the
+    # defender squad alive in the report + replay (the owner's hollow-clear finding).
+    # Dungeon-scoped on purpose: PvP/raid battles keep the shared engine's semantics.
+    # Deterministic: pure function of enemy_squad + the already-resolved battle docs.
+    if str(battle_result.get("winner") or "") == "attacker":
+        _def_losses = battle_result.get("defender_losses") or {}
+        _def_left = {
+            k: max(0, int(enemy_squad.get(k, 0) or 0) - int(_def_losses.get(k, 0) or 0))
+            for k in sorted(enemy_squad.keys())
+        }
+        if any(v > 0 for v in _def_left.values()):
+            battle_result["defender_scattered"] = True
+            battle_result["defender_losses"] = {
+                k: int(enemy_squad.get(k, 0) or 0) for k in sorted(enemy_squad.keys())
+            }
+            # Replay: terminal rout beat so the viewer ends on an empty field
+            # (survivors break and flee), instead of the enemy standing there.
+            _phases = battle_replay.get("phases")
+            if isinstance(_phases, list) and _phases:
+                _snap = dict((_phases[-1] or {}).get("snapshot_after") or {})
+                _snap["defender_units"] = {k: 0 for k in sorted(enemy_squad.keys())}
+                _snap["defender_morale"] = 0
+                if isinstance(_snap.get("defender_units_detail"), dict):
+                    _snap["defender_units_detail"] = {
+                        k: {**(v if isinstance(v, dict) else {}), "count": 0, "hp": 0}
+                        for k, v in sorted(_snap["defender_units_detail"].items())
+                    }
+                _phases.append({
+                    "id": "rout",
+                    "events": [{"type": "rout", "side": "defender",
+                                "scattered": {k: v for k, v in sorted(_def_left.items()) if v > 0}}],
+                    "snapshot_after": _snap,
+                })
+
     # KROK 76: Use battle_id from battle_replay (deterministic from canonical payload)
     # This prevents ID collisions between different players or dungeon raids in the same tick
     battle_id = battle_replay.get("battle_id", "")
@@ -1137,6 +1172,9 @@ def apply_dungeon_raid(
         "winner": battle_result.get("winner", ""),
         "attacker_losses": battle_result.get("attacker_losses", {}),
         "defender_losses": battle_result.get("defender_losses", {}),
+        # A2: True when the surviving defenders broke and fled on an attacker win
+        # (the room is conquered either way — the UI narrates the scatter).
+        "defender_scattered": bool(battle_result.get("defender_scattered")),
         "loot": battle_result.get("loot", {}),
         "dungeon_room": current_room,
         "dungeon_tier": tier,

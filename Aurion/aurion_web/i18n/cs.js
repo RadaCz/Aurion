@@ -1468,6 +1468,7 @@ window.AURION_I18N_CS = {
   "combat.phase.clash": "⚔️ Střet",
   "combat.phase.morale": "🚩 Morálka",
   "combat.phase.retreat": "🏃 Ústup",
+  "combat.phase.rout": "Nepřítel se láme a rozprchne!",
   "combat.replayPause": "Pauza",
   "combat.replaySideAtk": "Útočníci",
   "combat.replaySideDef": "Obránci",
