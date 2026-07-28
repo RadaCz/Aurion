@@ -2,6 +2,46 @@
 
 > **Covers:** the Technical Director's audit loop. Current state of open work + shipped closures per round. Read this first on every session. Source of truth for what's next.
 
+## 2026-07-28 — SOLO-CORE BRIEF ADOPTED (owner; SUPERSEDES the ship-path brief below)
+
+**Goal: finish the SOLO roguelike core (village → hero → expedition → key → dungeon → gear → stronger → harder
+dungeon) into a game that is FUN and playable for hours.** NOT an MMO (that is years away — infra + players).
+Beat the competition on FEEL + solo depth, not breadth.
+
+**Rules:** no new SYSTEMS — but YES to authoring more CONTENT into existing ones (content is the real gap).
+Autonomous, batched by phases; owner ONLY at (a) end-of-phase feel-gates, (b) owner-gated forks. Discipline:
+audit reality before each phase → fill the gap; real-boundary verification; bots + suite green; golden ×2
+wherever the engine is touched; no overclaim.
+
+**Phases (order: 0 → A → B → C → D → E → F):**
+- **0 ÚKLID:** backup + triage the dirty worktree (~50 uncommitted files, no backup = risk; backup → commit/
+  set-aside, NEVER delete). Root `AURION.cmd` at the git root so the game launches from anywhere.
+- **A POCIT & TEMPO** (highest leverage): **A1 tick/immediacy = priority #1** — the ACTIVE layer (combat,
+  dungeon `game/mvp/dungeon_raid.py` + battle path) resolves in ~1 tick / instantly with a brisk replay;
+  speed the default tick 3-4s → ~1-1.5s (`ticker_interval` in serve_and_smoke_v1/play_launcher_v1) and
+  rebalance times accordingly (`economy_costs.py`, train times) — final tempo is the owner's gate call; the
+  persistent layer (builds/marches/passive growth) may tick slower behind optimistic UI + countdowns (done in
+  P1). **A2** dungeon clear = decisive WIN (MAX_PHASES: enemy falls/scatters, full flourish). **A3** gear
+  VISIBLY strengthens (equip slots/paper-doll on the hero — army.js + gear_panel.js + gear_roles_v1.json,
+  before/after power, "you got stronger" moment). **A4** expedition = rewarding PILLAR, not a key-vending
+  gate (expedition_engine.py + content/expeditions/ — narrative/event layer, real risk/reward choices, own
+  loot/flavor). Gate: 10-min owner playtest — "svižné, živé, odměňující — a expedice mě baví?"
+- **B CONTENT:** B1 more dungeons (now only 5: 2×t1, 2×t2, 1×t3 — add 3-4 templates per tier, varied rooms/
+  enemies/rewards). B2 hero builds (perk tree/paths: tank/damage/utility — perks_v1.json). B3 gear synergies
+  (expand the 18 pieces in gear_v1.json with combo effects).
+- **C DRUHÝ BEAT:** the rail ends after 19 quests (tutorial_questline_vs1.json) → mid-game progression:
+  escalating dungeon ladder, visible progression track (hero level / gear tier / dungeon tier), clear
+  ambition + repeatable/daily goals (player_flow_v1.py).
+- **D BALANCE:** economy_costs, train times, balance_first_hour_v1.json, dungeon difficulty ramp t1→t3 —
+  CC preps knobs + recommended values, owner tunes by playing.
+- **E FOKUS:** gate alliance/PvP/season/mafia/governance/token OUT of the player UI (vertical_slice.ui_hide +
+  shell_rails.js + attention.js) — the player sees the SOLO loop, not "everything at once".
+- **F VERIFY:** a full solo run across several dungeons — "does it stay fun, does it not run out?" Side check:
+  research is probably thin — verify, then minimally fill or de-emphasize in the rail.
+
+**NOW: Phase 0** — worktree backup + triage, root AURION.cmd. Then Phase A with A1 (tick/immediacy) first.
+Report at the phase gates, not in between.
+
 ## 2026-07-28 — SHIP-PATH BRIEF ADOPTED (owner directive; durable copy — /goal rejected it at the 4k char limit)
 
 **North star:** a shippable game = a fresh friend's FIRST HOUR is genuinely FUN (responsive, rewarding, flows well,
