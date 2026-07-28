@@ -79,9 +79,13 @@ wherever the engine is touched; no overclaim.
   xp 0→60, voucher minted exactly once, replay written); test_expedition_templates_integrity_v1 locks
   walkability of ALL 19 indexed templates + the A4 contract; expedition family 143 green; GOLDEN OK ×2.
 
-**PHASE A IMPLEMENTATION COMPLETE — AT THE GATE.** Full serialized suite running; then gate screenshots +
-ONE owner playtest message ("svižné, živé, odměňující — a expedice mě baví?"). After the gate verdict:
-Phase B (content: more dungeon templates, hero perk paths, gear synergies).
+**PHASE A GATE SENT (2026-07-28).** Final suite: **4334 passed, 1 residual straggler** (report_target_browser —
+passes in isolation; the documented environment-sensitive class). Mechanical fixes en route: architecture map
+regen + hermetic resource_interp STEPs 1-3 (the test raced the page's own late render — renderTop stubbed for
+the mid-tick window, restored for STEP 4; `8957e90`). Gate screenshots in reports/ui_review/phaseA_gate/
+(expedition hall with the new narrative offers + army/commander). Owner playtest question: "svižné, živé,
+odměňující — a expedice mě baví, ne zdržuje?" After the verdict: Phase B (content: 3-4 dungeon templates per
+tier, hero perk paths, gear synergies).
 
 ## 2026-07-28 — SHIP-PATH BRIEF ADOPTED (owner directive; durable copy — /goal rejected it at the 4k char limit)
 
