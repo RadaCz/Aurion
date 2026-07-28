@@ -11,9 +11,39 @@
       "title": "Ruins: The Split Corridor"
     },
     {
+      "key": "ruins_03",
+      "tier": 1,
+      "title": "Ruins: The Triumphal Arch"
+    },
+    {
+      "key": "ruins_04",
+      "tier": 1,
+      "title": "Ruins: The Spiral Court"
+    },
+    {
+      "key": "watchtower_01",
+      "tier": 1,
+      "title": "Watchtower: The Broken Beacon"
+    },
+    {
       "key": "bandit_camp_01",
       "tier": 2,
       "title": "Bandit Camp: Smoke and Silence"
+    },
+    {
+      "key": "beastden_01",
+      "tier": 2,
+      "title": "Beast Den: The Alpha's Hoard"
+    },
+    {
+      "key": "crypt_01",
+      "tier": 2,
+      "title": "Crypt: The Sealed Hall"
+    },
+    {
+      "key": "mineshaft_01",
+      "tier": 2,
+      "title": "Mineshaft: Below the Kobolds"
     },
     {
       "key": "shrine_01",
@@ -24,6 +54,21 @@
       "key": "cave_01",
       "tier": 3,
       "title": "Cave: The Black Throat"
+    },
+    {
+      "key": "darkforge_01",
+      "tier": 3,
+      "title": "Dark Forge: The Living Anvil"
+    },
+    {
+      "key": "dragonlair_01",
+      "tier": 3,
+      "title": "Dragon Lair: The Sleeping Wyrm"
+    },
+    {
+      "key": "sunkentemple_01",
+      "tier": 3,
+      "title": "Sunken Temple: The Drowned Choir"
     }
   ],
   "schema": "dungeon_index_v1"

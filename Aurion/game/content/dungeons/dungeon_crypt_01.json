@@ -1,0 +1,99 @@
+{
+  "difficulty": 2,
+  "key": "crypt_01",
+  "recommended_power": 15,
+  "schema": "dungeon_template_v1",
+  "steps": [
+    {
+      "id": "s0_gate",
+      "options": [
+        {
+          "id": "A",
+          "label": "Break the chains directly",
+          "outcome": {
+            "damage": 2,
+            "type": "trap"
+          }
+        },
+        {
+          "id": "B",
+          "label": "Trace the runes and undo the seal",
+          "outcome": {
+            "note": "The runes reverse — dust hisses out.",
+            "type": "info"
+          }
+        },
+        {
+          "id": "C",
+          "label": "Rob the looters' bones for coin-purses",
+          "outcome": {
+            "loot": {
+              "clay": 8,
+              "iron": 12
+            },
+            "type": "loot"
+          }
+        }
+      ],
+      "text": "The lich-lord's crypt gate is chained shut with runes. Bones of prior looters at your feet."
+    },
+    {
+      "id": "s1_hall",
+      "options": [
+        {
+          "id": "A",
+          "label": "Loot the fresh sarcophagus",
+          "outcome": {
+            "loot": {
+              "food": 10,
+              "iron": 16
+            },
+            "type": "loot"
+          }
+        },
+        {
+          "id": "B",
+          "label": "Face what stirs in the other",
+          "outcome": {
+            "enemy": "crypt_wight",
+            "type": "fight_stub"
+          }
+        },
+        {
+          "id": "C",
+          "label": "Hold still and let both pass",
+          "outcome": {
+            "note": "The room settles. A stone shifts underfoot revealing a cache.",
+            "type": "info"
+          }
+        }
+      ],
+      "text": "A long hall of sarcophagi. One is fresh — lid ajar, breath cold. Another lid rattles."
+    },
+    {
+      "id": "s2_altar",
+      "options": [
+        {
+          "id": "A",
+          "label": "Take the circlet",
+          "outcome": {
+            "item": "helmet_rare",
+            "type": "reward"
+          }
+        },
+        {
+          "id": "B",
+          "label": "Grab the plinth's tribute pile instead",
+          "outcome": {
+            "loot": {
+              "clay": 16,
+              "iron": 24
+            },
+            "type": "loot"
+          }
+        }
+      ],
+      "text": "The altar chamber: an iron circlet on a black plinth, a moaning wind."
+    }
+  ]
+}

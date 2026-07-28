@@ -1,0 +1,79 @@
+{
+  "difficulty": 1,
+  "key": "watchtower_01",
+  "recommended_power": 7,
+  "schema": "dungeon_template_v1",
+  "steps": [
+    {
+      "id": "s0_base",
+      "options": [
+        {
+          "id": "A",
+          "label": "Climb the outside on ivy",
+          "outcome": {
+            "damage": 1,
+            "type": "trap"
+          }
+        },
+        {
+          "id": "B",
+          "label": "Find another way up",
+          "outcome": {
+            "note": "A rope ladder, half-rotten, still holds.",
+            "type": "info"
+          }
+        },
+        {
+          "id": "C",
+          "label": "Ransack the ground floor storeroom",
+          "outcome": {
+            "loot": {
+              "food": 8,
+              "wood": 10
+            },
+            "type": "loot"
+          }
+        }
+      ],
+      "text": "A ruined frontier watchtower leans against the hill. The staircase inside is missing three steps."
+    },
+    {
+      "id": "s1_climb",
+      "options": [
+        {
+          "id": "A",
+          "label": "Break past the ghost",
+          "outcome": {
+            "enemy": "sentry_shade",
+            "type": "fight_stub"
+          }
+        },
+        {
+          "id": "B",
+          "label": "Take just the loose brazier iron and leave",
+          "outcome": {
+            "loot": {
+              "iron": 14
+            },
+            "type": "loot"
+          }
+        }
+      ],
+      "text": "At the top, the beacon-brazier still has iron — and a lone sentry-ghost blocks the way."
+    },
+    {
+      "id": "s2_end",
+      "options": [
+        {
+          "id": "A",
+          "label": "Break the chest",
+          "outcome": {
+            "item": "armor_common",
+            "type": "reward"
+          }
+        }
+      ],
+      "text": "The signal chest, warped shut by time."
+    }
+  ]
+}

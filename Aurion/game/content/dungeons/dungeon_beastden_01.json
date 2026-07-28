@@ -1,0 +1,80 @@
+{
+  "difficulty": 2,
+  "key": "beastden_01",
+  "recommended_power": 14,
+  "schema": "dungeon_template_v1",
+  "steps": [
+    {
+      "id": "s0_tracks",
+      "options": [
+        {
+          "id": "A",
+          "label": "Follow tracks silently",
+          "outcome": {
+            "note": "Two dens branch — smaller yields, bigger risks.",
+            "type": "info"
+          }
+        },
+        {
+          "id": "B",
+          "label": "Set the underbrush ablaze",
+          "outcome": {
+            "damage": 2,
+            "type": "trap"
+          }
+        },
+        {
+          "id": "C",
+          "label": "Ransack the fringe caches",
+          "outcome": {
+            "loot": {
+              "food": 14,
+              "wood": 8
+            },
+            "type": "loot"
+          }
+        }
+      ],
+      "text": "A packed-earth game trail leads into the boar-den. Bones splinter under your boots."
+    },
+    {
+      "id": "s1_choice",
+      "options": [
+        {
+          "id": "A",
+          "label": "Take the alpha den",
+          "outcome": {
+            "enemy": "boar_alpha",
+            "type": "fight_stub"
+          }
+        },
+        {
+          "id": "B",
+          "label": "Take the mother's den",
+          "outcome": {
+            "loot": {
+              "clay": 8,
+              "food": 22
+            },
+            "type": "loot"
+          }
+        }
+      ],
+      "text": "Two den mouths gape. The larger reeks of alpha-beast; the smaller of den-mother and pups."
+    },
+    {
+      "id": "s2_end",
+      "options": [
+        {
+          "id": "A",
+          "label": "Take the whole kit",
+          "outcome": {
+            "item": "armor_rare",
+            "type": "reward"
+          }
+        }
+      ],
+      "text": "A hoard: hide-piles hiding a hunter's forgotten kit."
+    }
+  ]
+}

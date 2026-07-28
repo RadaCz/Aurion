@@ -1,198 +1,282 @@
 {
-  "schema": "gear_v1",
-  "schema_version": 1,
-  "rarities": {
-    "common": {
-      "name": "Common",
-      "color": "#888",
-      "drop_chance_multiplier": 1.0
-    },
-    "uncommon": {
-      "name": "Uncommon",
-      "color": "#6a6",
-      "drop_chance_multiplier": 0.6
-    },
-    "rare": {
-      "name": "Rare",
-      "color": "#4a9",
-      "drop_chance_multiplier": 0.3
-    },
-    "epic": {
-      "name": "Epic",
-      "color": "#a4a",
-      "drop_chance_multiplier": 0.1
-    },
-    "legendary": {
-      "name": "Legendary",
-      "color": "#e8a020",
-      "drop_chance_multiplier": 0.03
-    },
-    "mythic": {
-      "name": "Mythic",
-      "color": "#e04a30",
-      "drop_chance_multiplier": 0.01
-    }
-  },
-  "slots": {
-    "head": {
-      "name": "Head",
-      "items": ["helmet", "cap", "crown"]
-    },
-    "body": {
-      "name": "Body",
-      "items": ["armor", "robe", "vest"]
-    },
-    "weapon": {
-      "name": "Weapon",
-      "items": ["sword", "bow", "staff"]
-    }
-  },
   "affixes": {
+    "damage_boost": {
+      "description": "Increases damage dealt",
+      "name": "+Damage",
+      "type": "damage",
+      "value": 8
+    },
     "loot_boost": {
-      "name": "+Loot",
       "description": "Increases loot gained",
-      "value": 10,
-      "type": "loot"
+      "name": "+Loot",
+      "type": "loot",
+      "value": 10
     },
     "loss_reduction": {
-      "name": "-Loss",
       "description": "Reduces unit losses",
-      "value": 5,
-      "type": "loss"
-    },
-    "damage_boost": {
-      "name": "+Damage",
-      "description": "Increases damage dealt",
-      "value": 8,
-      "type": "damage"
+      "name": "-Loss",
+      "type": "loss",
+      "value": 5
     }
   },
   "gear_templates": [
     {
-      "id": "helmet_common",
-      "slot": "head",
-      "rarity": "common",
-      "name": "Leather Cap",
-      "affix": null
-    },
-    {
-      "id": "helmet_uncommon",
-      "slot": "head",
-      "rarity": "uncommon",
-      "name": "Studded Cap",
-      "affix": "loss_reduction"
-    },
-    {
-      "id": "helmet_rare",
-      "slot": "head",
-      "rarity": "rare",
-      "name": "Iron Helmet",
-      "affix": "loss_reduction"
-    },
-    {
-      "id": "helmet_epic",
-      "slot": "head",
-      "rarity": "epic",
-      "name": "Crown of Kings",
-      "affix": "loot_boost"
-    },
-    {
+      "affix": null,
       "id": "armor_common",
-      "slot": "body",
-      "rarity": "common",
       "name": "Leather Armor",
-      "affix": null
-    },
-    {
-      "id": "armor_uncommon",
-      "slot": "body",
-      "rarity": "uncommon",
-      "name": "Reinforced Vest",
-      "affix": "damage_boost"
-    },
-    {
-      "id": "armor_rare",
-      "slot": "body",
-      "rarity": "rare",
-      "name": "Chainmail",
-      "affix": "loss_reduction"
-    },
-    {
-      "id": "armor_epic",
-      "slot": "body",
-      "rarity": "epic",
-      "name": "Dragon Scale",
-      "affix": "damage_boost"
-    },
-    {
-      "id": "sword_common",
-      "slot": "weapon",
       "rarity": "common",
-      "name": "Iron Sword",
-      "affix": null
+      "slot": "body"
     },
     {
-      "id": "sword_uncommon",
-      "slot": "weapon",
-      "rarity": "uncommon",
-      "name": "Tempered Blade",
-      "affix": "damage_boost"
-    },
-    {
-      "id": "sword_rare",
-      "slot": "weapon",
-      "rarity": "rare",
-      "name": "Steel Blade",
-      "affix": "damage_boost"
-    },
-    {
-      "id": "sword_epic",
-      "slot": "weapon",
+      "affix": "damage_boost",
+      "id": "armor_epic",
+      "name": "Dragon Scale",
       "rarity": "epic",
-      "name": "Excalibur",
-      "affix": "loot_boost"
+      "slot": "body"
     },
     {
-      "id": "helmet_legendary",
-      "slot": "head",
-      "rarity": "legendary",
-      "name": "Crown of Legends",
-      "affix": "loot_boost"
-    },
-    {
+      "affix": "damage_boost",
       "id": "armor_legendary",
-      "slot": "body",
-      "rarity": "legendary",
       "name": "Plate of the Valiant",
-      "affix": "damage_boost"
-    },
-    {
-      "id": "sword_legendary",
-      "slot": "weapon",
       "rarity": "legendary",
-      "name": "Blade of Doom",
-      "affix": "damage_boost"
+      "slot": "body"
     },
     {
-      "id": "helmet_mythic",
-      "slot": "head",
-      "rarity": "mythic",
-      "name": "Aegis Diadem",
-      "affix": "loot_boost"
-    },
-    {
+      "affix": "damage_boost",
       "id": "armor_mythic",
-      "slot": "body",
-      "rarity": "mythic",
       "name": "Voidcarap",
-      "affix": "damage_boost"
+      "rarity": "mythic",
+      "slot": "body"
     },
     {
-      "id": "sword_mythic",
-      "slot": "weapon",
+      "affix": "loss_reduction",
+      "id": "armor_rare",
+      "name": "Chainmail",
+      "rarity": "rare",
+      "slot": "body"
+    },
+    {
+      "affix": "loot_boost",
+      "id": "armor_sovereign_legendary",
+      "name": "Sovereign Regalia",
+      "rarity": "legendary",
+      "set": "sovereign",
+      "slot": "body"
+    },
+    {
+      "affix": "damage_boost",
+      "id": "armor_uncommon",
+      "name": "Reinforced Vest",
+      "rarity": "uncommon",
+      "slot": "body"
+    },
+    {
+      "affix": "damage_boost",
+      "id": "armor_vanguard_uncommon",
+      "name": "Vanguard Cuirass",
+      "rarity": "uncommon",
+      "set": "vanguard",
+      "slot": "body"
+    },
+    {
+      "affix": "loss_reduction",
+      "id": "armor_warden_rare",
+      "name": "Warden's Aegis",
+      "rarity": "rare",
+      "set": "warden",
+      "slot": "body"
+    },
+    {
+      "affix": null,
+      "id": "helmet_common",
+      "name": "Leather Cap",
+      "rarity": "common",
+      "slot": "head"
+    },
+    {
+      "affix": "loot_boost",
+      "id": "helmet_epic",
+      "name": "Crown of Kings",
+      "rarity": "epic",
+      "slot": "head"
+    },
+    {
+      "affix": "loot_boost",
+      "id": "helmet_legendary",
+      "name": "Crown of Legends",
+      "rarity": "legendary",
+      "slot": "head"
+    },
+    {
+      "affix": "loot_boost",
+      "id": "helmet_mythic",
+      "name": "Aegis Diadem",
       "rarity": "mythic",
+      "slot": "head"
+    },
+    {
+      "affix": "loss_reduction",
+      "id": "helmet_rare",
+      "name": "Iron Helmet",
+      "rarity": "rare",
+      "slot": "head"
+    },
+    {
+      "affix": "loot_boost",
+      "id": "helmet_sovereign_legendary",
+      "name": "Sovereign Diadem",
+      "rarity": "legendary",
+      "set": "sovereign",
+      "slot": "head"
+    },
+    {
+      "affix": "loss_reduction",
+      "id": "helmet_uncommon",
+      "name": "Studded Cap",
+      "rarity": "uncommon",
+      "slot": "head"
+    },
+    {
+      "affix": "damage_boost",
+      "id": "helmet_vanguard_uncommon",
+      "name": "Vanguard Helm",
+      "rarity": "uncommon",
+      "set": "vanguard",
+      "slot": "head"
+    },
+    {
+      "affix": "loss_reduction",
+      "id": "helmet_warden_rare",
+      "name": "Warden's Barbute",
+      "rarity": "rare",
+      "set": "warden",
+      "slot": "head"
+    },
+    {
+      "affix": null,
+      "id": "sword_common",
+      "name": "Iron Sword",
+      "rarity": "common",
+      "slot": "weapon"
+    },
+    {
+      "affix": "loot_boost",
+      "id": "sword_epic",
+      "name": "Excalibur",
+      "rarity": "epic",
+      "slot": "weapon"
+    },
+    {
+      "affix": "damage_boost",
+      "id": "sword_legendary",
+      "name": "Blade of Doom",
+      "rarity": "legendary",
+      "slot": "weapon"
+    },
+    {
+      "affix": "loot_boost",
+      "id": "sword_mythic",
       "name": "Worldender",
-      "affix": "loot_boost"
+      "rarity": "mythic",
+      "slot": "weapon"
+    },
+    {
+      "affix": "damage_boost",
+      "id": "sword_rare",
+      "name": "Steel Blade",
+      "rarity": "rare",
+      "slot": "weapon"
+    },
+    {
+      "affix": "loot_boost",
+      "id": "sword_sovereign_legendary",
+      "name": "Sovereign Scepter",
+      "rarity": "legendary",
+      "set": "sovereign",
+      "slot": "weapon"
+    },
+    {
+      "affix": "damage_boost",
+      "id": "sword_uncommon",
+      "name": "Tempered Blade",
+      "rarity": "uncommon",
+      "slot": "weapon"
+    },
+    {
+      "affix": "damage_boost",
+      "id": "sword_vanguard_uncommon",
+      "name": "Vanguard Cleaver",
+      "rarity": "uncommon",
+      "set": "vanguard",
+      "slot": "weapon"
+    },
+    {
+      "affix": "loss_reduction",
+      "id": "sword_warden_rare",
+      "name": "Warden's Shieldbreaker",
+      "rarity": "rare",
+      "set": "warden",
+      "slot": "weapon"
     }
-  ]
+  ],
+  "rarities": {
+    "common": {
+      "color": "#888",
+      "drop_chance_multiplier": 1.0,
+      "name": "Common"
+    },
+    "epic": {
+      "color": "#a4a",
+      "drop_chance_multiplier": 0.1,
+      "name": "Epic"
+    },
+    "legendary": {
+      "color": "#e8a020",
+      "drop_chance_multiplier": 0.03,
+      "name": "Legendary"
+    },
+    "mythic": {
+      "color": "#e04a30",
+      "drop_chance_multiplier": 0.01,
+      "name": "Mythic"
+    },
+    "rare": {
+      "color": "#4a9",
+      "drop_chance_multiplier": 0.3,
+      "name": "Rare"
+    },
+    "uncommon": {
+      "color": "#6a6",
+      "drop_chance_multiplier": 0.6,
+      "name": "Uncommon"
+    }
+  },
+  "schema": "gear_v1",
+  "schema_version": 1,
+  "slots": {
+    "body": {
+      "items": [
+        "armor",
+        "robe",
+        "vest"
+      ],
+      "name": "Body"
+    },
+    "head": {
+      "items": [
+        "helmet",
+        "cap",
+        "crown"
+      ],
+      "name": "Head"
+    },
+    "weapon": {
+      "items": [
+        "sword",
+        "bow",
+        "staff"
+      ],
+      "name": "Weapon"
+    }
+  }
 }

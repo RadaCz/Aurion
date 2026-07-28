@@ -14,6 +14,7 @@
           "type": "village_modifier_milli"
         }
       ],
+      "path": "utility",
       "requires_level": 2
     },
     "PERK_FORESTER_I": {
@@ -30,6 +31,7 @@
           "type": "village_modifier_milli"
         }
       ],
+      "path": "utility",
       "requires_level": 1
     },
     "PERK_FORESTER_II": {
@@ -46,6 +48,7 @@
           "type": "village_modifier_milli"
         }
       ],
+      "path": "utility",
       "requires_level": 3
     },
     "PERK_LOGISTICS_I": {
@@ -62,6 +65,7 @@
           "type": "village_modifier_milli"
         }
       ],
+      "path": "utility",
       "requires_level": 2
     },
     "PERK_LOGISTICS_II": {
@@ -78,7 +82,23 @@
           "type": "village_modifier_milli"
         }
       ],
+      "path": "utility",
       "requires_level": 4
+    },
+    "PERK_MAGE_ARCHIVIST_I": {
+      "class_gate": [
+        "mage"
+      ],
+      "cost_points": 1,
+      "effects": [
+        {
+          "delta": -1,
+          "key": "cooldown_delta",
+          "type": "village_modifier_milli"
+        }
+      ],
+      "path": "utility",
+      "requires_level": 5
     },
     "PERK_MAGE_FOCUS_I": {
       "class_gate": [
@@ -92,6 +112,7 @@
           "type": "spell_modifier_int"
         }
       ],
+      "path": "utility",
       "requires_level": 2
     },
     "PERK_MAGE_FOCUS_II": {
@@ -106,6 +127,7 @@
           "type": "spell_modifier_int"
         }
       ],
+      "path": "utility",
       "requires_level": 4
     },
     "PERK_MINER_I": {
@@ -122,7 +144,24 @@
           "type": "village_modifier_milli"
         }
       ],
+      "path": "utility",
       "requires_level": 2
+    },
+    "PERK_RAIDER_I": {
+      "class_gate": [
+        "warrior",
+        "rogue"
+      ],
+      "cost_points": 1,
+      "effects": [
+        {
+          "delta": 75,
+          "key": "production_food_milli",
+          "type": "village_modifier_milli"
+        }
+      ],
+      "path": "damage",
+      "requires_level": 3
     },
     "PERK_ROGUE_SCOUT_I": {
       "class_gate": [
@@ -136,6 +175,7 @@
           "type": "player_modifier_int"
         }
       ],
+      "path": "utility",
       "requires_level": 2
     },
     "PERK_ROGUE_SCOUT_II": {
@@ -150,7 +190,39 @@
           "type": "player_modifier_int"
         }
       ],
+      "path": "utility",
       "requires_level": 4
+    },
+    "PERK_ROGUE_SCOUT_III": {
+      "class_gate": [
+        "rogue"
+      ],
+      "cost_points": 1,
+      "effects": [
+        {
+          "delta": 2,
+          "key": "scan_radius_bonus",
+          "type": "village_modifier_milli"
+        }
+      ],
+      "path": "utility",
+      "requires_level": 5
+    },
+    "PERK_VANGUARD_I": {
+      "class_gate": [
+        "warrior",
+        "rogue"
+      ],
+      "cost_points": 1,
+      "effects": [
+        {
+          "delta": 75,
+          "key": "production_iron_milli",
+          "type": "village_modifier_milli"
+        }
+      ],
+      "path": "damage",
+      "requires_level": 2
     },
     "PERK_WARRIOR_GRIT_I": {
       "class_gate": [
@@ -164,6 +236,7 @@
           "type": "village_modifier_milli"
         }
       ],
+      "path": "tank",
       "requires_level": 2
     },
     "PERK_WARRIOR_GRIT_II": {
@@ -178,7 +251,38 @@
           "type": "village_modifier_milli"
         }
       ],
+      "path": "tank",
       "requires_level": 4
+    },
+    "PERK_WARRIOR_IRONWALL_I": {
+      "class_gate": [
+        "warrior"
+      ],
+      "cost_points": 1,
+      "effects": [
+        {
+          "delta": 100,
+          "key": "defense_milli",
+          "type": "village_modifier_milli"
+        }
+      ],
+      "path": "tank",
+      "requires_level": 3
+    },
+    "PERK_WARRIOR_PROVISION_I": {
+      "class_gate": [
+        "warrior"
+      ],
+      "cost_points": 1,
+      "effects": [
+        {
+          "delta": 100,
+          "key": "production_food_milli",
+          "type": "village_modifier_milli"
+        }
+      ],
+      "path": "tank",
+      "requires_level": 3
     }
   },
   "schema": "perks_v1",

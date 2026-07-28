@@ -1,0 +1,99 @@
+{
+  "difficulty": 3,
+  "key": "darkforge_01",
+  "recommended_power": 30,
+  "schema": "dungeon_template_v1",
+  "steps": [
+    {
+      "id": "s0_gate",
+      "options": [
+        {
+          "id": "A",
+          "label": "Cross the charm-line unshielded",
+          "outcome": {
+            "damage": 3,
+            "type": "trap"
+          }
+        },
+        {
+          "id": "B",
+          "label": "Study the charm — it hides one word",
+          "outcome": {
+            "note": "The word is 'unmake'. Speak it aloud only at the anvil.",
+            "type": "info"
+          }
+        },
+        {
+          "id": "C",
+          "label": "Loot the guardhouse first",
+          "outcome": {
+            "loot": {
+              "clay": 20,
+              "iron": 30
+            },
+            "type": "loot"
+          }
+        }
+      ],
+      "text": "The dwarven forge-mountain gate hangs half-torn. A dying charm-line pulses on the threshold."
+    },
+    {
+      "id": "s1_forgehall",
+      "options": [
+        {
+          "id": "A",
+          "label": "Free the thralls (they may fight for you)",
+          "outcome": {
+            "note": "The thralls, freed, drag the boss down. Path opens.",
+            "type": "info"
+          }
+        },
+        {
+          "id": "B",
+          "label": "Face the anvil-guardian",
+          "outcome": {
+            "enemy": "forge_guardian",
+            "type": "fight_stub"
+          }
+        },
+        {
+          "id": "C",
+          "label": "Rob the guardian's tribute-pile and flee",
+          "outcome": {
+            "loot": {
+              "food": 20,
+              "iron": 40
+            },
+            "type": "loot"
+          }
+        }
+      ],
+      "text": "The vaulted forgehall. The great anvil still glows. Around it: three chained forge-thralls."
+    },
+    {
+      "id": "s2_anvil",
+      "options": [
+        {
+          "id": "A",
+          "label": "Take the weapon",
+          "outcome": {
+            "item": "sword_epic",
+            "type": "reward"
+          }
+        },
+        {
+          "id": "B",
+          "label": "Salvage the whole anvil rig",
+          "outcome": {
+            "loot": {
+              "clay": 30,
+              "iron": 60
+            },
+            "type": "loot"
+          }
+        }
+      ],
+      "text": "The anvil is warm to the touch. A finished weapon lies across it, still nameless."
+    }
+  ]
+}

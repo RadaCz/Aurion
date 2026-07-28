@@ -1,0 +1,80 @@
+{
+  "difficulty": 2,
+  "key": "mineshaft_01",
+  "recommended_power": 15,
+  "schema": "dungeon_template_v1",
+  "steps": [
+    {
+      "id": "s0_head",
+      "options": [
+        {
+          "id": "A",
+          "label": "Rappel down carefully",
+          "outcome": {
+            "note": "You hear picks. Not friendly picks.",
+            "type": "info"
+          }
+        },
+        {
+          "id": "B",
+          "label": "Slide down on the pit-lift beam",
+          "outcome": {
+            "damage": 2,
+            "type": "trap"
+          }
+        },
+        {
+          "id": "C",
+          "label": "Loot the surface loading floor",
+          "outcome": {
+            "loot": {
+              "iron": 18,
+              "wood": 6
+            },
+            "type": "loot"
+          }
+        }
+      ],
+      "text": "An abandoned iron mineshaft, the pit-lift rope rotted through. Air draws down — someone is BELOW."
+    },
+    {
+      "id": "s1_gallery",
+      "options": [
+        {
+          "id": "A",
+          "label": "Fight the kobolds off the vein",
+          "outcome": {
+            "enemy": "kobold_crew",
+            "type": "fight_stub"
+          }
+        },
+        {
+          "id": "B",
+          "label": "Trade a token for a share and leave",
+          "outcome": {
+            "loot": {
+              "clay": 10,
+              "iron": 20
+            },
+            "type": "loot"
+          }
+        }
+      ],
+      "text": "The lower gallery: kobold miners hauling for a shadow-boss. A fresh vein glows."
+    },
+    {
+      "id": "s2_forge",
+      "options": [
+        {
+          "id": "A",
+          "label": "Take the blade",
+          "outcome": {
+            "item": "sword_rare",
+            "type": "reward"
+          }
+        }
+      ],
+      "text": "A crude smelter with one finished blade left cooling."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "difficulty": 3,
+  "key": "dragonlair_01",
+  "recommended_power": 34,
+  "schema": "dungeon_template_v1",
+  "steps": [
+    {
+      "id": "s0_ascent",
+      "options": [
+        {
+          "id": "A",
+          "label": "Descend on the tribute-rope",
+          "outcome": {
+            "note": "Someone still pays this dragon. The rope creaks with fresh coin-weight.",
+            "type": "info"
+          }
+        },
+        {
+          "id": "B",
+          "label": "Free-climb down for surprise",
+          "outcome": {
+            "damage": 3,
+            "type": "trap"
+          }
+        },
+        {
+          "id": "C",
+          "label": "Rob the tribute pile at the rope's foot",
+          "outcome": {
+            "loot": {
+              "clay": 24,
+              "iron": 32
+            },
+            "type": "loot"
+          }
+        }
+      ],
+      "text": "The mountain path narrows to a spine of black rock. Below, a scorched fold — the lair."
+    },
+    {
+      "id": "s1_hall",
+      "options": [
+        {
+          "id": "A",
+          "label": "Provoke the dragon head-on",
+          "outcome": {
+            "enemy": "adult_dragon",
+            "type": "fight_stub"
+          }
+        },
+        {
+          "id": "B",
+          "label": "Steal the helm and slip out",
+          "outcome": {
+            "item": "helmet_epic",
+            "type": "reward"
+          }
+        },
+        {
+          "id": "C",
+          "label": "Grab as much hoard as you can carry",
+          "outcome": {
+            "loot": {
+              "clay": 40,
+              "food": 30,
+              "iron": 70
+            },
+            "type": "loot"
+          }
+        }
+      ],
+      "text": "The hoard-chamber. The dragon is either sleeping or pretending. A knight's helm sits by its claw, older than kingdoms."
+    },
+    {
+      "id": "s2_end",
+      "options": [
+        {
+          "id": "A",
+          "label": "Sprint for the tribute-rope",
+          "outcome": {
+            "item": "armor_epic",
+            "type": "reward"
+          }
+        }
+      ],
+      "text": "The dragon roused — no matter your choice, the ceiling comes down as you break for daylight."
+    }
+  ]
+}

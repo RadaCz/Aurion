@@ -1,0 +1,79 @@
+{
+  "difficulty": 1,
+  "key": "ruins_04",
+  "recommended_power": 8,
+  "schema": "dungeon_template_v1",
+  "steps": [
+    {
+      "id": "s0_court",
+      "options": [
+        {
+          "id": "A",
+          "label": "Cross following the mosaic pattern",
+          "outcome": {
+            "note": "The pattern is a spiral — center holds a small offering bowl.",
+            "type": "info"
+          }
+        },
+        {
+          "id": "B",
+          "label": "Cut the vines and search under them",
+          "outcome": {
+            "loot": {
+              "food": 8,
+              "wood": 6
+            },
+            "type": "loot"
+          }
+        },
+        {
+          "id": "C",
+          "label": "Charge across the middle",
+          "outcome": {
+            "damage": 1,
+            "type": "trap"
+          }
+        }
+      ],
+      "text": "A courtyard of shattered columns. Dry vines cover a mosaic floor with a suspicious pattern."
+    },
+    {
+      "id": "s1_bowl",
+      "options": [
+        {
+          "id": "A",
+          "label": "Take the coins and leave",
+          "outcome": {
+            "loot": {
+              "iron": 6
+            },
+            "type": "loot"
+          }
+        },
+        {
+          "id": "B",
+          "label": "Chase the parchment's lead",
+          "outcome": {
+            "enemy": "cellar_rats",
+            "type": "fight_stub"
+          }
+        }
+      ],
+      "text": "In the bowl: three dried coins and a rolled parchment. The parchment names a hidden vault under the north wall."
+    },
+    {
+      "id": "s2_end",
+      "options": [
+        {
+          "id": "A",
+          "label": "Loot the cellar clean",
+          "outcome": {
+            "item": "sword_common",
+            "type": "reward"
+          }
+        }
+      ],
+      "text": "The wall gives after a few blows — a small cellar, dry, undisturbed."
+    }
+  ]
+}

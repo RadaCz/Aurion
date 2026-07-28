@@ -1,0 +1,80 @@
+{
+  "difficulty": 1,
+  "key": "ruins_03",
+  "recommended_power": 7,
+  "schema": "dungeon_template_v1",
+  "steps": [
+    {
+      "id": "s0_arch",
+      "options": [
+        {
+          "id": "A",
+          "label": "Pry loose the arch's brass fittings",
+          "outcome": {
+            "loot": {
+              "iron": 12,
+              "wood": 6
+            },
+            "type": "loot"
+          }
+        },
+        {
+          "id": "B",
+          "label": "Search the plaza for the vault entrance",
+          "outcome": {
+            "note": "You find scorched flagstones — someone burned a map. Rewards ahead.",
+            "type": "info"
+          }
+        },
+        {
+          "id": "C",
+          "label": "Kick a rotten door and go straight in",
+          "outcome": {
+            "damage": 1,
+            "type": "trap"
+          }
+        }
+      ],
+      "text": "The old triumphal arch still stands over the collapsed road. Weathered carvings suggest a vault below the plaza."
+    },
+    {
+      "id": "s1_vault",
+      "options": [
+        {
+          "id": "A",
+          "label": "Haul with the intact ring",
+          "outcome": {
+            "loot": {
+              "clay": 10,
+              "iron": 8
+            },
+            "type": "loot"
+          }
+        },
+        {
+          "id": "B",
+          "label": "Wedge and pry with iron bars",
+          "outcome": {
+            "enemy": "vault_wight",
+            "type": "fight_stub"
+          }
+        }
+      ],
+      "text": "Steps down. A stone slab covers the vault door — three rusted rings, one intact."
+    },
+    {
+      "id": "s2_end",
+      "options": [
+        {
+          "id": "A",
+          "label": "Force it open",
+          "outcome": {
+            "item": "helmet_common",
+            "type": "reward"
+          }
+        }
+      ],
+      "text": "A dusty chest, half-buried in silt."
+    }
+  ]
+}

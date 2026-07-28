@@ -1,0 +1,99 @@
+{
+  "difficulty": 3,
+  "key": "sunkentemple_01",
+  "recommended_power": 32,
+  "schema": "dungeon_template_v1",
+  "steps": [
+    {
+      "id": "s0_reef",
+      "options": [
+        {
+          "id": "A",
+          "label": "Wade in fast before the tide turns",
+          "outcome": {
+            "damage": 3,
+            "type": "trap"
+          }
+        },
+        {
+          "id": "B",
+          "label": "Wait a bell and cross dry",
+          "outcome": {
+            "note": "Behind the door, three chambers — and something breathes wet in the middle one.",
+            "type": "info"
+          }
+        },
+        {
+          "id": "C",
+          "label": "Ransack the outer chapel",
+          "outcome": {
+            "loot": {
+              "food": 20,
+              "wood": 20
+            },
+            "type": "loot"
+          }
+        }
+      ],
+      "text": "The temple juts from a reef at low tide. Coral has taken half the doorway; salt has taken the rest."
+    },
+    {
+      "id": "s1_choir",
+      "options": [
+        {
+          "id": "A",
+          "label": "Break the coral wall",
+          "outcome": {
+            "enemy": "drowned_choir",
+            "type": "fight_stub"
+          }
+        },
+        {
+          "id": "B",
+          "label": "Skirt the wall and take the altar",
+          "outcome": {
+            "loot": {
+              "clay": 30,
+              "iron": 40
+            },
+            "type": "loot"
+          }
+        },
+        {
+          "id": "C",
+          "label": "Add your voice to the choir",
+          "outcome": {
+            "note": "The song accepts you. A door beneath the altar opens.",
+            "type": "info"
+          }
+        }
+      ],
+      "text": "The drowned choir sings — voices behind a coral wall. Beyond, a submerged altar with reflected torchlight."
+    },
+    {
+      "id": "s2_relic",
+      "options": [
+        {
+          "id": "A",
+          "label": "Lift the crown",
+          "outcome": {
+            "item": "helmet_epic",
+            "type": "reward"
+          }
+        },
+        {
+          "id": "B",
+          "label": "Take everything but the crown",
+          "outcome": {
+            "loot": {
+              "food": 25,
+              "iron": 55
+            },
+            "type": "loot"
+          }
+        }
+      ],
+      "text": "The reliquary chamber. A crown of coral and iron rests on a green velvet plinth."
+    }
+  ]
+}
