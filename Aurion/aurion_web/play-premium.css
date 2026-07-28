@@ -20,6 +20,23 @@ body.game-play .key-fly-badge{
   100%{opacity:0;transform:translate(120px,-80px) scale(.4)}
 }
 
+/* Train complete: the garrison-grew payoff badge (juice.js animateTrainComplete). Rises + fades. */
+body.game-play .troop-fly-badge{
+  position:fixed;left:50%;top:42%;z-index:9999;pointer-events:none;
+  font-size:20px;font-weight:800;color:#f5e8c8;white-space:nowrap;
+  padding:6px 13px;border-radius:12px;
+  background:linear-gradient(180deg,rgba(44,33,15,.95),rgba(26,20,10,.95));
+  border:1px solid rgba(232,192,96,.55);
+  box-shadow:0 6px 20px rgba(0,0,0,.45),0 0 14px rgba(232,192,96,.28);
+  animation:troopFly 1.4s ease forwards;
+}
+@keyframes troopFly{
+  0%{opacity:0;transform:translate(-50%,10px) scale(.85)}
+  15%{opacity:1;transform:translate(-50%,0) scale(1)}
+  70%{opacity:1;transform:translate(-50%,-20px) scale(1)}
+  100%{opacity:0;transform:translate(-50%,-54px) scale(.96)}
+}
+
 .replay-token-shake{animation:replayTokenShake .4s ease}
 @keyframes replayTokenShake{
   0%,100%{transform:translate(-50%,-50%)}

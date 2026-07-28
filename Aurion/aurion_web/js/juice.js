@@ -80,12 +80,41 @@ function animateKeyEarned(){
   setTimeout(()=>badge.remove(),1300);
 }
 
+function _totalTroops(){
+  const tr=(S.status&&S.status.troops)||{};
+  return Object.keys(tr).reduce((sum,k)=>sum+Math.max(0,Math.floor(Number(tr[k])||0)),0);
+}
+
+// Floating "⚔️ +N" badge when the garrison grows — the payoff moment for a TRAIN order landing
+// (mirrors flashBuildingComplete for builds and animateKeyEarned for keys). Language-neutral (emoji +
+// number), so no i18n copy. Transient: removed after the animation.
+function animateTrainComplete(n){
+  const badge=document.createElement("div");
+  badge.className="troop-fly-badge";
+  badge.dataset.testid="troop-fly-badge";
+  badge.textContent="⚔️ +"+n;
+  document.body.appendChild(badge);
+  setTimeout(()=>badge.remove(),1400);
+}
+
+// Fire the badge when the total garrison increases between refreshes (a train batch completed /
+// reinforcements arrived). Only celebrates increases — losses/marches out stay silent. First observation
+// primes the baseline so no spurious badge fires on initial load.
+function detectTrainCompletions(){
+  const cur=_totalTroops();
+  const prev=(typeof S._prevTroops==="number")?S._prevTroops:cur;
+  if(cur>prev) animateTrainComplete(cur-prev);
+  S._prevTroops=cur;
+}
+
 function onRefreshJuice(){
   if(!statusHasVillage()) return;
   detectBuildCompletions();
+  detectTrainCompletions();
   pulseResourceBars();
 }
 
 window.playSfx=playSfx;
 window.animateKeyEarned=animateKeyEarned;
+window.animateTrainComplete=animateTrainComplete;
 window.onRefreshJuice=onRefreshJuice;
