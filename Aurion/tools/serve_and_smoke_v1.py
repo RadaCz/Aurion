@@ -186,7 +186,7 @@ def prepare_workdirs(workdir: Path) -> tuple[Path, Path, bool]:
 
 def run(*, serve_port: int, base: str, ops_key: Optional[str], workdir: Path,
         report_path: Path, hold: bool = False, insecure: bool = False,
-        ticker: bool = False, ticker_interval: float = 4.0,
+        ticker: bool = False, ticker_interval: float = 1.5,
         bind: str = "127.0.0.1") -> dict[str, Any]:
     from game.mvp.tick_runner import init_workdir, run_tick
     from game.mvp.world_config import load_world_config, save_world_config
@@ -258,6 +258,7 @@ def run(*, serve_port: int, base: str, ops_key: Optional[str], workdir: Path,
                         except OSError:
                             pass
                     while True:
+                        _t0 = time.monotonic()
                         try:
                             run_tick(str(gwd), contract_path=str(_contract))
                             _beat()
@@ -271,7 +272,12 @@ def run(*, serve_port: int, base: str, ops_key: Optional[str], workdir: Path,
                             except OSError:
                                 pass
                             _beat(f"{type(e).__name__}: {e}")
-                        time.sleep(max(0.5, float(ticker_interval)))
+                        # A1 tempo: sleep only the REMAINDER of the interval — a tick costs
+                        # real compute (~0.3-0.6s), and sleeping the full interval on top made
+                        # the observed cadence interval+cost (2s instead of 1.5s). Floor keeps
+                        # a heavy tick from starving the server threads.
+                        _elapsed = time.monotonic() - _t0
+                        time.sleep(max(0.2, float(ticker_interval) - _elapsed))
                 threading.Thread(target=_tick_loop, daemon=True).start()
                 print(f"world ticker: every {ticker_interval}s (in-process)", flush=True)
             print(f"serving single-domain stack on http://{bind}:{serve_port}  "
@@ -309,7 +315,7 @@ if __name__ == "__main__":
     p.add_argument("--hold", action="store_true", help="keep serving after the smoke")
     p.add_argument("--insecure", action="store_true", help="skip TLS verify (self-signed tunnels only)")
     p.add_argument("--ticker", action="store_true", help="run an in-process world ticker (passive resource growth + build completion)")
-    p.add_argument("--ticker-interval", type=float, default=4.0, help="seconds between world ticks (with --ticker)")
+    p.add_argument("--ticker-interval", type=float, default=1.5, help="seconds between world ticks (with --ticker)")
     p.add_argument("--bind", default="127.0.0.1", help="host the PUBLIC proxy binds to (use 0.0.0.0 for LAN/public beta; backends stay loopback)")
     p.add_argument("--fresh", action="store_true",
                    help="wipe the game world before serving (default: reuse an existing valid world — CONTRACT-11b)")

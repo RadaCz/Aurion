@@ -226,7 +226,12 @@ function observeTickPulse(tick){
   const p=S._tickPulse||(S._tickPulse={lastTick:null,lastMs:0,intervalMs:0});
   if(p.lastTick!==tick){
     if(p.lastTick!=null&&p.lastMs>0){
-      const d=now-p.lastMs;
+      // A1 FIX: normalize by the tick DELTA — a poll gap spanning N ticks
+      // measured as ONE tick period inflated the cadence estimate (and with
+      // it the "next in ~Xs" chip + every eta_live countdown) once the
+      // server ticked faster than the poll loop.
+      const dTicks=Math.max(1, Math.abs(Number(tick)-Number(p.lastTick)));
+      const d=(now-p.lastMs)/dTicks;
       if(d>300&&d<120000) p.intervalMs=p.intervalMs?Math.round(p.intervalMs*0.6+d*0.4):d;
     }
     p.lastTick=tick; p.lastMs=now;

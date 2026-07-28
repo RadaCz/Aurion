@@ -9,7 +9,7 @@ function _aoTick(){ return Math.floor(Number((S.status&&S.status.tick)||0)); }
 // Convert an absolute tick number to a "→ tick N · ~X min" label using
 // the client's known tick interval (3s per goal). Falls back to the
 // original bare "→ tick N" when eta is unknown.
-const AO_TICK_SECONDS = 3;
+const AO_TICK_SECONDS = 1.5;
 function _aoTickEtaLabel(etaTick){
   const now = _aoTick();
   const delta = Math.max(0, Number(etaTick) - now);

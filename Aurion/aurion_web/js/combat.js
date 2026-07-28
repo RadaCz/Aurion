@@ -1503,7 +1503,7 @@ async function executeDungeonRaidWithTactic(x,y,mil,arch,tacticId,choice){
         registerPendingOrder("dungeon", x+","+y, "("+x+","+y+")");
       if(typeof markReportsNew==="function") markReportsNew();
       scheduleReplayPromptPoll();
-      setTimeout(()=>pollRaidResult(x,y,mil),4200);
+      setTimeout(()=>pollRaidResult(x,y,mil),1600);
     }
   }catch(e){
     toast(t("map.raidErr",{msg:rejectReasonLabel({reason:e.message})}),true);

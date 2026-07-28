@@ -15,7 +15,7 @@
    Falls back to the contract 3s cadence before the first measurement.
    UI-only; the deterministic tick stays the sole authority (GFA P6 rule). */
 
-const ETA_LIVE_FALLBACK_TICK_MS = 3000;
+const ETA_LIVE_FALLBACK_TICK_MS = 1500;
 // Anchor for the pre-first-pulse window: before observeTickPulse has seen a
 // tick (p.lastMs=0) there is no real phase, so derive a synthetic one from
 // module-load time — the countdown still visibly ticks instead of freezing.

@@ -18,7 +18,7 @@ sys.argv = [
     "--serve-port", "8099",
     "--base", "http://127.0.0.1:8099",
     "--ticker",
-    "--ticker-interval", "3",
+    "--ticker-interval", "1.5",
     "--hold",
 ]
 runpy.run_module("tools.serve_and_smoke_v1", run_name="__main__")

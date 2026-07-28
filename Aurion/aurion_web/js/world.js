@@ -1073,7 +1073,7 @@ async function doRaid(x,y){
 }
 async function pollRaidResult(x,y,milBefore){
   for(let i=0;i<4;i++){
-    await new Promise(r=>setTimeout(r,2200));
+    await new Promise(r=>setTimeout(r,1100));
     try{
       const d=await apiGet("/api/game/dungeons/recent?limit=20");
       const run=(d.items||[]).find(it=>Number(it.x)===Number(x)&&Number(it.y)===Number(y));

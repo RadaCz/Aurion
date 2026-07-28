@@ -39,7 +39,7 @@
  *   - If document.hidden, we schedule at (now + BACKGROUND_POLL_MS).
  */
 
-const POLL_TICK_MS_FALLBACK = 3000;      // engine tick, owner-stated
+const POLL_TICK_MS_FALLBACK = 1500;      // engine tick (A1: 1.5s active-tempo default)
 const POLL_TICK_ALIGN_BUFFER_MS = 200;   // "just after the tick"
 const POLL_BACKGROUND_MS = 10000;        // background tab: 10s (was 6s always)
 const POLL_MAX_MS = 10000;               // hard ceiling — no runaway
@@ -58,10 +58,16 @@ function _pollEstimatedTickMs() {
   // server-side tick length ever changes without the client knowing.
   const tl = window.S && window.S._tickTimeline;
   if (Array.isArray(tl) && tl.length >= 2) {
+    // A1 FIX: normalize by the TICK DELTA, not per-observation. A poll gap
+    // longer than one tick sees the tick advance by N — treating that wall
+    // gap as ONE tick period overestimated the cadence, which delayed the
+    // next poll, which grew N further: a self-reinforcing lock-in to the
+    // 10s ceiling once the server ticked faster than the poll loop.
     const last = tl[tl.length - 1];
-    const prev = tl[tl.length - 2];
-    const d = (last && prev) ? (last.at - prev.at) : 0;
-    if (d > 500 && d < 10000) return d;
+    const first = tl[0];
+    const dTicks = (last && first) ? Math.max(1, Number(last.tick) - Number(first.tick)) : 1;
+    const d = (last && first) ? (last.at - first.at) / dTicks : 0;
+    if (d > 300 && d < 10000) return d;
   }
   return POLL_TICK_MS_FALLBACK;
 }

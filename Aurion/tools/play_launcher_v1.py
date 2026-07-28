@@ -116,7 +116,7 @@ def start_stack(*, port: int, ticker_interval: float) -> None:
     subprocess.Popen(cmd, cwd=str(ROOT), creationflags=creationflags)
 
 
-def run_play(*, port: int = 8080, open_browser: bool = True, ticker_interval: float = 3.0) -> int:
+def run_play(*, port: int = 8080, open_browser: bool = True, ticker_interval: float = 1.5) -> int:
     base = f"http://127.0.0.1:{port}"
     play_url = f"{base}/play.html?onboard=1"
 
@@ -149,7 +149,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(description="Aurion PLAY launcher (healthy stack on :8080)")
     ap.add_argument("--port", type=int, default=8080)
     ap.add_argument("--no-browser", action="store_true")
-    ap.add_argument("--ticker-interval", type=float, default=3.0)
+    ap.add_argument("--ticker-interval", type=float, default=1.5)
     args = ap.parse_args(argv)
     return run_play(port=int(args.port), open_browser=not args.no_browser, ticker_interval=float(args.ticker_interval))
 

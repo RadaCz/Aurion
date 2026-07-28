@@ -35,7 +35,7 @@
  *   is TRUE state, not visual drift.
  */
 
-const RESOURCE_INTERP_TICK_MS = 3000;   // engine tick length (owner-stated)
+const RESOURCE_INTERP_TICK_MS = 1500;   // engine tick length (A1: 1.5s active-tempo default)
 const RESOURCE_INTERP_KEYS = ["wood", "clay", "iron", "food"];
 
 const _resInterpState = Object.create(null);

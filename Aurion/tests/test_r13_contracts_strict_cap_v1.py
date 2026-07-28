@@ -57,17 +57,19 @@ def test_r13_b_poll_ceiling_matches_owner_target_v1() -> None:
     ceiling = tick_ms + buffer_ms
     # Owner rule: <=1 tick + ~200ms. Allow the buffer to be up to
     # 250ms (small drift for engineering headroom), but not above.
-    assert tick_ms == 3000, (
-        f"R14-D FAIL: POLL_TICK_MS_FALLBACK={tick_ms}, expected 3000 "
-        f"(engine tick, owner-stated). Do not change without owner sign-off "
-        f"— every wrapPendingAck ceiling and interp cap is anchored to this."
+    # A1 (solo-core brief 2026-07-28): owner re-set the default tempo — active
+    # tick 3-4s -> 1.5s ("Zrychli tick (3-4 s -> ~1-1,5 s) jako vychozi").
+    assert tick_ms == 1500, (
+        f"R14-D FAIL: POLL_TICK_MS_FALLBACK={tick_ms}, expected 1500 "
+        f"(engine tick, owner-stated in the A1 tempo brief). Do not change without "
+        f"owner sign-off — every wrapPendingAck ceiling and interp cap anchors to this."
     )
     assert 100 <= buffer_ms <= 250, (
         f"R14-D FAIL: POLL_TICK_ALIGN_BUFFER_MS={buffer_ms} out of range "
         f"[100, 250]ms. Owner target was ~200ms; drift beyond this is a "
         f"visible-latency regression."
     )
-    assert ceiling <= 3250, (
+    assert ceiling <= 1750, (
         f"R14-D FAIL: total poll ceiling ({ceiling}ms) exceeds R13-B owner "
         f"contract of <=1 tick + ~200ms. Poll timings have silently degraded."
     )
@@ -85,8 +87,8 @@ def test_r13_a_interp_tick_ms_matches_engine_v1() -> None:
         f"interp animates for one duration, poll fires at another, HUD ends "
         f"up out of sync mid-tick."
     )
-    assert interp_tick == 3000, (
-        f"R14-D FAIL: RESOURCE_INTERP_TICK_MS={interp_tick}, expected 3000."
+    assert interp_tick == 1500, (
+        f"R14-D FAIL: RESOURCE_INTERP_TICK_MS={interp_tick}, expected 1500 (A1 tempo)."
     )
 
 
