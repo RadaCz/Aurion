@@ -28,3 +28,10 @@ __pycache__/
 # Session-scoped preview/launch config (contains machine-local temp paths).
 .claude/launch.json
 Aurion/.claude/launch.json
+
+# Raw art asset pack downloads at the repo root (the used subset lives in
+# Aurion/aurion_web/assets/); never commit the full packs.
+Tiny Swords (Free Pack)/
+
+# Stray runtime/debug workdirs accidentally created inside the repo.
+Aurion/traceraid*/
