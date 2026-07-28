@@ -87,6 +87,16 @@ def test_resource_interp_upward_and_snap_v1(ui_harness_base_url) -> None:
                 window.__origRefresh = window.refresh;
                 window.refresh = function(){};
               }
+              // Hermetic mid-tick window: STEPs 1-3 test the module contract
+              // "BETWEEN renderTop calls the counter flows" — so nothing but the
+              // interp may write the cell during them. A late scheduled render
+              // used to rewrite the cell with REAL server truth mid-sample,
+              // which froze the loop below its cap and false-failed the test
+              // (samples pinned at the real value, e.g. 153 > the 130 cap).
+              if (typeof window.renderTop === 'function' && !window.__origRenderTop2) {
+                window.__origRenderTop2 = window.renderTop;
+                window.renderTop = function(){};
+              }
               const el = document.querySelector('[data-testid="res-val-wood"]');
               if (window._resInterpState) delete window._resInterpState.wood;
               el.setAttribute('data-server-val','100');
@@ -192,8 +202,9 @@ def test_resource_interp_upward_and_snap_v1(ui_harness_base_url) -> None:
         before = ev.eval(
             "(function(){const el=document.querySelector('[data-testid=\"res-val-wood\"]'); return {sv: el.getAttribute('data-server-val'), text: el.textContent};})()"
         )
-        # Restore the real refresh (STEPs 1-3 stubbed it) then advance ticks.
+        # Restore the real refresh + renderTop (STEPs 1-3 stubbed them) then advance ticks.
         ev.eval("if (window.__origRefresh) { window.refresh = window.__origRefresh; delete window.__origRefresh; }")
+        ev.eval("if (window.__origRenderTop2) { window.renderTop = window.__origRenderTop2; delete window.__origRenderTop2; }")
         # Advance many ticks so wood definitely accumulates something.
         ev.api_post_json("/api/game/dev/tick?n=5", {})
         ev.eval("if (typeof window.refresh === 'function') window.refresh();")
