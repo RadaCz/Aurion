@@ -2,6 +2,52 @@
 
 > **Covers:** the Technical Director's audit loop. Current state of open work + shipped closures per round. Read this first on every session. Source of truth for what's next.
 
+## 2026-07-28 — SHIP-PATH BRIEF ADOPTED (owner directive; durable copy — /goal rejected it at the 4k char limit)
+
+**North star:** a shippable game = a fresh friend's FIRST HOUR is genuinely FUN (responsive, rewarding, flows well,
+clear goal) AND friends can actually reach it. Beat Travian on FEEL + SOLO depth (hero/dungeon/gear loop it doesn't
+have), not on 20-year social breadth (out of scope). The game is built; the gap is fun + accessibility.
+
+**Operating rules:** no new systems — audit what exists → finish/polish/tune. Autonomous: do NOT ask the owner about
+micro (badge colors, tier tables, test details); ask ONLY for (a) the end-of-phase FEEL playtest (owner plays, judges
+feel — not a checklist), (b) owner-gated forks (deploy go-live, real money, decisions changing the game's nature).
+Each phase = ONE batched deliverable + ONE owner playtest — no partial relays. Discipline stays: real-boundary
+verification, experience bots green, deterministic suite green, no overclaim, honest reports; audit reality before
+each phase. Do NOT: engine rewrite, multiplayer/alliance/season/kingdom, more test machinery, perfection-chasing.
+Finish the SOLO first-session→retention loop, then deploy.
+
+**Phases + gates:**
+1. **FEEL** — every action satisfying (the #1 fun-killer is unresponsiveness): 1b optimistic UI (every action →
+   instant "queued/running", never wait for the poll), 1a live countdowns (every timer visibly ticks down — verify/
+   finish the R13 systems), 1c smooth resources/poll (done + hardened `64b17a3`), 1d juice on EVERY core moment
+   (build done ✓, train done ✓ `a14dea4`, raid win/loss, loot gain, dungeon clear, gear drop, level-up, quest/
+   objective complete, incoming threat) — visual only, NO SFX. Gate: owner plays 10 min → "does it respond and live?"
+2. **PAYOFF** — moreish core loop (solo differentiator): dungeon clear = decisive WIN (fix the hollow "cleared but
+   the enemy stands" feel), victory flourish, gear-drop celebration; gear VISIBLY strengthens (before/after power,
+   commander level-up moment); "one more round" hook (post-clear next goal + escalating reward); the loop raid→grow→
+   dungeon→gear→stronger→harder dungeon = satisfying spiral. Gate: "do I want one more round?"
+3. **AMBITION & PROGRESSION** — one legible player ambition + visible progression arc (chapters/milestones) + the
+   rail points at mid-game after the first dungeon (a second beat, not emptiness). Real DESIGN decision: propose a
+   coherent arc; surface to the owner only if it changes the game's nature, else implement the most legible version.
+   Gate: "do I know what I'm working toward, and does it pull me?"
+4. **BALANCE & PACING** (owner's hands, minimal): costs/times/rewards = 30-90s decisions, early game not grind,
+   raid/dungeon net-rewarding, fair difficulty curve, tick pacing. CC preps fast iteration + recommended values;
+   owner tunes a SMALL set of knobs. Gate: owner tunes to "this bites right."
+5. **CONTENT** — enough camps/dungeon tiers/expeditions/quests/gear for several sessions; finish the squad-gear
+   house (owner wants it); surface or GATE magic/spells (no live undocumented system); daily/repeatable objectives.
+   Gate: longer session → "does it run out?"
+6. **SHIP** — final polish (MAX_PHASES combat feel, threat/patrol oscillation, i18n/cosmetics residue), a REAL
+   human playtest (a FRIEND, not the owner), and DEPLOY (friends can't play localhost — a simple reachable deploy is
+   a literal ship-blocker; CC prepares/proposes the path, OWNER decides + executes owner-gated parts).
+   Gate: owner + friend play → go/no-go "send it to friends."
+
+**Ship bar:** a fresh friend plays the first hour, has fun, knows what they're working toward, hits nothing broken,
+and can actually reach the game.
+
+**NOW: finish Phase 1** — 1b optimistic UI first, then remaining 1d moments, verify 1a countdowns tick live.
+A 3-agent source audit (1b/1a/1d coverage) is running; implement from its findings, verify live on :8099, batch,
+then ONE owner feel-gate for the whole phase.
+
 ## 2026-07-28 — NORTH STAR Phase 1 (feedback & juice) STARTED — train-complete badge shipped (`a14dea4`)
 
 Audit-first (finish what exists, don't add systems): most of Phase 1 is ALREADY built — **1c** (resource
