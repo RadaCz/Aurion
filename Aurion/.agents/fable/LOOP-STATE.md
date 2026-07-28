@@ -58,9 +58,25 @@ wherever the engine is touched; no overclaim.
   **Deeper-immediacy lever (if the gate says still sluggish):** command pickup takes 2-3 ticks (write-mid-tick
   boundary) — same-tick resolution for the ACTIVE layer would need careful tick_runner work; not touched in A1.
 
-**NEXT: A2** (dungeon clear = decisive win, MAX_PHASES enemy falls + flourish) → **A3** (gear paper-doll +
-before/after power) → **A4** (expedition narrative pillar) → ONE Phase-A owner gate (10-min playtest: "svižné,
-živé, odměňující — a expedice mě baví?"). Full serialized suite runs at the gate, not per-slice.
+- **A2 DONE (`9128356`):** a won dungeon room is CONQUERED — on any attacker win, report.defender_losses = the
+  FULL enemy squad + new `defender_scattered` field; the replay gains a terminal "rout" beat (event + zeroed
+  defender snapshot) so the viewer ends on an empty field. Dungeon-scoped (battle_v1 untouched). Probe-first
+  (seed 123, t1@(-15,-15): militia=20 = points-win → scattered; 40 = annihilation). Locked by
+  test_dungeon_room_win_decisive_v1; GOLDEN OK ×2 (no survivors-win case in the golden scenario).
+- **A3 DONE (`85de677`):** gear paper-doll (⛑️·🧝·🛡️·⚔️ row leads the gear panel, both states) + equip moment
+  ("⚡ item · +N%" badge + portrait/rating pulses; delta captured pre-command since EQUIP_GEAR is tick-applied).
+  DOM-API-only per the file's XSS guard (it caught my first draft — complied). Guards + gear family green.
+
+**NEXT: A4 — expedition as a rewarding narrative PILLAR.** Engine audit (expedition_engine.py, 343 lines):
+d20 roll + stat_mod vs per-choice DC → bands EPIC_SUCCESS(≥dc+3)/SUCCESS(≥dc)/FAIL(≥dc-3)/EPIC_FAIL;
+template rewards.{success,fail} (loot/drops/xp/key_drop_table); fail bands add injury/fatigue/lock_ticks;
+resolve_run takes stat_mod + loot_mult. Content: 18 files in game/content/expeditions (ruins_01-08, woods_01-06,
+tutorial_keyrun, + registries dd_expeditions/expedition_nodes/expeditions_v1/index). Existing choices are
+trivial (dc=1). A4 plan: author 3-4 NEW narrative templates with REAL risk/reward texture (safe low-DC/low-loot
+vs risky high-DC/rich-loot paths, fight/sneak/parley flavors, own loot identity beyond keys), register them in
+the index/offer surfaces, verify epic-band reward differentiation in the engine (bonus visibility), live-drive
+one full expedition. THEN: Phase-A gate = full serialized suite + bots + screenshots + ONE owner playtest
+("svižné, živé, odměňující — a expedice mě baví?").
 
 ## 2026-07-28 — SHIP-PATH BRIEF ADOPTED (owner directive; durable copy — /goal rejected it at the 4k char limit)
 
