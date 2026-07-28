@@ -1,0 +1,4 @@
+{"army-train-real": {"btn": "army-train-militia-1", "pending_latency_ms": 1.7000000029802322, "cleared_ms": 0, "double_click_result": {"ok": true, "disabledMid": true}}}
+{"inspector-build-real-open": {"ok": false, "reason": "no_slot"}}
+{"inspector-build-real-open": {"ok": true, "disabled": false, "text": "Build Lumberyard #1", "slot": "field-slot-0"}}
+{"inspector-build-real": {"pending_latency_ms": 2.100000001490116, "cleared_ms": 0}}

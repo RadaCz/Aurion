@@ -1,0 +1,15 @@
+{
+  "crashed": true,
+  "trace": "Traceback (most recent call last):\n  File \"C:\\Users\\Rada\\AppData\\Local\\Temp\\claude\\D--A-U-R-I-O-N-Aurion-601-Aurion--9--AurionZ-v36\\5811ac79-5f4e-48cf-99a3-4a803d90ad85\\scratchpad\\playtest_r13d.py\", line 381, in <module>\n    run()\n  File \"C:\\Users\\Rada\\AppData\\Local\\Temp\\claude\\D--A-U-R-I-O-N-Aurion-601-Aurion--9--AurionZ-v36\\5811ac79-5f4e-48cf-99a3-4a803d90ad85\\scratchpad\\playtest_r13d.py\", line 67, in run\n    walk(ev, base)\n  File \"C:\\Users\\Rada\\AppData\\Local\\Temp\\claude\\D--A-U-R-I-O-N-Aurion-601-Aurion--9--AurionZ-v36\\5811ac79-5f4e-48cf-99a3-4a803d90ad85\\scratchpad\\playtest_r13d.py\", line 155, in walk\n    _log(f\"  CTA: {c}\")\n  File \"C:\\Users\\Rada\\AppData\\Local\\Temp\\claude\\D--A-U-R-I-O-N-Aurion-601-Aurion--9--AurionZ-v36\\5811ac79-5f4e-48cf-99a3-4a803d90ad85\\scratchpad\\playtest_r13d.py\", line 36, in _log\n    print(f\"[{elapsed:6.1f}s] {msg}\", flush=True)\n  File \"C:\\Users\\Rada\\AppData\\Local\\Programs\\Python\\Python310\\lib\\encodings\\cp1252.py\", line 19, in encode\n    return codecs.charmap_encode(input,self.errors,encoding_table)[0]\nUnicodeEncodeError: 'charmap' codec can't encode character '\\u25b2' in position 42: character maps to <undefined>\n",
+  "phases": [
+    {
+      "phase": "1. Fresh guest boot",
+      "duration_s": 10.6
+    },
+    {
+      "phase": "2. Onboarding / first CTA discovery",
+      "duration_s": 0.0
+    }
+  ],
+  "findings": []
+}

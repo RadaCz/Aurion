@@ -31,5 +31,391 @@
       "ok": true
     }
   ],
+  "trace": [
+    {
+      "body": "game-play game-scene-village vs-mode early-session",
+      "dockClaim": false,
+      "dockCta": "Postavit Pole (Lv 1)",
+      "i": 1,
+      "modal": false,
+      "pick": "[data-testid=\"taskmaster-claim-link\"]"
+    },
+    {
+      "body": "game-play vs-mode early-session ui-action-first ga",
+      "dockClaim": false,
+      "dockCta": "🔭 Průzkum (5,0)",
+      "i": 26,
+      "modal": false,
+      "pick": "[data-testid=\"taskmaster-cta\"]:not([disabled]"
+    },
+    {
+      "body": "game-play vs-mode game-scene-map ui-full",
+      "dockClaim": true,
+      "dockCta": "Postavit Pole (Lv 1)",
+      "i": 51,
+      "modal": false,
+      "pick": "[data-testid=\"victory-claim-reward\"]"
+    },
+    {
+      "body": "game-play vs-mode game-scene-map ui-full",
+      "dockClaim": true,
+      "dockCta": "Postavit Pole (Lv 1)",
+      "i": 76,
+      "modal": false,
+      "pick": "rotate:attention-primary-cta"
+    },
+    {
+      "body": "game-play vs-mode game-scene-map ui-full",
+      "dockClaim": true,
+      "dockCta": "Postavit Pole (Lv 1)",
+      "i": 101,
+      "modal": false,
+      "pick": "rotate:attention-primary-cta"
+    },
+    {
+      "body": "game-play vs-mode game-scene-map ui-full",
+      "dockClaim": true,
+      "dockCta": "Postavit Pole (Lv 1)",
+      "i": 126,
+      "modal": false,
+      "pick": "rotate:attention-primary-cta"
+    },
+    {
+      "body": "game-play vs-mode game-scene-map ui-full",
+      "dockClaim": true,
+      "dockCta": "Postavit Pole (Lv 1)",
+      "i": 151,
+      "modal": false,
+      "pick": "rotate:attention-primary-cta"
+    },
+    {
+      "body": "game-play vs-mode game-scene-map ui-full",
+      "dockClaim": true,
+      "dockCta": "Postavit Pole (Lv 1)",
+      "i": 176,
+      "modal": false,
+      "pick": "rotate:attention-primary-cta"
+    },
+    {
+      "body": "game-play vs-mode game-scene-map ui-full",
+      "dockClaim": true,
+      "dockCta": "Postavit Pole (Lv 1)",
+      "i": 201,
+      "modal": false,
+      "pick": "rotate:attention-primary-cta"
+    },
+    {
+      "body": "game-play vs-mode game-scene-map ui-full",
+      "dockClaim": true,
+      "dockCta": "Postavit Pole (Lv 1)",
+      "i": 226,
+      "modal": false,
+      "pick": "rotate:attention-primary-cta"
+    },
+    {
+      "body": "game-play vs-mode game-scene-map ui-full",
+      "dockClaim": true,
+      "dockCta": "Postavit Pole (Lv 1)",
+      "i": 251,
+      "modal": false,
+      "pick": "rotate:attention-primary-cta"
+    },
+    {
+      "body": "game-play vs-mode game-scene-map ui-full",
+      "dockClaim": true,
+      "dockCta": "Postavit Pole (Lv 1)",
+      "i": 276,
+      "modal": false,
+      "pick": "rotate:attention-primary-cta"
+    },
+    {
+      "body": "game-play vs-mode game-scene-map ui-full",
+      "dockClaim": true,
+      "dockCta": "Postavit Pole (Lv 1)",
+      "i": 301,
+      "modal": false,
+      "pick": "rotate:attention-primary-cta"
+    },
+    {
+      "body": "game-play vs-mode game-scene-map ui-full",
+      "dockClaim": true,
+      "dockCta": "Postavit Pole (Lv 1)",
+      "i": 326,
+      "modal": false,
+      "pick": "rotate:attention-primary-cta"
+    },
+    {
+      "body": "game-play vs-mode game-scene-map ui-full",
+      "dockClaim": true,
+      "dockCta": "Postavit Pole (Lv 1)",
+      "i": 351,
+      "modal": false,
+      "pick": "rotate:attention-primary-cta"
+    },
+    {
+      "body": "game-play vs-mode game-scene-map ui-full",
+      "dockClaim": true,
+      "dockCta": "Postavit Pole (Lv 1)",
+      "i": 376,
+      "modal": false,
+      "pick": "rotate:attention-primary-cta"
+    },
+    {
+      "body": "game-play vs-mode game-scene-map ui-full",
+      "dockClaim": true,
+      "dockCta": "Postavit Pole (Lv 1)",
+      "i": 401,
+      "modal": false,
+      "pick": "rotate:attention-primary-cta"
+    },
+    {
+      "body": "game-play vs-mode game-scene-map ui-full",
+      "dockClaim": true,
+      "dockCta": "Postavit Pole (Lv 1)",
+      "i": 426,
+      "modal": false,
+      "pick": "rotate:attention-primary-cta"
+    },
+    {
+      "body": "game-play vs-mode game-scene-map ui-full",
+      "dockClaim": true,
+      "dockCta": "Postavit Pole (Lv 1)",
+      "i": 451,
+      "modal": false,
+      "pick": "rotate:attention-primary-cta"
+    },
+    {
+      "body": "game-play vs-mode game-scene-map ui-full",
+      "dockClaim": true,
+      "dockCta": "Postavit Pole (Lv 1)",
+      "i": 476,
+      "modal": false,
+      "pick": "rotate:attention-primary-cta"
+    },
+    {
+      "body": "game-play vs-mode game-scene-map ui-full",
+      "dockClaim": true,
+      "dockCta": "Postavit Pole (Lv 1)",
+      "i": 501,
+      "modal": false,
+      "pick": "rotate:attention-primary-cta"
+    },
+    {
+      "body": "game-play vs-mode game-scene-map ui-full",
+      "dockClaim": true,
+      "dockCta": "Postavit Pole (Lv 1)",
+      "i": 526,
+      "modal": false,
+      "pick": "rotate:attention-primary-cta"
+    },
+    {
+      "body": "game-play vs-mode game-scene-map ui-full",
+      "dockClaim": true,
+      "dockCta": "Postavit Pole (Lv 1)",
+      "i": 551,
+      "modal": false,
+      "pick": "rotate:attention-primary-cta"
+    },
+    {
+      "body": "game-play vs-mode game-scene-map ui-full",
+      "dockClaim": true,
+      "dockCta": "Postavit Pole (Lv 1)",
+      "i": 576,
+      "modal": false,
+      "pick": "rotate:attention-primary-cta"
+    },
+    {
+      "body": "game-play vs-mode game-scene-map ui-full",
+      "dockClaim": true,
+      "dockCta": "Postavit Pole (Lv 1)",
+      "i": 601,
+      "modal": false,
+      "pick": "rotate:attention-primary-cta"
+    },
+    {
+      "body": "game-play vs-mode game-scene-map ui-full",
+      "dockClaim": true,
+      "dockCta": "Postavit Pole (Lv 1)",
+      "i": 626,
+      "modal": false,
+      "pick": "rotate:attention-primary-cta"
+    },
+    {
+      "body": "game-play vs-mode game-scene-map ui-full",
+      "dockClaim": true,
+      "dockCta": "Postavit Pole (Lv 1)",
+      "i": 651,
+      "modal": false,
+      "pick": "rotate:attention-primary-cta"
+    },
+    {
+      "body": "game-play vs-mode game-scene-map ui-full",
+      "dockClaim": true,
+      "dockCta": "Postavit Pole (Lv 1)",
+      "i": 676,
+      "modal": false,
+      "pick": "rotate:attention-primary-cta"
+    },
+    {
+      "body": "game-play vs-mode game-scene-map ui-full",
+      "dockClaim": true,
+      "dockCta": "Postavit Pole (Lv 1)",
+      "i": 701,
+      "modal": false,
+      "pick": "rotate:attention-primary-cta"
+    },
+    {
+      "body": "game-play vs-mode game-scene-map ui-full",
+      "dockClaim": true,
+      "dockCta": "Postavit Pole (Lv 1)",
+      "i": 726,
+      "modal": false,
+      "pick": "rotate:attention-primary-cta"
+    },
+    {
+      "body": "game-play vs-mode game-scene-map ui-full",
+      "dockClaim": true,
+      "dockCta": "Postavit Pole (Lv 1)",
+      "i": 751,
+      "modal": false,
+      "pick": "rotate:attention-primary-cta"
+    },
+    {
+      "body": "game-play vs-mode game-scene-map ui-full",
+      "dockClaim": true,
+      "dockCta": "Postavit Pole (Lv 1)",
+      "i": 776,
+      "modal": false,
+      "pick": "rotate:attention-primary-cta"
+    },
+    {
+      "body": "game-play vs-mode game-scene-map ui-full",
+      "dockClaim": true,
+      "dockCta": "Postavit Pole (Lv 1)",
+      "i": 801,
+      "modal": false,
+      "pick": "rotate:attention-primary-cta"
+    },
+    {
+      "body": "game-play vs-mode game-scene-map ui-full",
+      "dockClaim": true,
+      "dockCta": "Postavit Pole (Lv 1)",
+      "i": 826,
+      "modal": false,
+      "pick": "rotate:attention-primary-cta"
+    },
+    {
+      "body": "game-play vs-mode game-scene-map ui-full",
+      "dockClaim": true,
+      "dockCta": "Postavit Pole (Lv 1)",
+      "i": 851,
+      "modal": false,
+      "pick": "rotate:attention-primary-cta"
+    },
+    {
+      "body": "game-play vs-mode game-scene-map ui-full",
+      "dockClaim": true,
+      "dockCta": "Postavit Pole (Lv 1)",
+      "i": 876,
+      "modal": false,
+      "pick": "rotate:attention-primary-cta"
+    },
+    {
+      "body": "game-play vs-mode game-scene-map ui-full",
+      "dockClaim": true,
+      "dockCta": "Postavit Pole (Lv 1)",
+      "i": 901,
+      "modal": false,
+      "pick": "rotate:attention-primary-cta"
+    },
+    {
+      "body": "game-play vs-mode game-scene-map ui-full",
+      "dockClaim": true,
+      "dockCta": "Postavit Pole (Lv 1)",
+      "i": 926,
+      "modal": false,
+      "pick": "rotate:attention-primary-cta"
+    },
+    {
+      "body": "game-play vs-mode game-scene-map ui-full",
+      "dockClaim": true,
+      "dockCta": "Postavit Pole (Lv 1)",
+      "i": 951,
+      "modal": false,
+      "pick": "rotate:attention-primary-cta"
+    },
+    {
+      "body": "game-play vs-mode game-scene-map ui-full",
+      "dockClaim": true,
+      "dockCta": "Postavit Pole (Lv 1)",
+      "i": 976,
+      "modal": false,
+      "pick": "rotate:attention-primary-cta"
+    },
+    {
+      "body": "game-play vs-mode game-scene-map ui-full",
+      "dockClaim": true,
+      "dockCta": "Postavit Pole (Lv 1)",
+      "i": 1001,
+      "modal": false,
+      "pick": "rotate:attention-primary-cta"
+    },
+    {
+      "body": "game-play vs-mode game-scene-map ui-full",
+      "dockClaim": true,
+      "dockCta": "Postavit Pole (Lv 1)",
+      "i": 1026,
+      "modal": false,
+      "pick": "rotate:attention-primary-cta"
+    },
+    {
+      "body": "game-play vs-mode game-scene-map ui-full",
+      "dockClaim": true,
+      "dockCta": "Postavit Pole (Lv 1)",
+      "i": 1051,
+      "modal": false,
+      "pick": "rotate:attention-primary-cta"
+    },
+    {
+      "body": "game-play vs-mode game-scene-map ui-full",
+      "dockClaim": true,
+      "dockCta": "Postavit Pole (Lv 1)",
+      "i": 1076,
+      "modal": false,
+      "pick": "rotate:attention-primary-cta"
+    },
+    {
+      "body": "game-play vs-mode game-scene-map ui-full",
+      "dockClaim": true,
+      "dockCta": "Postavit Pole (Lv 1)",
+      "i": 1101,
+      "modal": false,
+      "pick": "rotate:attention-primary-cta"
+    },
+    {
+      "body": "game-play vs-mode game-scene-map ui-full",
+      "dockClaim": true,
+      "dockCta": "Postavit Pole (Lv 1)",
+      "i": 1126,
+      "modal": false,
+      "pick": "rotate:attention-primary-cta"
+    },
+    {
+      "body": "game-play vs-mode game-scene-map ui-full",
+      "dockClaim": true,
+      "dockCta": "Postavit Pole (Lv 1)",
+      "i": 1151,
+      "modal": false,
+      "pick": "rotate:attention-primary-cta"
+    },
+    {
+      "body": "game-play vs-mode game-scene-map ui-full",
+      "dockClaim": true,
+      "dockCta": "Postavit Pole (Lv 1)",
+      "i": 1176,
+      "modal": false,
+      "pick": "rotate:attention-primary-cta"
+    }
+  ],
   "verdict": "ART7_CLICK_FAIL"
 }

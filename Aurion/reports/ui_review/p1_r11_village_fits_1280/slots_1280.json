@@ -1,0 +1,452 @@
+[
+  {
+    "testid": "interior-slot-hq",
+    "rect": {
+      "left": 596,
+      "top": 496,
+      "right": 684,
+      "bottom": 586,
+      "w": 88,
+      "h": 90
+    },
+    "inView": true,
+    "hitAtCenter": true,
+    "hitTag": "IMG.interior-building-svg",
+    "viewport": {
+      "W": 1280,
+      "H": 800
+    }
+  },
+  {
+    "testid": "interior-slot-warehouse",
+    "rect": {
+      "left": 639,
+      "top": 457,
+      "right": 727,
+      "bottom": 491,
+      "w": 88,
+      "h": 34
+    },
+    "inView": true,
+    "hitAtCenter": true,
+    "hitTag": "DIV.plinth",
+    "viewport": {
+      "W": 1280,
+      "H": 800
+    }
+  },
+  {
+    "testid": "interior-slot-granary",
+    "rect": {
+      "left": 682,
+      "top": 531,
+      "right": 770,
+      "bottom": 565,
+      "w": 88,
+      "h": 34
+    },
+    "inView": true,
+    "hitAtCenter": true,
+    "hitTag": "DIV.plinth",
+    "viewport": {
+      "W": 1280,
+      "H": 800
+    }
+  },
+  {
+    "testid": "interior-slot-market",
+    "rect": {
+      "left": 639,
+      "top": 605,
+      "right": 727,
+      "bottom": 639,
+      "w": 88,
+      "h": 34
+    },
+    "inView": true,
+    "hitAtCenter": true,
+    "hitTag": "DIV.plinth",
+    "viewport": {
+      "W": 1280,
+      "H": 800
+    }
+  },
+  {
+    "testid": "interior-slot-barracks",
+    "rect": {
+      "left": 553,
+      "top": 605,
+      "right": 641,
+      "bottom": 639,
+      "w": 88,
+      "h": 34
+    },
+    "inView": true,
+    "hitAtCenter": true,
+    "hitTag": "DIV.plinth",
+    "viewport": {
+      "W": 1280,
+      "H": 800
+    }
+  },
+  {
+    "testid": "interior-slot-wall",
+    "rect": {
+      "left": 510,
+      "top": 531,
+      "right": 598,
+      "bottom": 565,
+      "w": 88,
+      "h": 34
+    },
+    "inView": true,
+    "hitAtCenter": true,
+    "hitTag": "DIV.plinth",
+    "viewport": {
+      "W": 1280,
+      "H": 800
+    }
+  },
+  {
+    "testid": "village-lab-cta-slot",
+    "rect": {
+      "left": 553,
+      "top": 457,
+      "right": 641,
+      "bottom": 491,
+      "w": 88,
+      "h": 34
+    },
+    "inView": true,
+    "hitAtCenter": true,
+    "hitTag": "DIV.plinth",
+    "viewport": {
+      "W": 1280,
+      "H": 800
+    }
+  },
+  {
+    "testid": "field-slot-0",
+    "rect": {
+      "left": 594,
+      "top": 312,
+      "right": 686,
+      "bottom": 408,
+      "w": 92,
+      "h": 96
+    },
+    "inView": true,
+    "hitAtCenter": true,
+    "hitTag": "DIV.field-art",
+    "viewport": {
+      "W": 1280,
+      "H": 800
+    }
+  },
+  {
+    "testid": "field-slot-1",
+    "rect": {
+      "left": 660,
+      "top": 324,
+      "right": 752,
+      "bottom": 420,
+      "w": 92,
+      "h": 96
+    },
+    "inView": true,
+    "hitAtCenter": true,
+    "hitTag": "DIV.field-art",
+    "viewport": {
+      "W": 1280,
+      "H": 800
+    }
+  },
+  {
+    "testid": "field-slot-2",
+    "rect": {
+      "left": 717,
+      "top": 357,
+      "right": 809,
+      "bottom": 453,
+      "w": 92,
+      "h": 96
+    },
+    "inView": true,
+    "hitAtCenter": true,
+    "hitTag": "DIV.field-art",
+    "viewport": {
+      "W": 1280,
+      "H": 800
+    }
+  },
+  {
+    "testid": "field-slot-3",
+    "rect": {
+      "left": 760,
+      "top": 408,
+      "right": 852,
+      "bottom": 504,
+      "w": 92,
+      "h": 96
+    },
+    "inView": true,
+    "hitAtCenter": true,
+    "hitTag": "DIV.field-art",
+    "viewport": {
+      "W": 1280,
+      "H": 800
+    }
+  },
+  {
+    "testid": "field-slot-4",
+    "rect": {
+      "left": 783,
+      "top": 471,
+      "right": 875,
+      "bottom": 567,
+      "w": 92,
+      "h": 96
+    },
+    "inView": true,
+    "hitAtCenter": true,
+    "hitTag": "svg.interior-building-svg",
+    "viewport": {
+      "W": 1280,
+      "H": 800
+    }
+  },
+  {
+    "testid": "field-slot-5",
+    "rect": {
+      "left": 783,
+      "top": 537,
+      "right": 875,
+      "bottom": 633,
+      "w": 92,
+      "h": 96
+    },
+    "inView": true,
+    "hitAtCenter": true,
+    "hitTag": "svg.interior-building-svg",
+    "viewport": {
+      "W": 1280,
+      "H": 800
+    }
+  },
+  {
+    "testid": "field-slot-6",
+    "rect": {
+      "left": 760,
+      "top": 600,
+      "right": 852,
+      "bottom": 696,
+      "w": 92,
+      "h": 96
+    },
+    "inView": true,
+    "hitAtCenter": true,
+    "hitTag": "svg.interior-building-svg",
+    "viewport": {
+      "W": 1280,
+      "H": 800
+    }
+  },
+  {
+    "testid": "field-slot-7",
+    "rect": {
+      "left": 717,
+      "top": 651,
+      "right": 809,
+      "bottom": 747,
+      "w": 92,
+      "h": 96
+    },
+    "inView": true,
+    "hitAtCenter": true,
+    "hitTag": "svg.interior-building-svg",
+    "viewport": {
+      "W": 1280,
+      "H": 800
+    }
+  },
+  {
+    "testid": "field-slot-8",
+    "rect": {
+      "left": 660,
+      "top": 684,
+      "right": 752,
+      "bottom": 780,
+      "w": 92,
+      "h": 96
+    },
+    "inView": true,
+    "hitAtCenter": true,
+    "hitTag": "NAV.aurion-dock",
+    "viewport": {
+      "W": 1280,
+      "H": 800
+    }
+  },
+  {
+    "testid": "field-slot-9",
+    "rect": {
+      "left": 594,
+      "top": 696,
+      "right": 686,
+      "bottom": 792,
+      "w": 92,
+      "h": 96
+    },
+    "inView": true,
+    "hitAtCenter": true,
+    "hitTag": "BUTTON.tab",
+    "viewport": {
+      "W": 1280,
+      "H": 800
+    }
+  },
+  {
+    "testid": "field-slot-10",
+    "rect": {
+      "left": 528,
+      "top": 684,
+      "right": 620,
+      "bottom": 780,
+      "w": 92,
+      "h": 96
+    },
+    "inView": true,
+    "hitAtCenter": true,
+    "hitTag": "NAV.aurion-dock",
+    "viewport": {
+      "W": 1280,
+      "H": 800
+    }
+  },
+  {
+    "testid": "field-slot-11",
+    "rect": {
+      "left": 471,
+      "top": 651,
+      "right": 563,
+      "bottom": 747,
+      "w": 92,
+      "h": 96
+    },
+    "inView": true,
+    "hitAtCenter": true,
+    "hitTag": "svg.interior-building-svg",
+    "viewport": {
+      "W": 1280,
+      "H": 800
+    }
+  },
+  {
+    "testid": "field-slot-12",
+    "rect": {
+      "left": 428,
+      "top": 600,
+      "right": 520,
+      "bottom": 696,
+      "w": 92,
+      "h": 96
+    },
+    "inView": true,
+    "hitAtCenter": true,
+    "hitTag": "svg.interior-building-svg",
+    "viewport": {
+      "W": 1280,
+      "H": 800
+    }
+  },
+  {
+    "testid": "field-slot-13",
+    "rect": {
+      "left": 405,
+      "top": 537,
+      "right": 497,
+      "bottom": 633,
+      "w": 92,
+      "h": 96
+    },
+    "inView": true,
+    "hitAtCenter": true,
+    "hitTag": "DIV.field-art",
+    "viewport": {
+      "W": 1280,
+      "H": 800
+    }
+  },
+  {
+    "testid": "field-slot-14",
+    "rect": {
+      "left": 405,
+      "top": 471,
+      "right": 497,
+      "bottom": 567,
+      "w": 92,
+      "h": 96
+    },
+    "inView": true,
+    "hitAtCenter": true,
+    "hitTag": "DIV.field-art",
+    "viewport": {
+      "W": 1280,
+      "H": 800
+    }
+  },
+  {
+    "testid": "field-slot-15",
+    "rect": {
+      "left": 428,
+      "top": 408,
+      "right": 520,
+      "bottom": 504,
+      "w": 92,
+      "h": 96
+    },
+    "inView": true,
+    "hitAtCenter": true,
+    "hitTag": "DIV.field-art",
+    "viewport": {
+      "W": 1280,
+      "H": 800
+    }
+  },
+  {
+    "testid": "field-slot-16",
+    "rect": {
+      "left": 471,
+      "top": 357,
+      "right": 563,
+      "bottom": 453,
+      "w": 92,
+      "h": 96
+    },
+    "inView": true,
+    "hitAtCenter": true,
+    "hitTag": "DIV.field-art",
+    "viewport": {
+      "W": 1280,
+      "H": 800
+    }
+  },
+  {
+    "testid": "field-slot-17",
+    "rect": {
+      "left": 528,
+      "top": 324,
+      "right": 620,
+      "bottom": 420,
+      "w": 92,
+      "h": 96
+    },
+    "inView": true,
+    "hitAtCenter": true,
+    "hitTag": "DIV.field-art",
+    "viewport": {
+      "W": 1280,
+      "H": 800
+    }
+  }
+]

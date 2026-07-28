@@ -597,3 +597,85 @@ Client-side mitigation already shipped (8ce1672): `?fresh`/`?reset` now clears a
 three identity stores together so a reset can't leave a diverging key. The re-mint
 fallback itself is left for the owner — it is the identity path, highest blast
 radius (a wrong change = everyone loses their village).
+
+## P18 — SKEY (aurion.play.session.v1) rozchází se s S.sess.player_id po foundu (found 2026-07-21, OPEN SYMPTOM)
+
+Zaznamenáno potřetí a dvakrát odbyto — teď jako otevřený symptom, nezkoumáno do hloubky.
+
+Po `startFreshSession` (skip-intro found) je `S.sess.player_id` = nově mintnutý guest
+(např. guest_00009, village v_009), ale `localStorage["aurion.play.session.v1"]` (SKEY)
+v tomtéž okamžiku ještě drží starého guesta (guest_00001). `startFreshSession` (api.js:61)
+SKEY zapisuje, takže rozchod je časové okno (poll app.js:64 přepisuje SKEY z S.sess na
+každý refresh), NEBO write pořadí. Reload v tom okně → boot čte starého guesta ze SKEY.
+Souvisí s A6 (reload mění hráče) a P17 (session recovery). Nezměřeno přesně kdy se SKEY
+sesynchronizuje; kandidát: po startFreshSession zapsat SKEY synchronně a ověřit před dalším
+krokem. NEOPRAVENO — jen zaznamenán vzorec, aby se přestal odbývat.
+
+## P35 — farm/crop_field: dvě budovy, jedna má satisfikovat onboarding (found 2026-07-21, LATENT)
+
+Rozšíření P8 (VILLAGE_BUILD_START bere libovolný string) s konkrétní obětí. `farm` a
+`crop_field` jsou v `economy_costs.py:30-31` DVĚ oddělené budovy s různými costy. Onboarding
+step `step_build_farm` (`onboarding_v1.json`) vyžaduje `building.crop_field ≥ 1`. Kdo
+postaví `farm`, nastaví `buildings.farm` — onboarding se NIKDY nesplní, step-machine se
+zasekne na step_index 1 a nikdy nedojede ke `step_first_expedition` (zdroj key/dungeon_t1) →
+celý řetěz expedice→klíč→dungeon je mrtvý s „Dungeon keys held: 0".
+
+**LATENTNÍ, ne live wedge (ověřeno grepem všech build cest):** klient i server normalizují
+farm→crop_field PŘED každým postable buildem — `next_action_chip.js:107` posílá crop_field;
+`village.js:767,772` (questBuildTargetId) normalizuje; server `player_flow_v1.py:321,379`
+přes `_quick_build_id()` (line 85). Jediné, co poslalo raw „farm", byl TEST
+test_first_expedition_grants_t1_key_exactly_once_v1 (write_command přímo, obešel normalizaci)
+— opraveno commitem 46ad1c7. Quest/feed „farm" jsou jen CHECKy/labely (`buildingLevel` čte
+`max(farm,crop_field)`, tolerantní).
+
+RIZIKO: fragilní — každá NOVÁ build cesta, která zapomene normalizovat, hráče zasekne.
+DOPORUČENÍ: sjednotit na `crop_field` napříč ~6 soubory NEBO normalizovat farm→crop_field
+server-side v apply-build (jedno místo). ~6-souborový blok, vlastní slot ve frontě.
+
+## P36 — tick degraduje O(N) s velikostí ledgeru: full-journal re-scan každý tick (found 2026-07-21, MEASURED, PRIORITY 1)
+
+Ownerova stížnost „klik a nic se neděje" na aged světě = tick 6s→23s přes 3300 ticků.
+ZMĚŘENO (cProfile, jeden run_tick, 3 světy):
+
+| svět | tick | ledger.jsonl řádků | tick čas |
+|---|---|---|---|
+| fresh | 0 | 0 | 163 ms |
+| serve_and_smoke | 6825 | 83 919 (13.6 MB) | 3 821 ms |
+| aged_tick12276 | 12281 | 16 793 (2.9 MB) | 1 748 ms |
+
+**NEškáluje s tickem ani report count** (vyšší tick 12281 má menší ledger → míň času).
+Škáluje s **`ledger.jsonl` / `wallet_ledger.jsonl` line count**. 83 % tiku:
+`run_all_guardians` (guardian_unified.py:16, KAŽDÝ tick) → `season_dominance.check_stagnation
+(window_ticks=1000)` → `compute_dominance_metric` → `season_v1._market_metrics_from_journals`
++ **`wallet.compute_wallet_balances`** (0.51s tottime na 84k řádcích).
+
+ROOT: `compute_wallet_balances(workdir)` (wallet.py:108) čte a parsuje CELÝ wallet_ledger.jsonl
+každý tick (`for line in p.read_text().splitlines()`), a `_market_metrics_from_journals`
+čte celý ledger + trade_events + wallet journal. **`window_ticks=1000` z check_stagnation se
+downstream IGNORUJE** — tyhle funkce okenní parametr nemají. Neomezený append-only journal
+re-scanovaný v plné délce každý tick = O(N)/tick, přesně třída CONTRACT-19b (bounded reports).
+
+NÁVRH (NEshipuji — economy=F ownerovo + „report first, do not restructure tick loop"):
+(1) **snapshot wallet balances** — inkrementální fold při ledger append, compute_wallet_balances
+čte bounded snapshot O(1) místo re-projekce N řádků (správný fix, matchuje CONTRACT-19b).
+(2) levnější interim: **cadence-gate** check_stagnation na každý N-tý tick (guardian_unified
+tick % N) — amortizuje N×, neřeší O(N) růst. (3) propagovat window_ticks do reads (tail-read),
+ale wallet balances jsou kumulativní → windowed read dá špatné saldo bez snapshotu.
+Doporučení: (1) snapshot. Golden dopad neověřen — economy truth, potřebuje owner + golden x2 diff.
+
+**INTERIM (2) SHIPNUT 2026-07-21, commit 12d187f (owner rozhodl (b)):** check_stagnation
+gatnut na každý 100. tick v guardian_unified.run_all_guardians (`tick % 100`). Měřeno na
+aged světě (tick ~6825, 84k ledger řádků): **3821ms → ~750ms** na 99 přeskočených ticích;
+100. tick platí plnou cenu. Latence detekce +100/1000 = 10 %. Golden-safe: golden suite 2×
+byte-identická, game/golden/ beze změny (check_stagnation píše jen do ops/). Economy math
+nedotčena — jen KDY guardian běží. **(1) wallet snapshot ZŮSTÁVÁ VE FRONTĚ jako pravý fix**
+(O(1) inkrementální fold při ledger append; vlastní slice + vlastní golden proof, až bude
+hra hratelná). Pozn.: zbylých ~750ms/tick na aged světě je jiná menší ledger-related režie
+(ledger.append_entry, _read_jsonl) — mimo tento fix, kandidát pro snapshot slice.
+
+## RESOLVED 2026-07-22 (6c44153): objective rewards never minted (snapshot aliasing)
+Daily/weekly objective completion (daily_expedition -> key/dungeon_t1, daily_trade -> voucher,
+weekly_* -> vouchers) emitted QUEST_REWARD_CLAIMED on the done-edge, BUT the tick_runner
+prev-objectives snapshot stored a live reference to the dict apply_ux_tick mutates in place,
+so the edge never fired and the reward was never claimed for any player. Fixed by copying the
+done flag by value. This closed a silent progression sink: completing objectives granted nothing.

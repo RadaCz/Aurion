@@ -5,12 +5,12 @@ Score: `100` / 100
 
 ## Steps
 
-- `PASS` **play_html_flowboard** — Canonical play client has server flow board. (+0)
+- `PASS` **play_html_flowboard** — Canonical play client has the server flow CTA (taskmaster dock). (+0)
 - `PASS` **play_html_auto_start** — Canonical play client auto-starts guest session. (+0)
-- `PASS` **play_html_first_plan** — Canonical first-ten-minutes plan exists. (+0)
-- `PASS` **play_html_reward_panel** — Canonical reward panel + helper exist. (+0)
+- `PASS` **play_html_first_plan** — Canonical client shows progressive guidance (quest rail + current goal). (+0)
+- `PASS` **play_html_reward_panel** — Canonical client surfaces the reward moment (victory card + claim CTA). (+0)
 - `PASS` **play_html_reward_hook** — Canonical start flow triggers first-goal panel. (+0)
-- `PASS` **play_html_next_step** — Canonical next-step panel exists. (+0)
+- `PASS` **play_html_next_step** — Canonical client renders the next-step hint (taskmaster current goal + next_hint). (+0)
 - `PASS` **play_html_claim_secondary** — Canonical client can show claim-reward button on flow board. (+0)
 - `PASS` **single_primary_start_cta** — There is one dominant guest-start CTA. (+12)
 - `PASS` **cta_before_developer_tools** — Player CTA appears before Developer tools. (+12)

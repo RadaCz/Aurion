@@ -1,0 +1,1558 @@
+{
+  "schema": "human_acceptance_f6_result_v1",
+  "base": "http://127.0.0.1:8080",
+  "started_at": "2026-07-22T19:22:45",
+  "locales": {
+    "en": {
+      "locale": "en",
+      "articles": {
+        "1_entry": {
+          "pass": true,
+          "detail": "village=v_018"
+        },
+        "2_village_barracks_cta": {
+          "pass": true,
+          "detail": "goal=build_barracks primary=build_barracks"
+        },
+        "4_scout_ready": {
+          "pass": true,
+          "detail": "phase=training_army primary=claim_reward"
+        }
+      },
+      "honesty": {
+        "no_raw_no_village_sentence": true,
+        "no_tutorial_keyrun_leak": true,
+        "studio_cta_hidden": true,
+        "no_guest_id_chrome": true
+      },
+      "clicks": [
+        {
+          "i": 0,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_farm"
+        },
+        {
+          "i": 1,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_farm"
+        },
+        {
+          "i": 2,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_farm"
+        },
+        {
+          "i": 3,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_farm"
+        },
+        {
+          "i": 4,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_farm"
+        },
+        {
+          "i": 5,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_farm"
+        },
+        {
+          "i": 6,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_farm"
+        },
+        {
+          "i": 7,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_farm"
+        },
+        {
+          "i": 8,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_farm"
+        },
+        {
+          "i": 9,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_farm"
+        },
+        {
+          "i": 10,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_farm"
+        },
+        {
+          "i": 11,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_farm"
+        },
+        {
+          "i": 12,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_farm"
+        },
+        {
+          "i": 13,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_farm"
+        },
+        {
+          "i": 14,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_farm"
+        },
+        {
+          "i": 15,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_barracks"
+        },
+        {
+          "i": 16,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_barracks"
+        },
+        {
+          "i": 17,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_barracks"
+        },
+        {
+          "i": 18,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_barracks"
+        },
+        {
+          "i": 19,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_barracks"
+        },
+        {
+          "i": 20,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_barracks"
+        },
+        {
+          "i": 21,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_barracks"
+        },
+        {
+          "i": 22,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_barracks"
+        },
+        {
+          "i": 23,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_barracks"
+        },
+        {
+          "i": 24,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_barracks"
+        },
+        {
+          "i": 25,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_barracks"
+        },
+        {
+          "i": 26,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_barracks"
+        },
+        {
+          "i": 27,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_barracks"
+        },
+        {
+          "i": 28,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_barracks"
+        },
+        {
+          "i": 29,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_barracks"
+        },
+        {
+          "i": 30,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_barracks"
+        },
+        {
+          "i": 31,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_barracks"
+        },
+        {
+          "i": 32,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_barracks"
+        },
+        {
+          "i": 33,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_barracks"
+        },
+        {
+          "i": 34,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_barracks"
+        },
+        {
+          "i": 35,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_barracks"
+        },
+        {
+          "i": 36,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_barracks"
+        },
+        {
+          "i": 37,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_barracks"
+        },
+        {
+          "i": 38,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_barracks"
+        },
+        {
+          "i": 39,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_barracks"
+        },
+        {
+          "i": 40,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_barracks"
+        },
+        {
+          "i": 41,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_barracks"
+        },
+        {
+          "i": 42,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_barracks"
+        },
+        {
+          "i": 43,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_barracks"
+        },
+        {
+          "i": 44,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_barracks"
+        },
+        {
+          "i": 45,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_barracks"
+        },
+        {
+          "i": 46,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_barracks"
+        },
+        {
+          "i": 47,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "build_barracks"
+        },
+        {
+          "i": 48,
+          "phase": "training_army",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_train_militia"
+        },
+        {
+          "i": 49,
+          "phase": "training_army",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_train_militia"
+        },
+        {
+          "i": 50,
+          "phase": "training_army",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_train_militia"
+        },
+        {
+          "i": 51,
+          "phase": "training_army",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_train_militia"
+        },
+        {
+          "i": 52,
+          "phase": "training_army",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_train_militia"
+        },
+        {
+          "i": 53,
+          "phase": "training_army",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_train_militia"
+        },
+        {
+          "i": 54,
+          "phase": "training_army",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_train_militia"
+        },
+        {
+          "i": 55,
+          "phase": "training_army",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_train_militia"
+        },
+        {
+          "i": 56,
+          "phase": "training_army",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_train_militia"
+        },
+        {
+          "i": 57,
+          "phase": "training_army",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_train_militia"
+        },
+        {
+          "i": 58,
+          "phase": "training_army",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_train_militia"
+        },
+        {
+          "i": 59,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 60,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 61,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 62,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 63,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 64,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 65,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 66,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 67,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 68,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 69,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 70,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 71,
+          "phase": "claiming",
+          "click": "",
+          "goal": "claim_reward",
+          "retry": "[data-testid=\"taskmaster-cta\"]:not([disabled])"
+        },
+        {
+          "i": 72,
+          "phase": "claiming",
+          "click": "",
+          "goal": "claim_reward",
+          "retry": "[data-testid=\"taskmaster-cta\"]:not([disabled])"
+        },
+        {
+          "i": 73,
+          "phase": "claiming",
+          "click": "",
+          "goal": "claim_reward",
+          "retry": "[data-testid=\"taskmaster-cta\"]:not([disabled])"
+        },
+        {
+          "i": 74,
+          "phase": "claiming",
+          "click": "",
+          "goal": "claim_reward",
+          "retry": "[data-testid=\"taskmaster-cta\"]:not([disabled])"
+        },
+        {
+          "i": 75,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 76,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 77,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 78,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 79,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 80,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 81,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 82,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 83,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 84,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 85,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 86,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 87,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 88,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 89,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 90,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 91,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 92,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 93,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 94,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 95,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 96,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 97,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 98,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 99,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 100,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 101,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 102,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 103,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 104,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 105,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 106,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 107,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 108,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 109,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 110,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 111,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 112,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 113,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 114,
+          "phase": "claiming",
+          "click": "",
+          "goal": "claim_reward",
+          "retry": "[data-testid=\"attack-modal-confirm\"]"
+        },
+        {
+          "i": 115,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 116,
+          "phase": "claiming",
+          "click": "",
+          "goal": "claim_reward",
+          "retry": "[data-testid=\"taskmaster-cta\"]:not([disabled])"
+        },
+        {
+          "i": 117,
+          "phase": "claiming",
+          "click": "[data-testid=\"attack-modal-confirm\"]",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 118,
+          "phase": "claiming",
+          "click": "",
+          "goal": "claim_reward",
+          "retry": "[data-testid=\"taskmaster-cta\"]:not([disabled])"
+        },
+        {
+          "i": 119,
+          "phase": "claiming",
+          "click": "[data-testid=\"attack-modal-confirm\"]",
+          "goal": "claim_reward"
+        }
+      ],
+      "ok": true,
+      "notes": [
+        "raid/first_combat not reached in click budget — continue manually",
+        "expedition key not reached in click budget — continue manually",
+        "dungeon CTA not reached in click budget — continue manually"
+      ],
+      "final": {
+        "phase": "building_economy",
+        "goal_id": "t2_build_workshop",
+        "primary_id": "build_workshop",
+        "militia": 28,
+        "barracks": 2,
+        "farm": 2,
+        "keys": 0,
+        "first_combat": true,
+        "village_id": "v_018",
+        "phases_seen": [
+          "building_economy",
+          "training_army",
+          "claiming"
+        ]
+      }
+    },
+    "cs": {
+      "locale": "cs",
+      "articles": {
+        "1_entry": {
+          "pass": true,
+          "detail": "village=v_019"
+        },
+        "2_village_barracks_cta": {
+          "pass": true,
+          "detail": "goal=t2_build_barracks primary=build_barracks"
+        },
+        "4_scout_ready": {
+          "pass": true,
+          "detail": "phase=training_army primary=claim_reward"
+        }
+      },
+      "honesty": {
+        "no_raw_no_village_sentence": true,
+        "no_tutorial_keyrun_leak": true,
+        "studio_cta_hidden": true,
+        "no_guest_id_chrome": true
+      },
+      "clicks": [
+        {
+          "i": 0,
+          "phase": "",
+          "click": "",
+          "goal": null,
+          "retry": "[data-testid=\"taskmaster-cta\"]:not([disabled])"
+        },
+        {
+          "i": 1,
+          "phase": "",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": null
+        },
+        {
+          "i": 2,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_farm"
+        },
+        {
+          "i": 3,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_farm"
+        },
+        {
+          "i": 4,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_farm"
+        },
+        {
+          "i": 5,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_farm"
+        },
+        {
+          "i": 6,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_farm"
+        },
+        {
+          "i": 7,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_farm"
+        },
+        {
+          "i": 8,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_farm"
+        },
+        {
+          "i": 9,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_farm"
+        },
+        {
+          "i": 10,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_farm"
+        },
+        {
+          "i": 11,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_farm"
+        },
+        {
+          "i": 12,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_farm"
+        },
+        {
+          "i": 13,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_farm"
+        },
+        {
+          "i": 14,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_farm"
+        },
+        {
+          "i": 15,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_farm"
+        },
+        {
+          "i": 16,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_farm"
+        },
+        {
+          "i": 17,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_farm"
+        },
+        {
+          "i": 18,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_farm"
+        },
+        {
+          "i": 19,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_farm"
+        },
+        {
+          "i": 20,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_farm"
+        },
+        {
+          "i": 21,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_farm"
+        },
+        {
+          "i": 22,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_farm"
+        },
+        {
+          "i": 23,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_farm"
+        },
+        {
+          "i": 24,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_farm"
+        },
+        {
+          "i": 25,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_farm"
+        },
+        {
+          "i": 26,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_farm"
+        },
+        {
+          "i": 27,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_farm"
+        },
+        {
+          "i": 28,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_farm"
+        },
+        {
+          "i": 29,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_farm"
+        },
+        {
+          "i": 30,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_farm"
+        },
+        {
+          "i": 31,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_barracks"
+        },
+        {
+          "i": 32,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_barracks"
+        },
+        {
+          "i": 33,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_barracks"
+        },
+        {
+          "i": 34,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_barracks"
+        },
+        {
+          "i": 35,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_barracks"
+        },
+        {
+          "i": 36,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_barracks"
+        },
+        {
+          "i": 37,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_barracks"
+        },
+        {
+          "i": 38,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_barracks"
+        },
+        {
+          "i": 39,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_barracks"
+        },
+        {
+          "i": 40,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_barracks"
+        },
+        {
+          "i": 41,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_barracks"
+        },
+        {
+          "i": 42,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_barracks"
+        },
+        {
+          "i": 43,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_barracks"
+        },
+        {
+          "i": 44,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_barracks"
+        },
+        {
+          "i": 45,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_barracks"
+        },
+        {
+          "i": 46,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_barracks"
+        },
+        {
+          "i": 47,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_barracks"
+        },
+        {
+          "i": 48,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_barracks"
+        },
+        {
+          "i": 49,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_barracks"
+        },
+        {
+          "i": 50,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_barracks"
+        },
+        {
+          "i": 51,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_barracks"
+        },
+        {
+          "i": 52,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_barracks"
+        },
+        {
+          "i": 53,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_barracks"
+        },
+        {
+          "i": 54,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_barracks"
+        },
+        {
+          "i": 55,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_barracks"
+        },
+        {
+          "i": 56,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_barracks"
+        },
+        {
+          "i": 57,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_barracks"
+        },
+        {
+          "i": 58,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_barracks"
+        },
+        {
+          "i": 59,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_barracks"
+        },
+        {
+          "i": 60,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_barracks"
+        },
+        {
+          "i": 61,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_barracks"
+        },
+        {
+          "i": 62,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_barracks"
+        },
+        {
+          "i": 63,
+          "phase": "building_economy",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_build_barracks"
+        },
+        {
+          "i": 64,
+          "phase": "training_army",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_train_militia"
+        },
+        {
+          "i": 65,
+          "phase": "training_army",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_train_militia"
+        },
+        {
+          "i": 66,
+          "phase": "training_army",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_train_militia"
+        },
+        {
+          "i": 67,
+          "phase": "training_army",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_train_militia"
+        },
+        {
+          "i": 68,
+          "phase": "training_army",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_train_militia"
+        },
+        {
+          "i": 69,
+          "phase": "training_army",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_train_militia"
+        },
+        {
+          "i": 70,
+          "phase": "training_army",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_train_militia"
+        },
+        {
+          "i": 71,
+          "phase": "training_army",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_train_militia"
+        },
+        {
+          "i": 72,
+          "phase": "training_army",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_train_militia"
+        },
+        {
+          "i": 73,
+          "phase": "training_army",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "t2_train_militia"
+        },
+        {
+          "i": 74,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 75,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 76,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 77,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 78,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 79,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 80,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 81,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 82,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 83,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 84,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 85,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 86,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 87,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 88,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 89,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 90,
+          "phase": "claiming",
+          "click": "",
+          "goal": "claim_reward",
+          "retry": "[data-testid=\"taskmaster-cta\"]:not([disabled])"
+        },
+        {
+          "i": 91,
+          "phase": "claiming",
+          "click": "",
+          "goal": "claim_reward",
+          "retry": "[data-testid=\"taskmaster-cta\"]:not([disabled])"
+        },
+        {
+          "i": 92,
+          "phase": "claiming",
+          "click": "",
+          "goal": "claim_reward",
+          "retry": "[data-testid=\"taskmaster-cta\"]:not([disabled])"
+        },
+        {
+          "i": 93,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 94,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 95,
+          "phase": "claiming",
+          "click": "",
+          "goal": "claim_reward",
+          "retry": "[data-testid=\"taskmaster-cta\"]:not([disabled])"
+        },
+        {
+          "i": 96,
+          "phase": "claiming",
+          "click": "",
+          "goal": "claim_reward",
+          "retry": "[data-testid=\"taskmaster-cta\"]:not([disabled])"
+        },
+        {
+          "i": 97,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 98,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 99,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 100,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 101,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 102,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 103,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 104,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 105,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 106,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 107,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 108,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 109,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 110,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 111,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 112,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 113,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 114,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 115,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 116,
+          "phase": "claiming",
+          "click": "",
+          "goal": "claim_reward",
+          "retry": "[data-testid=\"taskmaster-cta\"]:not([disabled])"
+        },
+        {
+          "i": 117,
+          "phase": "claiming",
+          "click": "[data-testid=\"attack-modal-confirm\"]",
+          "goal": "claim_reward"
+        },
+        {
+          "i": 118,
+          "phase": "claiming",
+          "click": "",
+          "goal": "claim_reward",
+          "retry": "[data-testid=\"taskmaster-cta\"]:not([disabled])"
+        },
+        {
+          "i": 119,
+          "phase": "claiming",
+          "click": "[data-testid=\"taskmaster-cta\"]:not([disabled])",
+          "goal": "claim_reward"
+        }
+      ],
+      "ok": true,
+      "notes": [
+        "raid/first_combat not reached in click budget — continue manually",
+        "expedition key not reached in click budget — continue manually",
+        "dungeon CTA not reached in click budget — continue manually"
+      ],
+      "final": {
+        "phase": "claiming",
+        "goal_id": "claim_reward",
+        "primary_id": "claim_reward",
+        "militia": 13,
+        "barracks": 2,
+        "farm": 2,
+        "keys": 0,
+        "first_combat": false,
+        "village_id": "v_020",
+        "phases_seen": [
+          "building_economy",
+          "training_army",
+          "claiming"
+        ]
+      }
+    }
+  },
+  "ended_at": "2026-07-22T19:29:29",
+  "verdict": "F6_AUTO_PASS"
+}

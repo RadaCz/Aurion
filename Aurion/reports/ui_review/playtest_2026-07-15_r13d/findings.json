@@ -1,0 +1,62 @@
+{
+  "total_s": 45.5,
+  "phases": [
+    {
+      "phase": "1. Fresh guest boot",
+      "duration_s": 8.0
+    },
+    {
+      "phase": "2. Onboarding / first CTA discovery",
+      "duration_s": 0.0
+    },
+    {
+      "phase": "2b. Onboarding tutorial (6 steps)",
+      "duration_s": 2.7
+    },
+    {
+      "phase": "3. Village build (lumberyard/first field)",
+      "duration_s": 13.1
+    },
+    {
+      "phase": "4. Army train (first militia)",
+      "duration_s": 2.1
+    },
+    {
+      "phase": "5. Map + scout",
+      "duration_s": 2.5
+    },
+    {
+      "phase": "6. Expedition send/start",
+      "duration_s": 8.3
+    },
+    {
+      "phase": "7. Dungeon",
+      "duration_s": 0.0
+    },
+    {
+      "phase": "8. Chapter1 overlay \u2014 synthesised trigger",
+      "duration_s": 3.0
+    },
+    {
+      "phase": "9. Mobile spot-check",
+      "duration_s": 0.7
+    }
+  ],
+  "findings": [
+    {
+      "severity": "blocks-loop",
+      "phase": "4. Army train",
+      "description": "No 'army-train-*' buttons found in army view. Player can't train first unit from Army tab.",
+      "repro": "Army tab, look for training CTA",
+      "at_s": 30.9
+    },
+    {
+      "severity": "confusing",
+      "phase": "6. Expedition",
+      "description": "No expedition-send-btn or expedition-hall-send present \u2014 panel empty or gated behind arc",
+      "repro": "Click Expedition nav tab",
+      "at_s": 41.7
+    }
+  ],
+  "console_errors": []
+}

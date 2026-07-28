@@ -1,0 +1,88 @@
+{
+  "all_tabs": [
+    {
+      "dataModal": null,
+      "dataTab": "village",
+      "disabled": false,
+      "id": null,
+      "text": "Village",
+      "visible": true
+    },
+    {
+      "dataModal": null,
+      "dataTab": "map",
+      "disabled": false,
+      "id": null,
+      "text": "Map",
+      "visible": true
+    },
+    {
+      "dataModal": null,
+      "dataTab": "army",
+      "disabled": false,
+      "id": null,
+      "text": "Army",
+      "visible": true
+    },
+    {
+      "dataModal": null,
+      "dataTab": "reports",
+      "disabled": false,
+      "id": null,
+      "text": "Reports !",
+      "visible": true
+    },
+    {
+      "dataModal": "quests",
+      "dataTab": null,
+      "disabled": false,
+      "id": "navQuestsBtn",
+      "text": "Quests 1",
+      "visible": true
+    },
+    {
+      "dataModal": "market",
+      "dataTab": null,
+      "disabled": false,
+      "id": "navMarketBtn",
+      "text": "Market",
+      "visible": false
+    },
+    {
+      "dataModal": null,
+      "dataTab": "expedition",
+      "disabled": false,
+      "id": "navExpeditionBtn",
+      "text": "Expedition",
+      "visible": true
+    },
+    {
+      "dataModal": null,
+      "dataTab": "research",
+      "disabled": false,
+      "id": "navResearchBtn",
+      "text": "Research",
+      "visible": false
+    },
+    {
+      "dataModal": "kingdom",
+      "dataTab": null,
+      "disabled": false,
+      "id": "navKingdomBtn",
+      "text": "Kingdom",
+      "visible": false
+    }
+  ],
+  "any_primary_cta": "Got it",
+  "more_tab_visible": false,
+  "onboard_card_showing": true,
+  "reports_tab_visible": true,
+  "visible_tabs": [
+    "",
+    "army",
+    "expedition",
+    "map",
+    "reports",
+    "village"
+  ]
+}

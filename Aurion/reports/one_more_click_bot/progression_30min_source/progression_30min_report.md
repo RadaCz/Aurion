@@ -11,7 +11,7 @@ Proof score: `100` / 100
 
 - `PASS` **start_works** — beta/start status=200 player_id=guest_00001 (+10)
   - Player meaning: A brand-new player can start the long-session proof.
-- `PASS` **village_resources_visible** — tile_explain status=200 resources={'wood': 299, 'clay': 390, 'iron': 400, 'food': 208} (+10)
+- `PASS` **village_resources_visible** — tile_explain status=200 resources={'wood': 155, 'clay': 244, 'iron': 324, 'food': 131} (+10)
   - Player meaning: The player sees the village economy before making decisions.
 - `PASS` **first_build_feedback** — build status=200; report=summary+next_hint+reason_code+state_delta present (+10)
   - Player meaning: The first build produces readable player feedback.

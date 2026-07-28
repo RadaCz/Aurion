@@ -5,11 +5,11 @@ Score: `100` / 100
 
 ## Steps
 
-- `PASS` **play_html_flowboard_cta** — Canonical play client exposes server-driven flow board CTA. (+0)
+- `PASS` **play_html_flowboard_cta** — Canonical play client exposes the server-driven flow CTA (taskmaster dock). (+0)
 - `PASS` **play_html_auto_start** — Canonical client auto-starts without developer-tool dominance. (+0)
-- `PASS` **play_html_first_plan** — Canonical client shows a first-ten-minutes plan. (+0)
-- `PASS` **play_html_reward_surface** — Canonical client has reward panel + helper. (+0)
-- `PASS` **play_html_next_step** — Canonical client renders next-step hint surface. (+0)
+- `PASS` **play_html_first_plan** — Canonical client shows progressive guidance (quest rail sequence + current goal). (+0)
+- `PASS` **play_html_reward_surface** — Canonical client surfaces the reward moment (victory card + claim-reward CTA). (+0)
+- `PASS` **play_html_next_step** — Canonical client renders the next-step hint (taskmaster current goal + next_hint). (+0)
 - `PASS` **play_html_claim_button** — Canonical flow board can surface claim-reward as secondary CTA. (+0)
 - `PASS` **obvious_first_click** — The first player CTA is visible and understandable. (+14)
 - `PASS` **first_click_is_player_language** — The first click is framed as a player action, not an endpoint. (+12)

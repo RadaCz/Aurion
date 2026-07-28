@@ -11,12 +11,12 @@
       "ok": true
     },
     {
-      "detail": "dock/chip hidden",
+      "detail": "victory hides the edge CTA panel",
       "name": "victory_hides_competing_cta",
       "ok": true
     },
     {
-      "detail": "compact dock toggle",
+      "detail": "toggle retired, merged scene present",
       "name": "view_toggle_compact",
       "ok": true
     },
