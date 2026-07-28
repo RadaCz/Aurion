@@ -1174,6 +1174,8 @@ window.AURION_I18N_CS = {
   "gear.slot.weapon": "Zbraň",
   "gear.slot.trinket": "Amulet",
   "gear.slotEmpty": "Prázdné",
+  "gear.slotEmptyShort": "prázdný",
+  "gear.dollCommander": "Velitel",
   "gear.equip": "Nasadit",
   "gear.unequip": "Sundat",
   "gear.salvage": "Rozložit",

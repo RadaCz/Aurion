@@ -90,7 +90,7 @@ function gearActionBtn(label, action, data, testid) {
 }
 
 async function doGearCommand(body, okKey, okParams) {
-  if (S.busy) return;
+  if (S.busy) return false;
   S.busy = true;
   try {
     const r = await apiPostConfirm("/api/game/command", body);
@@ -98,20 +98,38 @@ async function doGearCommand(body, okKey, okParams) {
       toast(t(okKey, okParams || {}));
       await refresh(true);
       if (S.tab === "army" && typeof renderArmy === "function") renderArmy();
+      return true;
     }
+    return false;
   } catch (e) {
     toast(rejectReasonLabel({ reason: e.message }), true);
+    return false;
   } finally {
     S.busy = false;
   }
 }
 
-function doGearEquip(itemId, slot, name) {
-  doGearCommand(
+async function doGearEquip(itemId, slot, name) {
+  // A3: capture the slot's power delta BEFORE the command (EQUIP_GEAR applies on
+  // the next tick, so post-refresh power still shows the old value) — the
+  // celebration must state the honest, client-known item delta.
+  let deltaPct = 0;
+  try {
+    const inv = (S.status && S.status.inventory) || {};
+    const item = (Array.isArray(inv.stash) ? inv.stash : []).find(
+      (i) => i && String(i.id || "") === String(itemId)
+    );
+    const cur = (inv.equipped || {})[String(slot)] || null;
+    deltaPct = Math.floor(Number(item && item.damage_bonus_pct) || 0)
+      - Math.floor(Number(cur && cur.damage_bonus_pct) || 0);
+  } catch (_e) { deltaPct = 0; }
+  const ok = await doGearCommand(
     { type: "EQUIP_GEAR", payload: { item_id: String(itemId), slot: String(slot) } },
     "gear.equippedToast",
     { name }
   );
+  // A3 "you got stronger" moment: one-shot badge + hero/rating pulses.
+  if (ok && typeof animateGearEquip === "function") animateGearEquip(name, deltaPct);
 }
 
 function doGearUnequip(slot) {
@@ -265,6 +283,50 @@ function gearStashRowEl(item, equippedBySlot) {
   return row;
 }
 
+function gearPaperdollEl(equippedBySlot) {
+  // A3 (solo-core brief): the gear lives ON the hero — a compact paper-doll row
+  // (head · HERO · body · weapon) so equipping reads as dressing the commander,
+  // not editing a list. Presentation over existing data; slot detail/actions
+  // stay in the cards/stash below.
+  const hero = (S.status && S.status.hero) || {};
+  const wrap = el("div", "gear-paperdoll");
+  wrap.dataset.testid = "gear-paperdoll";
+  const span = (cls, text) => {
+    const s = document.createElement("span");
+    s.className = cls;
+    s.textContent = String(text);
+    return s;
+  };
+  const nodeFor = (sd) => {
+    const it = equippedBySlot[sd.id];
+    const n = el("div", "gear-doll-slot " + (it ? "gd-filled" : "gd-empty"));
+    n.dataset.testid = "gear-doll-" + sd.id;
+    const ic = span("gd-ic", sd.icon);
+    ic.setAttribute("aria-hidden", "true");
+    n.appendChild(ic);
+    n.appendChild(span("gd-name", it ? String(it.name || "") : t("gear.slotEmptyShort")));
+    const bonus = Math.floor(Number(it && it.damage_bonus_pct) || 0);
+    if (bonus > 0) n.appendChild(span("gd-bonus", "+" + bonus + "%"));
+    return n;
+  };
+  const fig = el("div", "gear-doll-hero");
+  fig.dataset.testid = "gear-doll-hero";
+  const heroIc = span("gd-hero-ic", "🧝");
+  heroIc.setAttribute("aria-hidden", "true");
+  fig.appendChild(heroIc);
+  const nameEl = document.createElement("b");
+  nameEl.className = "gd-hero-name";
+  nameEl.textContent = String(hero.name || t("gear.dollCommander"));
+  fig.appendChild(nameEl);
+  const lvl = Math.floor(Number(hero.level) || 0);
+  if (lvl >= 1) fig.appendChild(span("chip", "Lv " + lvl));
+  wrap.appendChild(nodeFor(GEAR_SLOTS[0]));
+  wrap.appendChild(fig);
+  wrap.appendChild(nodeFor(GEAR_SLOTS[1]));
+  wrap.appendChild(nodeFor(GEAR_SLOTS[2]));
+  return wrap;
+}
+
 function renderHeroGearPanel() {
   const st = S.status || {};
   const inv = st.inventory || {};
@@ -292,6 +354,9 @@ function renderHeroGearPanel() {
   phead.appendChild(hint);
   panel.appendChild(phead);
 
+  // A3: the paper-doll leads — gear reads as ON the commander in both states.
+  panel.appendChild(gearPaperdollEl(equippedBySlot));
+
   const slots = document.createElement("div");
   const anyEquipped = GEAR_SLOTS.some((sd) => equippedBySlot[sd.id]);
   if (anyEquipped) {
@@ -299,17 +364,11 @@ function renderHeroGearPanel() {
     GEAR_SLOTS.forEach((sd) => slots.appendChild(gearSlotCardEl(sd, equippedBySlot)));
   } else {
     // All three slots empty (the common fresh-player state): one compact
-    // chip row instead of three full army-card cards, so the workshop
-    // below isn't buried under empty vertical space.
+    // row instead of three full army-card cards, so the workshop below
+    // isn't buried under empty vertical space. The paper-doll above already
+    // shows the three empty slots, so this row carries just the guidance.
     slots.className = "gear-slots-compact";
     slots.dataset.testid = "gear-slots-compact";
-    GEAR_SLOTS.forEach((sd) => {
-      const chip = document.createElement("span");
-      chip.className = "chip gear-slot-chip-empty";
-      chip.dataset.testid = "gear-slot-chip-" + sd.id;
-      chip.textContent = sd.icon + " " + t(sd.key);
-      slots.appendChild(chip);
-    });
     const hint = document.createElement("span");
     hint.className = "hint";
     hint.textContent = t("gear.slotEmpty");

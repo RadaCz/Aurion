@@ -161,6 +161,24 @@ function detectHeroLevelUp(){
   if(hud){ hud.classList.add("hero-portrait-pulse"); setTimeout(()=>hud.classList.remove("hero-portrait-pulse"),4000); }
 }
 
+// A3: equip moment — "you got stronger". One-shot badge with the honest item
+// power delta + a glow on the hero portrait and the battle-rating headline.
+function animateGearEquip(name, deltaPct){
+  const badge=document.createElement("div");
+  badge.className="troop-fly-badge equip-fly-badge";
+  badge.dataset.testid="equip-fly-badge";
+  const d=Math.floor(Number(deltaPct)||0);
+  badge.textContent="⚡ "+String(name||"")+(d>0?(" · +"+d+"%"):"");
+  document.body.appendChild(badge);
+  setTimeout(()=>badge.remove(),1600);
+  const hud=document.querySelector(".hero-portrait-hud");
+  if(hud){ hud.classList.add("hero-portrait-pulse"); setTimeout(()=>hud.classList.remove("hero-portrait-pulse"),3000); }
+  const rating=document.querySelector('[data-testid="army-battle-rating"]');
+  if(rating){ rating.classList.add("rating-pulse"); setTimeout(()=>rating.classList.remove("rating-pulse"),1200); }
+  const doll=document.querySelector('[data-testid="gear-paperdoll"]');
+  if(doll){ doll.classList.add("rating-pulse"); setTimeout(()=>doll.classList.remove("rating-pulse"),1200); }
+}
+
 // P1-1d: quest reward claim — float the reward chips (called from claimQuest).
 function animateRewardClaim(reward){
   const badge=document.createElement("div");
@@ -201,6 +219,7 @@ window.playSfx=playSfx;
 window.animateKeyEarned=animateKeyEarned;
 window.animateTrainComplete=animateTrainComplete;
 window.animateGearDrop=animateGearDrop;
+window.animateGearEquip=animateGearEquip;
 window.animateRewardClaim=animateRewardClaim;
 window.animateDefeatSting=animateDefeatSting;
 window.animateThreatSting=animateThreatSting;

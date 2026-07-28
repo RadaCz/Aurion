@@ -1276,6 +1276,8 @@ window.AURION_I18N_EN = {
   "gear.slot.weapon": "Weapon",
   "gear.slot.trinket": "Trinket",
   "gear.slotEmpty": "Empty",
+  "gear.slotEmptyShort": "empty",
+  "gear.dollCommander": "Commander",
   "gear.equip": "Equip",
   "gear.unequip": "Unequip",
   "gear.salvage": "Salvage",
