@@ -107,10 +107,40 @@ Two A-finish tasks landed before Phase B:
 - Locked by test_phaseB_content_v1 (8 asserts: ≥3 per tier walkable, ≥2 perks per path, supported effect
   keys, 3 complete sets with matching theme). Golden ×2 OK. 377 gear/dungeon/perk tests green.
 
-**NEXT (Phase C — druhý beat):** rail ends after 19 quests — mid-game progression: escalating dungeon ladder,
-visible progression track (hero level / gear tier / dungeon tier), clear ambition + repeatable/daily goals
-(player_flow_v1.py + tutorial_questline extension or successor). Full serialized suite runs before the Phase B
-verify — will land with the Phase B/C bridge.
+**PHASE C DONE — druhý beat, three batched slices:**
+- **C1 (`5dadf90`) — Depths chapter + engine tier filter.** Tutorial rail was 19 quests then nothing.
+  `game/content/quests/depths_chapter_v1.json` — 6 quests (Depths I→II→III: T1 clear + gear craft, T2 clear +
+  three NPC wins, T3 clear + salvage) as the crown ambition. `DUNGEON_RUN_COMPLETED` gained an optional
+  `{"tier": N}` filter in both progress and completion evaluators; aggregate stats are bypassed when tier is
+  set (otherwise T3 would complete off a T1 clear). `status_cli` swaps the projected quest_rail to `depths_v1`
+  once the tutorial rail is `all_complete`; CLAIM_REWARD prefix routing extended in both tick_runner and the
+  service.py claim handler (`t2_*`→tutorial questlines, `d_*`→depths_v1, else→open_beta_v1). i18n mirrored
+  en.js + cs.js (guard forced it). Lock test `test_quest_dungeon_tier_filter_v1` — 5 cases.
+- **C2 (`54b9796`) — Commander Perks panel promoted to first-class.** The 19-perk system in
+  `game/content/heroes/perks_v1.json` + HERO_BUY_PERK/HERO_PERK_SPEND engine commands had ZERO player-visible
+  surface (biggest hidden system in the repo). New `renderHeroPerksPanel()` groups perks by path
+  (utility/damage/tank), tags each state (owned/available/locked), shows effect summary ("+5% wood", "+7%
+  defense", "-1 spell cd") + honest footnote that spending is coming (no wire yet). Mounts under the gear
+  paperdoll in Army — commander gear + perks read as one cluster. `status_cli` hero summary exposes
+  perks_owned + perk_ranks + perk_points_{total,spent,available} (same rule tick_runner spends against).
+  New `/api/game/hero/perks_catalog` read-only endpoint. Live-verified 18 cards across 3 sections, console
+  clean. Lock test `test_hero_perks_panel_wire_v1` — 5 cases (5 hero fields, engine spend-rule at 3 levels,
+  play.html/army.js order + testids, catalog schema).
+- **C3 (`eb7c5a2`) — progression chips in top HUD.** Player had no one-glance answer to "what ladder am I
+  on". Four small chips in the topbar between tick and player pill: 🏘️ Bld Lv N (sum of village building
+  levels), ⚔️ T/3 (highest dungeon tier CLEARED, from world.stats.dungeon_wins_by_tier), 🎖️ &lt;rarity&gt;
+  (best gear rarity, hidden when no gear owned), ⭐ N/100 XP (hero XP progress, hidden pre-awakening).
+  `status_cli` adds a `progression` block (tier ceiling, wins-by-tier read, XP-in-level derivation);
+  coach.js topbar refresh calls `renderProgressionChips()` — no extra polling. Tones active/cap/dim.
+  Live-verified 2 chips at fresh-player state, 4 chips at forced-full state, console clean. Lock test
+  `test_progression_chips_wire_v1` — 6 cases.
+
+All three slices XSS-safe (createElement + textContent), i18n en/cs mirrored, guard tests + dev lane green.
+Pushed to origin/main. Session dev lane run started `2026-07-28` after C3.
+
+**NEXT (Phase D — balance):** economy_costs, train times, `balance_first_hour_v1.json`, dungeon difficulty
+ramp t1→t3 — CC preps knobs + recommended values, owner tunes by playing. Since owner said "final hodnoty
+doladí ve Fázi D", the A6 scout numbers (4W 2C 1I 2F, speed 1200) are candidates too.
 
 ## 2026-07-28 — SHIP-PATH BRIEF ADOPTED (owner directive; durable copy — /goal rejected it at the 4k char limit)
 
