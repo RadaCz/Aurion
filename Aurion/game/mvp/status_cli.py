@@ -705,6 +705,50 @@ def _load_hero_for_player(wd: Path, *, player_id: str, tick: int) -> Dict[str, A
                 "awakened": False, "registered": False, "spell_cooldowns": {}}
 
 
+def _progression_summary(world: Any, hero_summary: Any) -> Dict[str, Any]:
+    """Phase C3 progression-arc chips: what tier ladder is the player on?
+
+    Reads world.stats for the by-tier win counters that `dungeon_raid.py`
+    bumps on CLEARED. Everything else the top HUD needs (village building
+    levels, hero XP progress, gear rarity) lives on state the client
+    already reads, so keep this block minimal.
+    """
+    stats = world.get("stats") if isinstance(world, dict) else {}
+    if not isinstance(stats, dict):
+        stats = {}
+    wins_by_tier = stats.get("dungeon_wins_by_tier") if isinstance(stats.get("dungeon_wins_by_tier"), dict) else {}
+    highest_tier_cleared = 0
+    for _k in sorted(wins_by_tier.keys(), key=lambda x: str(x)):
+        try:
+            _n = int(wins_by_tier.get(_k) or 0)
+        except (ValueError, TypeError):
+            _n = 0
+        if _n > 0:
+            try:
+                _t = int(_k)
+            except (ValueError, TypeError):
+                _t = 0
+            if _t > highest_tier_cleared:
+                highest_tier_cleared = _t
+    tiers_cleared = {str(k): int(v) for k, v in wins_by_tier.items() if isinstance(v, (int, float))}
+    # Hero XP to next: level = 1 + xp//100 (spend rule elsewhere in engine).
+    hero = hero_summary if isinstance(hero_summary, dict) else {}
+    try:
+        xp = int(hero.get("xp") or 0)
+    except (ValueError, TypeError):
+        xp = 0
+    xp_in_level = max(0, xp) % 100 if xp >= 0 else 0
+    xp_to_next = max(0, 100 - xp_in_level)
+    return {
+        "dungeon_tier_max": 3,
+        "highest_dungeon_tier_cleared": int(highest_tier_cleared),
+        "dungeon_wins_by_tier": tiers_cleared,
+        "hero_xp": int(max(0, xp)),
+        "hero_xp_in_level": int(xp_in_level),
+        "hero_xp_to_next": int(xp_to_next),
+    }
+
+
 def _load_research_surface(wd: Path, v: Any, *, player_id: str,
                            tick: int) -> Tuple[Dict[str, Any], bool, List[dict]]:
     """Research tree for one village — for BOTH player_flow and the status body.
@@ -2374,4 +2418,9 @@ def read_status_summary(workdir: str, player_id: str, active_village_id: str | N
             "weekly_badges": weekly_badges,
             "weekly_thresholds": weekly_thresholds
         },
+        # Phase C3 progression chips — small read-only surfaces the top HUD uses
+        # to answer "what's my ambition arc right now" without another endpoint.
+        # Kept minimal on purpose; the client can already read village.buildings,
+        # hero.level / xp, and inventory rarity itself.
+        "progression": _progression_summary(world, hero_summary),
     }

@@ -1221,6 +1221,15 @@ window.AURION_I18N_EN = {
   "reject.fallback": "This action is not available yet.",
   /* D2 hero gear loop */
   "gear.title": "⚔️ Commander gear",
+  /* Phase C3 progression chips */
+  "progression.buildings": "Bld Lv {n}",
+  "progression.dungeonTier": "{n}/{max}",
+  "progression.rarity.common": "Common",
+  "progression.rarity.uncommon": "Uncommon",
+  "progression.rarity.rare": "Rare",
+  "progression.rarity.epic": "Epic",
+  "progression.rarity.legendary": "Legendary",
+  "progression.heroXp": "{cur}/{next} XP",
   /* Phase C2 hero perks panel */
   "perks.title": "🎖️ Commander perks",
   "perks.loading": "Loading perks…",

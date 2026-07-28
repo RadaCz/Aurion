@@ -955,6 +955,38 @@ body.game-play [data-testid="hero-gear-panel"] .empty-state-hint{
   font-size:12px;
 }
 
+/* Phase C3 progression chips — compact HUD arc telemetry. Sits in #topRow
+   between the tick pill and the player pill, one row of small chips. */
+body.game-play [data-testid="progression-chips-pill"]{
+  display:inline-flex; gap:4px; padding:2px 6px !important;
+  background:transparent !important; border:none !important; box-shadow:none !important;
+}
+body.game-play .progression-chip{
+  display:inline-flex; align-items:center; gap:3px;
+  border-radius:999px !important;
+  padding:2px 8px !important;
+  font-size:11px !important; font-weight:700 !important;
+  letter-spacing:.2px;
+  background:linear-gradient(180deg, rgba(255,236,180,.85), rgba(214,178,110,.8)) !important;
+  border:1px solid rgba(109,74,40,.4) !important;
+  color:var(--mat-wood-dk, #4a3018) !important;
+}
+body.game-play .progression-chip .progression-chip-ic{ font-size:12px; line-height:1; }
+body.game-play .progression-chip-tone-active{
+  background:linear-gradient(180deg, rgba(255,236,180,.92), rgba(214,178,110,.88)) !important;
+}
+body.game-play .progression-chip-tone-cap{
+  background:linear-gradient(180deg, rgba(196,232,168,.95), rgba(126,190,120,.9)) !important;
+  border-color:rgba(60,120,50,.55) !important;
+  color:#1e3a12 !important;
+}
+body.game-play .progression-chip-tone-dim{
+  background:linear-gradient(180deg, rgba(224,208,176,.65), rgba(196,178,140,.6)) !important;
+  border-color:rgba(109,74,40,.28) !important;
+  color:rgba(74,48,24,.75) !important;
+  opacity:.85;
+}
+
 /* Phase C2 hero perks panel — parchment frame mirroring hero-gear-panel so
    the two panels read as a single commander cluster (gear ⇢ perks). */
 body.game-play [data-testid="hero-perks-panel"]{

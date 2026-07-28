@@ -1119,6 +1119,15 @@ window.AURION_I18N_CS = {
   "reject.fallback": "Tahle akce teď nejde provést.",
   /* D2 smyčka hrdinské výbavy */
   "gear.title": "⚔️ Výbava velitele",
+  /* Fáze C3 chipy postupu */
+  "progression.buildings": "Bld Lv {n}",
+  "progression.dungeonTier": "{n}/{max}",
+  "progression.rarity.common": "Běžné",
+  "progression.rarity.uncommon": "Neobvyklé",
+  "progression.rarity.rare": "Vzácné",
+  "progression.rarity.epic": "Epické",
+  "progression.rarity.legendary": "Legendární",
+  "progression.heroXp": "{cur}/{next} XP",
   /* Fáze C2 hrdinské perky */
   "perks.title": "🎖️ Perky velitele",
   "perks.loading": "Načítám perky…",

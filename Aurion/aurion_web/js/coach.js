@@ -397,6 +397,9 @@ function renderTop(){
   // (owner 2026-07-22), same gate as updateStudioCtaVisibility.
   const studioHidden=(typeof vsUiHidden==="function")&&vsUiHidden("studio");
   if(studio) studio.style.display = (!studioHidden&&statusHasVillage()) ? "" : "none";
+  // Phase C3: progression chips (ambition arc at a glance) share the topbar
+  // refresh loop — cheap DOM writes, no server hit.
+  if(typeof renderProgressionChips==="function") renderProgressionChips();
 }
 
 function factionLabel(fid){
