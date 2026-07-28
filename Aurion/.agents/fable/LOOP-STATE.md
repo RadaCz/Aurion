@@ -44,9 +44,24 @@ Finish the SOLO first-session→retention loop, then deploy.
 **Ship bar:** a fresh friend plays the first hour, has fun, knows what they're working toward, hits nothing broken,
 and can actually reach the game.
 
-**NOW: finish Phase 1** — 1b optimistic UI first, then remaining 1d moments, verify 1a countdowns tick live.
-A 3-agent source audit (1b/1a/1d coverage) is running; implement from its findings, verify live on :8099, batch,
-then ONE owner feel-gate for the whole phase.
+**PHASE 1 (FEEL) — IMPLEMENTED, suite-green, AT THE OWNER FEEL-GATE (2026-07-28).** Batch `4822efe` + `7e4bdb0`:
+- 1b optimistic UI: train/raid/dungeon/expedition/research register instant pending Active Orders rows
+  ("queued — starts next tick", per-kind supersede so pending never sits next to server truth); wrapPendingAck
+  added to market buttons + hero-recruit CTAs. Live-verified: all five kinds render instantly.
+- 1a live countdowns: new `eta_live_v1.js` — per-second ticking ETAs on Active Orders / village build rows /
+  parcel badges ("→ tick N · ~27s" ticking, live-verified); honest freeze when the world is paused. Found+fixed
+  a REAL pre-existing bug: queue rows carry `ready_tick` but all ETA readers only knew eta_tick/finish_tick/
+  done_tick — the Active Orders build ETA never displayed at all.
+- 1d juice: defeat sting (red vignette + honest toast, dedupe-mirrored on checkVictoryMoment), dungeon-CLEARED
+  victory overlay with gear CTA (fired from pollRaidResult's CLEARED branch — the feed cannot distinguish full
+  clears from room wins, both say "cleared"), gear-drop badge (item name), hero level-up moment (⭐ Lv N +
+  portrait glow), quest-claim reward fly (chips captured pre-wipe), threat-appears amber sting (deduped per
+  retaliation id). NO SFX.
+- Verified: full serialized suite **0 failed / 4329 passed**; experience bots green (in-suite); live :8099 for
+  every mechanism; console clean on fresh boot; lock test `test_p1_feel_batch_v1`; i18n en+cs; screenshots in
+  `reports/ui_review/p1_feel_batch/`. Preview ops note: an AGED serve_and_smoke workdir wedges beta/start —
+  delete `_aurion_work_root/serve_and_smoke` and restart when POSTs hang (GETs keep working).
+**GATE SENT to the owner: play 10 min → "does it respond and live?" Next phase (2 PAYOFF) starts on his verdict.**
 
 ## 2026-07-28 — NORTH STAR Phase 1 (feedback & juice) STARTED — train-complete badge shipped (`a14dea4`)
 
