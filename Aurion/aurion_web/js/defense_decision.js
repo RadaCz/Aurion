@@ -55,6 +55,7 @@ function defenseTrackLifecycle() {
   const lc = defenseLifecycle();
   const rid = d && d.retaliation_id;
   const prev = DEFENSE_UI.lastRid;
+  const phaseBefore = DEFENSE_UI.phase;
   if (rid && prev && rid !== prev) {
     DEFENSE_UI.phase = "warning";
     DEFENSE_UI.showAccepted = false;
@@ -88,6 +89,20 @@ function defenseTrackLifecycle() {
     else if (DEFENSE_UI.phase === "pending") DEFENSE_UI.phase = "cancelled";
     else if ((DEFENSE_UI.phase === "warning" || DEFENSE_UI.phase === "imminent") && lcp !== "cancelled" && lcp !== "resolved") {
       DEFENSE_UI.phase = "idle";
+    }
+  }
+  // P1-1d: the MOMENT a new threat appears used to be silent (only persistent
+  // banners). Fire a one-shot amber sting + toast on the transition INTO
+  // warning/imminent, deduped per retaliation id so re-renders can't re-sting.
+  const nowThreat = DEFENSE_UI.phase === "warning" || DEFENSE_UI.phase === "imminent";
+  const wasThreat = phaseBefore === "warning" || phaseBefore === "imminent" ||
+    phaseBefore === "pending" || phaseBefore === "accepted" || phaseBefore === "completed";
+  if (nowThreat && !wasThreat) {
+    const jrid = String(rid || DEFENSE_UI.lastRid || "t0");
+    if (S._threatStingRid !== jrid) {
+      S._threatStingRid = jrid;
+      if (typeof animateThreatSting === "function") animateThreatSting();
+      toast("⚠️ " + t("threat.incomingAttack"), true);
     }
   }
 }

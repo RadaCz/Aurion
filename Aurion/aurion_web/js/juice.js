@@ -107,14 +107,101 @@ function detectTrainCompletions(){
   S._prevTroops=cur;
 }
 
+// P1-1d: gear drop — a new equipment item (stash or equipped) pops a badge with
+// the item's name. Mirrors detectTrainCompletions: baseline+diff on refresh.
+function _equipmentItems(){
+  const inv=(S.status&&S.status.inventory)||{};
+  const out=[];
+  (Array.isArray(inv.stash)?inv.stash:[]).forEach(i=>{
+    if(i&&i.type==="equipment") out.push({id:String(i.id||i.name||""), name:String(i.name||"")});
+  });
+  const eq=inv.equipped||{};
+  Object.keys(eq).forEach(k=>{
+    const it=eq[k];
+    if(it&&(it.id||it.name)) out.push({id:String(it.id||it.name||""), name:String(it.name||"")});
+  });
+  return out;
+}
+
+function animateGearDrop(label){
+  const badge=document.createElement("div");
+  badge.className="troop-fly-badge gear-fly-badge";
+  badge.dataset.testid="gear-fly-badge";
+  badge.textContent="🛡️ "+String(label||"");
+  document.body.appendChild(badge);
+  setTimeout(()=>badge.remove(),1600);
+}
+
+function detectGearGains(){
+  const items=_equipmentItems();
+  const ids=items.map(i=>i.id).sort();
+  const prev=Array.isArray(S._prevGearIds)?S._prevGearIds:null;
+  S._prevGearIds=ids;
+  if(!prev||ids.length<=prev.length) return;   // first sight primes the baseline
+  const prevSet=new Set(prev);
+  const fresh=items.filter(i=>!prevSet.has(i.id));
+  const first=fresh[0];
+  animateGearDrop((first&&first.name)||("+"+(ids.length-prev.length)));
+}
+
+// P1-1d: hero/commander level-up — "⭐ Lv N" float + a temporary glow on the
+// hero portrait HUD. The Lv badge used to re-render silently.
+function detectHeroLevelUp(){
+  const lvl=Math.floor(Number(((S.status||{}).hero||{}).level||0));
+  const prev=(typeof S._prevHeroLevel==="number")?S._prevHeroLevel:null;
+  if(lvl>0) S._prevHeroLevel=lvl;
+  if(prev==null||!(lvl>prev)) return;
+  const badge=document.createElement("div");
+  badge.className="troop-fly-badge hero-level-badge";
+  badge.dataset.testid="hero-level-badge";
+  badge.textContent="⭐ Lv "+lvl;
+  document.body.appendChild(badge);
+  setTimeout(()=>badge.remove(),1600);
+  const hud=document.querySelector(".hero-portrait-hud");
+  if(hud){ hud.classList.add("hero-portrait-pulse"); setTimeout(()=>hud.classList.remove("hero-portrait-pulse"),4000); }
+}
+
+// P1-1d: quest reward claim — float the reward chips (called from claimQuest).
+function animateRewardClaim(reward){
+  const badge=document.createElement("div");
+  badge.className="troop-fly-badge reward-fly-badge";
+  badge.dataset.testid="reward-fly-badge";
+  const chips=(typeof formatLootChips==="function")?formatLootChips(reward||{}):"";
+  if(chips) badge.innerHTML="🎁 "+chips;
+  else badge.textContent="🎁";
+  document.body.appendChild(badge);
+  setTimeout(()=>badge.remove(),1600);
+}
+
+// P1-1d: one-shot edge vignettes — defeat (red) and incoming threat (amber).
+// Felt, not celebrated; both are pointer-transparent and auto-remove.
+function animateDefeatSting(){
+  const v=document.createElement("div");
+  v.className="defeat-sting"; v.dataset.testid="defeat-sting";
+  document.body.appendChild(v);
+  setTimeout(()=>v.remove(),1400);
+}
+function animateThreatSting(){
+  const v=document.createElement("div");
+  v.className="threat-sting"; v.dataset.testid="threat-sting";
+  document.body.appendChild(v);
+  setTimeout(()=>v.remove(),1700);
+}
+
 function onRefreshJuice(){
   if(!statusHasVillage()) return;
   detectBuildCompletions();
   detectTrainCompletions();
+  detectGearGains();
+  detectHeroLevelUp();
   pulseResourceBars();
 }
 
 window.playSfx=playSfx;
 window.animateKeyEarned=animateKeyEarned;
 window.animateTrainComplete=animateTrainComplete;
+window.animateGearDrop=animateGearDrop;
+window.animateRewardClaim=animateRewardClaim;
+window.animateDefeatSting=animateDefeatSting;
+window.animateThreatSting=animateThreatSting;
 window.onRefreshJuice=onRefreshJuice;

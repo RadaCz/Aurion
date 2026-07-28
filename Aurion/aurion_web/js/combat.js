@@ -633,6 +633,11 @@ async function executeRaidWithTactic(x,y,mil,arch,tacticId){
     if(arch&&arch>0) body.archer=arch;
     const r=await apiPostConfirm("/api/game/quick/raid",body);
     if(handleTravelPostResult(r, ()=>openAttackModal(x,y,mil), "⚔️ ("+x+","+y+") "+t("combat.tacticUsed",{tactic:tacticLabel(tacticId)}))){
+      // P1-1b: the outbound march shows in status.travels only on the NEXT
+      // tick — until then acknowledge it as a pending Active Orders row
+      // (scouts already had this via recordPendingScout; raids did not).
+      if(typeof registerPendingOrder==="function")
+        registerPendingOrder("march", x+","+y, "("+x+","+y+")");
       if(typeof playSfx==="function") playSfx("march");
       if(typeof markReportsNew==="function") markReportsNew();
       scheduleReplayPromptPoll();
@@ -1491,6 +1496,11 @@ async function executeDungeonRaidWithTactic(x,y,mil,arch,tacticId,choice){
     // reason (notifyRejection → reject.dungeon_key_required). Silence was worse —
     // the player clicked and got nothing, the original complaint.
     if(handleTravelPostResult(r, ()=>openDungeonRaidModal(x,y,1), t("map.raidSent",{x,y}))){
+      // P1-1b: nothing represented the in-flight run between this ack and
+      // pollRaidResult's outcome (~4s) — show a pending Active Orders row.
+      // Still honest: the row says "pending", never claims a result (B1 rule).
+      if(typeof registerPendingOrder==="function")
+        registerPendingOrder("dungeon", x+","+y, "("+x+","+y+")");
       if(typeof markReportsNew==="function") markReportsNew();
       scheduleReplayPromptPoll();
       setTimeout(()=>pollRaidResult(x,y,mil),4200);

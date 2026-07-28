@@ -121,6 +121,7 @@ async function refresh(silent){
       renderGameShell();
     }
     checkVictoryMoment();
+    if(typeof checkDefeatMoment==="function") checkDefeatMoment();
     resetInactivityTimer();
     if(typeof renderOnboardPlay==="function") renderOnboardPlay();
     if(typeof renderOnboardFunnel==="function") renderOnboardFunnel();

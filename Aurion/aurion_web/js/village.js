@@ -444,10 +444,13 @@ function renderVillageBuildFocus(){
   const rows=buildQ.slice(0,3).map((a,i)=>{
     const bid=String(a.building_id||a.building||"?");
     const lv=Math.floor(Number(a.level||a.target_level||0));
-    const eta=Math.floor(Number(a.eta_tick||a.finish_tick||a.done_tick||0));
+    const eta=Math.floor(Number(a.eta_tick||a.finish_tick||a.done_tick||a.ready_tick||0));
     const left=eta>tick?eta-tick:0;
     const name=(typeof bldName==="function"&&bldName(bid))||bid;
-    const etaTxt=left?` · ⏳ ${escHtml(t("village.buildFocus.eta",{left:left,tick:eta}))}`:"";
+    // P1-1a: live-ticking remainder appended so the build countdown visibly
+    // ticks between polls (eta_live_v1 rewrites the span every second).
+    const live=(left&&typeof etaLiveSpanHtml==="function")?etaLiveSpanHtml(eta):"";
+    const etaTxt=left?` · ⏳ ${escHtml(t("village.buildFocus.eta",{left:left,tick:eta}))}${live?(" · "+live):""}`:"";
     return `<div class="vbf-row${i===0?" vbf-current":""}" data-testid="village-build-row" data-bid="${escHtml(bid)}">🏗 <b>${escHtml(name)}</b>${lv?` → Lv${lv}`:""}${etaTxt}</div>`;
   }).join("");
   const more=buildQ.length>3?`<div class="vbf-more">+${buildQ.length-3}</div>`:"";
@@ -1180,9 +1183,14 @@ function slotConstructionEtaHtml(id){
   const it=buildQ.find(j=>(j.building_id||j.building)===id);
   if(!it) return "";
   const tick=Math.floor(Number((S.status&&S.status.tick)||0));
-  const eta=Math.floor(Number(it.eta_tick||it.finish_tick||it.done_tick||0));
+  const eta=Math.floor(Number(it.eta_tick||it.finish_tick||it.done_tick||it.ready_tick||0));
   let remain=eta>tick?eta-tick:Math.floor(Number(it.ticks_left||it.remaining||0));
   if(!(remain>0)) return "";
+  // P1-1a: prefer the live seconds countdown (ticks visibly every second via
+  // eta_live_v1); fall back to the static tick count when the module or the
+  // absolute eta tick is unavailable.
+  const live=(eta>tick&&typeof etaLiveSpanHtml==="function")?etaLiveSpanHtml(eta):"";
+  if(live) return `<span class="parcel-eta" data-testid="parcel-eta">${live}</span>`;
   return `<span class="parcel-eta" data-testid="parcel-eta">${escHtml(t("common.ticks",{n:remain}))}</span>`;
 }
 

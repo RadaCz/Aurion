@@ -367,7 +367,7 @@ function renderBarracksModalBody(){
   if(!heroIsDormant(hero)){
     h+=`<div class="legend" style="margin-top:10px"><span class="chip">Lv ${hero.level||1}</span> ${heroSpellChipHtml(hero)}</div>`;
   } else {
-    h+=`<button class="btn gold sm" style="width:100%;margin-top:10px" data-testid="army-awaken-hero" onclick="doRecruitHero()">${escHtml(t("army.awakenHero"))}</button>`;
+    h+=`<button class="btn gold sm" style="width:100%;margin-top:10px" data-testid="army-awaken-hero" onclick="wrapPendingAck(this,()=>doRecruitHero())">${escHtml(t("army.awakenHero"))}</button>`;
   }
   h+=`<button class="btn sm" style="width:100%;margin-top:10px" data-testid="barracks-send-troops" onclick="openSendTroopsModal()">${escHtml(t("army.expeditionTitle"))}</button>`;
   h+=`</div>`;
@@ -574,7 +574,7 @@ function renderArmy(){
       ${leadsLine}
       ${heroSpellListHtml(hero)}
       ${heroProgressHintHtml(hero)}
-      <button class="btn gold army-awaken-cta" style="margin-top:12px;width:100%" data-testid="army-awaken-hero" onclick="doRecruitHero()">${t("army.awakenHero")}</button>
+      <button class="btn gold army-awaken-cta" style="margin-top:12px;width:100%" data-testid="army-awaken-hero" onclick="wrapPendingAck(this,()=>doRecruitHero())">${t("army.awakenHero")}</button>
     </div>`;
   }
   cbar.appendChild(h);
@@ -835,6 +835,10 @@ async function doTrain(unit,n,name){
     const r=await apiPostConfirm("/api/game/quick/train?unit="+encodeURIComponent(unit)+"&n="+n,{});
     if(r.ok){
       toast(t("army.trainQueued",{n,name}));
+      // P1-1b: the queue row only appears on the NEXT tick — acknowledge the
+      // order instantly (same pending-chip path the flow actions already use).
+      if(typeof registerPendingOrder==="function")
+        registerPendingOrder("train", unit, t("orders.trainLine",{n:n, unit:name||unit}));
       // R13-B-FIX: eager tick-aligned poll so army card counts + HUD food
       // upkeep update within ~1 tick instead of the next scheduled poll.
       if(typeof pollSchedulerNow==="function") pollSchedulerNow();

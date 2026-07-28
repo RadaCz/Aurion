@@ -27,12 +27,32 @@ function registerPendingOrder(kind, key, label){
   else if(S.tab==="army"&&typeof renderArmy==="function") renderArmy();
 }
 
+// P1-1b: per-kind supersede — an entry also dies the moment REAL status shows
+// its order (march appears in travels, expedition/research turn active), so a
+// pending row never sits next to the server-truth row it acknowledged.
+function _pendingKindSuperseded(p){
+  const q=(S.status&&S.status.queues)||{};
+  if((q[p.kind]||[]).length) return true;              // real queue row took over
+  if(p.kind==="march"){
+    const travels=(typeof activeTravels==="function")?activeTravels():((S.status&&S.status.travels)||[]);
+    return (travels||[]).some(tr=>tr&&String(tr.to_x)+","+String(tr.to_y)===p.key);
+  }
+  if(p.kind==="expedition"){
+    const mio=(typeof marchesIncomingOutgoing==="function")?marchesIncomingOutgoing():null;
+    return !!(mio&&mio.exp);
+  }
+  if(p.kind==="research"){
+    const rs=(typeof researchSurface==="function")?researchSurface():null;
+    return !!(rs&&rs.research_active);
+  }
+  return false;
+}
+
 function pendingOrders(kind){
   const tick=Math.floor(Number((S.status&&S.status.tick)||0));
-  const q=(S.status&&S.status.queues)||{};
   const list=(Array.isArray(S._pendingOrders)?S._pendingOrders:[]).filter(p=>{
     if(!p||tick>Number(p.reg_tick)+1) return false;    // past the grace tick: server truth
-    if((q[p.kind]||[]).length) return false;           // real queue row took over
+    if(_pendingKindSuperseded(p)) return false;        // real status row took over
     return true;
   });
   S._pendingOrders=list;

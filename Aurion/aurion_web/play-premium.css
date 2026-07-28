@@ -20,6 +20,25 @@ body.game-play .key-fly-badge{
   100%{opacity:0;transform:translate(120px,-80px) scale(.4)}
 }
 
+/* P1-1d one-shot stings: defeat (red) / incoming threat (amber) edge vignettes.
+   Felt, not celebrated — pointer-transparent, auto-removed by juice.js. */
+body.game-play .defeat-sting{
+  position:fixed;inset:0;z-index:9998;pointer-events:none;
+  box-shadow:inset 0 0 120px 30px rgba(180,40,40,.55);
+  animation:stingFade 1.35s ease forwards;
+}
+body.game-play .threat-sting{
+  position:fixed;inset:0;z-index:9998;pointer-events:none;
+  box-shadow:inset 0 0 110px 26px rgba(214,150,40,.5);
+  animation:stingFade 1.65s ease forwards;
+}
+@keyframes stingFade{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
+
+/* P1-1d badge variants on the shared troop-fly-badge base. */
+body.game-play .gear-fly-badge{border-color:rgba(150,200,255,.6)}
+body.game-play .hero-level-badge{border-color:rgba(255,215,90,.8);font-size:22px}
+body.game-play .reward-fly-badge{border-color:rgba(160,220,140,.6)}
+
 /* Train complete: the garrison-grew payoff badge (juice.js animateTrainComplete). Rises + fades. */
 body.game-play .troop-fly-badge{
   position:fixed;left:50%;top:42%;z-index:9999;pointer-events:none;

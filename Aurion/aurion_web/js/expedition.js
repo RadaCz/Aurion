@@ -210,6 +210,10 @@ async function doExpeditionSend(expeditionKey){
     });
     if(r&&r.ok){
       toast(t("expedition.sentToast",{key:expeditionRouteLabel(key)}));
+      // P1-1b: the hero's outbound travel appears in status only on the NEXT
+      // tick — acknowledge the send instantly in the Active Orders dock.
+      if(typeof registerPendingOrder==="function")
+        registerPendingOrder("expedition", key, expeditionRouteLabel(key));
       await fetchExpeditionsList();
       // R13-B-FIX: eager tick-aligned poll (bypasses backoff) so the
       // active-orders dock reflects the send within ~1 tick instead of

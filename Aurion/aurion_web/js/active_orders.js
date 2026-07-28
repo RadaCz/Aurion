@@ -31,7 +31,7 @@ function activeOrdersBuildRow(){
   }
   const bid=a.building_id||a.building||"?";
   const lv=Math.floor(Number(a.level||a.target_level||0));
-  const eta=Math.floor(Number(a.eta_tick||a.finish_tick||a.done_tick||0));
+  const eta=Math.floor(Number(a.eta_tick||a.finish_tick||a.done_tick||a.ready_tick||0));
   const name=(typeof bldName==="function"&&bldName(bid))||bid;
   const label=name+(lv?(" Lv"+lv):"")+(buildQ.length>1?(" +"+(buildQ.length-1)):"");
   return {icon:"🏗️", type:t("orders.building"), text:label, eta:eta>_aoTick()?eta:null};
@@ -47,14 +47,19 @@ function activeOrdersTrainRows(){
     const unit=String(it.unit||it.unit_id||"militia");
     const n=Math.floor(Number(it.count||it.n||1));
     const uname=t({militia:"army.militia",archer:"army.archer",scout:"army.scout"}[unit]||"army.militia");
-    const eta=Math.floor(Number(it.eta_tick||it.finish_tick||0));
+    const eta=Math.floor(Number(it.eta_tick||it.finish_tick||it.ready_tick||0));
     return {icon:"⚔️", type:t("orders.training"), text:t("orders.trainLine",{n:n,unit:uname}), eta:eta>_aoTick()?eta:null};
   });
 }
 
 function activeOrdersResearchRow(){
   const rs=(typeof researchSurface==="function")?researchSurface():null;
-  if(!rs||!rs.research_active||!rs.active_key) return null;
+  if(!rs||!rs.research_active||!rs.active_key){
+    // P1-1b: just started (command lands on the next tick) — acknowledge now.
+    const p=((typeof pendingOrders==="function")?pendingOrders("research"):[])[0];
+    if(p) return {icon:"🔬", type:t("orders.research"), text:p.label+" · "+t("orders.pending"), eta:null};
+    return null;
+  }
   const label=(typeof researchTechLabel==="function")
     ? researchTechLabel({label_key:"research."+rs.active_key,research_key:rs.active_key,name:rs.active_key})
     : String(rs.active_key);
@@ -70,7 +75,16 @@ function activeOrdersMarchRows(){
   if(mio.exp){
     const eta=Math.max(0,Number(mio.exp.arrive_tick||0)-_aoTick());
     rows.push({icon:"🧭", type:t("orders.expedition"), text:t("travel.expedition"), eta:eta>0?_aoTick()+eta:null, x:null, y:null});
+  } else {
+    // P1-1b: expedition just sent (lands on the next tick) — acknowledge now.
+    const pe=((typeof pendingOrders==="function")?pendingOrders("expedition"):[])[0];
+    if(pe) rows.push({icon:"🧭", type:t("orders.expedition"), text:pe.label+" · "+t("orders.pending"), eta:null, x:null, y:null});
   }
+  // P1-1b: outbound raids just queued — the march shows in status.travels only
+  // on the NEXT tick; until then (or until superseded) acknowledge it here.
+  ((typeof pendingOrders==="function")?pendingOrders("march"):[]).slice(0,3).forEach(p=>{
+    rows.push({icon:"⚔️", type:t("orders.march"), text:p.label+" · "+t("orders.pending"), eta:null, x:null, y:null});
+  });
   (mio.travels||[]).filter(tr=>!(typeof isHostileTravel==="function"&&isHostileTravel(tr))).slice(0,5).forEach(tr=>{
     const inbound=Number(tr.to_x)===vx&&Number(tr.to_y)===vy;
     let eta=(typeof travelEtaTicks==="function")?travelEtaTicks(tr):null;
@@ -118,8 +132,29 @@ function activeOrdersScoutRows(){
   });
 }
 
+function activeOrdersDungeonRows(){
+  // P1-1b: a queued DUNGEON_RAID resolves on the next tick and never appears in
+  // status.travels — without this row nothing represents the in-flight run
+  // between the confirm click and pollRaidResult's outcome (~4s later).
+  return ((typeof pendingOrders==="function")?pendingOrders("dungeon"):[]).slice(0,2).map(p=>{
+    const parts=String(p.key||"").split(",");
+    const x=Number(parts[0]), y=Number(parts[1]);
+    return {icon:"🗝️", type:t("orders.dungeon"), text:p.label+" · "+t("orders.pending"),
+            eta:null, x:Number.isFinite(x)?x:null, y:Number.isFinite(y)?y:null};
+  });
+}
+
 function activeOrdersRowHtml(r, i){
-  const eta=(r.eta!=null)?`<span class="ao-eta" data-testid="ao-eta">${escHtml(_aoTickEtaLabel(r.eta))}</span>`:"";
+  // P1-1a: the ETA is a LIVE span — eta_live_v1's 1s loop rewrites it every
+  // second so the countdown visibly ticks between polls (R12-C4 label kept as
+  // the tick anchor; _aoTickEtaLabel stays the no-module fallback).
+  let eta="";
+  if(r.eta!=null){
+    const live=(typeof etaLiveSpanHtml==="function")?etaLiveSpanHtml(r.eta):"";
+    eta=live
+      ? `<span class="ao-eta" data-testid="ao-eta">${escHtml(t("orders.doneAt",{n:r.eta}))} · ${live}</span>`
+      : `<span class="ao-eta" data-testid="ao-eta">${escHtml(_aoTickEtaLabel(r.eta))}</span>`;
+  }
   const coord=(r.x!=null&&r.y!=null)?` data-map-x="${r.x}" data-map-y="${r.y}"`:"";
   const cls="ao-row"+(r.threat?" ao-threat":"");
   const tid=r.testid||"active-orders-row";
@@ -155,6 +190,7 @@ function renderActiveOrders(){
   }
   const rr=activeOrdersResearchRow(); if(rr) rows.push(rr);
   activeOrdersMarchRows().forEach(r=>rows.push(r));
+  activeOrdersDungeonRows().forEach(r=>rows.push(r));
   activeOrdersScoutRows().forEach(r=>rows.push(r));
   if(!rows.length&&suppressedRunning){ dock.style.display="none"; dock.innerHTML=""; return; }
   const body=rows.length

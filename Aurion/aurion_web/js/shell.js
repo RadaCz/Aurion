@@ -534,3 +534,55 @@ function checkVictoryMoment(){
   playGameSfx("victory");
 }
 
+// P1-1d: raid/attack DEFEAT — a short felt "sting" (red edge vignette + honest
+// toast), deliberately NOT the victory ceremony: defeats are frequent mid-game
+// and a full-screen card would punish, not inform. The report row + pulsing
+// Reports badge stay the durable record. Same feed-scan + dedupe shape as
+// checkVictoryMoment (one defeat = one sting, ever).
+function checkDefeatMoment(){
+  if(!S.status) return;
+  const feed=(S.status.player_feed)||[];
+  const defeats=feed.filter(f=>{
+    if(!f||!f.combat_outcome) return false;
+    const kind=String(f.kind||"").toUpperCase();
+    if(kind!=="RAID_RESULT"&&kind!=="ATTACK_RESULT"&&kind!=="RETALIATION_RESULT") return false;
+    return String(f.combat_outcome.verdict||"")==="Defeat";
+  });
+  if(!defeats.length) return;
+  const latest=defeats[0];
+  const key=String(latest.tick||0)+":"+String(latest.id||latest.summary||"").slice(0,80);
+  S._shownDefeats=S._shownDefeats||{};
+  if(S._shownDefeats[key]) return;
+  try{ if(localStorage.getItem("aurion.defeat_shown.v1")===key) return; }catch(_e){}
+  try{ localStorage.setItem("aurion.defeat_shown.v1",key); }catch(_e){}
+  S._shownDefeats[key]=true;
+  if(typeof animateDefeatSting==="function") animateDefeatSting();
+  const co=latest.combat_outcome||{};
+  toast("💀 "+humanizeEntityText(String(co.headline||latest.summary||t("shell.defeatToast"))), true);
+}
+
+// P1-1d: dungeon fully CLEARED — the payoff moment of the solo loop. Reuses the
+// victory overlay chrome; triggered from pollRaidResult's CLEARED branch
+// (world.js), the one place the client knows a run just fully cleared.
+function showDungeonClearedMoment(x,y){
+  const ov=$("#victoryMoment");
+  if(!ov||document.body.classList.contains("victory-active")) return false;
+  ov.classList.add("victory-scene-bleed");
+  document.body.classList.add("victory-active");
+  const edge=$("#travianEdgePanel"); if(edge) edge.style.display="none";
+  ["taskmasterDock"].forEach(id=>{
+    const e=$("#"+id);
+    if(e){ e.dataset.prevDisplay=e.style.display||""; e.style.display="none"; }
+  });
+  ov.innerHTML=`<div class="victory-card" onclick="event.stopPropagation()">
+    <div class="v-head">🗝️ ${escHtml(t("shell.dungeonClearedHead"))}</div>
+    <div class="v-sub">${escHtml(t("dungeon.clearedLoot"))}</div>
+    <button class="btn gold" style="width:100%" data-testid="dungeon-clear-view-gear" onclick="dismissVictory();switchTab('army')">🛡️ ${escHtml(t("shell.viewGear"))}</button>
+    <button class="btn sm ghost-secondary" style="width:100%;margin-top:8px" onclick="dismissVictory()">${t("shell.continueHunt")}</button>
+  </div>`;
+  ov.style.display="flex";
+  return true;
+}
+window.checkDefeatMoment=checkDefeatMoment;
+window.showDungeonClearedMoment=showDungeonClearedMoment;
+

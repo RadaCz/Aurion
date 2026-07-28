@@ -1090,7 +1090,7 @@ async function pollRaidResult(x,y,milBefore){
           const tier=Number(run.dungeon_tier||1)||1;
           openGameModal({
             title:t("dungeon.roomWonTitle",{done:nextRoom-1}),
-            bodyHtml:`<div class="lead">${escHtml(t("dungeon.roomWonLead"))}</div>
+            bodyHtml:`<div class="lead victory-pop">${escHtml(t("dungeon.roomWonLead"))}</div>
               <div class="game-modal-actions-row" style="margin-top:10px">
                 <button type="button" class="btn gold" data-testid="dungeon-continue-room">${escHtml(t("dungeon.continueRoom",{room:nextRoom}))}</button>
                 <button type="button" class="btn sm ghost-secondary" data-testid="dungeon-leave-run">${escHtml(t("dungeon.leaveRun"))}</button>
@@ -1103,7 +1103,11 @@ async function pollRaidResult(x,y,milBefore){
               if(leave) leave.onclick=()=>closeGameModal();
             }});
         } else if(st==="CLEARED"){
-          toast("🏆 "+t("dungeon.clearedLoot"));
+          // P1-1d: full clear = the payoff moment — open the victory-chrome
+          // overlay (gear CTA included); toast stays the fallback when another
+          // overlay is already up.
+          const shown=(typeof showDungeonClearedMoment==="function")&&showDungeonClearedMoment(x,y);
+          if(!shown) toast("🏆 "+t("dungeon.clearedLoot"));
         } else if(!win){
           toast("💀 "+t("dungeon.failedRetry"), true);
         } else {

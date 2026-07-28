@@ -40,8 +40,8 @@ async function renderMarketBodyHtml(){
     </div>`;
   } else {
     h+=`<div class="game-modal-actions-row" style="margin-bottom:10px">
-    <button type="button" class="btn gold sm" data-testid="market-create-suggested" onclick="doMarketCreateSuggested()">${escHtml(t("market.createSuggested"))}</button>
-    <button type="button" class="btn sm" data-testid="market-accept-npc" onclick="doMarketAcceptNpc()">${escHtml(t("market.acceptNpc"))}</button>
+    <button type="button" class="btn gold sm" data-testid="market-create-suggested" onclick="wrapPendingAck(this,()=>doMarketCreateSuggested())">${escHtml(t("market.createSuggested"))}</button>
+    <button type="button" class="btn sm" data-testid="market-accept-npc" onclick="wrapPendingAck(this,()=>doMarketAcceptNpc())">${escHtml(t("market.acceptNpc"))}</button>
   </div>`;
   }
   if(sug&&sug.label){
@@ -72,7 +72,7 @@ async function renderMarketBodyHtml(){
       const tradeSummary=`${formatOfferResources(give)} → ${formatOfferResources(want)}`;
       h+=`<div class="market-offer" data-testid="market-offer" data-offer-id="${escHtml(oid)}">
         <div><b>${tradeSummary}</b>${mine?` <span class="chip">${escHtml(t("market.yours"))}</span>`:""}</div>
-        ${!mine&&oid&&marketLvl>=1?`<button type="button" class="btn sm gold" style="margin-top:6px" data-testid="market-accept-${escHtml(oid.slice(0,8))}" onclick="doMarketAccept('${escHtml(oid.replace(/'/g,""))}')">${escHtml(t("market.accept"))}</button>`:""}
+        ${!mine&&oid&&marketLvl>=1?`<button type="button" class="btn sm gold" style="margin-top:6px" data-testid="market-accept-${escHtml(oid.slice(0,8))}" onclick="wrapPendingAck(this,()=>doMarketAccept('${escHtml(oid.replace(/'/g,""))}'))">${escHtml(t("market.accept"))}</button>`:""}
       </div>`;
     });
   }

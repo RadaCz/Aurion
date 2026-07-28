@@ -166,6 +166,14 @@ async function claimQuest(id){
   // setTimeout so the lock releases only AFTER refresh removes the button.
   // Guarded by test_quest_claim_button_lock_v1.
   if(busyGate()) return; S.busy=true;
+  // P1-1d: capture the reward BEFORE the claim wipes it from quest_rail, so the
+  // celebration can float the actual reward chips.
+  let _claimReward=null;
+  try{
+    const qr=(S.status&&S.status.quest_rail)||{};
+    const q=(Array.isArray(qr.claimable)?qr.claimable:[]).find(x=>x&&String(x.id||x.quest_id||"")===String(id));
+    _claimReward=q&&(q.reward||q.rewards)||null;
+  }catch(_e){}
   try{
     await apiPostConfirm("/api/game/quests/claim", {quest_id: id});
   }catch(e){
@@ -173,6 +181,8 @@ async function claimQuest(id){
     S.busy=false;
     return;
   }
+  // P1-1d: one-shot reward celebration (chips float up from screen center).
+  if(typeof animateRewardClaim==="function") animateRewardClaim(_claimReward);
   // Round 6 KROK 1: mark locally + re-render immediately so all claim CTAs
   // vanish before the 2.4s server-refresh window.
   markQuestClaimedLocally(id);
