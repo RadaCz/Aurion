@@ -597,6 +597,18 @@ function renderArmy(){
       p.appendChild(wrap);
     }
   }
+  // Phase C2: perks tree lives directly under the gear paperdoll — same
+  // "wear on this commander" cluster. Same wrap pattern so the panel's own
+  // hero-perks-panel testid stays intact.
+  if(typeof renderHeroPerksPanel==="function"){
+    const pp=renderHeroPerksPanel();
+    if(pp){
+      const wrap=el("div","army-hero-perks-panel-inline");
+      wrap.dataset.testid="army-hero-perks-panel-inline";
+      wrap.appendChild(pp);
+      p.appendChild(wrap);
+    }
+  }
 
   const roster=el("div","army-roster");
   roster.dataset.testid="army-roster";

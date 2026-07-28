@@ -646,6 +646,34 @@ def _load_hero_for_player(wd: Path, *, player_id: str, tick: int) -> Dict[str, A
             except (TypeError, ValueError):
                 combat_modifiers[_ck] = 0
 
+        # Phase C2: perks summary — the 19-perk system in game/content/heroes/
+        # perks_v1.json was fully backend (HERO_BUY_PERK writes ranks + points
+        # here) with no UI at all. Surface owned/ranks/points so the Army perks
+        # panel can render a read-only view without a second server round-trip.
+        try:
+            _perks_owned_raw = hero.get("perks_owned") if isinstance(hero.get("perks_owned"), list) else []
+            perks_owned = sorted({str(p) for p in _perks_owned_raw if str(p or "").strip()})
+        except (TypeError, ValueError):
+            perks_owned = []
+        try:
+            _perk_ranks_raw = hero.get("perk_ranks") if isinstance(hero.get("perk_ranks"), dict) else {}
+            perk_ranks = {str(k): int(v) for k, v in sorted(_perk_ranks_raw.items()) if str(k).strip()}
+        except (TypeError, ValueError):
+            perk_ranks = {}
+        try:
+            _pp_spent = int(hero.get("perk_points_spent") or 0)
+        except (TypeError, ValueError):
+            _pp_spent = 0
+        try:
+            _pp_earned = int(hero.get("perk_points_earned") or 0)
+        except (TypeError, ValueError):
+            _pp_earned = 0
+        # Perk points total mirrors the spend rule in tick_runner.py:3435 —
+        # max(0, level-1, earned). Level 1 → 0 points; each level up = +1.
+        _lvl_i = max(0, int(lvl))
+        perk_points_total = max(0, _lvl_i - 1, _pp_earned)
+        perk_points_available = max(0, perk_points_total - _pp_spent)
+
         return {
             "id": hid,
             "hero_id": hid,
@@ -665,6 +693,11 @@ def _load_hero_for_player(wd: Path, *, player_id: str, tick: int) -> Dict[str, A
             "spell_cooldowns_remaining": remaining,
             "spellbook": sb_out,
             "inventory_counts": {str(k): int(inv_counts.get(k) or 0) for k in sorted(inv_counts.keys(), key=lambda x: str(x))},
+            "perks_owned": perks_owned,
+            "perk_ranks": perk_ranks,
+            "perk_points_total": int(perk_points_total),
+            "perk_points_spent": int(_pp_spent),
+            "perk_points_available": int(perk_points_available),
         }
     except (OSError, ValueError, TypeError, KeyError, json.JSONDecodeError, UnicodeDecodeError, AssertionError):
         hid = f"hero_{player_id}"

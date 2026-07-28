@@ -1221,6 +1221,20 @@ window.AURION_I18N_EN = {
   "reject.fallback": "This action is not available yet.",
   /* D2 hero gear loop */
   "gear.title": "⚔️ Commander gear",
+  /* Phase C2 hero perks panel */
+  "perks.title": "🎖️ Commander perks",
+  "perks.loading": "Loading perks…",
+  "perks.owned": "Owned",
+  "perks.available": "Available",
+  "perks.locked": "Locked",
+  "perks.emptyClass": "No perks match this class yet.",
+  "perks.footnoteReadOnly": "Perks apply automatically as you own them; spending points is coming.",
+  "perks.class.warrior": "Warrior",
+  "perks.class.rogue": "Rogue",
+  "perks.class.mage": "Mage",
+  "perks.path.utility": "Utility",
+  "perks.path.damage": "Damage",
+  "perks.path.tank": "Tank",
   /* D3 squad workshop */
   "squad.title": "🛠️ Squad workshop",
   "squad.powerHint": "Squad power {n}",

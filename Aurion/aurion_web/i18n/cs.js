@@ -1119,6 +1119,20 @@ window.AURION_I18N_CS = {
   "reject.fallback": "Tahle akce teď nejde provést.",
   /* D2 smyčka hrdinské výbavy */
   "gear.title": "⚔️ Výbava velitele",
+  /* Fáze C2 hrdinské perky */
+  "perks.title": "🎖️ Perky velitele",
+  "perks.loading": "Načítám perky…",
+  "perks.owned": "Vlastníš",
+  "perks.available": "K odemčení",
+  "perks.locked": "Zamčeno",
+  "perks.emptyClass": "Pro tuhle třídu zatím nejsou žádné perky.",
+  "perks.footnoteReadOnly": "Perky se uplatní automaticky, jakmile je máš; utrácení bodů teprve dorazí.",
+  "perks.class.warrior": "Válečník",
+  "perks.class.rogue": "Zvěd",
+  "perks.class.mage": "Mág",
+  "perks.path.utility": "Utility",
+  "perks.path.damage": "Zranění",
+  "perks.path.tank": "Odolnost",
   /* D3 dílna čety */
   "squad.title": "🛠️ Dílna čety",
   "squad.powerHint": "Síla čety {n}",

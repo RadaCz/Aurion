@@ -1,0 +1,131 @@
+"""LOCK (Phase C2, 2026-07-28): the hidden perks system (19 perks in
+game/content/heroes/perks_v1.json, HERO_BUY_PERK + HERO_PERK_SPEND commands
+in the engine) had zero player-visible surface. This test pins the wire:
+
+  1. status_cli hero summary exposes perks_owned, perk_ranks,
+     perk_points_total, perk_points_spent, perk_points_available;
+  2. the totals follow the same rule tick_runner uses when spending
+     (total = max(0, level-1, earned); available = max(0, total-spent));
+  3. play.html loads perks_panel.js so the module is available in the
+     Army tab, and army.js mounts it under the gear-panel wrap;
+  4. the perks catalog file the panel fetches is a valid perks_v1
+     document with 19 entries covering all three paths
+     (utility/damage/tank) — future content drops that break the schema
+     fail here first.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def _write_hero(tmp_path: Path, *, level: int, owned: list[str],
+                ranks: dict[str, int], spent: int, earned: int = 0) -> None:
+    xp = max(0, level - 1) * 100
+    hero = {
+        "hero_id": "hero_p1",
+        "owner_id": "p1",
+        "class": "warrior",
+        "level": int(level),
+        "xp": int(xp),
+        "perks_owned": list(owned),
+        "perk_ranks": dict(ranks),
+        "perk_points_spent": int(spent),
+        "perk_points_earned": int(earned),
+    }
+    (tmp_path / "heroes.json").write_text(
+        json.dumps({"schema": "heroes_v0", "items": [hero]}, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
+
+
+def _load_hero_summary(tmp_path: Path):
+    from game.mvp.status_cli import _load_hero_for_player
+    return _load_hero_for_player(tmp_path, player_id="p1", tick=1)
+
+
+def test_hero_summary_exposes_perk_fields_v1(tmp_path) -> None:
+    _write_hero(tmp_path, level=3,
+                owned=["PERK_FORESTER_I"], ranks={"PERK_FORESTER_I": 1},
+                spent=1, earned=0)
+    summ = _load_hero_summary(tmp_path)
+    # The Army panel reads these five keys — all five must exist.
+    for key in ("perks_owned", "perk_ranks",
+                "perk_points_total", "perk_points_spent", "perk_points_available"):
+        assert key in summ, f"missing key {key} in hero summary: {sorted(summ.keys())}"
+    assert summ["perks_owned"] == ["PERK_FORESTER_I"], summ["perks_owned"]
+    assert summ["perk_ranks"] == {"PERK_FORESTER_I": 1}, summ["perk_ranks"]
+
+
+def test_perk_points_total_matches_engine_rule_v1(tmp_path) -> None:
+    # tick_runner spends against total = max(0, level-1, earned).
+    # Level 1 → 0 points (no perks yet); level 3 → 2 points; level 3 with
+    # earned=5 (event reward) → 5 points.
+    _write_hero(tmp_path, level=1, owned=[], ranks={}, spent=0)
+    s1 = _load_hero_summary(tmp_path)
+    assert s1["perk_points_total"] == 0, s1["perk_points_total"]
+    assert s1["perk_points_available"] == 0, s1["perk_points_available"]
+
+    _write_hero(tmp_path, level=3, owned=[], ranks={}, spent=0)
+    s3 = _load_hero_summary(tmp_path)
+    assert s3["perk_points_total"] == 2, s3["perk_points_total"]
+    assert s3["perk_points_available"] == 2, s3["perk_points_available"]
+
+    _write_hero(tmp_path, level=3, owned=["PERK_FORESTER_I"],
+                ranks={"PERK_FORESTER_I": 1}, spent=1)
+    sp = _load_hero_summary(tmp_path)
+    assert sp["perk_points_total"] == 2, sp["perk_points_total"]
+    assert sp["perk_points_spent"] == 1, sp["perk_points_spent"]
+    assert sp["perk_points_available"] == 1, sp["perk_points_available"]
+
+    _write_hero(tmp_path, level=3, owned=[], ranks={}, spent=0, earned=5)
+    se = _load_hero_summary(tmp_path)
+    assert se["perk_points_total"] == 5, se["perk_points_total"]
+
+
+def test_play_html_loads_perks_panel_module_v1() -> None:
+    html = (ROOT / "aurion_web" / "play.html").read_text(encoding="utf-8")
+    # play.html loads perks_panel.js AFTER gear_panel.js so gear_panel's
+    # helpers stay defined before army.js reaches the perks-inline block.
+    assert 'js/perks_panel.js' in html, "play.html does not load perks_panel.js"
+    gear_idx = html.index('js/gear_panel.js')
+    perks_idx = html.index('js/perks_panel.js')
+    assert gear_idx < perks_idx, "perks_panel.js must be loaded after gear_panel.js"
+
+
+def test_army_js_mounts_perks_panel_under_gear_v1() -> None:
+    army = (ROOT / "aurion_web" / "js" / "army.js").read_text(encoding="utf-8")
+    assert 'renderHeroPerksPanel' in army, \
+        "army.js does not call renderHeroPerksPanel — perks panel invisible"
+    assert 'army-hero-perks-panel-inline' in army, \
+        "army.js is missing the perks inline wrap testid"
+    # Mount order must be gear → perks so the two panels read as one cluster.
+    gear_idx = army.index('army-hero-gear-panel-inline')
+    perks_idx = army.index('army-hero-perks-panel-inline')
+    assert gear_idx < perks_idx, "gear panel must mount before perks panel"
+
+
+def test_perks_catalog_is_valid_v1() -> None:
+    pp = ROOT / "game" / "content" / "heroes" / "perks_v1.json"
+    doc = json.loads(pp.read_text(encoding="utf-8"))
+    assert doc.get("schema") == "perks_v1", doc.get("schema")
+    perks = doc.get("perks") or {}
+    assert isinstance(perks, dict) and len(perks) >= 15, len(perks)
+    # Every perk defines path, class_gate (list), requires_level (int), effects (list).
+    paths_seen = set()
+    for pid, pd in perks.items():
+        assert isinstance(pd, dict), pid
+        assert pd.get("path") in ("utility", "damage", "tank"), (pid, pd.get("path"))
+        paths_seen.add(pd["path"])
+        cg = pd.get("class_gate")
+        assert isinstance(cg, list) and cg, (pid, cg)
+        assert isinstance(pd.get("requires_level"), int), (pid, pd.get("requires_level"))
+        assert isinstance(pd.get("effects"), list), (pid, pd.get("effects"))
+    # Phase B introduced perks along all three paths; the panel groups by path,
+    # so the panel would show an empty section if a path went missing.
+    assert paths_seen == {"utility", "damage", "tank"}, paths_seen

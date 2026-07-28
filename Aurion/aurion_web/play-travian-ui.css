@@ -955,6 +955,97 @@ body.game-play [data-testid="hero-gear-panel"] .empty-state-hint{
   font-size:12px;
 }
 
+/* Phase C2 hero perks panel — parchment frame mirroring hero-gear-panel so
+   the two panels read as a single commander cluster (gear ⇢ perks). */
+body.game-play [data-testid="hero-perks-panel"]{
+  background-color:rgba(224,208,176,.95) !important;
+  background-image:
+    linear-gradient(180deg, rgba(240,230,204,.98), rgba(214,196,160,.95)) !important;
+  border:1px solid var(--mat-wood-dk, #6d4a28) !important;
+  border-radius:14px !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.55),
+    inset 0 0 0 2px rgba(109,74,40,.16),
+    0 4px 14px rgba(0,0,0,.35) !important;
+  padding:14px 14px 12px !important;
+  margin-top:12px !important;
+  color:var(--mat-ink, #2a1f10) !important;
+}
+body.game-play [data-testid="hero-perks-panel"] .panelhead{
+  display:flex; align-items:baseline; gap:10px;
+  padding-bottom:8px;
+  border-bottom:1px solid rgba(109,74,40,.28);
+  margin:-2px -4px 10px;
+  padding-left:4px; padding-right:4px;
+}
+body.game-play [data-testid="hero-perks-panel"] .panelhead h2{
+  color:var(--mat-wood-dk, #6d4a28) !important;
+  letter-spacing:.3px;
+}
+body.game-play [data-testid="hero-perks-panel"] .perk-section{
+  margin-top:10px;
+}
+body.game-play [data-testid="hero-perks-panel"] .perk-section-head{
+  display:flex; align-items:baseline; gap:6px;
+  margin-bottom:6px;
+}
+body.game-play [data-testid="hero-perks-panel"] .perk-section-title{
+  font-weight:700; color:var(--mat-wood-dk, #6d4a28);
+  font-size:13px; letter-spacing:.3px;
+  text-transform:uppercase;
+}
+body.game-play [data-testid="hero-perks-panel"] .perk-grid{
+  display:grid; grid-template-columns:repeat(auto-fill, minmax(180px, 1fr));
+  gap:6px;
+}
+body.game-play [data-testid="hero-perks-panel"] .perk-card{
+  padding:8px 10px;
+  border-radius:10px;
+  background:rgba(109,74,40,.06);
+  border:1px solid rgba(109,74,40,.22);
+}
+body.game-play [data-testid="hero-perks-panel"] .perk-card-head{
+  display:flex; align-items:center; justify-content:space-between; gap:6px;
+}
+body.game-play [data-testid="hero-perks-panel"] .perk-card-name{
+  font-weight:700; font-size:12.5px;
+  color:var(--mat-ink, #2a1f10);
+}
+body.game-play [data-testid="hero-perks-panel"] .perk-card-meta{
+  margin-top:4px; font-size:11.5px;
+}
+body.game-play [data-testid="hero-perks-panel"] .chip.perk-chip{
+  border-radius:999px !important;
+  padding:2px 8px !important;
+  font-size:10.5px !important;
+  font-weight:700 !important;
+  letter-spacing:.2px;
+  background:linear-gradient(180deg, rgba(255,236,180,.9), rgba(214,178,110,.85)) !important;
+  border:1px solid rgba(109,74,40,.4) !important;
+  color:var(--mat-wood-dk, #4a3018) !important;
+}
+body.game-play [data-testid="hero-perks-panel"] .chip.perk-chip-owned{
+  background:linear-gradient(180deg, rgba(196,232,168,.95), rgba(126,190,120,.9)) !important;
+  border-color:rgba(60,120,50,.5) !important;
+  color:#1e3a12 !important;
+}
+body.game-play [data-testid="hero-perks-panel"] .chip.perk-chip-locked{
+  background:linear-gradient(180deg, rgba(224,208,176,.75), rgba(196,178,140,.7)) !important;
+  border-color:rgba(109,74,40,.28) !important;
+  color:rgba(74,48,24,.75) !important;
+  opacity:.85;
+}
+body.game-play [data-testid="hero-perks-panel"] .perk-card.perk-card-locked{
+  opacity:.72;
+}
+body.game-play [data-testid="hero-perks-panel"] .perks-footnote{
+  margin-top:10px;
+  padding-top:8px;
+  border-top:1px dashed rgba(109,74,40,.28);
+  font-size:11.5px;
+  color:var(--mat-ink-soft, #5a4830);
+}
+
 body.game-play .gear-slot-card{
   background:rgba(47,38,25,.94);
   color:#fff4d4;

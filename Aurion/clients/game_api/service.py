@@ -6843,6 +6843,29 @@ class _GameAPIHandler(http.server.BaseHTTPRequestHandler):
             self._send_json(200, {"schema": "inventory_v0", "player_id": str(player_id), "items": inv})
             return
 
+        if path == "/api/game/hero/perks_catalog":
+            # Phase C2: static, read-only perks catalog (game/content/heroes/
+            # perks_v1.json). Client-side Perks panel fetches once and renders
+            # a class/level-gated tree; hero state (owned + points) comes from
+            # /api/game/status.hero. No player_id required — the file is
+            # deterministic content, not player state.
+            try:
+                repo_root = Path(__file__).resolve().parents[2]
+                pp = repo_root / "game" / "content" / "heroes" / "perks_v1.json"
+                obj = json.loads(pp.read_text(encoding="utf-8")) if pp.exists() else {
+                    "schema": "perks_v1", "version": 1, "perks": {},
+                }
+                if not isinstance(obj, dict):
+                    obj = {"schema": "perks_v1", "version": 1, "perks": {}}
+                obj.setdefault("schema", "perks_v1")
+                obj.setdefault("version", 1)
+                if not isinstance(obj.get("perks"), dict):
+                    obj["perks"] = {}
+                self._send_json(200, obj)
+            except (OSError, ValueError, TypeError, KeyError, RuntimeError, AssertionError) as e:
+                self._send_json(500, {"error": "perks_catalog_failed", "detail": str(e)})
+            return
+
         if path == "/api/game/expedition_templates":
             # Read-only expedition offer catalog (v715: index enriched with
             # duration + honest reward summary — logic lives in the module).
