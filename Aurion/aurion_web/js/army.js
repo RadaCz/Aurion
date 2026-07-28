@@ -580,6 +580,24 @@ function renderArmy(){
   cbar.appendChild(h);
   p.appendChild(cbar);
 
+  // A5 (solo-core brief 2026-07-28, playtest gate): gear was buried in a
+  // <details> below training — a fresh player never saw the core payoff
+  // "clear dungeon → drop → equip → stronger". Paperdoll + stash + shards
+  // now sit RIGHT UNDER the commander card (they wear on this commander),
+  // and the squad workshop sits BEFORE the expedition/rally panel (arm the
+  // squad, then send them). The drawer stays as the second-layer roles ref.
+  if(typeof renderHeroGearPanel==="function"){
+    const gp=renderHeroGearPanel();
+    if(gp){
+      // Wrap so we can tag the inline placement without clobbering the panel's
+      // own hero-gear-panel testid (locked by test_hero_panel_polish_v1).
+      const wrap=el("div","army-hero-gear-panel-inline");
+      wrap.dataset.testid="army-hero-gear-panel-inline";
+      wrap.appendChild(gp);
+      p.appendChild(wrap);
+    }
+  }
+
   const roster=el("div","army-roster");
   roster.dataset.testid="army-roster";
   // Per-unit gates matching the engine (KROK 46): militia always; scout needs
@@ -647,6 +665,19 @@ function renderArmy(){
   if(units.some(u=>u.trainable===false)) roster.appendChild(renderArmyLocked());
   p.appendChild(roster);
   p.appendChild(renderTrainQueueStrip());
+
+  // A5: Squad workshop (forge + squad gear) sits BEFORE the rally/expedition
+  // panel so the arm→send flow reads top-to-bottom.
+  if(typeof renderSquadWorkshop==="function"){
+    const sw=renderSquadWorkshop();
+    if(sw){
+      // Wrap so we don't overwrite the workshop panel's own testid.
+      const wrap=el("div","squad-workshop-inline");
+      wrap.dataset.testid="squad-workshop-inline";
+      wrap.appendChild(sw);
+      p.appendChild(wrap);
+    }
+  }
 
   const squadPanel=el("div","squad-panel expedition-panel");
   squadPanel.dataset.testid="squad-panel";
@@ -730,19 +761,16 @@ function renderArmy(){
     gearDrawer.open=true;
     gearDrawer.setAttribute("open", "");  // R11-3: ensure attribute-form for testid selector
     setTimeout(()=>{
-      const ws=gearDrawer.querySelector('[data-testid="squad-workshop"],[data-testid="squad-ws-gear-list"]');
+      // A5: the workshop is now inline (not in the drawer) — scroll from the
+      // document root so the "arm villagers" CTAs still land on it.
+      const ws=document.querySelector('[data-testid="squad-workshop"],[data-testid="squad-ws-gear-list"]');
       if(ws&&typeof ws.scrollIntoView==="function") ws.scrollIntoView({block:"start"});
     },80);
   }
   const drawerBody=gearDrawer.querySelector('[data-testid="army-gear-drawer-body"]');
-  if(typeof renderHeroGearPanel==="function"){
-    const gp=renderHeroGearPanel();
-    if(gp) drawerBody.appendChild(gp);
-  }
-  if(typeof renderSquadWorkshop==="function"){
-    const sw=renderSquadWorkshop();
-    if(sw) drawerBody.appendChild(sw);
-  }
+  // A5: paperdoll + workshop promoted to first-class panels ABOVE the roster
+  // and BEFORE the rally/expedition panel (above). The drawer stays as the
+  // gear-roles reference — the only genuinely second-layer content left.
   const gearRow=renderGearRolesRow();
   if(gearRow) drawerBody.appendChild(gearRow);
   // Legacy suggestion-chip salvage/craft only when the canonical gear panel is absent.

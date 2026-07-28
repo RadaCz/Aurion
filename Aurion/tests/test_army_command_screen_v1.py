@@ -21,23 +21,34 @@ def _read(rel: str) -> str:
     return (WEB / rel).read_text(encoding="utf-8")
 
 
-def test_army_screen_has_commander_roster_squad_and_gear_drawer():
-    """Army = war room: commander bar, roster, rally/squad, gear as 2nd layer."""
+def test_army_screen_has_commander_gear_roster_workshop_squad_and_roles_drawer():
+    """Army = war room. A5 (solo-core brief 2026-07-28, playtest gate):
+    gear/workshop were a SECOND-LAYER drawer — a fresh player never saw the
+    core payoff "clear dungeon → drop → equip → stronger". The owner retracted
+    that layering: paperdoll + stash + shards are now first-class RIGHT UNDER
+    the commander card, and the squad workshop sits BEFORE the rally/expedition
+    panel (arm the squad, then send them). The drawer stays as the gear-roles
+    reference (a legitimate second-layer detail).
+
+    Locked order: commander → hero-gear panel → roster (train) → workshop →
+    squad/rally → drawer (roles-only, still a collapsible <details>)."""
     src = _read("js/army.js")
-    for tid in ("army-commander-bar", "army-roster", "squad-panel", "army-gear-drawer"):
+    for tid in ("army-commander-bar", "army-hero-gear-panel-inline", "army-roster",
+                "squad-workshop-inline", "squad-panel", "army-gear-drawer"):
         assert tid in src, f"army.js missing war-room section testid {tid}"
-    # Gear/workshop are a SECOND layer: the drawer is a <details> (collapsible),
-    # not open by default.
     di = src.index("army-gear-drawer")
     head = src[max(0, di - 200): di]
-    assert "<details" in head, "army-gear-drawer must be a <details> (collapsed second layer)"
-    # War-room order: commander first, gear drawer last.
+    assert "<details" in head, "army-gear-drawer must remain a <details> (roles-only second layer)"
     i_cmd = src.index("army-commander-bar")
+    i_hg = src.index("army-hero-gear-panel-inline")
     i_roster = src.index("army-roster")
+    i_ws = src.index("squad-workshop-inline")
     i_squad = src.index('"squad-panel"') if '"squad-panel"' in src else src.index("squad-panel")
     i_gear = src.index("army-gear-drawer")
-    assert i_cmd < i_roster < i_gear, "commander → roster → gear drawer order broken"
-    assert i_squad < i_gear, "rally/squad must sit above the gear drawer (second layer)"
+    assert i_cmd < i_hg < i_roster < i_ws < i_squad < i_gear, (
+        "A5 war-room order must be commander → hero-gear → roster → workshop → squad → drawer; "
+        f"got positions cmd={i_cmd} hg={i_hg} roster={i_roster} ws={i_ws} squad={i_squad} gear={i_gear}"
+    )
 
 
 def test_battle_preview_is_two_sided():
