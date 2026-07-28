@@ -208,8 +208,9 @@
       "id": "voucher/expedition_boost_t1",
       "kind": "exact",
       "sources": [
-        "shop",
-        "season_reward"
+        "expedition",
+        "season_reward",
+        "shop"
       ],
       "tradeable": true,
       "type": "voucher"
@@ -227,8 +228,9 @@
       "id": "voucher/research_boost_t1",
       "kind": "exact",
       "sources": [
-        "shop",
-        "season_reward"
+        "expedition",
+        "season_reward",
+        "shop"
       ],
       "tradeable": true,
       "type": "voucher"
@@ -246,8 +248,9 @@
       "id": "voucher/craft_boost_t1",
       "kind": "exact",
       "sources": [
-        "shop",
-        "season_reward"
+        "expedition",
+        "season_reward",
+        "shop"
       ],
       "tradeable": true,
       "type": "voucher"
@@ -551,7 +554,6 @@
       "tradeable": true,
       "type": "unitgear"
     },
-
     {
       "kind": "prefix",
       "prefix": "badge/season_top10/",

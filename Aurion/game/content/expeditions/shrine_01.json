@@ -1,0 +1,136 @@
+{
+  "key": "shrine_01",
+  "rewards": {
+    "fail": {
+      "fatigue": 12,
+      "injury_ticks": 1,
+      "loot": [],
+      "xp": 4
+    },
+    "success": {
+      "drops": [
+        {
+          "items": {
+            "voucher/expedition_boost_t1": 1
+          },
+          "weight": 2
+        },
+        {
+          "items": {
+            "voucher/research_boost_t1": 1
+          },
+          "weight": 2
+        },
+        {
+          "items": {
+            "book/basic": 1
+          },
+          "weight": 3
+        },
+        {
+          "items": {},
+          "weight": 2
+        }
+      ],
+      "loot": [
+        {
+          "loot": {
+            "clay": 20,
+            "iron": 20
+          },
+          "weight": 2
+        },
+        {
+          "loot": {
+            "food": 15,
+            "wood": 25
+          },
+          "weight": 2
+        },
+        {
+          "loot": {
+            "iron": 35
+          },
+          "weight": 1
+        }
+      ],
+      "xp": 12
+    }
+  },
+  "schema": "expedition_template_v1",
+  "steps": [
+    {
+      "choices": [
+        {
+          "dc": 3,
+          "id": "pray",
+          "label": "Pray at the water's edge",
+          "next_step_id": "s_bless_end",
+          "stat": "int"
+        },
+        {
+          "dc": 6,
+          "id": "dive",
+          "label": "Dive for the deep gleam",
+          "next_step_id": "s_idol",
+          "stat": "str"
+        }
+      ],
+      "id": "s0",
+      "text": "Stone steps vanish into black water — a drowned shrine of the old faith. Coins glitter on the altar just beneath the surface. Something larger gleams deeper down."
+    },
+    {
+      "choices": [
+        {
+          "dc": 7,
+          "id": "wrench",
+          "label": "Wrench the idol free",
+          "next_step_id": "s_idol_end",
+          "stat": "str"
+        },
+        {
+          "dc": 6,
+          "id": "gems",
+          "label": "Pry out just the gem eyes",
+          "next_step_id": "s_idol_end",
+          "stat": "dex"
+        }
+      ],
+      "id": "s_idol",
+      "text": "Cold crushes your chest. The idol sits in a niche, golden eyes patient, wedged fast under a fallen lintel."
+    },
+    {
+      "choices": [
+        {
+          "dc": 3,
+          "id": "offer",
+          "label": "Leave a small offering",
+          "stat": "int"
+        }
+      ],
+      "id": "s_bless_end",
+      "is_end": true,
+      "text": "The water stills. Whatever listens beneath old shrines, today it listens kindly."
+    },
+    {
+      "choices": [
+        {
+          "dc": 6,
+          "id": "surface",
+          "label": "Break the surface",
+          "stat": "str"
+        },
+        {
+          "dc": 5,
+          "id": "glide",
+          "label": "Glide out through the old gate",
+          "stat": "dex"
+        }
+      ],
+      "id": "s_idol_end",
+      "is_end": true,
+      "text": "Your lungs burn as you kick for the surface, prize in hand, the shrine shadow reaching after you."
+    }
+  ],
+  "travel_ticks": 3
+}

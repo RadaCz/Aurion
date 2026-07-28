@@ -1,95 +1,195 @@
 {
-  "schema": "expedition_index_v1",
   "items": [
     {
+      "difficulty": 1,
       "key": "ruins_01",
-      "title": "Ruins: The Narrow Door",
-      "difficulty": 1,
-      "tags": ["ruins", "stealth", "strength"]
+      "tags": [
+        "ruins",
+        "stealth",
+        "strength"
+      ],
+      "title": "Ruins: The Narrow Door"
     },
     {
+      "difficulty": 1,
       "key": "ruins_02",
-      "title": "Ruins: Dust and Echo",
-      "difficulty": 1,
-      "tags": ["ruins", "search", "intuition"]
+      "tags": [
+        "ruins",
+        "search",
+        "intuition"
+      ],
+      "title": "Ruins: Dust and Echo"
     },
     {
+      "difficulty": 2,
       "key": "ruins_03",
-      "title": "Ruins: Broken Stair",
-      "difficulty": 2,
-      "tags": ["ruins", "risk", "dexterity"]
+      "tags": [
+        "ruins",
+        "risk",
+        "dexterity"
+      ],
+      "title": "Ruins: Broken Stair"
     },
     {
+      "difficulty": 2,
       "key": "ruins_04",
-      "title": "Ruins: The Silent Shrine",
-      "difficulty": 2,
-      "tags": ["ruins", "discipline", "intelligence"]
+      "tags": [
+        "ruins",
+        "discipline",
+        "intelligence"
+      ],
+      "title": "Ruins: The Silent Shrine"
     },
     {
+      "difficulty": 3,
       "key": "ruins_05",
-      "title": "Ruins: Soot Marks",
-      "difficulty": 3,
-      "tags": ["ruins", "combat", "strength"]
+      "tags": [
+        "ruins",
+        "combat",
+        "strength"
+      ],
+      "title": "Ruins: Soot Marks"
     },
     {
+      "difficulty": 3,
       "key": "ruins_06",
-      "title": "Ruins: Hidden Cistern",
-      "difficulty": 3,
-      "tags": ["ruins", "loot", "dexterity"]
+      "tags": [
+        "ruins",
+        "loot",
+        "dexterity"
+      ],
+      "title": "Ruins: Hidden Cistern"
     },
     {
-      "key": "ruins_07",
-      "title": "Ruins: Deep Cistern",
       "difficulty": 4,
-      "tags": ["ruins", "keys", "risk"]
+      "key": "ruins_07",
+      "tags": [
+        "ruins",
+        "keys",
+        "risk"
+      ],
+      "title": "Ruins: Deep Cistern"
     },
     {
-      "key": "ruins_08",
-      "title": "Ruins: Sealed Vault",
       "difficulty": 5,
-      "tags": ["ruins", "keys", "hard"]
+      "key": "ruins_08",
+      "tags": [
+        "ruins",
+        "keys",
+        "hard"
+      ],
+      "title": "Ruins: Sealed Vault"
     },
     {
+      "difficulty": 1,
       "key": "woods_01",
-      "title": "Woods: Lost Caravan",
-      "difficulty": 1,
-      "tags": ["woods", "tracking", "intuition"]
+      "tags": [
+        "woods",
+        "tracking",
+        "intuition"
+      ],
+      "title": "Woods: Lost Caravan"
     },
     {
+      "difficulty": 1,
       "key": "woods_02",
-      "title": "Woods: The Old Snare",
-      "difficulty": 1,
-      "tags": ["woods", "dexterity", "survival"]
+      "tags": [
+        "woods",
+        "dexterity",
+        "survival"
+      ],
+      "title": "Woods: The Old Snare"
     },
     {
+      "difficulty": 2,
       "key": "woods_03",
-      "title": "Woods: Fog Line",
-      "difficulty": 2,
-      "tags": ["woods", "intuition", "risk"]
+      "tags": [
+        "woods",
+        "intuition",
+        "risk"
+      ],
+      "title": "Woods: Fog Line"
     },
     {
+      "difficulty": 2,
       "key": "woods_04",
-      "title": "Woods: The Fallen Oak",
-      "difficulty": 2,
-      "tags": ["woods", "strength", "endurance"]
+      "tags": [
+        "woods",
+        "strength",
+        "endurance"
+      ],
+      "title": "Woods: The Fallen Oak"
     },
     {
+      "difficulty": 3,
       "key": "woods_05",
-      "title": "Woods: Night Whispers",
-      "difficulty": 3,
-      "tags": ["woods", "stealth", "dexterity"]
+      "tags": [
+        "woods",
+        "stealth",
+        "dexterity"
+      ],
+      "title": "Woods: Night Whispers"
     },
     {
+      "difficulty": 3,
       "key": "woods_06",
-      "title": "Woods: Split Trail",
-      "difficulty": 3,
-      "tags": ["woods", "tracking", "intelligence"]
+      "tags": [
+        "woods",
+        "tracking",
+        "intelligence"
+      ],
+      "title": "Woods: Split Trail"
     },
     {
-      "key": "tutorial_keyrun",
-      "title": "Tutorial: The First Key",
       "difficulty": 0,
-      "tags": ["tutorial", "keys", "ruins"]
+      "key": "tutorial_keyrun",
+      "tags": [
+        "tutorial",
+        "keys",
+        "ruins"
+      ],
+      "title": "Tutorial: The First Key"
+    },
+    {
+      "difficulty": 1,
+      "key": "crossroads_01",
+      "tags": [
+        "road",
+        "parley",
+        "wits"
+      ],
+      "title": "Crossroads: The Toll Bridge"
+    },
+    {
+      "difficulty": 2,
+      "key": "hunt_01",
+      "tags": [
+        "forest",
+        "hunt",
+        "agility"
+      ],
+      "title": "Hunt: The White Stag"
+    },
+    {
+      "difficulty": 2,
+      "key": "caves_01",
+      "tags": [
+        "caves",
+        "greed",
+        "strength"
+      ],
+      "title": "Caves: The Glowworm Vein"
+    },
+    {
+      "difficulty": 3,
+      "key": "shrine_01",
+      "tags": [
+        "water",
+        "gamble",
+        "faith"
+      ],
+      "title": "Shrine: The Sunken Idol"
     }
-  ]
+  ],
+  "schema": "expedition_index_v1"
 }

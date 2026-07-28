@@ -1,0 +1,211 @@
+{
+  "key": "crossroads_01",
+  "rewards": {
+    "fail": {
+      "fatigue": 8,
+      "injury_ticks": 0,
+      "loot": [
+        {
+          "loot": {
+            "wood": 4
+          },
+          "weight": 1
+        }
+      ],
+      "xp": 2
+    },
+    "success": {
+      "drops": [
+        {
+          "items": {
+            "book/basic": 1
+          },
+          "weight": 3
+        },
+        {
+          "items": {
+            "voucher/craft_boost_t1": 1
+          },
+          "weight": 1
+        },
+        {
+          "items": {},
+          "weight": 2
+        }
+      ],
+      "loot": [
+        {
+          "loot": {
+            "clay": 12,
+            "wood": 18
+          },
+          "weight": 3
+        },
+        {
+          "loot": {
+            "food": 8,
+            "iron": 14
+          },
+          "weight": 2
+        },
+        {
+          "loot": {
+            "clay": 10,
+            "iron": 10,
+            "wood": 10
+          },
+          "weight": 1
+        }
+      ],
+      "xp": 6
+    }
+  },
+  "schema": "expedition_template_v1",
+  "steps": [
+    {
+      "choices": [
+        {
+          "dc": 4,
+          "id": "parley",
+          "label": "Talk your way across",
+          "next_step_id": "s_parley",
+          "stat": "int"
+        },
+        {
+          "dc": 5,
+          "id": "force",
+          "label": "Shoulder past them",
+          "next_step_id": "s_fight",
+          "stat": "str"
+        },
+        {
+          "dc": 4,
+          "id": "ford",
+          "label": "Find the old ford downstream",
+          "next_step_id": "s_ford",
+          "stat": "dex"
+        }
+      ],
+      "id": "s0",
+      "text": "A rope bridge over the gorge — and three armed toll-keepers lounging by the post. Their leader raises a hand: \"Crossing costs, stranger.\""
+    },
+    {
+      "choices": [
+        {
+          "dc": 4,
+          "id": "story",
+          "label": "Spin the tale of the fallen keep",
+          "next_step_id": "s_end_deal",
+          "stat": "int"
+        },
+        {
+          "dc": 5,
+          "id": "bluff",
+          "label": "Claim you ride for the garrison",
+          "next_step_id": "s_end_deal",
+          "stat": "int"
+        }
+      ],
+      "id": "s_parley",
+      "text": "The leader squints at your tales of the northern roads. One good story could buy the crossing — and maybe a tip for the road."
+    },
+    {
+      "choices": [
+        {
+          "dc": 6,
+          "id": "press",
+          "label": "Press the attack",
+          "next_step_id": "s_end_fight",
+          "stat": "str"
+        },
+        {
+          "dc": 5,
+          "id": "feint",
+          "label": "Feint and trip the big one",
+          "next_step_id": "s_end_fight",
+          "stat": "dex"
+        }
+      ],
+      "id": "s_fight",
+      "text": "Steel scrapes free of scabbards. The bridge planks are narrow — footing will decide this faster than muscle."
+    },
+    {
+      "choices": [
+        {
+          "dc": 5,
+          "id": "grab",
+          "label": "Grab the pack mid-crossing",
+          "next_step_id": "s_end_ford",
+          "stat": "dex"
+        },
+        {
+          "dc": 3,
+          "id": "steady",
+          "label": "Keep your footing, cross clean",
+          "next_step_id": "s_end_ford",
+          "stat": "dex"
+        }
+      ],
+      "id": "s_ford",
+      "text": "The river runs cold and quick over slick stones. Halfway across you spot a snagged trader pack bobbing against a rock."
+    },
+    {
+      "choices": [
+        {
+          "dc": 4,
+          "id": "shake",
+          "label": "Seal the deal",
+          "stat": "int"
+        },
+        {
+          "dc": 6,
+          "id": "haggle",
+          "label": "Haggle for road supplies too",
+          "stat": "int"
+        }
+      ],
+      "id": "s_end_deal",
+      "is_end": true,
+      "text": "The toll-keepers wave you through, grinning. The leader leans close: \"For the story — take the smugglers' path. Faster, and nobody taxes it.\""
+    },
+    {
+      "choices": [
+        {
+          "dc": 6,
+          "id": "box",
+          "label": "Break the strongbox open",
+          "stat": "str"
+        },
+        {
+          "dc": 7,
+          "id": "chase",
+          "label": "Chase the runner down first",
+          "stat": "dex"
+        }
+      ],
+      "id": "s_end_fight",
+      "is_end": true,
+      "text": "The keepers scatter — one drops his strongbox as he runs. It is heavier than it should be."
+    },
+    {
+      "choices": [
+        {
+          "dc": 4,
+          "id": "open",
+          "label": "Cut the pack open",
+          "stat": "dex"
+        },
+        {
+          "dc": 3,
+          "id": "dry",
+          "label": "Dry out and sort it properly",
+          "stat": "int"
+        }
+      ],
+      "id": "s_end_ford",
+      "is_end": true,
+      "text": "You haul out on the far bank, soaked but unseen. The trader pack sits at your feet, rope still knotted."
+    }
+  ],
+  "travel_ticks": 2
+}

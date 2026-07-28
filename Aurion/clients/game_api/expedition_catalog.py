@@ -25,7 +25,21 @@ def _read_json(p: Path) -> Any:
 
 def _reward_summary(template: Dict[str, Any]) -> Dict[str, Any]:
     success = ((template.get("rewards") or {}).get("success") or {}) if isinstance(template, dict) else {}
-    loot = success.get("loot") if isinstance(success.get("loot"), dict) else {}
+    raw_loot = success.get("loot")
+    if isinstance(raw_loot, dict):
+        loot = raw_loot
+    elif isinstance(raw_loot, list) and raw_loot:
+        # Weighted-variant form (ruins_07 and newer templates): summarize with the
+        # most likely variant (max weight, first on ties) so the offer card shows
+        # honest typical loot instead of nothing. Deterministic by construction.
+        best = max(
+            (v for v in raw_loot if isinstance(v, dict)),
+            key=lambda v: int(v.get("weight") or 0),
+            default={},
+        )
+        loot = best.get("loot") if isinstance(best.get("loot"), dict) else {}
+    else:
+        loot = {}
     xp = int(success.get("xp") or 0)
     # a key reward exists when a key/* item can drop or a key drop table applies
     key = bool(success.get("key_drop_table"))

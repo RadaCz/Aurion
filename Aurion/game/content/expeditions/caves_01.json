@@ -1,0 +1,138 @@
+{
+  "key": "caves_01",
+  "rewards": {
+    "fail": {
+      "fatigue": 10,
+      "injury_ticks": 1,
+      "loot": [
+        {
+          "loot": {
+            "iron": 5
+          },
+          "weight": 1
+        }
+      ],
+      "xp": 3
+    },
+    "success": {
+      "drops": [
+        {
+          "items": {
+            "voucher/craft_boost_t1": 1
+          },
+          "weight": 2
+        },
+        {
+          "items": {
+            "book/basic": 1
+          },
+          "weight": 3
+        },
+        {
+          "items": {},
+          "weight": 2
+        }
+      ],
+      "loot": [
+        {
+          "loot": {
+            "clay": 10,
+            "iron": 24
+          },
+          "weight": 3
+        },
+        {
+          "loot": {
+            "iron": 16,
+            "wood": 16
+          },
+          "weight": 2
+        },
+        {
+          "loot": {
+            "food": 6,
+            "iron": 30
+          },
+          "weight": 1
+        }
+      ],
+      "xp": 8
+    }
+  },
+  "schema": "expedition_template_v1",
+  "steps": [
+    {
+      "choices": [
+        {
+          "dc": 3,
+          "id": "scoop",
+          "label": "Scoop what glitters near the light",
+          "next_step_id": "s_shallow_end",
+          "stat": "dex"
+        },
+        {
+          "dc": 5,
+          "id": "descend",
+          "label": "Rope down toward the deep shimmer",
+          "next_step_id": "s_deep",
+          "stat": "str"
+        }
+      ],
+      "id": "s0",
+      "text": "The cave mouth breathes cold air. Inside, glowworm amber glints — a little near the entrance, and a deeper shimmer far below."
+    },
+    {
+      "choices": [
+        {
+          "dc": 7,
+          "id": "pry",
+          "label": "Pry the great vein loose",
+          "next_step_id": "s_deep_end",
+          "stat": "str"
+        },
+        {
+          "dc": 5,
+          "id": "chip",
+          "label": "Chip off what falls easily",
+          "next_step_id": "s_deep_end",
+          "stat": "dex"
+        }
+      ],
+      "id": "s_deep",
+      "text": "The deep gallery drips and groans. A vein of amber thick as your arm runs through the wall — and the ceiling above it is cracked."
+    },
+    {
+      "choices": [
+        {
+          "dc": 3,
+          "id": "out",
+          "label": "Slip out the way you came",
+          "stat": "dex"
+        }
+      ],
+      "id": "s_shallow_end",
+      "is_end": true,
+      "text": "Pockets full of small amber, you edge back toward daylight. Quick, quiet, done."
+    },
+    {
+      "choices": [
+        {
+          "dc": 6,
+          "id": "haul",
+          "label": "Haul the load out before it comes down",
+          "stat": "str"
+        },
+        {
+          "dc": 4,
+          "id": "light",
+          "label": "Take less, move light and fast",
+          "stat": "dex"
+        }
+      ],
+      "id": "s_deep_end",
+      "is_end": true,
+      "text": "Dust sifts from the ceiling as you work the last piece free. The whole gallery holds its breath."
+    }
+  ],
+  "travel_ticks": 3
+}

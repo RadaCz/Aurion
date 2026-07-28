@@ -1,0 +1,117 @@
+{
+  "key": "hunt_01",
+  "rewards": {
+    "fail": {
+      "fatigue": 9,
+      "injury_ticks": 0,
+      "loot": [
+        {
+          "loot": {
+            "food": 6
+          },
+          "weight": 1
+        }
+      ],
+      "xp": 3
+    },
+    "success": {
+      "drops": [
+        {
+          "items": {
+            "book/basic": 1
+          },
+          "weight": 2
+        },
+        {
+          "items": {},
+          "weight": 3
+        }
+      ],
+      "loot": [
+        {
+          "loot": {
+            "food": 30
+          },
+          "weight": 3
+        },
+        {
+          "loot": {
+            "food": 20,
+            "wood": 10
+          },
+          "weight": 2
+        },
+        {
+          "loot": {
+            "food": 40
+          },
+          "weight": 1
+        }
+      ],
+      "xp": 10
+    }
+  },
+  "schema": "expedition_template_v1",
+  "steps": [
+    {
+      "choices": [
+        {
+          "dc": 4,
+          "id": "read",
+          "label": "Read the trail patiently",
+          "next_step_id": "s_close",
+          "stat": "int"
+        },
+        {
+          "dc": 5,
+          "id": "run",
+          "label": "Run it down hard",
+          "next_step_id": "s_close",
+          "stat": "dex"
+        }
+      ],
+      "id": "s0",
+      "text": "Fresh tracks in the frost — the white stag the woodsmen swear brings a rich season to whoever runs it down."
+    },
+    {
+      "choices": [
+        {
+          "dc": 5,
+          "id": "downwind",
+          "label": "Circle downwind first",
+          "next_step_id": "s_shot",
+          "stat": "int"
+        },
+        {
+          "dc": 6,
+          "id": "now",
+          "label": "Take the chance now",
+          "next_step_id": "s_shot",
+          "stat": "dex"
+        }
+      ],
+      "id": "s_close",
+      "text": "Through the birches you catch it: antlers like winter branches, breath steaming. One clean chance."
+    },
+    {
+      "choices": [
+        {
+          "dc": 6,
+          "id": "loose",
+          "label": "Loose the shot",
+          "stat": "dex"
+        },
+        {
+          "dc": 6,
+          "id": "throw",
+          "label": "Hurl the spear",
+          "stat": "str"
+        }
+      ],
+      "id": "s_shot",
+      "is_end": true,
+      "text": "The stag lifts its head. The forest goes silent around your drawn breath."
+    }
+  ],
+  "travel_ticks": 2
+}
