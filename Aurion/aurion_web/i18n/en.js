@@ -1222,7 +1222,7 @@ window.AURION_I18N_EN = {
   /* D2 hero gear loop */
   "gear.title": "⚔️ Commander gear",
   /* Phase C3 progression chips */
-  "progression.buildings": "Bld Lv {n}",
+  "progression.buildings": "Village · Lv {n}",
   "progression.dungeonTier": "{n}/{max}",
   "progression.rarity.common": "Common",
   "progression.rarity.uncommon": "Uncommon",
@@ -1238,12 +1238,49 @@ window.AURION_I18N_EN = {
   "perks.locked": "Locked",
   "perks.emptyClass": "No perks match this class yet.",
   "perks.footnoteReadOnly": "Perks apply automatically as you own them; spending points is coming.",
+  "perks.meta": "{cls} · Lv {lvl} · {avail}/{total} points",
   "perks.class.warrior": "Warrior",
   "perks.class.rogue": "Rogue",
   "perks.class.mage": "Mage",
   "perks.path.utility": "Utility",
   "perks.path.damage": "Damage",
   "perks.path.tank": "Tank",
+  "perks.state.owned": "✓ Owned · {rank}",
+  "perks.state.available": "◆ Available",
+  "perks.state.locked": "🔒 Locked · Lv {lvl}",
+  /* Phase C5: perk display names — the JS humanizer PERK_WARRIOR_GRIT_I →
+     "Warrior Grit I" was English-only. Every shipped perk id now has a
+     localizable display name; the JS fallback still humanizes for a
+     brand-new perk that hasn't landed here yet. */
+  "perks.name.PERK_CLAYHAND_I": "Clayhand I",
+  "perks.name.PERK_FORESTER_I": "Forester I",
+  "perks.name.PERK_FORESTER_II": "Forester II",
+  "perks.name.PERK_LOGISTICS_I": "Logistics I",
+  "perks.name.PERK_LOGISTICS_II": "Logistics II",
+  "perks.name.PERK_MAGE_ARCHIVIST_I": "Archivist I",
+  "perks.name.PERK_MAGE_FOCUS_I": "Focus I",
+  "perks.name.PERK_MAGE_FOCUS_II": "Focus II",
+  "perks.name.PERK_MINER_I": "Miner I",
+  "perks.name.PERK_RAIDER_I": "Raider I",
+  "perks.name.PERK_ROGUE_SCOUT_I": "Scout I",
+  "perks.name.PERK_ROGUE_SCOUT_II": "Scout II",
+  "perks.name.PERK_ROGUE_SCOUT_III": "Scout III",
+  "perks.name.PERK_VANGUARD_I": "Vanguard I",
+  "perks.name.PERK_WARRIOR_GRIT_I": "Grit I",
+  "perks.name.PERK_WARRIOR_GRIT_II": "Grit II",
+  "perks.name.PERK_WARRIOR_IRONWALL_I": "Ironwall I",
+  "perks.name.PERK_WARRIOR_PROVISION_I": "Provision I",
+  /* Perk effect labels — {sign} is "+"/"-" and prepended to n, so the
+     template reads naturally in both directions. Each perks_v1.json
+     effect key gets one line here. */
+  "perks.effect.production_wood_milli": "{sign}{n}% wood",
+  "perks.effect.production_clay_milli": "{sign}{n}% clay",
+  "perks.effect.production_iron_milli": "{sign}{n}% iron",
+  "perks.effect.production_food_milli": "{sign}{n}% food",
+  "perks.effect.defense_milli": "{sign}{n}% defense",
+  "perks.effect.cooldown_delta": "{sign}{n} cooldown",
+  "perks.effect.spell_cooldown_delta": "{sign}{n} spell cd",
+  "perks.effect.scan_radius_bonus": "{sign}{n} scan radius",
   /* D3 squad workshop */
   "squad.title": "🛠️ Squad workshop",
   "squad.powerHint": "Squad power {n}",

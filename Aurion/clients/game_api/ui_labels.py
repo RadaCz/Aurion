@@ -42,6 +42,16 @@ QUEST_TITLE_KEYS: Dict[str, str] = {
     "t2_view_season": "quest.t2_view_season",
     "t2_claim_daily": "quest.t2_claim_daily",
     "t2_view_season_end": "quest.t2_view_season_end",
+    # depths_chapter_v1.json (Phase C second beat, "d_"-prefixed).
+    # Without these entries, resolveLabel's regex fallback matches only
+    # /^(t2_|q[0-9B]|GUIDE_)/, so the CS locale would silently read raw
+    # English titles — the C4 review caught this dead-code path.
+    "d_depths_i_clear_t1": "quest.d_depths_i_clear_t1",
+    "d_depths_i_craft_gear": "quest.d_depths_i_craft_gear",
+    "d_depths_ii_clear_t2": "quest.d_depths_ii_clear_t2",
+    "d_depths_ii_win_three_raids": "quest.d_depths_ii_win_three_raids",
+    "d_depths_iii_clear_t3": "quest.d_depths_iii_clear_t3",
+    "d_depths_iii_salvage": "quest.d_depths_iii_salvage",
     # open_beta_quests_v1.json (non-t2 tutorial ids)
     "q1_found_village": "quest.q1_found_village",
     "q2_build_farm_lvl1": "quest.q2_build_farm_lvl1",
@@ -487,7 +497,8 @@ def enrich_status_labels(status: Dict[str, Any]) -> Dict[str, Any]:
 
 # Tutorial questline (tutorial_questline_vs1.json) steps whose description + CTA
 # copy is mirrored into i18n (quest.<id>.desc / quest.<id>.cta). Titles already
-# localize via QUEST_TITLE_KEYS.
+# localize via QUEST_TITLE_KEYS. A guard test enforces
+# TUTORIAL_QUEST_COPY_IDS == the tutorial JSON's id set exactly (1:1).
 TUTORIAL_QUEST_COPY_IDS = frozenset({
     "t2_found_village", "t2_build_farm", "t2_build_barracks", "t2_train_militia",
     "t2_train_scout", "t2_scout_target", "t2_build_workshop", "t2_build_market", "t2_arm_villager",
@@ -497,16 +508,30 @@ TUTORIAL_QUEST_COPY_IDS = frozenset({
     "t2_create_market_offer", "t2_accept_market_offer",
 })
 
+# Phase C depths chapter (depths_chapter_v1.json). Same pattern as tutorials:
+# each quest ships with .desc + .cta i18n keys and needs enrich_quest_item
+# to set desc_key + cta.label_key on the /api/game/quests response items so
+# the modal localizes in cs. Kept as a separate set so the tutorial 1:1
+# guard (test_every_tutorial_step_is_covered) stays honest.
+DEPTHS_QUEST_COPY_IDS = frozenset({
+    "d_depths_i_clear_t1", "d_depths_i_craft_gear",
+    "d_depths_ii_clear_t2", "d_depths_ii_win_three_raids",
+    "d_depths_iii_clear_t3", "d_depths_iii_salvage",
+})
+
+# Union used by enrich_quest_item so a single lookup handles both.
+_QUEST_COPY_IDS = TUTORIAL_QUEST_COPY_IDS | DEPTHS_QUEST_COPY_IDS
+
 
 def enrich_quest_item(item: Dict[str, Any]) -> Dict[str, Any]:
-    """Add title_key/desc_key + CTA label_key for known tutorial quests; keep the
-    English title/description/label as fallback so nothing regresses."""
+    """Add title_key/desc_key + CTA label_key for known tutorial + depths quests;
+    keep the English title/description/label as fallback so nothing regresses."""
     if not isinstance(item, dict):
         return item
     qid = str(item.get("id") or "")
     if qid in QUEST_TITLE_KEYS:
         item["title_key"] = QUEST_TITLE_KEYS[qid]
-    if qid in TUTORIAL_QUEST_COPY_IDS:
+    if qid in _QUEST_COPY_IDS:
         item.setdefault("desc_key", f"quest.{qid}.desc")
         cta = item.get("cta")
         if isinstance(cta, dict) and cta.get("label"):

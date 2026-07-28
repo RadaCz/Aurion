@@ -158,6 +158,36 @@ def test_depths_ii_win_three_raids_has_tier_filter_v1() -> None:
     )
 
 
+def test_depths_quests_enrich_with_i18n_keys_v1() -> None:
+    # C5-review pin. Before this fix, resolveLabel's regex fallback only
+    # matched /^(t2_|q[0-9B]|GUIDE_)/ and would NOT match d_* — so the
+    # depths chapter's English title/description/cta shipped straight to
+    # the CS player. enrich_quest_item now injects title_key + desc_key
+    # + cta.label_key for every shipped depths quest.
+    from clients.game_api.ui_labels import enrich_quest_item, DEPTHS_QUEST_COPY_IDS
+    for qid in ("d_depths_i_clear_t1", "d_depths_i_craft_gear",
+                "d_depths_ii_clear_t2", "d_depths_ii_win_three_raids",
+                "d_depths_iii_clear_t3", "d_depths_iii_salvage"):
+        item = {"id": qid, "title": "Depths X", "description": "…",
+                "cta": {"label": "Go", "action": "tab:map"}}
+        out = enrich_quest_item(item)
+        assert out.get("title_key") == f"quest.{qid}", (qid, out.get("title_key"))
+        assert out.get("desc_key") == f"quest.{qid}.desc", (qid, out.get("desc_key"))
+        assert out["cta"].get("label_key") == f"quest.{qid}.cta", (qid, out["cta"].get("label_key"))
+    # And the set must match the shipped questline JSON one-for-one, so a
+    # future content drop doesn't silently ship an untranslated quest.
+    import json as _j
+    from pathlib import Path as _P
+    root = _P(__file__).resolve().parents[1]
+    doc = _j.loads((root / "game" / "content" / "quests" / "depths_chapter_v1.json").read_text(encoding="utf-8"))
+    quest_ids = {q["id"] for q in doc["questlines"]["depths_v1"]["quests"]}
+    assert quest_ids == set(DEPTHS_QUEST_COPY_IDS), (
+        "DEPTHS_QUEST_COPY_IDS must match depths_chapter_v1.json id set exactly "
+        f"(missing: {sorted(quest_ids - set(DEPTHS_QUEST_COPY_IDS))}, extra: "
+        f"{sorted(set(DEPTHS_QUEST_COPY_IDS) - quest_ids)})"
+    )
+
+
 def test_depths_chapter_defs_load_and_have_expected_ids_v1() -> None:
     from game.mvp.quests_v1 import _load_quest_defs
     defs = _load_quest_defs(questline="depths_v1")

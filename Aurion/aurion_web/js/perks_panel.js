@@ -30,12 +30,24 @@ function _perksNameLabel(perkId) {
   const key = "perks.name." + String(perkId || "");
   const lbl = window.t ? t(key) : key;
   if (lbl !== key) return lbl;
-  // Fallback: humanize PERK_WARRIOR_GRIT_I → "Warrior Grit I"
+  // Fallback for a brand-new perk id that doesn't yet have an i18n key
+  // (guard tests will catch this in review). Humanize PERK_WARRIOR_GRIT_I
+  // → "Warrior Grit I". English-only by design — the i18n key is the SSOT.
   return String(perkId || "")
     .replace(/^PERK_/, "")
     .split("_")
     .map((w) => (w ? w.charAt(0) + w.slice(1).toLowerCase() : ""))
     .join(" ");
+}
+
+function _perksLocaleEffect(i18nKey, delta) {
+  // Uniform milli-delta → integer percent; delta ≥ 0 gets a "+" sign so
+  // "+5% wood" reads the same shape as "-1 cooldown".
+  const n = Math.floor(Math.abs(delta));
+  const sign = delta >= 0 ? "+" : "-";
+  if (!window.t) return sign + n + " " + i18nKey.replace(/^perks\.effect\./, "");
+  const rendered = t(i18nKey, {sign: sign, n: n});
+  return rendered === i18nKey ? (sign + n + " " + i18nKey.replace(/^perks\.effect\./, "")) : rendered;
 }
 
 function _perksEffectDescr(effect) {
@@ -45,21 +57,25 @@ function _perksEffectDescr(effect) {
   const kind = String(effect.type || "");
   // Deterministic short summary. Milli deltas → integer %.
   if (kind === "village_modifier_milli") {
-    if (key === "production_wood_milli") return "+" + Math.floor(delta / 10) + "% wood";
-    if (key === "production_clay_milli") return "+" + Math.floor(delta / 10) + "% clay";
-    if (key === "production_iron_milli") return "+" + Math.floor(delta / 10) + "% iron";
-    if (key === "production_food_milli") return "+" + Math.floor(delta / 10) + "% food";
-    if (key === "defense_milli") return "+" + Math.floor(delta / 10) + "% defense";
-    if (key === "cooldown_delta") return (delta >= 0 ? "+" : "") + delta + " cooldown";
-    if (key === "scan_radius_bonus") return (delta >= 0 ? "+" : "") + delta + " scan radius";
+    if (key === "production_wood_milli") return _perksLocaleEffect("perks.effect.production_wood_milli", Math.floor(delta / 10));
+    if (key === "production_clay_milli") return _perksLocaleEffect("perks.effect.production_clay_milli", Math.floor(delta / 10));
+    if (key === "production_iron_milli") return _perksLocaleEffect("perks.effect.production_iron_milli", Math.floor(delta / 10));
+    if (key === "production_food_milli") return _perksLocaleEffect("perks.effect.production_food_milli", Math.floor(delta / 10));
+    if (key === "defense_milli") return _perksLocaleEffect("perks.effect.defense_milli", Math.floor(delta / 10));
+    if (key === "cooldown_delta") return _perksLocaleEffect("perks.effect.cooldown_delta", delta);
+    if (key === "scan_radius_bonus") return _perksLocaleEffect("perks.effect.scan_radius_bonus", delta);
   }
   if (kind === "spell_modifier_int") {
-    if (key === "cooldown_delta") return (delta >= 0 ? "+" : "") + delta + " spell cd";
+    if (key === "cooldown_delta") return _perksLocaleEffect("perks.effect.spell_cooldown_delta", delta);
   }
   if (kind === "player_modifier_int") {
-    if (key === "scan_radius_bonus") return (delta >= 0 ? "+" : "") + delta + " scan radius";
+    if (key === "scan_radius_bonus") return _perksLocaleEffect("perks.effect.scan_radius_bonus", delta);
   }
-  return key + " " + (delta >= 0 ? "+" : "") + delta;
+  // Unknown effect shape — degrade to a raw "<key> +N" line rather than
+  // hiding it entirely; a future add lands as an i18n key + this fallback
+  // stays as the visible-but-untranslated evidence.
+  const sign = delta >= 0 ? "+" : "";
+  return key + " " + sign + delta;
 }
 
 function _perksLoadCatalog() {
@@ -104,12 +120,12 @@ function _perksCardEl(perkId, def, state) {
   stateChip.className = "chip perk-chip perk-chip-" + state;
   if (state === "owned") {
     const rank = (S.status && S.status.hero && S.status.hero.perk_ranks && S.status.hero.perk_ranks[perkId]) || 1;
-    stateChip.textContent = "✓ " + (window.t ? t("perks.owned") : "Owned") + " · " + rank;
+    stateChip.textContent = window.t ? t("perks.state.owned", {rank: rank}) : ("✓ Owned · " + rank);
   } else if (state === "available") {
-    stateChip.textContent = "◆ " + (window.t ? t("perks.available") : "Available");
+    stateChip.textContent = window.t ? t("perks.state.available") : "◆ Available";
   } else {
     const lvlReq = Number(def && def.requires_level) || 0;
-    stateChip.textContent = "🔒 " + (window.t ? t("perks.locked") : "Locked") + " · Lv " + lvlReq;
+    stateChip.textContent = window.t ? t("perks.state.locked", {lvl: lvlReq}) : ("🔒 Locked · Lv " + lvlReq);
   }
   head.appendChild(stateChip);
 
@@ -174,7 +190,9 @@ function renderHeroPerksPanel() {
   const clsLbl = cls ? _perksClassLabel(cls) : "—";
   const pAvail = Number(hero.perk_points_available || 0);
   const pTotal = Number(hero.perk_points_total || 0);
-  meta.textContent = clsLbl + " · Lv " + lvl + " · " + pAvail + "/" + pTotal + " points";
+  meta.textContent = window.t
+    ? t("perks.meta", {cls: clsLbl, lvl: lvl, avail: pAvail, total: pTotal})
+    : (clsLbl + " · Lv " + lvl + " · " + pAvail + "/" + pTotal + " points");
   phead.appendChild(meta);
   panel.appendChild(phead);
 

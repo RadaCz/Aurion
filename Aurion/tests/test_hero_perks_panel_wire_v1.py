@@ -110,6 +110,61 @@ def test_army_js_mounts_perks_panel_under_gear_v1() -> None:
     assert gear_idx < perks_idx, "gear panel must mount before perks panel"
 
 
+def test_every_shipped_perk_has_i18n_name_key_v1() -> None:
+    # C5-review pin. _perksNameLabel humanized PERK_WARRIOR_GRIT_I →
+    # "Warrior Grit I" as an English-only fallback; every shipped perk
+    # now has perks.name.<ID> in en.js AND cs.js so CS players see a
+    # Czech name, not the humanized English string.
+    import re, json as _j
+    from pathlib import Path as _P
+    root = _P(__file__).resolve().parents[1]
+    catalog = _j.loads((root / "game" / "content" / "heroes" / "perks_v1.json").read_text(encoding="utf-8"))
+    perk_ids = sorted(catalog.get("perks", {}).keys())
+    assert len(perk_ids) >= 15, len(perk_ids)
+    for locale in ("en", "cs"):
+        text = (root / "aurion_web" / "i18n" / f"{locale}.js").read_text(encoding="utf-8")
+        keys = set(re.findall(r'"(perks\.name\.[A-Z0-9_]+)"\s*:', text))
+        missing = sorted(pid for pid in perk_ids if f"perks.name.{pid}" not in keys)
+        assert not missing, (
+            f"{locale}.js is missing perks.name.<ID> keys for {len(missing)} shipped perks — "
+            f"the JS humanizer fallback would leak English into the {locale} locale.\n"
+            f"Missing: " + ", ".join(missing)
+        )
+
+
+def test_perk_effect_labels_are_i18n_keys_v1() -> None:
+    # C5-review pin. _perksEffectDescr used to build strings like
+    # "+5% wood" inline — English regardless of locale. Every effect
+    # rendered by the panel now flows through perks.effect.<key>.
+    import re
+    from pathlib import Path as _P
+    root = _P(__file__).resolve().parents[1]
+    js = (root / "aurion_web" / "js" / "perks_panel.js").read_text(encoding="utf-8")
+    # The refactor must have replaced the hardcoded strings with a
+    # localized helper; the old "% wood"/"% clay" literals disappear.
+    for banned in ('"% wood"', '"% clay"', '"% iron"', '"% food"',
+                   '"% defense"', '" cooldown"', '" spell cd"', '" scan radius"'):
+        assert banned not in js, (
+            "perks_panel.js still contains hardcoded English effect literal "
+            f"{banned!r}; it must resolve via perks.effect.* i18n keys"
+        )
+    # And the required effect keys must exist in both locales.
+    needed = [
+        "perks.effect.production_wood_milli",
+        "perks.effect.production_clay_milli",
+        "perks.effect.production_iron_milli",
+        "perks.effect.production_food_milli",
+        "perks.effect.defense_milli",
+        "perks.effect.cooldown_delta",
+        "perks.effect.spell_cooldown_delta",
+        "perks.effect.scan_radius_bonus",
+    ]
+    for locale in ("en", "cs"):
+        text = (root / "aurion_web" / "i18n" / f"{locale}.js").read_text(encoding="utf-8")
+        for k in needed:
+            assert f'"{k}"' in text, f"{locale}.js missing {k}"
+
+
 def test_perks_catalog_is_valid_v1() -> None:
     pp = ROOT / "game" / "content" / "heroes" / "perks_v1.json"
     doc = json.loads(pp.read_text(encoding="utf-8"))

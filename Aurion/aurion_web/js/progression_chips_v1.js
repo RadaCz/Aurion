@@ -90,7 +90,7 @@ function renderProgressionChips() {
   const chips = [];
   chips.push(_progChipEl(
     "village-buildings", "🏘️",
-    (window.t ? t("progression.buildings", {n: bldSum}) : ("Bld Lv " + bldSum)),
+    (window.t ? t("progression.buildings", {n: bldSum}) : ("Village · Lv " + bldSum)),
     bldSum > 0 ? "tone-active" : "tone-dim"
   ));
   chips.push(_progChipEl(
