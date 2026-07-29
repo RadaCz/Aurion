@@ -435,7 +435,22 @@ async function boot(){
     } else {
       setInterval(()=>refresh(true), 6000);
     }
-  }catch(e){ $("#view").innerHTML='<div class="empty">'+escHtml(t("common.bootFailed",{msg:e.message}))+'<br><br><button class="btn gold" onclick="location.reload()">'+t("common.retry")+'</button></div>'; }
+  }catch(e){
+    // C7 (playtester finding 2026-07-29 BLOCKS-LOOP): startFreshSession
+    // now throws stable i18n slugs on timeout / upstream stall. Translate
+    // them into player copy before feeding {msg} to bootFailed, so a hang
+    // reads as "Founding took too long — click Retry" instead of the raw
+    // "beta_start_timeout" token.
+    const raw = (e && e.message) || "";
+    let msg = raw;
+    if (raw === "beta_start_timeout") {
+      msg = t("beta.start.timeout");
+    } else if (raw.indexOf("beta_start_upstream") === 0) {
+      const detail = raw.slice("beta_start_upstream: ".length) || "server";
+      msg = t("beta.start.upstream", {detail: detail});
+    }
+    $("#view").innerHTML='<div class="empty" data-testid="boot-failed">'+escHtml(t("common.bootFailed",{msg:msg}))+'<br><br><button class="btn gold" data-testid="boot-retry" onclick="location.reload()">'+t("common.retry")+'</button></div>';
+  }
 }
 
 // Map a rejected-command reason to a short, actionable message.

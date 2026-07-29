@@ -31,11 +31,40 @@ async function startFreshSession(opts){
   const body={};
   if(opts&&opts.desired_name) body.desired_name=String(opts.desired_name);
   if(opts&&opts.faction_id) body.faction_id=String(opts.faction_id);
-  const r = await fetch(API+"/api/game/beta/start",{
-    method:"POST",
-    headers:{"content-type":"application/json"},
-    body:JSON.stringify(body)
-  });
+  // C7 (playtester finding 2026-07-29 BLOCKS-LOOP): the beta/start fetch
+  // used to be unbounded. On a bloated serve_and_smoke workdir the call
+  // could take 30-120 s or 502; the UI showed "Founding village…" forever
+  // with no retry. Fresh workdir measures ~6.5 s (2026-07-29), so a 25 s
+  // deadline gives legit slow starts 4× headroom while still surfacing a
+  // hang inside half a minute. On abort we throw `beta_start_timeout` (i18n
+  // slug), which boot()'s catch localizes via t("beta.start.timeout") into
+  // the retry screen. Server-side auto-recovery (service.py beta/start
+  // wipes truth+commands on tick GameError) fires on the retry POST.
+  const ac = new AbortController();
+  const abortTimer = setTimeout(()=>ac.abort(), 25000);
+  let r;
+  try {
+    r = await fetch(API+"/api/game/beta/start",{
+      method:"POST",
+      headers:{"content-type":"application/json"},
+      body:JSON.stringify(body),
+      signal: ac.signal
+    });
+  } catch(err) {
+    clearTimeout(abortTimer);
+    if(err && err.name==="AbortError"){
+      throw new Error("beta_start_timeout");
+    }
+    // Network error (fetch itself failed before response) — same recovery
+    // path as a timeout as far as the player sees.
+    throw new Error("beta_start_upstream: "+((err&&err.message)||"network"));
+  }
+  clearTimeout(abortTimer);
+  if(r.status>=500 && r.status<=599){
+    // 502/503/504 from the preview proxy or a 500 from the game_api —
+    // treat as an upstream stall the player can retry from the boot panel.
+    throw new Error("beta_start_upstream: HTTP "+r.status);
+  }
   const txt=await r.text();
   let d=null;
   try{ d=JSON.parse(txt); }catch(_e){

@@ -1486,6 +1486,9 @@ window.AURION_I18N_EN = {
   "firstSession.step.report": "Report",
 
   "api.serverNotReady": "Game server not ready — wait a few seconds and click Retry",
+  /* C7 founding-hang recovery (playtester finding 2026-07-29). */
+  "beta.start.timeout": "Founding took too long — the game server didn't respond in time. Click Retry.",
+  "beta.start.upstream": "Game server can't reach the world right now ({detail}). Click Retry.",
   "api.villageStartErr": "Village start: {msg}",
 
   "daily.claim": "🎁 Claim daily reward",

@@ -1380,6 +1380,9 @@ window.AURION_I18N_CS = {
   "firstSession.step.report": "Report",
 
   "api.serverNotReady": "Herní server není ready — počkej pár sekund a klikni Zkusit znovu",
+  /* C7 zotavení z hang při zakládání (playtester 2026-07-29). */
+  "beta.start.timeout": "Zakládání trvá moc dlouho — server neodpověděl včas. Klikni Zkusit znovu.",
+  "beta.start.upstream": "Herní server teď nemůže načíst svět ({detail}). Klikni Zkusit znovu.",
   "api.villageStartErr": "Start vesnice: {msg}",
 
   "daily.claim": "🎁 Vyzvedni denní odměnu",
