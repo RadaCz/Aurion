@@ -438,28 +438,59 @@ def get_room_flavor_text(room: int, archetype: str = "ruins", repo_root: Optiona
 
 
 def create_dungeon_enemy_squad(tier: int, room: int, archetype: str = "ruins", repo_root: Optional[Path] = None) -> Dict[str, int]:
-    """Enemy squad for a dungeon room — calibrated 2026-07-20 (P10 step 4).
+    """Enemy squad for a dungeon room — calibrated 2026-07-20 (P10 step 4),
+    archetype-varied by D-dungeons (2026-07-29 owner brief).
 
-    Measured against the milli battle engine, bounded from both sides:
-      - 8 bare militia FAIL room 1 (gear decides, article 7's promise);
-      - the honest capped corridor party (3 militia + 5 spear_t1 from the
-        tutorial expedition) clears rooms as it levels the hero within the run
-        (L1 -> r1, L2 -> r2, L3 -> boss with hero_xp_per_room_base 100);
-      - tier >= 2 sits behind the hero/tier gate.
+    Baseline "ruins" preserves the P10 calibration exactly (a shipped
+    balance point that clears with the intended corridor party). Other
+    archetypes shift the militia/archer RATIO so player build choice
+    matters: a swarm dungeon punishes low damage; a dragon dungeon
+    punishes low HP; a tower punishes low HP with ranged burst. That
+    mechanical tension is what makes dungeon variety feel real, not
+    cosmetic — different builds fit different archetypes.
 
-    Tier-1 finals: r1 (6m,2a) · r2 (7m,2a) · r3 (8m,2a) — rising pacing.
-    The old formula (5+2t+2r / 2+t+r) PLUS content-template multipliers
-    (x1.2 medium, x1.5 boss) double-applied pacing and produced rooms no legal
-    party could beat (P1). This formula is now the single authority for counts;
-    room templates keep selecting flavor, not numbers.
+    Composition family (all counts scale with tier + room number):
+      * ruins    — balanced baseline (P10 calibration, unchanged).
+      * tower    — ranged emphasis. Fewer melee, MORE archers → high
+                   burst damage per volley → punishes low HP.
+      * cave     — melee swarm. Militia-heavy, zero archers → punishes
+                   low damage (lots of bodies to grind through).
+      * beastden — heavy swarm. Even more militia → punishes low damage
+                   more sharply than cave; rewards damage gear/perks.
+      * crypt    — mid-balanced. Slightly more of both militia + archer
+                   than ruins — the "everything works, nothing shines"
+                   middle-of-the-road tier.
+      * dragon   — few high-attack. Pure archers (att 3.0 = highest in
+                   game) with almost no militia → very high per-volley
+                   damage; a party without hp/loss buffer takes brutal
+                   losses. Rewards warden/tank build.
+
+    Tier scaling is intentionally consistent across archetypes so tier
+    remains the primary difficulty axis; archetype is the SECONDARY
+    tension that steers build choice within a tier. Ruins T1r1 stays at
+    the shipped 6m/2a — regression tests pin this exact value.
     """
     room_num = max(1, int(room))
-    base_militia = 3 + (int(tier) * 2) + room_num
-    base_archer = 1 + int(tier)
-    return {
-        "militia": int(base_militia),
-        "archer": int(base_archer),
-    }
+    t = int(tier)
+    arch = str(archetype or "ruins").lower()
+    if arch == "tower":
+        # Ranged emphasis: fewer bodies, more archers.
+        return {"militia": int(2 + t + room_num), "archer": int(2 + t * 2 + room_num)}
+    if arch == "cave":
+        # Melee swarm, no archers.
+        return {"militia": int(5 + t * 3 + room_num), "archer": 0}
+    if arch == "beastden":
+        # Heavier swarm than cave.
+        return {"militia": int(7 + t * 3 + room_num), "archer": 0}
+    if arch == "crypt":
+        # Balanced tuned — slightly higher militia + archer than ruins.
+        return {"militia": int(4 + t * 2 + room_num), "archer": int(2 + t)}
+    if arch == "dragon":
+        # Few high-attack. Pure archers (att 3.0 = highest att in game).
+        # A party without hp/loss buffer eats brutal damage per volley.
+        return {"militia": 0, "archer": int(4 + t * 2 + room_num)}
+    # Default = "ruins" baseline (P10 calibration).
+    return {"militia": int(3 + t * 2 + room_num), "archer": int(1 + t)}
 
 
 def apply_choice_modifiers(choice: str, battle_payload: Dict[str, Any]) -> Dict[str, Any]:

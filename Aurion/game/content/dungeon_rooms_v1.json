@@ -1,231 +1,303 @@
 {
-  "schema": "dungeon_rooms_v1",
-  "schema_version": 1,
   "rooms": {
-    "ruins_r01": {
-      "id": "ruins_r01",
-      "archetype": "ruins",
-      "room_number": 1,
-      "flavor_text": "Ancient stone crumbles under your feet. Shadows move in the corners.",
-      "enemy_type": "undead",
-      "difficulty": "low"
+    "beastden_r01": {
+      "archetype": "beastden",
+      "difficulty": "low",
+      "enemy_type": "beasts",
+      "flavor_text": "Bones crunch underfoot. A pack of gaunt beasts hisses from the edges.",
+      "id": "beastden_r01",
+      "room_number": 1
     },
-    "ruins_r02": {
-      "id": "ruins_r02",
-      "archetype": "ruins",
-      "room_number": 2,
-      "flavor_text": "Broken pillars line the hall. Dust falls from the ceiling.",
-      "enemy_type": "undead",
-      "difficulty": "low"
-    },
-    "ruins_r03": {
-      "id": "ruins_r03",
-      "archetype": "ruins",
-      "room_number": 3,
-      "flavor_text": "A collapsed passage. You must squeeze through carefully.",
-      "enemy_type": "undead",
-      "difficulty": "low"
-    },
-    "ruins_r04": {
-      "id": "ruins_r04",
-      "archetype": "ruins",
-      "room_number": 4,
-      "flavor_text": "The corridor narrows. You hear whispers from the walls.",
-      "enemy_type": "undead",
+    "beastden_r02": {
+      "archetype": "beastden",
       "difficulty": "medium",
-      "pressure_choice": true
+      "enemy_type": "beasts",
+      "flavor_text": "The chamber teems with movement. More come as fast as you cut them down.",
+      "id": "beastden_r02",
+      "room_number": 2
     },
-    "ruins_r05": {
-      "id": "ruins_r05",
-      "archetype": "ruins",
-      "room_number": 5,
-      "flavor_text": "A trap-filled chamber. Pressure plates cover the floor.",
-      "enemy_type": "undead",
-      "difficulty": "medium",
-      "pressure_choice": true
-    },
-    "ruins_r06": {
-      "id": "ruins_r06",
-      "archetype": "ruins",
-      "room_number": 6,
-      "flavor_text": "The undead guard their master's crypt. They will not yield.",
-      "enemy_type": "undead",
-      "difficulty": "medium",
-      "pressure_choice": true
-    },
-    "ruins_r07": {
-      "id": "ruins_r07",
-      "archetype": "ruins",
-      "room_number": 7,
-      "flavor_text": "A massive chamber. The undead lord rises from his throne.",
-      "enemy_type": "undead",
-      "difficulty": "boss"
-    },
-    "ruins_r08": {
-      "id": "ruins_r08",
-      "archetype": "ruins",
-      "room_number": 8,
-      "flavor_text": "The lich's phylactery glows. Destroy it or face eternal torment.",
-      "enemy_type": "undead",
-      "difficulty": "boss"
-    },
-    "ruins_r09": {
-      "id": "ruins_r09",
-      "archetype": "ruins",
-      "room_number": 9,
-      "flavor_text": "The final crypt. Ancient curses echo through the chamber.",
-      "enemy_type": "undead",
-      "difficulty": "boss"
+    "beastden_r03": {
+      "archetype": "beastden",
+      "difficulty": "boss",
+      "enemy_type": "beasts",
+      "flavor_text": "The alpha rises. Its pack rushes to defend it \u2014 dozens strong.",
+      "id": "beastden_r03",
+      "room_number": 3
     },
     "cave_r01": {
-      "id": "cave_r01",
       "archetype": "cave",
-      "room_number": 1,
-      "flavor_text": "Damp air fills your lungs. Something growls in the darkness.",
+      "difficulty": "low",
       "enemy_type": "beasts",
-      "difficulty": "low"
+      "flavor_text": "Damp air fills your lungs. Something growls in the darkness.",
+      "id": "cave_r01",
+      "room_number": 1
     },
     "cave_r02": {
-      "id": "cave_r02",
       "archetype": "cave",
-      "room_number": 2,
-      "flavor_text": "Stalactites drip from above. The path is slippery.",
+      "difficulty": "low",
       "enemy_type": "beasts",
-      "difficulty": "low"
+      "flavor_text": "Stalactites drip from above. The path is slippery.",
+      "id": "cave_r02",
+      "room_number": 2
     },
     "cave_r03": {
-      "id": "cave_r03",
       "archetype": "cave",
-      "room_number": 3,
-      "flavor_text": "A narrow tunnel. You must crawl on hands and knees.",
+      "difficulty": "low",
       "enemy_type": "beasts",
-      "difficulty": "low"
+      "flavor_text": "A narrow tunnel. You must crawl on hands and knees.",
+      "id": "cave_r03",
+      "room_number": 3
     },
     "cave_r04": {
-      "id": "cave_r04",
       "archetype": "cave",
-      "room_number": 4,
-      "flavor_text": "The path splits. You choose the deeper tunnel.",
-      "enemy_type": "beasts",
       "difficulty": "medium",
-      "pressure_choice": true
+      "enemy_type": "beasts",
+      "flavor_text": "The path splits. You choose the deeper tunnel.",
+      "id": "cave_r04",
+      "pressure_choice": true,
+      "room_number": 4
     },
     "cave_r05": {
-      "id": "cave_r05",
       "archetype": "cave",
-      "room_number": 5,
-      "flavor_text": "A pack of wolves blocks the way. Their eyes gleam in the dark.",
-      "enemy_type": "beasts",
       "difficulty": "medium",
-      "pressure_choice": true
+      "enemy_type": "beasts",
+      "flavor_text": "A pack of wolves blocks the way. Their eyes gleam in the dark.",
+      "id": "cave_r05",
+      "pressure_choice": true,
+      "room_number": 5
     },
     "cave_r06": {
-      "id": "cave_r06",
       "archetype": "cave",
-      "room_number": 6,
-      "flavor_text": "The cave narrows. You hear heavy breathing ahead.",
-      "enemy_type": "beasts",
       "difficulty": "medium",
-      "pressure_choice": true
+      "enemy_type": "beasts",
+      "flavor_text": "The cave narrows. You hear heavy breathing ahead.",
+      "id": "cave_r06",
+      "pressure_choice": true,
+      "room_number": 6
     },
     "cave_r07": {
-      "id": "cave_r07",
       "archetype": "cave",
-      "room_number": 7,
-      "flavor_text": "The alpha beast blocks your way. Its pack circles behind you.",
+      "difficulty": "boss",
       "enemy_type": "beasts",
-      "difficulty": "boss"
+      "flavor_text": "The alpha beast blocks your way. Its pack circles behind you.",
+      "id": "cave_r07",
+      "room_number": 7
     },
     "cave_r08": {
-      "id": "cave_r08",
       "archetype": "cave",
-      "room_number": 8,
-      "flavor_text": "A massive bear den. The mother protects her cubs.",
+      "difficulty": "boss",
       "enemy_type": "beasts",
-      "difficulty": "boss"
+      "flavor_text": "A massive bear den. The mother protects her cubs.",
+      "id": "cave_r08",
+      "room_number": 8
     },
     "cave_r09": {
-      "id": "cave_r09",
       "archetype": "cave",
-      "room_number": 9,
-      "flavor_text": "The deepest chamber. Ancient beasts guard their lair.",
+      "difficulty": "boss",
       "enemy_type": "beasts",
-      "difficulty": "boss"
+      "flavor_text": "The deepest chamber. Ancient beasts guard their lair.",
+      "id": "cave_r09",
+      "room_number": 9
+    },
+    "crypt_r01": {
+      "archetype": "crypt",
+      "difficulty": "low",
+      "enemy_type": "undead",
+      "flavor_text": "Cold stone sarcophagi line the walls. A pale mist curls from the seams.",
+      "id": "crypt_r01",
+      "room_number": 1
+    },
+    "crypt_r02": {
+      "archetype": "crypt",
+      "difficulty": "medium",
+      "enemy_type": "undead",
+      "flavor_text": "The lids shift. Skeletal warriors step out in ordered rows.",
+      "id": "crypt_r02",
+      "room_number": 2
+    },
+    "crypt_r03": {
+      "archetype": "crypt",
+      "difficulty": "boss",
+      "enemy_type": "undead",
+      "flavor_text": "The crypt-lord's honor guard steps forward \u2014 heavy plate, spear and bow.",
+      "id": "crypt_r03",
+      "room_number": 3
+    },
+    "dragon_r01": {
+      "archetype": "dragon",
+      "difficulty": "low",
+      "enemy_type": "wyrm_guard",
+      "flavor_text": "Storm-crows wheel above the outer perch. Their arrows fall like rain.",
+      "id": "dragon_r01",
+      "room_number": 1
+    },
+    "dragon_r02": {
+      "archetype": "dragon",
+      "difficulty": "medium",
+      "enemy_type": "wyrm_guard",
+      "flavor_text": "Elite bowmen guard the inner ring. Every arrow is a felling shot.",
+      "id": "dragon_r02",
+      "room_number": 2
+    },
+    "dragon_r03": {
+      "archetype": "dragon",
+      "difficulty": "boss",
+      "enemy_type": "wyrm_guard",
+      "flavor_text": "The wyrm's chosen bear enchanted bows. If you cannot outlast, you cannot win.",
+      "id": "dragon_r03",
+      "room_number": 3
+    },
+    "ruins_r01": {
+      "archetype": "ruins",
+      "difficulty": "low",
+      "enemy_type": "undead",
+      "flavor_text": "Ancient stone crumbles under your feet. Shadows move in the corners.",
+      "id": "ruins_r01",
+      "room_number": 1
+    },
+    "ruins_r02": {
+      "archetype": "ruins",
+      "difficulty": "low",
+      "enemy_type": "undead",
+      "flavor_text": "Broken pillars line the hall. Dust falls from the ceiling.",
+      "id": "ruins_r02",
+      "room_number": 2
+    },
+    "ruins_r03": {
+      "archetype": "ruins",
+      "difficulty": "low",
+      "enemy_type": "undead",
+      "flavor_text": "A collapsed passage. You must squeeze through carefully.",
+      "id": "ruins_r03",
+      "room_number": 3
+    },
+    "ruins_r04": {
+      "archetype": "ruins",
+      "difficulty": "medium",
+      "enemy_type": "undead",
+      "flavor_text": "The corridor narrows. You hear whispers from the walls.",
+      "id": "ruins_r04",
+      "pressure_choice": true,
+      "room_number": 4
+    },
+    "ruins_r05": {
+      "archetype": "ruins",
+      "difficulty": "medium",
+      "enemy_type": "undead",
+      "flavor_text": "A trap-filled chamber. Pressure plates cover the floor.",
+      "id": "ruins_r05",
+      "pressure_choice": true,
+      "room_number": 5
+    },
+    "ruins_r06": {
+      "archetype": "ruins",
+      "difficulty": "medium",
+      "enemy_type": "undead",
+      "flavor_text": "The undead guard their master's crypt. They will not yield.",
+      "id": "ruins_r06",
+      "pressure_choice": true,
+      "room_number": 6
+    },
+    "ruins_r07": {
+      "archetype": "ruins",
+      "difficulty": "boss",
+      "enemy_type": "undead",
+      "flavor_text": "A massive chamber. The undead lord rises from his throne.",
+      "id": "ruins_r07",
+      "room_number": 7
+    },
+    "ruins_r08": {
+      "archetype": "ruins",
+      "difficulty": "boss",
+      "enemy_type": "undead",
+      "flavor_text": "The lich's phylactery glows. Destroy it or face eternal torment.",
+      "id": "ruins_r08",
+      "room_number": 8
+    },
+    "ruins_r09": {
+      "archetype": "ruins",
+      "difficulty": "boss",
+      "enemy_type": "undead",
+      "flavor_text": "The final crypt. Ancient curses echo through the chamber.",
+      "id": "ruins_r09",
+      "room_number": 9
     },
     "tower_r01": {
-      "id": "tower_r01",
       "archetype": "tower",
-      "room_number": 1,
-      "flavor_text": "Stairs wind upward. Strange symbols glow on the walls.",
+      "difficulty": "low",
       "enemy_type": "cultists",
-      "difficulty": "low"
+      "flavor_text": "Stairs wind upward. Strange symbols glow on the walls.",
+      "id": "tower_r01",
+      "room_number": 1
     },
     "tower_r02": {
-      "id": "tower_r02",
       "archetype": "tower",
-      "room_number": 2,
-      "flavor_text": "A library of forbidden tomes. The air smells of incense.",
+      "difficulty": "low",
       "enemy_type": "cultists",
-      "difficulty": "low"
+      "flavor_text": "A library of forbidden tomes. The air smells of incense.",
+      "id": "tower_r02",
+      "room_number": 2
     },
     "tower_r03": {
-      "id": "tower_r03",
       "archetype": "tower",
-      "room_number": 3,
-      "flavor_text": "A narrow spiral staircase. Each step creaks ominously.",
+      "difficulty": "low",
       "enemy_type": "cultists",
-      "difficulty": "low"
+      "flavor_text": "A narrow spiral staircase. Each step creaks ominously.",
+      "id": "tower_r03",
+      "room_number": 3
     },
     "tower_r04": {
-      "id": "tower_r04",
       "archetype": "tower",
-      "room_number": 4,
-      "flavor_text": "A ritual chamber. The cultists chant in unison.",
-      "enemy_type": "cultists",
       "difficulty": "medium",
-      "pressure_choice": true
+      "enemy_type": "cultists",
+      "flavor_text": "A ritual chamber. The cultists chant in unison.",
+      "id": "tower_r04",
+      "pressure_choice": true,
+      "room_number": 4
     },
     "tower_r05": {
-      "id": "tower_r05",
       "archetype": "tower",
-      "room_number": 5,
-      "flavor_text": "A summoning circle glows. Dark energy swirls within.",
-      "enemy_type": "cultists",
       "difficulty": "medium",
-      "pressure_choice": true
+      "enemy_type": "cultists",
+      "flavor_text": "A summoning circle glows. Dark energy swirls within.",
+      "id": "tower_r05",
+      "pressure_choice": true,
+      "room_number": 5
     },
     "tower_r06": {
-      "id": "tower_r06",
       "archetype": "tower",
-      "room_number": 6,
-      "flavor_text": "The cult guards their ritual. They will not be interrupted.",
-      "enemy_type": "cultists",
       "difficulty": "medium",
-      "pressure_choice": true
+      "enemy_type": "cultists",
+      "flavor_text": "The cult guards their ritual. They will not be interrupted.",
+      "id": "tower_r06",
+      "pressure_choice": true,
+      "room_number": 6
     },
     "tower_r07": {
-      "id": "tower_r07",
       "archetype": "tower",
-      "room_number": 7,
-      "flavor_text": "The cult leader stands at the altar. Dark energy swirls around him.",
+      "difficulty": "boss",
       "enemy_type": "cultists",
-      "difficulty": "boss"
+      "flavor_text": "The cult leader stands at the altar. Dark energy swirls around him.",
+      "id": "tower_r07",
+      "room_number": 7
     },
     "tower_r08": {
-      "id": "tower_r08",
       "archetype": "tower",
-      "room_number": 8,
-      "flavor_text": "The final ritual. The cult summons their dark master.",
+      "difficulty": "boss",
       "enemy_type": "cultists",
-      "difficulty": "boss"
+      "flavor_text": "The final ritual. The cult summons their dark master.",
+      "id": "tower_r08",
+      "room_number": 8
     },
     "tower_r09": {
-      "id": "tower_r09",
       "archetype": "tower",
-      "room_number": 9,
-      "flavor_text": "The apex of the tower. The cult's ultimate power awaits.",
+      "difficulty": "boss",
       "enemy_type": "cultists",
-      "difficulty": "boss"
+      "flavor_text": "The apex of the tower. The cult's ultimate power awaits.",
+      "id": "tower_r09",
+      "room_number": 9
     }
-  }
+  },
+  "schema": "dungeon_rooms_v1",
+  "schema_version": 1
 }

@@ -20,7 +20,41 @@ _TITLE_BY_KEY = {
     "ruins_02": "Ruins",
     "bandit_camp_01": "Bandit Camp",
     "shrine_01": "Shrine",
-    "cave_01": "Cave",
+    "cave_01": "Dragon Lair",
+}
+# D-dungeons (2026-07-29): archetype tag on POIs so DUNGEON_RAID picks
+# the right enemy composition + flavor. Prior to this map, `_dungeon_poi`
+# didn't set the archetype field, so `apply_dungeon_raid` defaulted every
+# dungeon to "ruins" — Phase B's differentiation shipped dead.
+#
+# The 5 map-anchored keys hit 4 distinct archetypes (owner mandate
+# "kvalita > kvantita: 5-6 archetypů dobře"). Escalation reads T1→T3:
+#   T1 ruins → baseline balanced
+#   T2 beastden → swarm (punishes low damage)
+#   T2 crypt → balanced tuned
+#   T3 dragon → few high-attack (punishes low HP, rewards hp/loss build)
+#
+# The other 9 keys stay in this table for the day their POIs get
+# anchored (see task_2216f7d2). They map onto the full 6-archetype
+# roster (ruins/tower/cave/beastden/crypt/dragon) that
+# `create_dungeon_enemy_squad` + `dungeon_rooms_v1.json` both know.
+_ARCHETYPE_BY_KEY = {
+    # anchored today:
+    "ruins_01":         "ruins",
+    "ruins_02":         "ruins",
+    "bandit_camp_01":   "beastden",
+    "shrine_01":        "crypt",
+    "cave_01":          "dragon",
+    # roster-ready (unanchored):
+    "ruins_03":         "ruins",
+    "ruins_04":         "ruins",
+    "watchtower_01":    "tower",
+    "beastden_01":      "beastden",
+    "crypt_01":         "crypt",
+    "mineshaft_01":     "cave",
+    "sunkentemple_01":  "crypt",
+    "darkforge_01":     "dragon",
+    "dragonlair_01":    "dragon",
 }
 
 
@@ -77,6 +111,11 @@ def _dungeon_poi(key: str) -> Dict[str, Any]:
         "key": k,
         "tier": int(_TIER_BY_KEY.get(k, 1)),
         "title": str(_TITLE_BY_KEY.get(k, k)),
+        # D-dungeons wire: apply_dungeon_raid reads this to pick enemy
+        # composition + room flavor. Absent value defaults to "ruins" on
+        # the reader side, so any newly-anchored POI whose key isn't in
+        # _ARCHETYPE_BY_KEY still boots — just as the baseline archetype.
+        "archetype": str(_ARCHETYPE_BY_KEY.get(k, "ruins")),
     }
 
 
