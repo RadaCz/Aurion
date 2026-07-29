@@ -3,7 +3,7 @@
   "units": {
     "archer": {
       "base_stats_milli": {
-        "attack": 1600,
+        "attack": 3000,
         "defense": 1000,
         "power": 11,
         "speed": 1000,

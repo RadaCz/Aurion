@@ -116,7 +116,7 @@ def test_battle_stats_match_battle_engine_derivation_v1() -> None:
     ud = load_units_data(REPO_ROOT)
     stats = unit_battle_stats(ud)
     assert stats["militia"] == {"hp": 10, "atk": 2, "def": 1}
-    assert stats["archer"] == {"hp": 8, "atk": 2, "def": 1}  # D1a 2026-07-29: rebased 3→2 after 3000→1600 milli
+    assert stats["archer"] == {"hp": 8, "atk": 3, "def": 1}
     for unit_id, unit in ud.items():
         b = unit["base_stats_milli"]
         assert stats[unit_id]["atk"] == (int(b["attack"]) + 500) // 1000

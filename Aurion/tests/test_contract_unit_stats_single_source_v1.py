@@ -38,16 +38,14 @@ import pathlib
 REPO = pathlib.Path(__file__).resolve().parents[1]
 UNITS = REPO / "game" / "content" / "units" / "units_v1.json"
 
-# Today's effective battle values. Original P9 unification (2026-07-20) pinned
-# archer atk=3 because that's what milli=3000 rounded to. D1a (2026-07-29,
-# owner directive) rebased T0 archer att 3000 → 1600 milli — a T0 barracks
-# unit was out-attacking every non-cavalry tiered unit including T3 sword.
-# New atk = (1600 + 500) // 1000 = 2. This pin now tracks the post-D1a
-# calibration; the P9 "no rebalance in THIS slice" invariant is still held
-# by the goldens ×2 identical guard that ran when D1a landed.
+# Today's effective battle values — the behavior this slice must NOT change.
+# D0.1 (2026-07-29 revert of D1a, owner directive): attack milli feeds combat
+# directly (not power), so T0 archer as a glass-cannon vs militia is coherent
+# — my earlier D1a rebase 3000 → 1600 was wrong. Reverted to shipped 3000
+# milli = atk 3.
 EXPECTED = {
     "militia": {"hp": 10, "atk": 2, "def": 1},
-    "archer": {"hp": 8, "atk": 2, "def": 1},   # D1a: was 3, rebased 3000 → 1600 milli
+    "archer": {"hp": 8, "atk": 3, "def": 1},
     "scout": {"hp": 6, "atk": 1, "def": 1},
 }
 
