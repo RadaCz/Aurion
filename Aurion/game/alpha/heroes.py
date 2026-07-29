@@ -246,6 +246,15 @@ def _load_gear_doc() -> Dict[str, Any]:
     return _load_json_file(_repo_root() / "game" / "content" / "items" / "gear_v1.json")
 
 
+def _load_hero_gear_templates_doc() -> Dict[str, Any]:
+    """D2A: game/content/gear_v1.json holds the 27 paperdoll templates the
+    dungeon drop path mints. It's a separate file from _load_gear_doc()'s
+    3-trinket village source; the union recompute below reads both so a
+    dropped-then-equipped epic piece actually reaches hero.modifiers_milli.
+    """
+    return _load_json_file(_repo_root() / "game" / "content" / "gear_v1.json")
+
+
 def _load_spells_doc() -> Dict[str, Any]:
     return _load_json_file(_repo_root() / "game" / "content" / "magic" / "spells_v1.json")
 
@@ -317,10 +326,57 @@ def _inventory_consume_one(hero: Dict[str, Any], item_type: str, key: str) -> bo
     return False
 
 
-def _recompute_modifiers_milli(hero: Dict[str, Any]) -> Dict[str, int]:
+def _aggregate_affix_list(out: Dict[str, int], affixes: Any) -> None:
+    """Fold a list of {type, key, delta} entries into `out`. Accepts both
+    village_modifier_milli (production keys, defense_milli, ...) and
+    hero_combat_modifier_milli (hp/damage/losses/loot_mult_milli). Anything
+    else is skipped."""
+    if not isinstance(affixes, list):
+        return
+    for a in affixes:
+        if not isinstance(a, dict):
+            continue
+        atype = str(a.get("type") or "")
+        if atype not in ("village_modifier_milli", "hero_combat_modifier_milli"):
+            continue
+        mk = str(a.get("key") or "").strip()
+        if not mk:
+            continue
+        try:
+            val = int(a.get("delta") or 0)
+        except (OSError, ValueError, TypeError, KeyError, json.JSONDecodeError, UnicodeDecodeError, AssertionError):
+            val = 0
+        if val != 0:
+            out[mk] = int(out.get(mk, 0) or 0) + int(val)
+
+
+def _recompute_modifiers_milli(
+    hero: Dict[str, Any],
+    *,
+    workdir: Optional[str] = None,
+) -> Dict[str, int]:
     """Recompute hero.modifiers_milli from perks + equipped gear.
 
     Deterministic: reads content files; ignores existing modifiers_milli.
+
+    D2A (2026-07-29): the equipped-gear walk now UNIONS two storage paths:
+
+      Path A — heroes.json: `hero.equipped {slot: item_id}` + `hero.inventory[]`.
+               Gear defs live in content/items/gear_v1.json.gear (village
+               trinkets today). This is the original spellcasting/heroes.py
+               HERO_EQUIP_ITEM flow.
+
+      Path B — inventory.json (workdir-scoped, only read when `workdir` is
+               provided): `equipped_by_player[owner_id] {slot: item_id}` +
+               `items[]`. Gear defs live in content/gear_v1.json.gear_templates
+               (the 27 paperdoll templates the dungeon drop path mints). This
+               is what the UI's EQUIP_GEAR (tick_runner.py:10583) writes to.
+
+    Both paths merge into the same `hero.modifiers_milli`. Same aggregation
+    rule for both (`_aggregate_affix_list`). If a slot appears in both Path
+    A and Path B (shouldn't in practice; different item pools), the affixes
+    stack additively — a slot double-equip would be surfaced by a per-slot
+    dedupe test rather than silently ignored.
     """
     perks_doc = _load_perks_doc()
     gear_doc = _load_gear_doc()
@@ -351,7 +407,7 @@ def _recompute_modifiers_milli(hero: Dict[str, Any]) -> Dict[str, int]:
             if delta != 0:
                 out[k] = int(out.get(k, 0) or 0) + int(delta)
 
-    # Equipped gear affixes
+    # Path A — heroes.json-scoped equipped gear.
     eq = _normalize_equipped(hero)
     for slot, item_id in sorted(eq.items(), key=lambda kv: kv[0]):
         inv_item = _inventory_find(hero, str(item_id))
@@ -365,27 +421,51 @@ def _recompute_modifiers_milli(hero: Dict[str, Any]) -> Dict[str, int]:
         gdef = gear.get(key) if isinstance(gear, dict) else None
         if not isinstance(gdef, dict):
             continue
-        affixes = gdef.get("affixes") if isinstance(gdef.get("affixes"), list) else []
-        for a in affixes:
-            if not isinstance(a, dict):
-                continue
-            # 2026-07-13 D2 close (CEO delegation): accept both village-scope and
-            # combat-scope affix types. Village keys (production_wood_milli etc.)
-            # already fed the tile/village projection; combat keys (damage_mult_milli,
-            # hp_mult_milli, losses_mult_milli, loot_mult_milli) now feed battle_v1
-            # via _hero_combat_modifiers_from_hero(). Same aggregation rule for both.
-            atype = str(a.get("type") or "")
-            if atype not in ("village_modifier_milli", "hero_combat_modifier_milli"):
-                continue
-            mk = str(a.get("key") or "").strip()
-            if not mk:
-                continue
-            try:
-                val = int(a.get("delta") or 0)
-            except (OSError, ValueError, TypeError, KeyError, json.JSONDecodeError, UnicodeDecodeError, AssertionError):
-                val = 0
-            if val != 0:
-                out[mk] = int(out.get(mk, 0) or 0) + int(val)
+        _aggregate_affix_list(out, gdef.get("affixes"))
+
+    # Path B — inventory.json (workdir-scoped) via game/gear/hero_gear_state_v1.
+    # Gear defs live in content/gear_v1.json.gear_templates. Aggregates the
+    # additive `combat_affixes` list (D2A schema, per Q2 owner ack — additive
+    # alongside the paperdoll `affix: <str>` label).
+    owner_id = str(hero.get("owner_id") or "").strip()
+    if workdir and owner_id:
+        try:
+            inv_path = Path(str(workdir)) / "inventory.json"
+            if inv_path.exists():
+                inv_doc = _load_json_file(inv_path)
+                # Import the state helpers only when reading Path B — keeps the
+                # spellcasting caller (which never passes workdir) free of the
+                # game/gear dependency.
+                from game.gear.hero_gear_state_v1 import equipped_map, _items_by_id
+                eq_pb = equipped_map(inv_doc, owner_id) if isinstance(inv_doc, dict) else {}
+                items_by_id = _items_by_id(inv_doc) if isinstance(inv_doc, dict) else {}
+                tpl_doc = _load_hero_gear_templates_doc()
+                tpl_list = tpl_doc.get("gear_templates") if isinstance(tpl_doc.get("gear_templates"), list) else []
+                tpl_by_id: Dict[str, Dict[str, Any]] = {}
+                for t in tpl_list:
+                    if isinstance(t, dict):
+                        tid = str(t.get("id") or "").strip()
+                        if tid:
+                            tpl_by_id[tid] = t
+                for slot, item_id in sorted(eq_pb.items(), key=lambda kv: kv[0]):
+                    if not item_id:
+                        continue
+                    it = items_by_id.get(str(item_id))
+                    if not isinstance(it, dict):
+                        continue
+                    if str(it.get("owner_id") or "") != owner_id:
+                        continue
+                    key = str(it.get("key") or "").strip()
+                    if not key:
+                        continue
+                    tpl = tpl_by_id.get(key)
+                    if not isinstance(tpl, dict):
+                        continue
+                    _aggregate_affix_list(out, tpl.get("combat_affixes"))
+        except (OSError, ValueError, TypeError, KeyError, json.JSONDecodeError, UnicodeDecodeError, ImportError):
+            # Fail-open: an unreadable inventory.json leaves Path B empty; the
+            # existing Path A + perks aggregation is preserved.
+            pass
 
     hero["modifiers_milli"] = out
     return out
@@ -397,7 +477,11 @@ def get_owner_village_modifiers_milli(workdir: str, owner_id: str) -> Dict[str, 
         return {}
     _normalize_equipped(hero)
     _normalize_spell_cooldowns(hero)
-    return dict(_recompute_modifiers_milli(hero))
+    # D2A: village-modifier readout unions Path A + Path B so gear equipped
+    # via the UI (EQUIP_GEAR) is reflected in village production the same
+    # tick — otherwise a paperdoll piece with a production affix would be
+    # dropped by this projection.
+    return dict(_recompute_modifiers_milli(hero, workdir=workdir))
 
 
 def apply_hero_equip_item(world: Dict[str, Any], cmd: Dict[str, Any], workdir: str) -> Dict[str, Any]:
@@ -447,7 +531,10 @@ def apply_hero_equip_item(world: Dict[str, Any], cmd: Dict[str, Any], workdir: s
     eq = _normalize_equipped(hero)
     eq[slot] = item_id
     hero["equipped"] = eq
-    _recompute_modifiers_milli(hero)
+    # D2A: pass workdir so Path B (inventory.json.equipped_by_player) also
+    # feeds into modifiers_milli — a mixed load-out (village trinket in Path A
+    # + paperdoll piece in Path B) unions cleanly.
+    _recompute_modifiers_milli(hero, workdir=workdir)
     _save(workdir, data)
     return {"ok": True, "hero_id": hero_id, "slot": slot, "item_id": item_id, "item_key": item_key, "modifiers_milli": hero.get("modifiers_milli")}
 
@@ -474,7 +561,8 @@ def apply_hero_unequip_slot(world: Dict[str, Any], cmd: Dict[str, Any], workdir:
     eq = _normalize_equipped(hero)
     removed = eq.pop(slot, "")
     hero["equipped"] = eq
-    _recompute_modifiers_milli(hero)
+    # D2A: same Path A/Path B union so unequip on Path A doesn't drop a Path B piece.
+    _recompute_modifiers_milli(hero, workdir=workdir)
     _save(workdir, data)
     return {"ok": True, "hero_id": hero_id, "slot": slot, "item_id": removed, "modifiers_milli": hero.get("modifiers_milli")}
 

@@ -245,7 +245,25 @@ def resolve_battle_v1(
             return int(round(fval * 1000))
         except (ValueError, TypeError):
             return default_milli
-    
+
+    # D2A (2026-07-29, owner Q1 exactly-once mandate): fold hero-equipment
+    # combat mults from `hero.modifiers_milli` INTO the same multiplier
+    # channels dungeon choice / tactic modifiers already flow through. This
+    # is the sole damage/losses/loot authority for equipped gear: the ATTACK
+    # bridge and the dungeon_raid.py compose site both lost their damage
+    # folds in this slice. hp_mult_milli continues to be applied downstream
+    # to `atk_hp_max`.
+    _equip_mods = _hero_combat_modifiers(workdir, attacker_id)
+    def _fold_equip(eq_key: str, mod_key: str) -> None:
+        eq_milli = int(_equip_mods.get(eq_key) or 1000)
+        if eq_milli == 1000:
+            return
+        base_milli = _parse_mult_milli(modifiers.get(mod_key), 1000)
+        modifiers[mod_key] = (int(base_milli) * int(eq_milli)) // 1000
+    _fold_equip("damage_mult_milli", "player_damage_multiplier")
+    _fold_equip("losses_mult_milli", "player_losses_multiplier")
+    _fold_equip("loot_mult_milli", "loot_multiplier")
+
     player_damage_mult_milli = _parse_mult_milli(modifiers.get("player_damage_multiplier"), 1000)
     player_losses_mult_milli = _parse_mult_milli(modifiers.get("player_losses_multiplier"), 1000)
     loot_mult_milli = _parse_mult_milli(modifiers.get("loot_multiplier"), 1000)

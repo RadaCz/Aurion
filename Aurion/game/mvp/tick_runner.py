@@ -10634,6 +10634,25 @@ def apply_command(world, players, villages, cmd: Dict[str, Any], cmd_index: int,
             # equipped state is a reference). Migrates any legacy global map once.
             _hg_set_equipped(inv_doc, pid, slot, item_id)
             _write_json(inventory_file, inv_doc)
+            # D2A: after writing Path B storage, refresh the player's hero
+            # `modifiers_milli` in heroes.json via the unified recompute so
+            # battle_v1's `_hero_combat_modifiers` sees the new delta the same
+            # tick. Without this call the wire is severed at the storage
+            # boundary — equip lands in inventory.json but combat still reads
+            # an empty modifiers_milli.
+            try:
+                from game.alpha.heroes import _load as _hero_load, _save as _hero_save
+                from game.alpha.heroes import _recompute_modifiers_milli
+                hdata = _hero_load(str(workdir))
+                changed = False
+                for h in (hdata.get("items") or []):
+                    if isinstance(h, dict) and str(h.get("owner_id") or "") == pid:
+                        _recompute_modifiers_milli(h, workdir=str(workdir))
+                        changed = True
+                if changed:
+                    _hero_save(str(workdir), hdata)
+            except (OSError, ValueError, TypeError, KeyError, ImportError) as e:
+                _ = e  # fail-open: equip already succeeded on Path B; a follow-up spell/equip will retry recompute.
             return _ret({"applied": True, "slot": slot, "item_id": item_id,
                          "previous_item_id": prev_item_id or None})
         except (OSError, ValueError, TypeError, KeyError, json.JSONDecodeError, UnicodeDecodeError, AssertionError) as e:
@@ -10666,6 +10685,21 @@ def apply_command(world, players, villages, cmd: Dict[str, Any], cmd_index: int,
                 return _ret({"applied": False, "error": "slot_empty", "detail": f"Slot {slot} is already empty"})
             item_id = _hg_clear_equipped(inv_doc, pid, slot)
             _write_json(inventory_file, inv_doc)
+            # D2A: sibling of the EQUIP_GEAR post-write recompute — unequip
+            # must drop the delta from modifiers_milli the same tick.
+            try:
+                from game.alpha.heroes import _load as _hero_load, _save as _hero_save
+                from game.alpha.heroes import _recompute_modifiers_milli
+                hdata = _hero_load(str(workdir))
+                changed = False
+                for h in (hdata.get("items") or []):
+                    if isinstance(h, dict) and str(h.get("owner_id") or "") == pid:
+                        _recompute_modifiers_milli(h, workdir=str(workdir))
+                        changed = True
+                if changed:
+                    _hero_save(str(workdir), hdata)
+            except (OSError, ValueError, TypeError, KeyError, ImportError) as e:
+                _ = e
             return _ret({"applied": True, "slot": slot, "item_id": item_id})
         except (OSError, ValueError, TypeError, KeyError, json.JSONDecodeError, UnicodeDecodeError, AssertionError) as e:
             return _ret({"applied": False, "error": "unequip_gear_failed", "detail": f"Failed to unequip gear: {str(e)}"})

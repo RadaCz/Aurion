@@ -937,34 +937,42 @@ def apply_dungeon_raid(
     # D2: equipped hero gear contributes attacker damage (dungeon raids only).
     # Authoritative: hero_gear_state_v1 equipped items x gear content contract
     # (affixes.damage_boost.value). Integer milli math; with no gear the
-    # multiplier is exactly 1000 and battle math is byte-identical.
-    gear_bonus = {"damage_bonus_pct": 0, "mult_milli": 1000, "items": []}
+    # D2A (2026-07-29, owner Q1 exactly-once mandate): the equipped-hero-
+    # damage fold that used to live here is GONE. Damage now reaches battle
+    # via `hero.modifiers_milli.damage_mult_milli` → `_hero_combat_modifiers`
+    # in battle_v1. Two authorities writing `player_damage_multiplier`
+    # (this fold + the ATTACK bridge) had to disappear in the same slice
+    # that wired the recompute path — otherwise gear stacked twice on
+    # dungeon runs. See hero_gear_battle_bridge_v1 header.
+    #
+    # The DISPLAY summary (`equipped_damage_summary`) stays wired for the
+    # report — it lists which equipped pieces contributed and the pct they
+    # aggregate to, so a player can still read WHY damage went up even
+    # though the mechanic no longer flows through this compose site. The
+    # report reads gear_bonus.items / damage_bonus_pct for its own line.
     try:
-        from game.gear.hero_gear_combat_v1 import dungeon_damage_summary, compose_mult_milli
+        from game.gear.hero_gear_combat_v1 import dungeon_damage_summary as _display_summary
         if repo_root is not None:
-            gear_bonus = dungeon_damage_summary(workdir=str(workdir),
-                                                player_id=str(player_id),
-                                                repo_root=repo_root)
-    except (OSError, ValueError, TypeError, KeyError, json.JSONDecodeError, UnicodeDecodeError, AssertionError, ImportError) as e:
-        raise AssertionError("DUNGEON_GEAR_BONUS_FAILED") from e
-    if int(gear_bonus.get("mult_milli") or 1000) != 1000:
-        modifiers["player_damage_multiplier"] = compose_mult_milli(
-            modifiers.get("player_damage_multiplier", 1000),
-            int(gear_bonus.get("mult_milli") or 1000),
-        )
-    # P10 transplant: hero level contributes damage on the same multiplier
-    # channel gear uses (alpha _party_power pattern, additive per level).
-    # L1 or model-off composes exactly 1000 -> byte-identical battle math.
+            gear_bonus = _display_summary(workdir=str(workdir),
+                                          player_id=str(player_id),
+                                          repo_root=repo_root)
+        else:
+            gear_bonus = {"damage_bonus_pct": 0, "mult_milli": 1000, "items": []}
+    except (OSError, ValueError, TypeError, KeyError, json.JSONDecodeError, UnicodeDecodeError, AssertionError, ImportError):
+        gear_bonus = {"damage_bonus_pct": 0, "mult_milli": 1000, "items": []}
+
+    # P10 hero-level damage stays (level-scaled, orthogonal to gear).
     try:
         from game.mvp.dungeon_hero_model_v1 import hero_damage_mult_milli as _dhm_mult
         _hero_mult = int(_dhm_mult(_dungeon_cfg, _hero_lvl))
     except (ImportError, OSError, ValueError, TypeError, KeyError) as e:
         raise AssertionError("DUNGEON_HERO_MULT_FAILED") from e
     if _hero_mult != 1000:
+        from game.gear.hero_gear_combat_v1 import compose_mult_milli
         modifiers["player_damage_multiplier"] = compose_mult_milli(
             modifiers.get("player_damage_multiplier", 1000), _hero_mult)
-    # 2026-07-13 D2 close: mark the sentinel so the tick_runner ATTACK bridge
-    # cannot double-apply if this attack_cmd is ever re-routed through it.
+    # Sentinel preserved so any caller downstream still no-ops the (now
+    # empty) bridge — exactly-once contract stays intact.
     modifiers["_hero_gear_applied"] = True
     battle_payload["modifiers"] = modifiers
 

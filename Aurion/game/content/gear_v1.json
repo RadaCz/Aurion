@@ -6,6 +6,12 @@
       "type": "damage",
       "value": 8
     },
+    "hp_boost": {
+      "description": "Increases effective HP",
+      "name": "+HP",
+      "type": "hp",
+      "value": 8
+    },
     "loot_boost": {
       "description": "Increases loot gained",
       "name": "+Loot",
@@ -29,6 +35,9 @@
     },
     {
       "affix": "damage_boost",
+      "combat_affixes": [
+        {"type": "hero_combat_modifier_milli", "key": "damage_mult_milli", "delta": 200}
+      ],
       "id": "armor_epic",
       "name": "Dragon Scale",
       "rarity": "epic",
@@ -197,6 +206,9 @@
     },
     {
       "affix": "damage_boost",
+      "combat_affixes": [
+        {"type": "hero_combat_modifier_milli", "key": "damage_mult_milli", "delta": 60}
+      ],
       "id": "sword_uncommon",
       "name": "Tempered Blade",
       "rarity": "uncommon",

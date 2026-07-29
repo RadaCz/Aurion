@@ -63,37 +63,52 @@ def test_shipped_damage_boost_items_have_valid_rarity_v1() -> None:
         assert r in rarities, f"damage_boost item {t.get('id')} has unknown rarity {r!r}"
 
 
-def test_bridge_lights_up_for_shipped_reinforced_vest_v1(tmp_path: Path) -> None:
-    """Seed a player with the shipped 'Reinforced Vest' (armor_uncommon,
-    damage_boost) equipped and prove the bridge composes a non-identity
-    multiplier. Guards the whole D2 chain end to end against a content-only
-    edit that removes damage_boost from the shipped templates."""
-    from game.gear.hero_gear_battle_bridge_v1 import apply_hero_gear_to_modifiers
+def test_shipped_damage_boost_item_lights_up_modifiers_milli_v1(tmp_path: Path) -> None:
+    """D2A rewrite (2026-07-29 owner Q1): damage no longer flows through
+    the bridge. Equipping a shipped damage-affix template (armor_epic in
+    this fixture — the piece D2A gave a placeholder combat_affix
+    delta=200 for the boundary verify) must land the delta in
+    `hero.modifiers_milli.damage_mult_milli` via the union recompute.
 
+    Guards the D2A end-to-end chain content-side: a future edit that
+    strips `combat_affixes` off a shipped template lights this pin red
+    before the piece silently reaches players as dead gear."""
+    from game.alpha.heroes import _recompute_modifiers_milli
+
+    # Seed inventory.json with the epic body piece equipped.
     inv = {
-        "schema": "inventory_v0",
+        "schema": "inventory_v1",
         "items": [
             {
-                # item_id, slot, name, rarity, affix mirror armor_uncommon in gear_v1.json
-                "item_id": "player_vest_1",
+                "item_id": "player_body_1",
                 "type": "equipment",
                 "owner_id": "p1",
                 "slot": "body",
-                "key": "armor_uncommon",
-                "rarity": "uncommon",
+                "key": "armor_epic",
+                "rarity": "epic",
                 "affix": "damage_boost",
                 "source": {"kind": "dungeon_clear"},
+                "qty": 1,
             }
         ],
-        "equipped_by_player": {"p1": {"body": "player_vest_1"}},
+        "equipped_by_player": {"p1": {"body": "player_body_1"}},
     }
     (tmp_path / "inventory.json").write_text(json.dumps(inv), encoding="utf-8")
-    modifiers: dict = {}
-    apply_hero_gear_to_modifiers(
-        workdir=str(tmp_path), attacker_id="p1", modifiers=modifiers, repo_root=ROOT
-    )
-    # damage_boost.value = 8 (integer percent) → mult_milli = 1080
-    assert modifiers["player_damage_multiplier"] > 1000, modifiers
-    assert modifiers["player_damage_multiplier"] == 1080, (
-        f"expected 1080 (8% from shipped affix contract), got {modifiers['player_damage_multiplier']}"
+
+    hero = {
+        "hero_id": "hero_p1",
+        "owner_id": "p1",
+        "class": "warrior",
+        "level": 1,
+        "xp": 0,
+        "perks_owned": [],
+        "inventory": [],
+        "equipped": {},
+        "modifiers_milli": {},
+    }
+    mods = _recompute_modifiers_milli(hero, workdir=str(tmp_path))
+    assert mods.get("damage_mult_milli", 0) > 0, (
+        f"D2A REGRESSION: recompute produced no damage_mult_milli for a "
+        f"shipped damage-affix template. modifiers_milli={mods}. Check "
+        f"content/gear_v1.json.gear_templates.armor_epic.combat_affixes."
     )
