@@ -1,4 +1,36 @@
 {
+  "set_bonuses": {
+    "_schema_note": "D4 (2026-07-29 owner brief): 2-piece bonus fires when the hero equips ≥2 pieces of the same set; 3-piece bonus STACKS additively on top (3 pieces → 2p + 3p bonuses apply). Themes track the set flavor. Magnitudes are placeholders; D5 auto-tune finalises.",
+    "vanguard": {
+      "theme": "damage",
+      "two_piece": [
+        {"type": "hero_combat_modifier_milli", "key": "damage_mult_milli", "delta": 30}
+      ],
+      "three_piece": [
+        {"type": "hero_combat_modifier_milli", "key": "damage_mult_milli", "delta": 80}
+      ]
+    },
+    "warden": {
+      "theme": "survivability",
+      "two_piece": [
+        {"type": "hero_combat_modifier_milli", "key": "hp_mult_milli",     "delta":  30},
+        {"type": "hero_combat_modifier_milli", "key": "losses_mult_milli", "delta": -30}
+      ],
+      "three_piece": [
+        {"type": "hero_combat_modifier_milli", "key": "hp_mult_milli",     "delta":  80},
+        {"type": "hero_combat_modifier_milli", "key": "losses_mult_milli", "delta": -80}
+      ]
+    },
+    "sovereign": {
+      "theme": "loot",
+      "two_piece": [
+        {"type": "hero_combat_modifier_milli", "key": "loot_mult_milli", "delta": 80}
+      ],
+      "three_piece": [
+        {"type": "hero_combat_modifier_milli", "key": "loot_mult_milli", "delta": 200}
+      ]
+    }
+  },
   "affixes": {
     "damage_boost": {
       "description": "Increases damage dealt",

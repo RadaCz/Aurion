@@ -434,6 +434,15 @@ def _recompute_modifiers_milli(
     # Gear defs live in content/gear_v1.json.gear_templates. Aggregates the
     # additive `combat_affixes` list (D2A schema, per Q2 owner ack — additive
     # alongside the paperdoll `affix: <str>` label).
+    #
+    # D4 (2026-07-29): also counts equipped set pieces per set-id and, when a
+    # threshold is crossed, folds the corresponding `set_bonuses` entry into
+    # `out`. 2-piece and 3-piece bonuses STACK additively — a 3-piece
+    # wearer receives BOTH tiers (the two_piece + three_piece deltas), so a
+    # full set delivers a legible power spike over any 2-piece subset.
+    # Recompute is regenerative (rebuilds `out` from scratch every call), so
+    # calling it multiple times per tick never doubles the bonus — that's
+    # the exactly-once guarantee for the mint side.
     owner_id = str(hero.get("owner_id") or "").strip()
     if workdir and owner_id:
         try:
@@ -454,6 +463,8 @@ def _recompute_modifiers_milli(
                         tid = str(t.get("id") or "").strip()
                         if tid:
                             tpl_by_id[tid] = t
+                # Track which sets are represented + how many pieces each.
+                set_counts: Dict[str, int] = {}
                 for slot, item_id in sorted(eq_pb.items(), key=lambda kv: kv[0]):
                     if not item_id:
                         continue
@@ -469,6 +480,23 @@ def _recompute_modifiers_milli(
                     if not isinstance(tpl, dict):
                         continue
                     _aggregate_affix_list(out, tpl.get("combat_affixes"))
+                    set_id = str(tpl.get("set") or "").strip()
+                    if set_id:
+                        set_counts[set_id] = set_counts.get(set_id, 0) + 1
+                # D4 set-bonus fold. Read bonuses from content and apply the
+                # 2-piece bonus at count >= 2, then the 3-piece bonus at
+                # count >= 3 (stacking additively).
+                set_bonus_defs = tpl_doc.get("set_bonuses") if isinstance(tpl_doc.get("set_bonuses"), dict) else {}
+                for set_id in sorted(set_counts.keys()):
+                    count = set_counts[set_id]
+                    if count < 2:
+                        continue
+                    bdef = set_bonus_defs.get(set_id) if isinstance(set_bonus_defs, dict) else None
+                    if not isinstance(bdef, dict):
+                        continue
+                    _aggregate_affix_list(out, bdef.get("two_piece"))
+                    if count >= 3:
+                        _aggregate_affix_list(out, bdef.get("three_piece"))
         except (OSError, ValueError, TypeError, KeyError, json.JSONDecodeError, UnicodeDecodeError, ImportError):
             # Fail-open: an unreadable inventory.json leaves Path B empty; the
             # existing Path A + perks aggregation is preserved.
