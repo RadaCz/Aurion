@@ -182,9 +182,116 @@ Deferred (critic call-out, worth a spawn): a live click-through smoke of Phase C
 depths quest → claim → spend perk point → assert DOM state at each step with before/after screenshots to
 `reports/ui_review/phase_c_smoke/`).
 
-**NEXT (Phase D — balance):** economy_costs, train times, `balance_first_hour_v1.json`, dungeon difficulty
-ramp t1→t3 — CC preps knobs + recommended values, owner tunes by playing. Since owner said "final hodnoty
-doladí ve Fázi D", the A6 scout numbers (4W 2C 1I 2F, speed 1200) are candidates too.
+**PHASE C-CLOSE (2026-07-29) — blocker slices before owner playtest.**
+
+- **C7 (`a265a22`) — founding hang.** Playtester BLOCKS-LOOP: `POST /api/game/beta/start`
+  could take 30-120 s or 502 on a bloated workdir; `startFreshSession` had NO timeout so
+  the UI showed "Founding village…" forever, no retry, no error. Blast radius verified:
+  fresh workdir ~6.5 s (works), bloated stalls indefinitely. Fix: 25 s AbortController on
+  the beta/start fetch, i18n-slug throws (`beta_start_timeout`, `beta_start_upstream`),
+  boot() catch translates them into player copy + shows the retry button. Server-side
+  auto-recovery (existing) fires on the reload. 5 failing-first lock tests. Live-verified:
+  happy path ~12 s, hang path retry fires at exactly 25.2 s with localized copy in both
+  locales, console clean. Deferred (spawn task): the underlying serve_and_smoke workdir
+  bloat itself (dev-tool lifecycle, not player-facing).
+
+- **C8 (`3dde5ce`) — depths chain smoke via jump-state helper.** Playtester couldn't walk
+  the 19-quest tutorial-to-Depths path via mass POST (correct call). Shipped
+  `tools/dev_jump_quest_state.py` — CLI seeding `players.json.claimed_quests` + bumping
+  `player_stats.npc_tier1_wins` so a test workdir jumps to tutorial-all_complete + carries
+  first_combat_done into depths. Refuses prod-shaped paths (word-boundary, not substring)
+  and refuses inside repo root. 8 lock tests including end-to-end via engine. Live-verified
+  on :8099 against guest_00016: `questline_id` swaps `tutorial_vs1 → depths_v1`,
+  `quest_rail.active_id = d_depths_i_clear_t1` with `label_key = quest.d_depths_i_clear_t1`,
+  `first_combat_done = true`, `next_preview = "Depths I · Forge your first gear"`. CS
+  resolveLabel → "Hlubiny I · Prolom mělké zříceniny". C1 rail-swap + C5 i18n wire proven
+  end-to-end in a real browser. The T1-clear-through-CLAIM step remains unwalked (needs
+  mid-game state the helper deliberately doesn't seed — same code as tutorial dungeon step
+  and will surface in the owner playtest).
+
+- **C9 army.js inline onclick** — OPTIONAL per owner brief, deferred. Chip
+  `task_053421d2` stays alive.
+
+**PHASE D1 (2026-07-29) — ladder integrity, autonomous / objective inversions.**
+
+- **D1a + D1c-partial (`79634ca`) — SHIPPED.** T0 archer att 3000 → 1600 milli (below T3
+  sword 1700, above T1 sword 1100). New tier-ladder monotonicity guard
+  (test_unit_tier_ladder_monotonic_v1) with three pins: T1≤T2≤T3 on POWER per line
+  (att/def can specialize between tiers), T0 barracks specialised units cannot exceed T3
+  on lines they compete with, and T1/T2 attack ceilings 1500/1700 milli. Failing-first:
+  guard fires red on shipped inversions; green after D1a lands. GOLDEN OK ×2 identical.
+  Updated 5 pin sites that encoded the OLD archer stats (test_contract_unit_stats,
+  test_squad_combat, test_army_mission, BASE_UNIT_STATS fallback in squad_combat_v1.py,
+  UNIT_STATS mirror in aurion_web/js/combat.js). Broader sweep 425 passed.
+
+- **D1b — T1 spear ESCALATED, not shipped.** Owner's directive "rebase T1 spear so it
+  sits between militia and T2 spear" is ARITHMETICALLY IMPOSSIBLE under the existing
+  guard `test_spear_strictly_beats_militia_per_slot_v1`, which requires
+  `spear_t1.att > militia.att AND spear_t1.def > militia.def`. Militia att=2000 already
+  exceeds T2 spear att=1050, so no T1 att value can be both `< T2` (owner intent) AND
+  `> militia` (existing invariant). Per CLAUDE.md rule 5, I don't silently unmake this
+  decision. Options for owner:
+    * (a) **loosen the invariant** to "spear beats militia on def OR power" — accepts
+      that the spear line is a defensive specialisation whose T1 att legitimately trades
+      off against militia. Recommended if the design intent is "spear ≠ frontline";
+    * (b) **rebase militia's attack down** (bigger balance change; drags across every
+      combat encounter);
+    * (c) **leave spear_t1 at shipped 2200/2800** and accept the tier-line inversion.
+      The tier lines are dead content anyway (see D1d) so player-observed impact is
+      zero — the inversion only matters if you ever wire T2/T3 spear.
+  Guard has `SPEAR_ESCALATED_TO_OWNER = True` flag exempting the line from monotonicity
+  + tier-ceiling checks. Removing the flag re-enables checking when owner picks a path.
+
+- **D1d — unit reachability investigation (report-only).** Traced from
+  `game/config/item_registry_v1.json` + all shipped content:
+    * `bp/unit_*` blueprints registry sources = `[expedition, dungeon]`.
+    * ONE `bp/unit_*` is minted by the engine: `bp/unit_spear_t1` in REGISTER starter
+      kit (`tick_runner.py:6717`).
+    * The other 23 tiered blueprints (`bp/unit_sword_t{1,2,3}`, `bp/unit_spear_t{2,3}`,
+      `bp/unit_archer_t{1,2,3}`, `bp/unit_skirmisher_t{1,2,3}`,
+      `bp/unit_light_cav_t{1,2,3}`, `bp/unit_heavy_cav_t{1,2,3}`,
+      `bp/unit_ram_t{1,2,3}`, `bp/unit_catapult_t{1,2,3}`) have NO mint path.
+    * Zero shipped expedition or dungeon drops any `bp/unit_*` — the only blueprint any
+      shipped expedition drops is `bp/boss_sig_t3` (ruins_07, ruins_08).
+  **Verdict: 23 of 24 tiered unit blueprints are DEAD CONTENT.** Only spear_t1 is
+  player-reachable. The tiered ladder in `units_v1.json` (18 unit definitions) is
+  aspirational — defined + costed + defensively guarded, but unreachable in real
+  gameplay.
+  This is an owner-gated fork per D1 brief. Options:
+    * (a) **wire the tiered units** — add expedition/dungeon drop tables that mint
+      `bp/unit_*` per tier, or add achievement/quest rewards that grant blueprints. This
+      turns the ladder from aspiration into gameplay. Estimated scope: content-only,
+      maybe 1-2 slices.
+    * (b) **gate them** — mark the T2/T3 recipes + unit definitions under
+      `vertical_slice.ui_hide` so they don't leak into UI (research trees, unit charts).
+      Turns them into non-shipped content until the intended time.
+    * (c) **leave as-is** — dead content stays; T0 archer inversion fix (D1a) still
+      correct because it aligns with "the ladder that exists in code", even if only
+      spear_t1 is reachable.
+  D1a stands regardless of choice. D1b escalation is impacted: if (b) is chosen, T1
+  spear can safely stay strong (T2/T3 spear are hidden). If (a) or (c), the D1b
+  invariant conflict still needs resolution.
+
+Pushed all D1 slices to origin/main. Full serialized suite + golden ×2 clean.
+
+**STOP** — per owner brief. Next step is owner playtest, which gates D2/E/F. Preview is
+running fresh (`AURION.cmd play` or `preview_start name=aurion`); founding hang guard
++ C6 chip fixes + C7 timeout are in place so the boot experience is honest.
+
+**NEXT (owner playtest → D2/E/F):**
+- **D2 (owner-gated tuning)** — Phase D prep table already delivered in-session with
+  proposed knobs A-E; the dungeon-tier ladder cleanup (`cave_01` T3@22 sits closer to
+  T2), first-hour pacing sanity, feel numbers await owner decisions.
+- **E (ui_hide out-of-scope MMO breadth)** — alliance/season/mafia surfaces gated via
+  `vertical_slice.ui_hide` once solo core is proven fun.
+- **F (final verify + human gate)** — full serialised suite ×2, golden ×2, and a real
+  friend playtest before ship.
+
+Open owner decisions (block D2/E/F):
+1. D1b spear invariant — loosen, rebase militia, or accept T1 spear inversion (D1d
+   answer likely simplifies this).
+2. D1d tiered-content fork — wire, gate, or leave dead. Impacts D1b + Phase E scope.
+3. D2 tuning direction after his playtest (dungeon ladder, pacing, feel).
 
 ## 2026-07-28 — SHIP-PATH BRIEF ADOPTED (owner directive; durable copy — /goal rejected it at the 4k char limit)
 
