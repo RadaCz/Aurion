@@ -209,7 +209,7 @@ function ensureCombatModalShell(){
 }
 /* GFA P2 — squad composition: real unit cards, not a bare number row.
    Stats mirror game/mvp/squad_combat_v1.BASE_UNIT_STATS (guard-tested). */
-const UNIT_STATS={militia:{hp:10,atk:2,def:1},archer:{hp:8,atk:3,def:1},scout:{hp:6,atk:1,def:1}};
+const UNIT_STATS={militia:{hp:10,atk:2,def:1},archer:{hp:8,atk:2,def:1},scout:{hp:6,atk:1,def:1}}; // D1a 2026-07-29: archer atk 3→2 mirror after 3000→1600 milli rebase
 function unitRoleLabel(k){
   if(k==="archer") return t("combat.roleRanged");
   if(k==="scout") return t("combat.roleScout");

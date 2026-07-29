@@ -29,7 +29,7 @@ from typing import Any, Dict, List, Optional
 # these values; test_contract_unit_stats_single_source_v1 pins both directions.
 BASE_UNIT_STATS: Dict[str, Dict[str, int]] = {
     "militia": {"hp": 10, "atk": 2, "def": 1},
-    "archer": {"hp": 8, "atk": 3, "def": 1},
+    "archer": {"hp": 8, "atk": 2, "def": 1},   # D1a 2026-07-29: rebased archer 3000→1600 milli (owner)
     "scout": {"hp": 6, "atk": 1, "def": 1},
 }
 
