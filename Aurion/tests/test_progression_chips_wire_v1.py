@@ -111,3 +111,39 @@ def test_coach_js_refreshes_chips_on_topbar_tick_v1() -> None:
     coach = (ROOT / "aurion_web" / "js" / "coach.js").read_text(encoding="utf-8")
     assert 'renderProgressionChips' in coach, \
         "coach.js does not call renderProgressionChips — chips would go stale"
+
+
+def test_progression_chips_have_disambiguating_copy_v1() -> None:
+    # Playtester pin (2026-07-29): "Village · Lv N" read as HQ level to a
+    # Travian audience but N is a SUM of every building. Reworded to
+    # "Village · Σ Lv N"; dungeon chip also gained a "Dungeon · " prefix
+    # so "⚔️ 0/3" isn't the only signal.
+    en = (ROOT / "aurion_web" / "i18n" / "en.js").read_text(encoding="utf-8")
+    cs = (ROOT / "aurion_web" / "i18n" / "cs.js").read_text(encoding="utf-8")
+    # Buildings sum must be prefixed with the sum symbol or a word that
+    # signals "aggregate", NOT bare "Lv {n}".
+    for locale_text, name in ((en, "en.js"), (cs, "cs.js")):
+        assert '"progression.buildings":' in locale_text, name
+        # Reject the old bare-Lv shape (would read as HQ level).
+        import re as _re
+        m = _re.search(r'"progression\.buildings":\s*"([^"]+)"', locale_text)
+        assert m, name
+        assert "Σ" in m.group(1) or "Total" in m.group(1) or "Σ" in m.group(1), (
+            name + ": progression.buildings value " + m.group(1) +
+            " does not disambiguate a sum from HQ level"
+        )
+    # Dungeon chip carries a noun (playtester: 0/3 alone is context-free).
+    for locale_text, name in ((en, "en.js"), (cs, "cs.js")):
+        import re as _re
+        m = _re.search(r'"progression\.dungeonTier":\s*"([^"]+)"', locale_text)
+        assert m, name
+        assert "Dungeon" in m.group(1) or m.group(1).startswith("T{"), (
+            name + ": progression.dungeonTier value " + m.group(1) +
+            " missing a disambiguating word"
+        )
+    # Every chip has an accompanying tooltip key so the icon isn't the
+    # only semantic signal.
+    for k in ("progression.buildings.tooltip", "progression.dungeonTier.tooltip",
+              "progression.rarity.tooltip", "progression.heroXp.tooltip"):
+        for locale_text, name in ((en, "en.js"), (cs, "cs.js")):
+            assert f'"{k}"' in locale_text, f"{name}: missing tooltip key {k}"

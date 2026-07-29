@@ -452,10 +452,18 @@ function renderArmyComingSoon(){
   const root=el("div",fullscreen?"army-scene-full army-scene-locked":"");
   const p=el("div",fullscreen?"army-panel-full panel army-locked-panel typo-premium":"panel army-locked-panel typo-premium");
   p.dataset.testid="army-panel-locked";
+  // Playtester finding (2026-07-29): the 18-perk system was totally
+  // invisible in this soft-locked state — no discoverability. Adding a
+  // one-line peek + a "path" strip under the CTA so the player at least
+  // knows the ladder exists before Barracks lands.
   p.innerHTML=`<div class="panelhead"><h2>${escHtml(t("army.title"))}</h2><span class="hint">${escHtml(t("common.locked"))}</span></div>
     <div class="lead">${escHtml(t("army.softLockLead"))}</div>
     ${armyUnlockPathHtml(0)}
-    <button type="button" class="btn gold" data-testid="army-soft-lock-cta" onclick="switchTab('village')">${escHtml(t("army.backToVillage"))}</button>`;
+    <button type="button" class="btn gold" data-testid="army-soft-lock-cta" onclick="switchTab('village')">${escHtml(t("army.backToVillage"))}</button>
+    <div class="army-perks-peek" data-testid="army-perks-peek" style="margin-top:12px;padding-top:10px;border-top:1px dashed rgba(109,74,40,.28);opacity:.75;font-size:11.5px">
+      <b>🎖️ ${escHtml(t("perks.peek.title"))}</b>
+      <div class="hint" style="margin-top:2px">${escHtml(t("perks.peek.body"))}</div>
+    </div>`;
   root.appendChild(p);
   $("#view").innerHTML="";
   $("#view").appendChild(root);

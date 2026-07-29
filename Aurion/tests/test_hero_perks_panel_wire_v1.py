@@ -165,6 +165,50 @@ def test_perk_effect_labels_are_i18n_keys_v1() -> None:
             assert f'"{k}"' in text, f"{locale}.js missing {k}"
 
 
+def test_no_english_leak_in_cs_perks_path_v1() -> None:
+    # Playtester pin (2026-07-29): cs.js shipped "perks.path.utility":
+    # "Utility" — English word leaked to the CS perks section header.
+    # Every path label must be non-English in cs.js.
+    import re
+    from pathlib import Path as _P
+    root = _P(__file__).resolve().parents[1]
+    cs = (root / "aurion_web" / "i18n" / "cs.js").read_text(encoding="utf-8")
+    for path in ("utility", "damage", "tank"):
+        m = re.search(rf'"perks\.path\.{path}":\s*"([^"]+)"', cs)
+        assert m, f"cs.js missing perks.path.{path}"
+        v = m.group(1)
+        # A CS translation must not equal the English word verbatim.
+        english = {"utility": "Utility", "damage": "Damage", "tank": "Tank"}[path]
+        assert v != english, (
+            f"cs.js perks.path.{path} = {v!r} — English word leaked into CS locale. "
+            f"Playtester finding 2026-07-29. Replace with a Czech word."
+        )
+
+
+def test_perks_peek_shown_in_soft_locked_army_v1() -> None:
+    # Playtester pin (2026-07-29): perks panel was totally invisible in
+    # the soft-locked Army state (no barracks yet), zero discoverability.
+    # renderArmyComingSoon now renders a peek block referencing the perk
+    # system so a fresh player at least sees the ladder exists.
+    import re
+    from pathlib import Path as _P
+    root = _P(__file__).resolve().parents[1]
+    army = (root / "aurion_web" / "js" / "army.js").read_text(encoding="utf-8")
+    # The peek block must live inside renderArmyComingSoon and expose a
+    # queryable testid; the copy comes from perks.peek.title/body i18n keys.
+    m = re.search(r'function renderArmyComingSoon\(\)\{(.+?)\n\}', army, flags=re.S)
+    assert m, "renderArmyComingSoon not found in army.js"
+    body = m.group(1)
+    assert 'army-perks-peek' in body, \
+        "renderArmyComingSoon missing army-perks-peek testid — perks are still invisible in soft-lock"
+    assert 'perks.peek.title' in body and 'perks.peek.body' in body, \
+        "renderArmyComingSoon peek must use i18n keys, not raw English"
+    for locale in ("en", "cs"):
+        text = (root / "aurion_web" / "i18n" / f"{locale}.js").read_text(encoding="utf-8")
+        assert '"perks.peek.title"' in text and '"perks.peek.body"' in text, \
+            f"{locale}.js missing perks.peek.* keys"
+
+
 def test_perks_catalog_is_valid_v1() -> None:
     pp = ROOT / "game" / "content" / "heroes" / "perks_v1.json"
     doc = json.loads(pp.read_text(encoding="utf-8"))

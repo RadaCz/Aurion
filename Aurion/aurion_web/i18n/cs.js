@@ -1119,15 +1119,19 @@ window.AURION_I18N_CS = {
   "reject.fallback": "Tahle akce teď nejde provést.",
   /* D2 smyčka hrdinské výbavy */
   "gear.title": "⚔️ Výbava velitele",
-  /* Fáze C3 chipy postupu */
-  "progression.buildings": "Vesnice · Lv {n}",
-  "progression.dungeonTier": "{n}/{max}",
+  /* Fáze C3 chipy postupu (C6-vylepšeno: jednoznačný popis + tooltipy) */
+  "progression.buildings": "Vesnice · Σ Lv {n}",
+  "progression.buildings.tooltip": "Součet úrovní všech budov ve vesnici: {n}",
+  "progression.dungeonTier": "Dungeon · T{n}/{max}",
+  "progression.dungeonTier.tooltip": "Nejvyšší dokončený tier dungeonu: {n} z {max}",
   "progression.rarity.common": "Běžné",
   "progression.rarity.uncommon": "Neobvyklé",
   "progression.rarity.rare": "Vzácné",
   "progression.rarity.epic": "Epické",
   "progression.rarity.legendary": "Legendární",
+  "progression.rarity.tooltip": "Nejlepší vzácnost výbavy: {rarity}",
   "progression.heroXp": "{cur}/{next} XP",
+  "progression.heroXp.tooltip": "XP velitele: {cur} z {next} do dalšího levelu",
   /* Fáze C2 hrdinské perky */
   "perks.title": "🎖️ Perky velitele",
   "perks.loading": "Načítám perky…",
@@ -1140,12 +1144,14 @@ window.AURION_I18N_CS = {
   "perks.class.warrior": "Válečník",
   "perks.class.rogue": "Zvěd",
   "perks.class.mage": "Mág",
-  "perks.path.utility": "Utility",
+  "perks.path.utility": "Užitkové",
   "perks.path.damage": "Zranění",
   "perks.path.tank": "Odolnost",
   "perks.state.owned": "✓ Vlastníš · {rank}",
   "perks.state.available": "◆ K odemčení",
   "perks.state.locked": "🔒 Zamčeno · Lv {lvl}",
+  "perks.peek.title": "Perky velitele · dorazí s hrdinou",
+  "perks.peek.body": "18 perků ve třech cestách (Užitkové, Zranění, Odolnost) se odemyká s levelováním velitele.",
   /* Fáze C5: hrdinské perky mají lokalizované názvy — humanizer v JS
      PERK_WARRIOR_GRIT_I → "Warrior Grit I" byl jen anglický. */
   "perks.name.PERK_CLAYHAND_I": "Hliněná ruka I",

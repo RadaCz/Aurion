@@ -1221,15 +1221,19 @@ window.AURION_I18N_EN = {
   "reject.fallback": "This action is not available yet.",
   /* D2 hero gear loop */
   "gear.title": "⚔️ Commander gear",
-  /* Phase C3 progression chips */
-  "progression.buildings": "Village · Lv {n}",
-  "progression.dungeonTier": "{n}/{max}",
+  /* Phase C3 progression chips (C6-hardened: unambiguous copy + tooltips) */
+  "progression.buildings": "Village · Σ Lv {n}",
+  "progression.buildings.tooltip": "Total building levels in your village: {n}",
+  "progression.dungeonTier": "Dungeon · T{n}/{max}",
+  "progression.dungeonTier.tooltip": "Highest dungeon tier cleared: {n} of {max}",
   "progression.rarity.common": "Common",
   "progression.rarity.uncommon": "Uncommon",
   "progression.rarity.rare": "Rare",
   "progression.rarity.epic": "Epic",
   "progression.rarity.legendary": "Legendary",
+  "progression.rarity.tooltip": "Best gear rarity you own: {rarity}",
   "progression.heroXp": "{cur}/{next} XP",
+  "progression.heroXp.tooltip": "Commander XP: {cur} of {next} to next level",
   /* Phase C2 hero perks panel */
   "perks.title": "🎖️ Commander perks",
   "perks.loading": "Loading perks…",
@@ -1248,6 +1252,8 @@ window.AURION_I18N_EN = {
   "perks.state.owned": "✓ Owned · {rank}",
   "perks.state.available": "◆ Available",
   "perks.state.locked": "🔒 Locked · Lv {lvl}",
+  "perks.peek.title": "Commander perks · coming with your hero",
+  "perks.peek.body": "18 perks across three paths (Utility, Damage, Tank) unlock as your commander levels up.",
   /* Phase C5: perk display names — the JS humanizer PERK_WARRIOR_GRIT_I →
      "Warrior Grit I" was English-only. Every shipped perk id now has a
      localizable display name; the JS fallback still humanizes for a
