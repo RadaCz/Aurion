@@ -34,9 +34,18 @@
       "slot": "body"
     },
     {
-      "affix": "damage_boost",
+      "affix": "loss_reduction",
       "combat_affixes": [
-        {"type": "hero_combat_modifier_milli", "key": "damage_mult_milli", "delta": 200}
+        {
+          "delta": 96,
+          "key": "hp_mult_milli",
+          "type": "hero_combat_modifier_milli"
+        },
+        {
+          "delta": -96,
+          "key": "losses_mult_milli",
+          "type": "hero_combat_modifier_milli"
+        }
       ],
       "id": "armor_epic",
       "name": "Dragon Scale",
@@ -44,14 +53,38 @@
       "slot": "body"
     },
     {
-      "affix": "damage_boost",
+      "affix": "loss_reduction",
+      "combat_affixes": [
+        {
+          "delta": 168,
+          "key": "hp_mult_milli",
+          "type": "hero_combat_modifier_milli"
+        },
+        {
+          "delta": -168,
+          "key": "losses_mult_milli",
+          "type": "hero_combat_modifier_milli"
+        }
+      ],
       "id": "armor_legendary",
       "name": "Plate of the Valiant",
       "rarity": "legendary",
       "slot": "body"
     },
     {
-      "affix": "damage_boost",
+      "affix": "loss_reduction",
+      "combat_affixes": [
+        {
+          "delta": 300,
+          "key": "hp_mult_milli",
+          "type": "hero_combat_modifier_milli"
+        },
+        {
+          "delta": -300,
+          "key": "losses_mult_milli",
+          "type": "hero_combat_modifier_milli"
+        }
+      ],
       "id": "armor_mythic",
       "name": "Voidcarap",
       "rarity": "mythic",
@@ -59,6 +92,18 @@
     },
     {
       "affix": "loss_reduction",
+      "combat_affixes": [
+        {
+          "delta": 48,
+          "key": "hp_mult_milli",
+          "type": "hero_combat_modifier_milli"
+        },
+        {
+          "delta": -48,
+          "key": "losses_mult_milli",
+          "type": "hero_combat_modifier_milli"
+        }
+      ],
       "id": "armor_rare",
       "name": "Chainmail",
       "rarity": "rare",
@@ -66,6 +111,13 @@
     },
     {
       "affix": "loot_boost",
+      "combat_affixes": [
+        {
+          "delta": 280,
+          "key": "loot_mult_milli",
+          "type": "hero_combat_modifier_milli"
+        }
+      ],
       "id": "armor_sovereign_legendary",
       "name": "Sovereign Regalia",
       "rarity": "legendary",
@@ -73,7 +125,19 @@
       "slot": "body"
     },
     {
-      "affix": "damage_boost",
+      "affix": "loss_reduction",
+      "combat_affixes": [
+        {
+          "delta": 24,
+          "key": "hp_mult_milli",
+          "type": "hero_combat_modifier_milli"
+        },
+        {
+          "delta": -24,
+          "key": "losses_mult_milli",
+          "type": "hero_combat_modifier_milli"
+        }
+      ],
       "id": "armor_uncommon",
       "name": "Reinforced Vest",
       "rarity": "uncommon",
@@ -81,6 +145,13 @@
     },
     {
       "affix": "damage_boost",
+      "combat_affixes": [
+        {
+          "delta": 40,
+          "key": "damage_mult_milli",
+          "type": "hero_combat_modifier_milli"
+        }
+      ],
       "id": "armor_vanguard_uncommon",
       "name": "Vanguard Cuirass",
       "rarity": "uncommon",
@@ -89,6 +160,18 @@
     },
     {
       "affix": "loss_reduction",
+      "combat_affixes": [
+        {
+          "delta": 48,
+          "key": "hp_mult_milli",
+          "type": "hero_combat_modifier_milli"
+        },
+        {
+          "delta": -48,
+          "key": "losses_mult_milli",
+          "type": "hero_combat_modifier_milli"
+        }
+      ],
       "id": "armor_warden_rare",
       "name": "Warden's Aegis",
       "rarity": "rare",
@@ -103,28 +186,56 @@
       "slot": "head"
     },
     {
-      "affix": "loot_boost",
+      "affix": "hp_boost",
+      "combat_affixes": [
+        {
+          "delta": 160,
+          "key": "hp_mult_milli",
+          "type": "hero_combat_modifier_milli"
+        }
+      ],
       "id": "helmet_epic",
       "name": "Crown of Kings",
       "rarity": "epic",
       "slot": "head"
     },
     {
-      "affix": "loot_boost",
+      "affix": "damage_boost",
+      "combat_affixes": [
+        {
+          "delta": 280,
+          "key": "damage_mult_milli",
+          "type": "hero_combat_modifier_milli"
+        }
+      ],
       "id": "helmet_legendary",
       "name": "Crown of Legends",
       "rarity": "legendary",
       "slot": "head"
     },
     {
-      "affix": "loot_boost",
+      "affix": "hp_boost",
+      "combat_affixes": [
+        {
+          "delta": 500,
+          "key": "hp_mult_milli",
+          "type": "hero_combat_modifier_milli"
+        }
+      ],
       "id": "helmet_mythic",
       "name": "Aegis Diadem",
       "rarity": "mythic",
       "slot": "head"
     },
     {
-      "affix": "loss_reduction",
+      "affix": "damage_boost",
+      "combat_affixes": [
+        {
+          "delta": 80,
+          "key": "damage_mult_milli",
+          "type": "hero_combat_modifier_milli"
+        }
+      ],
       "id": "helmet_rare",
       "name": "Iron Helmet",
       "rarity": "rare",
@@ -132,6 +243,13 @@
     },
     {
       "affix": "loot_boost",
+      "combat_affixes": [
+        {
+          "delta": 280,
+          "key": "loot_mult_milli",
+          "type": "hero_combat_modifier_milli"
+        }
+      ],
       "id": "helmet_sovereign_legendary",
       "name": "Sovereign Diadem",
       "rarity": "legendary",
@@ -139,7 +257,14 @@
       "slot": "head"
     },
     {
-      "affix": "loss_reduction",
+      "affix": "hp_boost",
+      "combat_affixes": [
+        {
+          "delta": 40,
+          "key": "hp_mult_milli",
+          "type": "hero_combat_modifier_milli"
+        }
+      ],
       "id": "helmet_uncommon",
       "name": "Studded Cap",
       "rarity": "uncommon",
@@ -147,6 +272,13 @@
     },
     {
       "affix": "damage_boost",
+      "combat_affixes": [
+        {
+          "delta": 40,
+          "key": "damage_mult_milli",
+          "type": "hero_combat_modifier_milli"
+        }
+      ],
       "id": "helmet_vanguard_uncommon",
       "name": "Vanguard Helm",
       "rarity": "uncommon",
@@ -155,6 +287,18 @@
     },
     {
       "affix": "loss_reduction",
+      "combat_affixes": [
+        {
+          "delta": 48,
+          "key": "hp_mult_milli",
+          "type": "hero_combat_modifier_milli"
+        },
+        {
+          "delta": -48,
+          "key": "losses_mult_milli",
+          "type": "hero_combat_modifier_milli"
+        }
+      ],
       "id": "helmet_warden_rare",
       "name": "Warden's Barbute",
       "rarity": "rare",
@@ -169,7 +313,14 @@
       "slot": "weapon"
     },
     {
-      "affix": "loot_boost",
+      "affix": "damage_boost",
+      "combat_affixes": [
+        {
+          "delta": 160,
+          "key": "damage_mult_milli",
+          "type": "hero_combat_modifier_milli"
+        }
+      ],
       "id": "sword_epic",
       "name": "Excalibur",
       "rarity": "epic",
@@ -177,13 +328,27 @@
     },
     {
       "affix": "damage_boost",
+      "combat_affixes": [
+        {
+          "delta": 280,
+          "key": "damage_mult_milli",
+          "type": "hero_combat_modifier_milli"
+        }
+      ],
       "id": "sword_legendary",
       "name": "Blade of Doom",
       "rarity": "legendary",
       "slot": "weapon"
     },
     {
-      "affix": "loot_boost",
+      "affix": "damage_boost",
+      "combat_affixes": [
+        {
+          "delta": 500,
+          "key": "damage_mult_milli",
+          "type": "hero_combat_modifier_milli"
+        }
+      ],
       "id": "sword_mythic",
       "name": "Worldender",
       "rarity": "mythic",
@@ -191,6 +356,13 @@
     },
     {
       "affix": "damage_boost",
+      "combat_affixes": [
+        {
+          "delta": 80,
+          "key": "damage_mult_milli",
+          "type": "hero_combat_modifier_milli"
+        }
+      ],
       "id": "sword_rare",
       "name": "Steel Blade",
       "rarity": "rare",
@@ -198,6 +370,13 @@
     },
     {
       "affix": "loot_boost",
+      "combat_affixes": [
+        {
+          "delta": 280,
+          "key": "loot_mult_milli",
+          "type": "hero_combat_modifier_milli"
+        }
+      ],
       "id": "sword_sovereign_legendary",
       "name": "Sovereign Scepter",
       "rarity": "legendary",
@@ -207,7 +386,11 @@
     {
       "affix": "damage_boost",
       "combat_affixes": [
-        {"type": "hero_combat_modifier_milli", "key": "damage_mult_milli", "delta": 60}
+        {
+          "delta": 40,
+          "key": "damage_mult_milli",
+          "type": "hero_combat_modifier_milli"
+        }
       ],
       "id": "sword_uncommon",
       "name": "Tempered Blade",
@@ -216,6 +399,13 @@
     },
     {
       "affix": "damage_boost",
+      "combat_affixes": [
+        {
+          "delta": 40,
+          "key": "damage_mult_milli",
+          "type": "hero_combat_modifier_milli"
+        }
+      ],
       "id": "sword_vanguard_uncommon",
       "name": "Vanguard Cleaver",
       "rarity": "uncommon",
@@ -224,6 +414,18 @@
     },
     {
       "affix": "loss_reduction",
+      "combat_affixes": [
+        {
+          "delta": 48,
+          "key": "hp_mult_milli",
+          "type": "hero_combat_modifier_milli"
+        },
+        {
+          "delta": -48,
+          "key": "losses_mult_milli",
+          "type": "hero_combat_modifier_milli"
+        }
+      ],
       "id": "sword_warden_rare",
       "name": "Warden's Shieldbreaker",
       "rarity": "rare",

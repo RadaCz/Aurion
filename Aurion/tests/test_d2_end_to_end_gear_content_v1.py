@@ -65,33 +65,34 @@ def test_shipped_damage_boost_items_have_valid_rarity_v1() -> None:
 
 def test_shipped_damage_boost_item_lights_up_modifiers_milli_v1(tmp_path: Path) -> None:
     """D2A rewrite (2026-07-29 owner Q1): damage no longer flows through
-    the bridge. Equipping a shipped damage-affix template (armor_epic in
-    this fixture — the piece D2A gave a placeholder combat_affix
-    delta=200 for the boundary verify) must land the delta in
-    `hero.modifiers_milli.damage_mult_milli` via the union recompute.
+    the bridge. Equipping a shipped damage-affix template must land the
+    delta in `hero.modifiers_milli.damage_mult_milli` via the union
+    recompute.
 
-    Guards the D2A end-to-end chain content-side: a future edit that
-    strips `combat_affixes` off a shipped template lights this pin red
-    before the piece silently reaches players as dead gear."""
+    D2B chose sword_epic as the canonical damage-axis fixture — weapons
+    are the D2B "damage" slot, so any weapon of uncommon+ rarity ships a
+    damage_mult_milli combat_affix. Guards the D2A end-to-end chain
+    content-side: a future edit that strips `combat_affixes` off a
+    shipped damage template lights this pin red before the piece
+    silently reaches players as dead gear."""
     from game.alpha.heroes import _recompute_modifiers_milli
 
-    # Seed inventory.json with the epic body piece equipped.
     inv = {
         "schema": "inventory_v1",
         "items": [
             {
-                "item_id": "player_body_1",
+                "item_id": "player_weapon_1",
                 "type": "equipment",
                 "owner_id": "p1",
-                "slot": "body",
-                "key": "armor_epic",
+                "slot": "weapon",
+                "key": "sword_epic",
                 "rarity": "epic",
                 "affix": "damage_boost",
                 "source": {"kind": "dungeon_clear"},
                 "qty": 1,
             }
         ],
-        "equipped_by_player": {"p1": {"body": "player_body_1"}},
+        "equipped_by_player": {"p1": {"weapon": "player_weapon_1"}},
     }
     (tmp_path / "inventory.json").write_text(json.dumps(inv), encoding="utf-8")
 
@@ -109,6 +110,6 @@ def test_shipped_damage_boost_item_lights_up_modifiers_milli_v1(tmp_path: Path) 
     mods = _recompute_modifiers_milli(hero, workdir=str(tmp_path))
     assert mods.get("damage_mult_milli", 0) > 0, (
         f"D2A REGRESSION: recompute produced no damage_mult_milli for a "
-        f"shipped damage-affix template. modifiers_milli={mods}. Check "
-        f"content/gear_v1.json.gear_templates.armor_epic.combat_affixes."
+        f"shipped damage-affix weapon (sword_epic). modifiers_milli={mods}. "
+        f"Check content/gear_v1.json.gear_templates.sword_epic.combat_affixes."
     )

@@ -87,21 +87,20 @@ def _recompute_from_disk(tmp_path: Path, owner_id: str = "p1") -> dict:
     return _recompute_modifiers_milli(hero, workdir=str(tmp_path))
 
 
-def test_path_b_epic_damage_gear_reaches_modifiers_milli_v1(tmp_path) -> None:
+def test_path_b_epic_body_gear_reaches_modifiers_milli_v1(tmp_path) -> None:
     """The critical D2A regression pin: equip an epic body piece via Path B
-    (inventory.json), recompute, assert damage_mult_milli delta lands.
-    Pre-D2A this delta was ZERO — the recompute never saw the piece.
-    """
+    (inventory.json), recompute, assert BOTH combat keys of that piece land.
+    Pre-D2A the delta was ZERO — the recompute never saw the piece.
+    D2B rebalanced armor_epic from a placeholder damage delta to the
+    defensive body theme (hp +96, loss -96); this test tracks the current
+    authoring."""
     _write_hero(tmp_path)
     _write_inventory_with_equipped(tmp_path, owner_id="p1", gear_id="armor_epic", slot="body")
     mods = _recompute_from_disk(tmp_path)
-    # armor_epic's placeholder combat_affix in gear_v1.json is damage_mult_milli
-    # delta 200. If this ever drifts, the pin explains why the boundary
-    # verify would still work but the specific magnitude changed.
-    assert mods.get("damage_mult_milli") == 200, (
-        f"D2A UNION FAIL: expected damage_mult_milli=200 from armor_epic, "
-        f"got modifiers_milli={mods}. Either the piece's combat_affixes "
-        f"were removed, or the recompute lost its Path B union."
+    assert mods.get("hp_mult_milli") == 96 and mods.get("losses_mult_milli") == -96, (
+        f"D2A UNION FAIL: expected hp+96 / loss-96 from armor_epic body slot, "
+        f"got modifiers_milli={mods}. Either the piece's combat_affixes were "
+        f"removed, or the recompute lost its Path B union."
     )
 
 
@@ -129,8 +128,8 @@ def test_path_a_village_trinket_still_wires_v1(tmp_path) -> None:
 
 def test_path_a_and_path_b_stack_additively_v1(tmp_path) -> None:
     """Both paths active simultaneously: production trinket (A) + epic
-    body piece (B). Modifiers must contain BOTH deltas, not one drowning
-    the other."""
+    body piece (B). Modifiers must contain BOTH sets of deltas, not one
+    drowning the other. D2B: armor_epic body carries hp+96/loss-96."""
     from game.alpha.heroes import _load, _save
     _write_hero(tmp_path)
     data = _load(str(tmp_path))
@@ -145,13 +144,17 @@ def test_path_a_and_path_b_stack_additively_v1(tmp_path) -> None:
     _write_inventory_with_equipped(tmp_path, owner_id="p1",
                                     gear_id="armor_epic", slot="body")
     mods = _recompute_from_disk(tmp_path)
+    # Path A trinket → village production key.
     assert mods.get("production_wood_milli") == 50, mods
-    assert mods.get("damage_mult_milli") == 200, mods
+    # Path B armor_epic → hero combat keys.
+    assert mods.get("hp_mult_milli") == 96, mods
+    assert mods.get("losses_mult_milli") == -96, mods
 
 
 def test_recompute_without_workdir_is_path_a_only_v1(tmp_path) -> None:
     """Spellcasting + other legacy callers pass no workdir. Path B must
-    stay dormant so their behaviour is unchanged."""
+    stay dormant so their behaviour is unchanged (even after D2B authored
+    combat_affixes onto real templates)."""
     from game.alpha.heroes import _load, _save, _recompute_modifiers_milli
     _write_hero(tmp_path)
     data = _load(str(tmp_path))
