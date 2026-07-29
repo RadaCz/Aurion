@@ -71,6 +71,18 @@ function _perksEffectDescr(effect) {
   if (kind === "player_modifier_int") {
     if (key === "scan_radius_bonus") return _perksLocaleEffect("perks.effect.scan_radius_bonus", delta);
   }
+  // D3 (2026-07-29): perks can now author hero_combat_modifier_milli
+  // effects — the same 4-key contract gear ships. Reuse the perks.effect.*
+  // i18n keys the gear side already ships (damage_mult_milli /
+  // hp_mult_milli / losses_mult_milli / loot_mult_milli). Deltas are
+  // already in per-mille terms (perk +50 → +5%), same shape gear uses,
+  // so no /10 or *10 adjustment here.
+  if (kind === "hero_combat_modifier_milli") {
+    if (key === "damage_mult_milli") return _perksLocaleEffect("perks.effect.hero_damage_mult_milli", Math.floor(delta / 10));
+    if (key === "hp_mult_milli")     return _perksLocaleEffect("perks.effect.hero_hp_mult_milli",     Math.floor(delta / 10));
+    if (key === "losses_mult_milli") return _perksLocaleEffect("perks.effect.hero_losses_mult_milli", Math.floor(delta / 10));
+    if (key === "loot_mult_milli")   return _perksLocaleEffect("perks.effect.hero_loot_mult_milli",   Math.floor(delta / 10));
+  }
   // Unknown effect shape — degrade to a raw "<key> +N" line rather than
   // hiding it entirely; a future add lands as an i18n key + this fallback
   // stays as the visible-but-untranslated evidence.

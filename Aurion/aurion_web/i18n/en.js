@@ -1283,10 +1283,16 @@ window.AURION_I18N_EN = {
   "perks.effect.production_clay_milli": "{sign}{n}% clay",
   "perks.effect.production_iron_milli": "{sign}{n}% iron",
   "perks.effect.production_food_milli": "{sign}{n}% food",
-  "perks.effect.defense_milli": "{sign}{n}% defense",
+  "perks.effect.defense_milli": "{sign}{n}% village defense",
   "perks.effect.cooldown_delta": "{sign}{n} cooldown",
   "perks.effect.spell_cooldown_delta": "{sign}{n} spell cd",
   "perks.effect.scan_radius_bonus": "{sign}{n} scan radius",
+  /* D3 (2026-07-29): perks now author hero-combat modifiers on damage /
+     tank paths. Same 4-key contract gear ships. */
+  "perks.effect.hero_damage_mult_milli": "{sign}{n}% commander damage",
+  "perks.effect.hero_hp_mult_milli": "{sign}{n}% commander HP",
+  "perks.effect.hero_losses_mult_milli": "{sign}{n}% losses",
+  "perks.effect.hero_loot_mult_milli": "{sign}{n}% loot",
   /* D3 squad workshop */
   "squad.title": "🛠️ Squad workshop",
   "squad.powerHint": "Squad power {n}",

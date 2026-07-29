@@ -1177,10 +1177,15 @@ window.AURION_I18N_CS = {
   "perks.effect.production_clay_milli": "{sign}{n} % hlína",
   "perks.effect.production_iron_milli": "{sign}{n} % železo",
   "perks.effect.production_food_milli": "{sign}{n} % jídlo",
-  "perks.effect.defense_milli": "{sign}{n} % obrana",
+  "perks.effect.defense_milli": "{sign}{n} % obrana vesnice",
   "perks.effect.cooldown_delta": "{sign}{n} k cooldownu",
   "perks.effect.spell_cooldown_delta": "{sign}{n} ke kouzlu cd",
   "perks.effect.scan_radius_bonus": "{sign}{n} k dohledu",
+  /* D3 (2026-07-29): perky se přidávají do combat modifierů velitele. */
+  "perks.effect.hero_damage_mult_milli": "{sign}{n} % zranění velitele",
+  "perks.effect.hero_hp_mult_milli": "{sign}{n} % HP velitele",
+  "perks.effect.hero_losses_mult_milli": "{sign}{n} % ztráty",
+  "perks.effect.hero_loot_mult_milli": "{sign}{n} % kořist",
   /* D3 dílna čety */
   "squad.title": "🛠️ Dílna čety",
   "squad.powerHint": "Síla čety {n}",

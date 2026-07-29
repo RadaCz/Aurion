@@ -10641,8 +10641,13 @@ def apply_command(world, players, villages, cmd: Dict[str, Any], cmd_index: int,
             # boundary — equip lands in inventory.json but combat still reads
             # an empty modifiers_milli.
             try:
+                # D2A: use the module-scoped _recompute_modifiers_milli
+                # imported at tick_runner.py line 65. Re-importing it here
+                # would rebind the name locally for the WHOLE surrounding
+                # function → UnboundLocalError at other call sites (e.g.
+                # line 3457 in HERO_PERK_SPEND). Only alias-import _load /
+                # _save which are not at module scope.
                 from game.alpha.heroes import _load as _hero_load, _save as _hero_save
-                from game.alpha.heroes import _recompute_modifiers_milli
                 hdata = _hero_load(str(workdir))
                 changed = False
                 for h in (hdata.get("items") or []):
@@ -10688,8 +10693,13 @@ def apply_command(world, players, villages, cmd: Dict[str, Any], cmd_index: int,
             # D2A: sibling of the EQUIP_GEAR post-write recompute — unequip
             # must drop the delta from modifiers_milli the same tick.
             try:
+                # D2A: use the module-scoped _recompute_modifiers_milli
+                # imported at tick_runner.py line 65. Re-importing it here
+                # would rebind the name locally for the WHOLE surrounding
+                # function → UnboundLocalError at other call sites (e.g.
+                # line 3457 in HERO_PERK_SPEND). Only alias-import _load /
+                # _save which are not at module scope.
                 from game.alpha.heroes import _load as _hero_load, _save as _hero_save
-                from game.alpha.heroes import _recompute_modifiers_milli
                 hdata = _hero_load(str(workdir))
                 changed = False
                 for h in (hdata.get("items") or []):

@@ -64,12 +64,21 @@ def test_b1_every_indexed_dungeon_is_walkable_v1() -> None:
 
 PERKS_P = ROOT / "game" / "content" / "heroes" / "perks_v1.json"
 
-# The engine's tick_runner reads perk_def and applies these keys as village_
-# modifier_milli. Any new perk must use ONLY these keys (or we ship dead effects).
+# The engine applies these keys per effect type:
+#   * village_modifier_milli / spell_modifier_int / player_modifier_int →
+#     production_*, defense_milli, cooldown_delta, scan_radius_bonus
+#     (walked by heroes._recompute_modifiers_milli + tick_runner village
+#     projection).
+#   * hero_combat_modifier_milli → damage/hp/losses/loot_mult_milli
+#     (D3 accept-set extension, 2026-07-29 owner brief — folded into
+#     battle_v1 via _hero_combat_modifiers).
+# Any new perk must use ONLY these keys or we ship dead effects.
 SUPPORTED_EFFECT_KEYS = {
     "production_wood_milli", "production_clay_milli",
     "production_iron_milli", "production_food_milli",
     "defense_milli", "cooldown_delta", "scan_radius_bonus",
+    # D3 hero combat keys.
+    "damage_mult_milli", "hp_mult_milli", "losses_mult_milli", "loot_mult_milli",
 }
 VALID_PATHS = {"tank", "damage", "utility"}
 VALID_CLASSES = {"warrior", "rogue", "mage"}

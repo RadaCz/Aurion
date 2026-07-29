@@ -385,7 +385,14 @@ def _recompute_modifiers_milli(
 
     out: Dict[str, int] = {}
 
-    # Perks
+    # Perks — D3 (2026-07-29): accept-set extended so damage / tank paths
+    # can author `hero_combat_modifier_milli` effects (damage_mult_milli,
+    # hp_mult_milli, losses_mult_milli) alongside the classic village
+    # economy modifiers. Same aggregation rule for both types — deltas
+    # fold into `out` under the effect's `key`. spell_modifier_int and
+    # player_modifier_int stay handled by their own consumers (spell
+    # cooldowns, scan radius); they never feed battle_v1 and remain
+    # excluded here.
     owned = hero.get("perks_owned") if isinstance(hero.get("perks_owned"), list) else []
     for pk in owned:
         pdef = perks.get(str(pk)) if isinstance(perks, dict) else None
@@ -395,7 +402,7 @@ def _recompute_modifiers_milli(
         for e in effs:
             if not isinstance(e, dict):
                 continue
-            if str(e.get("type") or "") != "village_modifier_milli":
+            if str(e.get("type") or "") not in ("village_modifier_milli", "hero_combat_modifier_milli"):
                 continue
             k = str(e.get("key") or "").strip()
             if not k:

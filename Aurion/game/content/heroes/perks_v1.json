@@ -158,6 +158,11 @@
           "delta": 75,
           "key": "production_food_milli",
           "type": "village_modifier_milli"
+        },
+        {
+          "delta": 50,
+          "key": "damage_mult_milli",
+          "type": "hero_combat_modifier_milli"
         }
       ],
       "path": "damage",
@@ -219,6 +224,11 @@
           "delta": 75,
           "key": "production_iron_milli",
           "type": "village_modifier_milli"
+        },
+        {
+          "delta": 80,
+          "key": "damage_mult_milli",
+          "type": "hero_combat_modifier_milli"
         }
       ],
       "path": "damage",
@@ -234,6 +244,11 @@
           "delta": 50,
           "key": "defense_milli",
           "type": "village_modifier_milli"
+        },
+        {
+          "delta": 40,
+          "key": "hp_mult_milli",
+          "type": "hero_combat_modifier_milli"
         }
       ],
       "path": "tank",
@@ -249,6 +264,11 @@
           "delta": 75,
           "key": "defense_milli",
           "type": "village_modifier_milli"
+        },
+        {
+          "delta": 75,
+          "key": "hp_mult_milli",
+          "type": "hero_combat_modifier_milli"
         }
       ],
       "path": "tank",
@@ -264,6 +284,11 @@
           "delta": 100,
           "key": "defense_milli",
           "type": "village_modifier_milli"
+        },
+        {
+          "delta": -60,
+          "key": "losses_mult_milli",
+          "type": "hero_combat_modifier_milli"
         }
       ],
       "path": "tank",
@@ -279,6 +304,11 @@
           "delta": 100,
           "key": "production_food_milli",
           "type": "village_modifier_milli"
+        },
+        {
+          "delta": 40,
+          "key": "hp_mult_milli",
+          "type": "hero_combat_modifier_milli"
         }
       ],
       "path": "tank",
