@@ -1,0 +1,30 @@
+{
+  "schema": "retaliation_damage_v1",
+  "notes": {
+    "purpose": "Building damage on defender-loss retaliation — makes ignoring a scheduled attack HURT beyond trivial troop/loot losses. Fat-tail cost so a rebuild lag is felt.",
+    "unit": "milli",
+    "determinism": "Building pick is deterministic (event_id hash → priority list). No RNG.",
+    "reversibility": "Downgrades are a level cut, not deletion. Player rebuilds via normal build queue."
+  },
+  "enabled": true,
+  "trigger": {
+    "attacker_id": "npc_raiders",
+    "winner": "attacker",
+    "min_defender_loss_ratio_milli": 0
+  },
+  "damage": {
+    "max_downgrades_per_event": 1,
+    "priority": [
+      {"building": "wall",         "floor": 0, "reason_key": "threat.dmg.wall"},
+      {"building": "warehouse",    "floor": 0, "reason_key": "threat.dmg.warehouse"},
+      {"building": "granary",      "floor": 0, "reason_key": "threat.dmg.granary"},
+      {"building": "workshop",     "floor": 0, "reason_key": "threat.dmg.workshop"},
+      {"building": "barracks",     "floor": 0, "reason_key": "threat.dmg.barracks"},
+      {"building": "lumberyard",   "floor": 0, "reason_key": "threat.dmg.lumberyard"},
+      {"building": "clay_pit",     "floor": 0, "reason_key": "threat.dmg.clay_pit"},
+      {"building": "iron_mine",    "floor": 0, "reason_key": "threat.dmg.iron_mine"},
+      {"building": "crop_field",   "floor": 1, "reason_key": "threat.dmg.crop_field"}
+    ],
+    "never_damage": ["hq"]
+  }
+}

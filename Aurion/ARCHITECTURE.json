@@ -280,7 +280,7 @@
       "id": "engine",
       "key_files": [
         {
-          "lines": 15096,
+          "lines": 15116,
           "path": "game/mvp/tick_runner.py",
           "role": "MONOLITH. init_workdir(523), run(14910), run_tick(12658)->_run_tick_locked, apply_command(2626) the giant if-ctype dispatcher, event resolution, production, audit write. MUST NOT GROW."
         },

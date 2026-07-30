@@ -166,8 +166,8 @@
         },
         {
           "id": "t2_hold_the_line",
-          "title": "Hold the Line: Reduce Threat",
-          "description": "Threat is rising. Win an NPC fight to push it back under control.",
+          "title": "Hold the Line: Patrol to lower threat",
+          "description": "Threat is rising and an NPC counter-strike is coming. Patrol to push threat back — an early Patrol also cancels an incoming attack before it lands (costs 10 food).",
           "complete_when": {
             "type": "THREAT_BELOW",
             "lte": 40
@@ -177,8 +177,8 @@
             "food": 80
           },
           "cta": {
-            "label": "Attack NPC to reduce threat",
-            "action": "map:attack:npc:safe"
+            "label": "Patrol to reduce threat",
+            "action": "village:action:patrol"
           }
         },
         {

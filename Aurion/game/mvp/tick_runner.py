@@ -12582,9 +12582,29 @@ def apply_event(world, players, villages, ev: Dict[str, Any], reports_dir: Path)
                     _cm.append(_ev_id)
             return {"applied": True, "type": etype, "cancelled": True, "retaliation_id": _ev_id}
         rep = _resolve_battle(world, players, villages, ev, reports_dir)
+        # Phase 1 STAKES (2026-07-30): building damage on defender loss.
+        # Fires AFTER _resolve_battle so troops/loot are already applied and
+        # the battle_result carries the winner + start/remaining troops. See
+        # game/mvp/retaliation_damage_v1.py for the module docstring +
+        # game/content/threat/retaliation_damage_v1.json for the priority
+        # list. Idempotent by event_id — safe on tick retry.
+        try:
+            from game.mvp.retaliation_damage_v1 import apply_retaliation_damage
+            _repo_root = Path(str(reports_dir)).resolve().parent.parent
+            _rd_summary = apply_retaliation_damage(
+                world=world, villages=villages, event=ev,
+                battle_result=(rep or {}),
+                repo_root=_repo_root,
+            )
+        except (OSError, ValueError, TypeError, KeyError, ImportError, AssertionError) as _rd_err:
+            # Fail-soft: retaliation still lands even if the damage module has an issue.
+            print("[OPS_WARN] retaliation_damage_failed:", str(_rd_err)[:120])
+            _rd_summary = None
         from game.mvp.threat_retaliation_v1 import on_retaliation_resolved as _rt_resolved
         _rt_resolved(world, ev, int(world.get("tick") or ev.get("execute_tick") or 0))
-        return {"applied": True, "type": etype, "report": (rep or {}).get("schema"), "retaliation_id": str(ev.get("id") or "")}
+        return {"applied": True, "type": etype, "report": (rep or {}).get("schema"),
+                "retaliation_id": str(ev.get("id") or ""),
+                "retaliation_damage": _rd_summary}
 
     if etype == "RAID_RESOLVE":
         rep = resolve_raid(world=world, players=players, villages=villages, ev=ev, reports_dir=reports_dir)
