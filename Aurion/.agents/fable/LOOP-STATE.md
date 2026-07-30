@@ -394,12 +394,74 @@ breadth under vertical_slice.ui_hide) then F (final serialised suite
 ×2 + golden ×2 + human friend playtest), both post-owner-playtest.
 
 Open owner-gated:
-- Anchoring tower / cave archetypes on the map (roster ready but
-  unanchored — currently player never encounters those two archetypes).
+- ~~Anchoring tower / cave archetypes on the map~~ → CLOSED in Phase E
+  density (`a85ff28`). Bonus T1 anchors ship tower + cave + beastden +
+  crypt at rings 4-7.
 - Content anchors for the 9 unanchored dungeon keys (dragon-flavor
-  variants of Phase B, currently roster-only).
-- D1d tiered-unit content decision (wire vs gate vs leave dead) from
-  the earlier D1 escalation.
+  variants of Phase B, currently roster-only) — 4 of them anchored via
+  Phase E density; 5 still roster-only for future scope growth.
+- ~~D1d tiered-unit content decision (wire vs gate vs leave dead)~~ →
+  CLOSED as gate in Phase E (`a85ff28`). ui_hide.tiered_unit_blueprints
+  + lock test on 23 dead blueprint mint paths.
+
+## 2026-07-30 — PHASE E + DENSITY SHIPPED (`a85ff28` + `7c76361` pushed)
+
+Owner brief 2026-07-29: "E → density → F jako jeden batch, self-verify".
+Shipped as ONE Phase-E slice (gate + density are conceptually the same
+focus concern — narrow the player's surface to the solo core).
+
+- **Phase E — gate MMO breadth.** Ten `vertical_slice.ui_hide` keys now
+  default to True in `tools/enable_vertical_slice_v1.py`: alliance,
+  alliance_season_surface, season, mafia_surface, governance_surface,
+  social_surface, midgame_surface, retention_surface, content_arc,
+  tiered_unit_blueprints. Client renderers gate at DISPLAY time via
+  `vsUiHidden(surface)`: attention.js (retentionSurface + 5 render
+  functions), shell_rails.js (attention meta strip content_arc/social/
+  governance + mafiaSurface accessor), kingdom_hub.js (season + social
+  cards), world.js (map season pressure strip), next_action_chip.js
+  (alliance-join chip). Underlying status data stays intact — content_
+  arc.suppress_ui + progression stats are load-bearing beyond display,
+  so server-side omission would be too aggressive. Reversible: one flag
+  flip per key.
+- **D1d fork closed.** 23 dead tiered unit blueprints (bp/unit_sword_
+  t{1,2,3}, spear_t{2,3}, archer/skirmisher/light_cav/heavy_cav/ram/
+  catapult_t{1,2,3}) have no shipped mint path; only bp/unit_spear_t1
+  is live. Codified via ui_hide.tiered_unit_blueprints + lock test that
+  greps runtime code for any newly-added mint of the 23 dead ids.
+- **Density — 4 T1 satellite anchors.** `tier1_bonus_anchors_for_seed`
+  deterministically places watchtower_01 (tower), mineshaft_01 (cave),
+  beastden_01 (beastden), crypt_01 (crypt) at Manhattan rings 4-7 per
+  seed, avoiding origin + T2 anchors + T3 anchor + any coord where
+  base_poi_at emits a random POI. `PoiResolverContext` overlays them
+  after T2/T3 and before base_poi_at. **T2 KNOWN_T2_TEMPLATE_KEYS
+  validator, T2 migration stamps, and the T3 slot are untouched** —
+  persisted worlds unaffected. `_TIER_BY_KEY` grew 5→9; the anchored
+  ladder now covers 6 distinct archetypes (was 4).
+- **Locks.**
+  * `test_phase_e_ui_hide_gates_v1` (4 tests): all 10 ui_hide keys
+    seeded, unhide reversal intact, no mint leaks for the 23 dead bps,
+    live starter bp/unit_spear_t1 positive control.
+  * `test_phase_e_density_anchors_v1` (26 tests): 4 bonus anchors per
+    seed, correct archetypes (tower/cave/beastden/crypt), rings 4-7,
+    deterministic same-seed twice, no collision with T2/T3/self/origin,
+    resolver returns correct POI dict at each coord, anchored ladder
+    covers ≥5 distinct archetypes, key count ≥8.
+- **Follow-up commit (`7c76361`).** ARCHITECTURE.json/html got stale
+  from the new lines in map_poi_anchors_v1.py + map_poi_resolver_v1.py;
+  regenerated via `python -m tools.architecture_map_gen_v1`.
+
+### Phase F — final verification (in progress)
+
+- Dev lane pass 1: 1391 passed + 3 skipped + 1 FAILED (architecture_
+  map staleness — fixed by regenerating ARCHITECTURE.json/html; commit
+  `7c76361`).
+- Dev lane pass 2: RUNNING. Golden loop test is inside the lane; a
+  clean pass 2 finishes the ×2 requirement.
+- tools.tests_manifest regenerated (2 new test files registered).
+- Boundary check via live preview: DEFERRED to owner playtest per
+  brief ("předej ownerovi na playtest"). The gate work is DOM-only
+  hides + a deterministic map-gen extension; targeted tests
+  (kingdom_hub, nav_more, contract flows) all green (37 tests).
 
 ## 2026-07-28 — SHIP-PATH BRIEF ADOPTED (owner directive; durable copy — /goal rejected it at the 4k char limit)
 
