@@ -3,230 +3,92 @@
     "attacker": "AGGRESSIVE_PUSH",
     "defender": "FORTIFY_DELAY"
   },
+  "notes": {
+    "phase_1_stakes": "not this file — see game/mvp/retaliation_damage_v1.py",
+    "phase_2_decision": "Sharpened 2026-07-30 (Phase 2 brief). Each tactic has a distinct combat identity — the magnitudes push a real spread through battle_v1 so the player's tactic pick measurably changes the outcome, not a ~5% shrug. Sim: tools.phase2_decision_certification_v1 pins the spread on bands.",
+    "magnitudes": "clash-phase damage/defense mults are the primary lever (clash contributes the largest fraction of total damage). approach and morale phases carry a tactic's identity in the setup/finisher shape."
+  },
   "tactics": {
     "AGGRESSIVE_PUSH": {
       "phase_mods": {
-        "approach": {
-          "damage_mult": 1.05,
-          "defense_mult": 0.95,
-          "morale_mult": 0.98
-        },
-        "clash": {
-          "damage_mult": 1.1,
-          "defense_mult": 0.95,
-          "morale_mult": 0.97
-        },
-        "morale": {
-          "damage_mult": 1.0,
-          "defense_mult": 1.0,
-          "morale_mult": 0.95
-        }
+        "approach": {"damage_mult": 1.10, "defense_mult": 0.90, "morale_mult": 0.98},
+        "clash":    {"damage_mult": 1.25, "defense_mult": 0.85, "morale_mult": 0.95},
+        "morale":   {"damage_mult": 1.00, "defense_mult": 0.90, "morale_mult": 0.90}
       },
-      "tags": [
-        "attack"
-      ]
+      "tags": ["attack"]
     },
     "ASSASSIN_STRIKE": {
       "phase_mods": {
-        "approach": {
-          "damage_mult": 1.02,
-          "defense_mult": 0.98,
-          "morale_mult": 1.0
-        },
-        "clash": {
-          "damage_mult": 1.15,
-          "defense_mult": 0.9,
-          "morale_mult": 0.96
-        },
-        "morale": {
-          "damage_mult": 1.0,
-          "defense_mult": 0.95,
-          "morale_mult": 0.97
-        }
+        "approach": {"damage_mult": 1.00, "defense_mult": 1.00, "morale_mult": 1.00},
+        "clash":    {"damage_mult": 1.35, "defense_mult": 0.75, "morale_mult": 0.92},
+        "morale":   {"damage_mult": 0.95, "defense_mult": 0.90, "morale_mult": 0.90}
       },
-      "tags": [
-        "attack",
-        "burst"
-      ]
+      "tags": ["attack", "burst"]
     },
     "FEINT_PROBE": {
       "phase_mods": {
-        "approach": {
-          "damage_mult": 1.0,
-          "defense_mult": 1.0,
-          "morale_mult": 1.0
-        },
-        "clash": {
-          "damage_mult": 0.97,
-          "defense_mult": 1.0,
-          "morale_mult": 1.01
-        },
-        "morale": {
-          "damage_mult": 1.03,
-          "defense_mult": 1.0,
-          "morale_mult": 1.02
-        }
-      },
-      "tags": [
-        "attack",
-        "control"
-      ]
-    },
-    "AMBUSH_SCREEN": {
-      "phase_mods": {
-        "approach": {
-          "damage_mult": 1.06,
-          "defense_mult": 0.96,
-          "morale_mult": 0.99
-        },
-        "clash": {
-          "damage_mult": 1.12,
-          "defense_mult": 0.92,
-          "morale_mult": 0.98
-        },
-        "morale": {
-          "damage_mult": 1.0,
-          "defense_mult": 0.98,
-          "morale_mult": 0.96
-        }
-      },
-      "tags": [
-        "attack",
-        "burst",
-        "scout"
-      ]
-    },
-    "FORTIFY_DELAY": {
-      "phase_mods": {
-        "approach": {
-          "damage_mult": 0.95,
-          "defense_mult": 1.1,
-          "morale_mult": 1.02
-        },
-        "clash": {
-          "damage_mult": 0.95,
-          "defense_mult": 1.15,
-          "morale_mult": 1.03
-        },
-        "morale": {
-          "damage_mult": 1.0,
-          "defense_mult": 1.05,
-          "morale_mult": 1.05
-        }
-      },
-      "tags": [
-        "defense"
-      ]
-    },
-    "PIKE_WALL": {
-      "phase_mods": {
-        "approach": {
-          "damage_mult": 0.95,
-          "defense_mult": 1.12,
-          "morale_mult": 1.02
-        },
-        "clash": {
-          "damage_mult": 1.0,
-          "defense_mult": 1.2,
-          "morale_mult": 1.0
-        },
-        "morale": {
-          "damage_mult": 0.98,
-          "defense_mult": 1.1,
-          "morale_mult": 1.06
-        }
-      },
-      "tags": [
-        "defense",
-        "formation"
-      ]
-    },
-    "RALLY_HOLD": {
-      "phase_mods": {
-        "approach": {
-          "damage_mult": 1.0,
-          "defense_mult": 1.0,
-          "morale_mult": 1.05
-        },
-        "clash": {
-          "damage_mult": 0.97,
-          "defense_mult": 1.05,
-          "morale_mult": 1.08
-        },
-        "morale": {
-          "damage_mult": 1.0,
-          "defense_mult": 1.1,
-          "morale_mult": 1.12
-        }
-      },
-      "tags": [
-        "morale",
-        "defense"
-      ]
-    },
-    "SIEGE_PRESSURE": {
-      "phase_mods": {
-        "approach": {
-          "damage_mult": 1.01,
-          "defense_mult": 0.99,
-          "morale_mult": 0.99
-        },
-        "clash": {
-          "damage_mult": 1.07,
-          "defense_mult": 0.96,
-          "morale_mult": 0.98
-        },
-        "morale": {
-          "damage_mult": 1.02,
-          "defense_mult": 1.0,
-          "morale_mult": 0.97
-        }
-      },
-      "tags": [
-        "attack",
-        "siege"
-      ]
-    },
-    "SKIRMISH_KITE": {
-      "phase_mods": {
-        "approach": {
-          "damage_mult": 1.0,
-          "defense_mult": 1.05,
-          "morale_mult": 1.02
-        },
-        "clash": {
-          "damage_mult": 0.98,
-          "defense_mult": 1.1,
-          "morale_mult": 1.03
-        },
-        "morale": {
-          "damage_mult": 1.05,
-          "defense_mult": 0.98,
-          "morale_mult": 1.05
-        }
-      },
-      "tags": [
-        "defense",
-        "mobility"
-      ]
-    }
-    ,
-    "STEADY_ADVANCE": {
-      "phase_mods": {
-        "approach": {"damage_mult": 1.02, "defense_mult": 1.02, "morale_mult": 1.0},
-        "clash":    {"damage_mult": 1.03, "defense_mult": 1.03, "morale_mult": 1.0},
-        "morale":   {"damage_mult": 1.0,  "defense_mult": 1.0,  "morale_mult": 1.03}
+        "approach": {"damage_mult": 0.95, "defense_mult": 1.05, "morale_mult": 0.95},
+        "clash":    {"damage_mult": 0.90, "defense_mult": 1.10, "morale_mult": 0.90},
+        "morale":   {"damage_mult": 1.05, "defense_mult": 1.05, "morale_mult": 0.85}
       },
       "tags": ["attack", "control"]
     },
     "AMBUSH_SCREEN": {
       "phase_mods": {
-        "approach": {"damage_mult": 1.06, "defense_mult": 0.95, "morale_mult": 0.99},
-        "clash":    {"damage_mult": 1.08, "defense_mult": 0.94, "morale_mult": 0.98},
-        "morale":   {"damage_mult": 0.98, "defense_mult": 0.98, "morale_mult": 0.99}
+        "approach": {"damage_mult": 1.25, "defense_mult": 0.95, "morale_mult": 0.92},
+        "clash":    {"damage_mult": 1.05, "defense_mult": 0.95, "morale_mult": 1.00},
+        "morale":   {"damage_mult": 1.00, "defense_mult": 1.00, "morale_mult": 1.02}
       },
       "tags": ["attack", "burst", "scout"]
+    },
+    "FORTIFY_DELAY": {
+      "phase_mods": {
+        "approach": {"damage_mult": 0.90, "defense_mult": 1.15, "morale_mult": 1.02},
+        "clash":    {"damage_mult": 0.90, "defense_mult": 1.25, "morale_mult": 1.05},
+        "morale":   {"damage_mult": 1.00, "defense_mult": 1.10, "morale_mult": 1.05}
+      },
+      "tags": ["defense"]
+    },
+    "PIKE_WALL": {
+      "phase_mods": {
+        "approach": {"damage_mult": 0.90, "defense_mult": 1.20, "morale_mult": 1.03},
+        "clash":    {"damage_mult": 1.00, "defense_mult": 1.30, "morale_mult": 1.02},
+        "morale":   {"damage_mult": 0.95, "defense_mult": 1.15, "morale_mult": 1.06}
+      },
+      "tags": ["defense", "formation"]
+    },
+    "RALLY_HOLD": {
+      "phase_mods": {
+        "approach": {"damage_mult": 1.00, "defense_mult": 1.00, "morale_mult": 1.10},
+        "clash":    {"damage_mult": 0.95, "defense_mult": 1.05, "morale_mult": 1.15},
+        "morale":   {"damage_mult": 1.00, "defense_mult": 1.10, "morale_mult": 1.20}
+      },
+      "tags": ["morale", "defense"]
+    },
+    "SIEGE_PRESSURE": {
+      "phase_mods": {
+        "approach": {"damage_mult": 1.05, "defense_mult": 0.98, "morale_mult": 1.00},
+        "clash":    {"damage_mult": 1.15, "defense_mult": 0.95, "morale_mult": 0.98},
+        "morale":   {"damage_mult": 1.15, "defense_mult": 1.00, "morale_mult": 0.90}
+      },
+      "tags": ["attack", "siege"]
+    },
+    "SKIRMISH_KITE": {
+      "phase_mods": {
+        "approach": {"damage_mult": 1.00, "defense_mult": 1.10, "morale_mult": 1.03},
+        "clash":    {"damage_mult": 0.95, "defense_mult": 1.15, "morale_mult": 1.05},
+        "morale":   {"damage_mult": 1.10, "defense_mult": 1.00, "morale_mult": 1.05}
+      },
+      "tags": ["defense", "mobility"]
+    },
+    "STEADY_ADVANCE": {
+      "phase_mods": {
+        "approach": {"damage_mult": 1.05, "defense_mult": 1.05, "morale_mult": 1.02},
+        "clash":    {"damage_mult": 1.10, "defense_mult": 1.05, "morale_mult": 1.03},
+        "morale":   {"damage_mult": 1.03, "defense_mult": 1.05, "morale_mult": 1.03}
+      },
+      "tags": ["attack", "control"]
     }
   },
-  "version": 1
+  "version": 2
 }

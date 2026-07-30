@@ -441,11 +441,12 @@ function tacticStanceBadgeHtml(presets, tacticId){
     ${st.summary?`<span class="tactic-stance-effect" data-testid="tactic-stance-effect">${escHtml(st.summary)}</span>`:""}
   </div>`;
 }
-// Default-shown pair (P3, presentation only — no combat-math change): the
-// full selectable set (attackerTacticsFromPresets) is untouched, only how
-// many render as cards before the player asks for more. Keeps the raid
-// modal from opening on a wall of 6 equal-weight cards.
-const TACTIC_DEFAULT_VISIBLE=["AGGRESSIVE_PUSH","STEADY_ADVANCE"];
+// Default-shown card set (Phase 2 combat = decision, 2026-07-30): the
+// player MUST see the tactic axis before every fight — it's the primary
+// decision-weight lever after composition. Four picks span the identity
+// space (damage, balanced, morale, front-load) without wall-of-6 overload.
+// Full set stays behind "show more" for advanced players.
+const TACTIC_DEFAULT_VISIBLE=["AGGRESSIVE_PUSH","STEADY_ADVANCE","FEINT_PROBE","AMBUSH_SCREEN"];
 function renderTacticPickerOptions(presets, selectedId, previewList){
   const atk=attackerTacticsFromPresets(presets);
   const sel=String(selectedId||"");

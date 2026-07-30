@@ -29,7 +29,10 @@ def _read(path: Path) -> str:
 
 def test_tactics_v1_json_exists_and_has_attack_defense_tags():
     raw = json.loads(TACTICS.read_text(encoding="utf-8"))
-    assert raw.get("version") == 1
+    # Version >= 1 — Phase 2 sharpened magnitudes bumped to v2 (2026-07-30).
+    # The check exists to prove the catalog is authored, not to freeze a
+    # specific tuning.
+    assert isinstance(raw.get("version"), int) and raw.get("version") >= 1
     tactics = raw.get("tactics")
     assert isinstance(tactics, dict) and tactics
     tags = {str(k): v.get("tags") for k, v in tactics.items() if isinstance(v, dict)}
