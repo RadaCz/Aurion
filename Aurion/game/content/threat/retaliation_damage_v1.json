@@ -1,10 +1,10 @@
 {
   "schema": "retaliation_damage_v1",
   "notes": {
-    "purpose": "Building damage on defender-loss retaliation — makes ignoring a scheduled attack HURT beyond trivial troop/loot losses. Fat-tail cost so a rebuild lag is felt.",
-    "unit": "milli",
-    "determinism": "Building pick is deterministic (event_id hash → priority list). No RNG.",
-    "reversibility": "Downgrades are a level cut, not deletion. Player rebuilds via normal build queue."
+    "purpose": "Building damage + resource siphon on defender-loss retaliation. Escalates with strike count so IGNORING 2nd/3rd strikes really hurts — 1st strike stays a tutorial-mercy tap.",
+    "unit": "milli / count / raw resource units",
+    "determinism": "Building pick + strike count = deterministic. No RNG.",
+    "reversibility": "Downgrades are level cuts, not deletions. Player rebuilds via normal build queue."
   },
   "enabled": true,
   "trigger": {
@@ -12,8 +12,30 @@
     "winner": "attacker",
     "min_defender_loss_ratio_milli": 0
   },
+  "escalation": {
+    "notes": "The Nth ignored retaliation deepens the wound. Bands (indexed by 1-based strike count):",
+    "bands": [
+      {
+        "strike_from": 1, "strike_to": 1,
+        "max_downgrades": 1,
+        "resource_siphon_bp_of_defender": 0,
+        "notes": "Tutorial mercy — one building level, no extra siphon."
+      },
+      {
+        "strike_from": 2, "strike_to": 2,
+        "max_downgrades": 2,
+        "resource_siphon_bp_of_defender": 500,
+        "notes": "The raiders came back. Two building levels down + 5% of defender's stored resources."
+      },
+      {
+        "strike_from": 3, "strike_to": 999,
+        "max_downgrades": 3,
+        "resource_siphon_bp_of_defender": 1200,
+        "notes": "Third+ ignore is a beatdown — three building levels, 12% resource siphon. Do something about the threat."
+      }
+    ]
+  },
   "damage": {
-    "max_downgrades_per_event": 1,
     "priority": [
       {"building": "wall",         "floor": 0, "reason_key": "threat.dmg.wall"},
       {"building": "warehouse",    "floor": 0, "reason_key": "threat.dmg.warehouse"},

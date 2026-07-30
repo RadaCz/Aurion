@@ -8,7 +8,13 @@ report and the replay ended with the enemy still standing. Now, on ANY attacker 
     so the viewer closes on an empty field (PvP/raid battles keep engine semantics).
 
 Deterministic: seed 123, tier-1 dungeon at (-15,-15) (same landing as the key-drop test);
-militia=20 is a probe-verified points-win (survivors scatter), militia=40 an annihilation.
+militia=15 is a probe-verified points-win (survivors scatter), militia=40 an annihilation.
+
+Probe re-calibrated 2026-07-30 after Phase 2 sharpened AGGRESSIVE_PUSH
+clash from 1.10x -> 1.25x (owner: "sharpen tactics"). Old militia=20
+now annihilates instead of points-winning; militia=15 sits in the new
+survivors-scatter band. The Phase 2 change is intentional per the
+combat-rebuild brief; this probe follows the new magnitudes.
 """
 
 from __future__ import annotations
@@ -73,7 +79,7 @@ def _assert_decisive(report: dict, replay: dict) -> None:
 
 
 def test_points_win_scatters_survivors_v1(tmp_path: Path) -> None:
-    report, replay = _drive_room_win(tmp_path, militia=20)
+    report, replay = _drive_room_win(tmp_path, militia=15)
     _assert_decisive(report, replay)
     # Probe-verified points-win: survivors existed, so they must be marked scattered
     # and the replay must close on the terminal rout beat.
