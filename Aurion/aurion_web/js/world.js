@@ -369,6 +369,8 @@ function mapViewRadius(){
 function renderMapSeasonPressureStrip(){
   const qr=((S.status&&S.status.player_flow)||{}).quest_rail||(S.status&&S.status.quest_rail)||{};
   if(!qr.first_combat_done) return null;
+  // Phase E gate: season pressure strip is season/alliance content — hidden under VS1.
+  if(typeof vsUiHidden==="function"&&(vsUiHidden("season")||vsUiHidden("alliance_season_surface"))) return null;
   const ss=(S.status&&S.status.alliance_season_surface)||{};
   const mg=(S.status&&S.status.map_guidance)||{};
   const danger=String(mg.danger_level||mg.pressure||"").trim();

@@ -11,6 +11,7 @@ from game.world.map_generator import stable_seed_int
 from game.world.map_generator_buckets import base_poi_at
 from game.world.map_poi_anchors_v1 import (
     _dungeon_poi,
+    tier1_bonus_anchors_for_seed,
     tier2_anchors_for_seed,
     tier3_anchor_coord,
 )
@@ -138,12 +139,18 @@ class PoiResolverContext:
     seed: int
     tier2_anchors: Tuple[Tuple[int, int, str], ...]
     tier3_coord: Tuple[int, int]
+    tier1_bonus_anchors: Tuple[Tuple[int, int, str], ...] = ()
     stamp_degraded: bool = False
 
     @classmethod
     def seed_only(cls, seed: object) -> PoiResolverContext:
         s = stable_seed_int(seed)
-        return cls(s, tier2_anchors_for_seed(s), tier3_anchor_coord(s))
+        return cls(
+            s,
+            tier2_anchors_for_seed(s),
+            tier3_anchor_coord(s),
+            tier1_bonus_anchors=tier1_bonus_anchors_for_seed(s),
+        )
 
     @classmethod
     def from_world(cls, world: Dict[str, Any]) -> PoiResolverContext:
@@ -152,6 +159,7 @@ class PoiResolverContext:
             seed,
             tier2_anchors_from_world(world, seed=seed),
             tier3_anchor_coord(seed),
+            tier1_bonus_anchors=tier1_bonus_anchors_for_seed(seed),
             stamp_degraded=stamp_is_degraded(world),
         )
 
@@ -168,6 +176,14 @@ class PoiResolverContext:
         if tx == int(t3x) and ty == int(t3y):
             return _dungeon_poi(KNOWN_T3_TEMPLATE_KEY)
         for ax, ay, key in self.tier2_anchors:
+            if tx == int(ax) and ty == int(ay) and key:
+                return _dungeon_poi(key)
+        # Phase-E density: T1 satellite anchors overlay near start.
+        # Applied AFTER T2/T3 so a coincident T2/T3 anchor still wins;
+        # applied BEFORE base_poi_at so an anchor slot never yields a
+        # random POI (the bonus picker already skipped tiles where
+        # base_poi_at emits, but this ordering is the safety net).
+        for ax, ay, key in self.tier1_bonus_anchors:
             if tx == int(ax) and ty == int(ay) and key:
                 return _dungeon_poi(key)
         return base_poi_at(self.seed, tx, ty)

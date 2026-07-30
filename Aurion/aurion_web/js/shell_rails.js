@@ -22,6 +22,8 @@ function allianceSeasonSurface(){
     ? S.status.alliance_season_surface : null;
 }
 function mafiaSurface(){
+  // Phase E gate: mafia_surface is a separate flag from `mafia`; both hidden by VS1.
+  if(typeof vsUiHidden==="function"&&(vsUiHidden("mafia")||vsUiHidden("mafia_surface"))) return null;
   return (S.status&&S.status.mafia_surface&&typeof S.status.mafia_surface==="object")
     ? S.status.mafia_surface : null;
 }
@@ -253,7 +255,7 @@ function renderAttentionMetaStrip(){
   let h="";
   const gv=(S.status&&S.status.governance_surface)||null;
   const gvChips=(gv&&Array.isArray(gv.chips))?gv.chips:[];
-  if(!vsUiHidden("dao")&&gv&&gv.visible&&gvChips.length){
+  if(!vsUiHidden("dao")&&!vsUiHidden("governance_surface")&&gv&&gv.visible&&gvChips.length){
     h+=`<div class="rail-section gov-rail-section" data-testid="gov-rail-section">${railSectionHead(t("rails.governance"),true)}<div class="rail-section-body">`;
     if(gv.headline) h+=`<div class="rs" style="color:var(--ink3);font-size:11px;margin-bottom:6px">${escHtml(gv.headline)}</div>`;
     gvChips.slice(0,2).forEach(c=>{
@@ -262,7 +264,7 @@ function renderAttentionMetaStrip(){
     h+=`</div></div>`;
   }
   const arc=(S.status&&S.status.content_arc)||null;
-  if(arc&&arc.title){
+  if(!vsUiHidden("content_arc")&&arc&&arc.title){
     h+=`<div class="rail-section content-arc-rail" data-testid="content-arc-rail"><div class="rail-label">${t("rails.story")}</div><div class="rail-item compact"><span>📜</span><div class="rail-item-body"><b>${escHtml(arc.title)}</b>${arc.next_act_tease?`<span class="hint">${escHtml(arc.next_act_tease)}</span>`:""}</div></div></div>`;
   }
   const rs=typeof retentionSurface==="function"?retentionSurface():null;
@@ -290,7 +292,7 @@ function renderAttentionMetaStrip(){
     h+=`</div>`;
   }
   const soc=(S.status&&S.status.social_surface)||null;
-  if(soc&&!S.useLegacyStrips){
+  if(!vsUiHidden("social_surface")&&soc&&!S.useLegacyStrips){
     h+=`<div class="rail-section social-rail-section" data-testid="social-rail-section"><div class="rail-label">${t("rails.social")}</div>`;
     if(soc.rank!=null) h+=`<div class="hint">${escHtml(t("social.rank",{n:soc.rank}))}</div>`;
     const tops=Array.isArray(soc.top_players)?soc.top_players:[];

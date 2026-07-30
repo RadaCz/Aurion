@@ -51,10 +51,14 @@ function kingdomHubBodyHtml(){
     h+=kingdomCardHtml("🤝", t("kingdom.cardAlliance"), allianceHint, "kingdom-card-alliance", "kingdomHubOpenAlliance()");
   }
 
-  const seasonHint=sid
-    ? (left>0?t("season.ticksLeft",{n:left}):t("kingdom.cardSeasonActive",{id:sid}))
-    : t("kingdom.cardSeasonHint");
-  h+=kingdomCardHtml("🏆", t("kingdom.cardSeason"), seasonHint, "kingdom-card-season", "kingdomHubOpenSeason()");
+  // Phase E gate: season/alliance_season_surface are MMO breadth, hidden
+  // by VS1 default ui_hide keys.
+  if(typeof vsUiHidden!=="function"||(!vsUiHidden("season")&&!vsUiHidden("alliance_season_surface"))){
+    const seasonHint=sid
+      ? (left>0?t("season.ticksLeft",{n:left}):t("kingdom.cardSeasonActive",{id:sid}))
+      : t("kingdom.cardSeasonHint");
+    h+=kingdomCardHtml("🏆", t("kingdom.cardSeason"), seasonHint, "kingdom-card-season", "kingdomHubOpenSeason()");
+  }
 
   const dungeonHint=n>0?t("map.dungeonKeyHint",{n}):t("kingdom.cardDungeonHint");
   h+=kingdomCardHtml("🗝️", t("kingdom.cardDungeon"), dungeonHint, "kingdom-card-dungeon", "kingdomHubOpenDungeon()");
@@ -67,10 +71,13 @@ function kingdomHubBodyHtml(){
   h+=kingdomCardHtml("⭐", t("kingdom.cardQuests"), t("kingdom.cardQuestsHint"), "kingdom-card-quests", "kingdomHubOpenQuests()");
   h+=kingdomCardHtml("🏪", t("kingdom.cardMarket"), t("kingdom.cardMarketHint"), "kingdom-card-market", "kingdomHubOpenMarket()");
 
-  let socialHint=t("kingdom.cardSocialHint");
-  if(rank!=null) socialHint=t("social.rank",{n:rank});
-  if(soc.rival_nearby) socialHint+=" · "+t("social.rivalNear");
-  h+=kingdomCardHtml("📊", t("kingdom.cardSocial"), socialHint, "kingdom-card-social", "kingdomHubOpenSocial()");
+  // Phase E gate: social_surface is MMO breadth, hidden by VS1.
+  if(typeof vsUiHidden!=="function"||!vsUiHidden("social_surface")){
+    let socialHint=t("kingdom.cardSocialHint");
+    if(rank!=null) socialHint=t("social.rank",{n:rank});
+    if(soc.rival_nearby) socialHint+=" · "+t("social.rivalNear");
+    h+=kingdomCardHtml("📊", t("kingdom.cardSocial"), socialHint, "kingdom-card-social", "kingdomHubOpenSocial()");
+  }
 
   return h+`</div></div>`;
 }

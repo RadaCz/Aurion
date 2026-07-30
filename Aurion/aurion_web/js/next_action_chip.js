@@ -59,9 +59,11 @@ function resolveNextActionChip(){
       ds
     };
   }
+  // Phase E gate: alliance/season chips hidden under VS1.
   const ss=(S.status&&S.status.alliance_season_surface)||{};
   const join=ss.alliance_join;
-  if(join){
+  const _allianceHidden=(typeof vsUiHidden==="function")&&(vsUiHidden("alliance")||vsUiHidden("alliance_season_surface"));
+  if(join&&!_allianceHidden){
     return {
       kind:"alliance_join",
       icon:"🤝",

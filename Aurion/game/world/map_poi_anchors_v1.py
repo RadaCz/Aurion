@@ -11,6 +11,15 @@ from game.world.map_generator_buckets import base_poi_at
 _TIER_BY_KEY = {
     "ruins_01": 1,
     "ruins_02": 1,
+    # Phase-E density (2026-07-30): 4 additional T1 dungeon templates now
+    # get seed-anchored positions so the early map shows all 5 archetypes
+    # (ruins/tower/cave/beastden/crypt), not only ruins. These are T1 so
+    # they don't disturb the T2 migration (KNOWN_T2_TEMPLATE_KEYS in
+    # map_poi_resolver_v1.py) or the T3 slot.
+    "watchtower_01": 1,
+    "mineshaft_01": 1,
+    "beastden_01": 1,
+    "crypt_01": 1,
     "bandit_camp_01": 2,
     "shrine_01": 2,
     "cave_01": 3,
@@ -18,6 +27,10 @@ _TIER_BY_KEY = {
 _TITLE_BY_KEY = {
     "ruins_01": "Ruins",
     "ruins_02": "Ruins",
+    "watchtower_01": "Watchtower",
+    "mineshaft_01": "Mineshaft",
+    "beastden_01": "Beast Den",
+    "crypt_01": "Old Crypt",
     "bandit_camp_01": "Bandit Camp",
     "shrine_01": "Shrine",
     "cave_01": "Dragon Lair",
@@ -27,31 +40,28 @@ _TITLE_BY_KEY = {
 # didn't set the archetype field, so `apply_dungeon_raid` defaulted every
 # dungeon to "ruins" — Phase B's differentiation shipped dead.
 #
-# The 5 map-anchored keys hit 4 distinct archetypes (owner mandate
-# "kvalita > kvantita: 5-6 archetypů dobře"). Escalation reads T1→T3:
-#   T1 ruins → baseline balanced
-#   T2 beastden → swarm (punishes low damage)
-#   T2 crypt → balanced tuned
-#   T3 dragon → few high-attack (punishes low HP, rewards hp/loss build)
+# Phase-E density (2026-07-30): the T1 roster is now anchored too
+# (4 new keys), so the early map shows all 5 archetypes at T1 plus
+# beastden/crypt at T2 and dragon at T3 — 6 distinct archetypes across
+# the anchored ladder.
 #
-# The other 9 keys stay in this table for the day their POIs get
-# anchored (see task_2216f7d2). They map onto the full 6-archetype
-# roster (ruins/tower/cave/beastden/crypt/dragon) that
-# `create_dungeon_enemy_squad` + `dungeon_rooms_v1.json` both know.
+# The remaining 5 roster-ready keys stay for future scope growth.
+# `create_dungeon_enemy_squad` + `dungeon_rooms_v1.json` know all 6
+# archetypes.
 _ARCHETYPE_BY_KEY = {
     # anchored today:
     "ruins_01":         "ruins",
     "ruins_02":         "ruins",
+    "watchtower_01":    "tower",       # Phase-E density
+    "mineshaft_01":     "cave",        # Phase-E density
+    "beastden_01":      "beastden",    # Phase-E density
+    "crypt_01":         "crypt",       # Phase-E density
     "bandit_camp_01":   "beastden",
     "shrine_01":        "crypt",
     "cave_01":          "dragon",
     # roster-ready (unanchored):
     "ruins_03":         "ruins",
     "ruins_04":         "ruins",
-    "watchtower_01":    "tower",
-    "beastden_01":      "beastden",
-    "crypt_01":         "crypt",
-    "mineshaft_01":     "cave",
     "sunkentemple_01":  "crypt",
     "darkforge_01":     "dragon",
     "dragonlair_01":    "dragon",
@@ -102,6 +112,64 @@ def tier2_anchors_for_seed(seed: int) -> Tuple[Tuple[int, int, str], ...]:
         (bandit_xy[0], bandit_xy[1], "bandit_camp_01"),
         (shrine_xy[0], shrine_xy[1], "shrine_01"),
     )
+
+
+# Phase-E density (2026-07-30): T1 satellite anchors.
+#
+# Placed at rings 4-7 (closer than T2 rings 8-20) so the player meets
+# tower/cave/beastden/crypt archetypes early — before they even reach
+# the T2 bandit_camp. The tag names are stable and per-key so the same
+# seed always resolves the same (x,y) for the same template, even if a
+# future edit adds/removes another T1 template — no reshuffling of
+# existing coordinates.
+_T1_BONUS_KEYS: Tuple[Tuple[str, str], ...] = (
+    ("poi_t1_watchtower_anchor", "watchtower_01"),
+    ("poi_t1_mineshaft_anchor",  "mineshaft_01"),
+    ("poi_t1_beastden_anchor",   "beastden_01"),
+    ("poi_t1_crypt_anchor",      "crypt_01"),
+)
+
+
+def _pick_t1_bonus_anchor(seed: int, tag: str, reserved: set[Tuple[int, int]]) -> Tuple[int, int]:
+    """Deterministic near-start T1 anchor (rings 4-7).
+
+    Rejects the origin, any reserved coord (start village, other
+    anchors, prior bonuses), and any tile whose base_poi_at random pool
+    already emits a POI — the bonus overlay must not replace an existing
+    random POI, only fill empty tiles.
+    """
+    for attempt in range(4000):
+        hx = hashlib.sha256(f"{tag}|{int(seed)}|{attempt}".encode("utf-8")).hexdigest()
+        ring = 4 + (int(hx[0:4], 16) % 4)  # rings 4..7 inclusive
+        pts = _manhattan_ring_points(ring)
+        x, y = pts[int(hx[4:12], 16) % len(pts)]
+        if (x, y) in reserved:
+            continue
+        if x == 0 and y == 0:
+            continue
+        if base_poi_at(seed, x, y) is not None:
+            continue
+        return int(x), int(y)
+    raise RuntimeError(f"no free tier-1 bonus anchor for seed={seed} tag={tag}")
+
+
+@lru_cache(maxsize=256)
+def tier1_bonus_anchors_for_seed(seed: int) -> Tuple[Tuple[int, int, str], ...]:
+    """4 T1 satellite dungeon anchors (tower/cave/beastden/crypt).
+
+    Reserved against: start village origin, T3 anchor, both T2 anchors,
+    and each prior T1 bonus (no two anchors ever share a tile). Result
+    is deterministic per seed and cached.
+    """
+    reserved: set[Tuple[int, int]] = {(0, 0), tier3_anchor_coord(seed)}
+    for ax, ay, _key in tier2_anchors_for_seed(seed):
+        reserved.add((int(ax), int(ay)))
+    out: list[Tuple[int, int, str]] = []
+    for tag, key in _T1_BONUS_KEYS:
+        xy = _pick_t1_bonus_anchor(seed, tag, reserved)
+        reserved.add(xy)
+        out.append((xy[0], xy[1], key))
+    return tuple(out)
 
 
 def _dungeon_poi(key: str) -> Dict[str, Any]:

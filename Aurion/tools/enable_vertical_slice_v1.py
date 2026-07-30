@@ -64,6 +64,30 @@ def enable_vs1(workdir: str) -> Path:
     # monetization code stay intact and one flag brings it back if Studio returns
     # to scope. setdefault so an explicit per-world override still wins.
     ui_hide.setdefault("studio", True)
+    # Phase E (owner brief 2026-07-29): MMO / endgame surfaces are out of
+    # scope for the solo player slice. Gate here rather than delete — one
+    # flag flip per key restores them if scope returns. Server-side
+    # status_cli omits the whole surface object from status when the
+    # matching ui_hide is True; client renderers (attention.js / kingdom_
+    # hub.js / coach.js) already `||null`-guard, so a missing surface is
+    # a clean render skip, not an exception.
+    ui_hide.setdefault("alliance", True)                # already gated hardcoded in shell_rails.js; codify.
+    ui_hide.setdefault("alliance_season_surface", True)
+    ui_hide.setdefault("season", True)                  # top-level season pill / hud surfaces.
+    ui_hide.setdefault("mafia_surface", True)           # separate object from `mafia`; both hidden.
+    ui_hide.setdefault("governance_surface", True)
+    ui_hide.setdefault("social_surface", True)
+    ui_hide.setdefault("midgame_surface", True)
+    ui_hide.setdefault("retention_surface", True)
+    ui_hide.setdefault("content_arc", True)
+    # Phase E also closes the D1d owner-gated fork: 23 tiered unit
+    # blueprints (bp/unit_sword_t{1..3}, spear_t{2,3}, archer_t{1..3},
+    # skirmisher_t{1..3}, light_cav_t{1..3}, heavy_cav_t{1..3},
+    # ram_t{1..3}, catapult_t{1..3}) are dead content — no drop-table
+    # mints them, no craft menu surfaces them. Gate confirms the state
+    # explicitly so a future drop-table edit that grants one silently
+    # trips the guard test that reads this flag.
+    ui_hide.setdefault("tiered_unit_blueprints", True)
     vs["ui_hide"] = ui_hide
     cfg["vertical_slice"] = vs
 

@@ -1,5 +1,16 @@
 "use strict";
+// Phase E (owner brief 2026-07-29): MMO / endgame surfaces are gated
+// under vertical_slice.ui_hide. Every surface accessor here early-returns
+// null when the flag is set — the render functions already treat null as
+// "hide the element" (existing display:none path), so a single-line
+// guard per accessor removes each surface from the player's view without
+// touching status_cli output (server keeps emitting the objects; other
+// consumers stay intact).
+function _phaseEHidden(surface){
+  return (typeof vsUiHidden === "function") && vsUiHidden(surface);
+}
 function retentionSurface(){
+  if (_phaseEHidden("retention_surface")) return null;
   return (S.status&&S.status.retention_surface&&typeof S.status.retention_surface==="object")
     ? S.status.retention_surface : null;
 }
@@ -104,6 +115,7 @@ document.addEventListener("visibilitychange", ()=>{
 
 function renderSocialSurface(){
   const el=$("#socialStrip"); if(!el||!S.sess) return;
+  if(_phaseEHidden("social_surface")){ el.style.display="none"; return; }
   const soc=(S.status&&S.status.social_surface)||null;
   if(!soc){ el.style.display="none"; return; }
   const rank=Math.floor(Number(soc.rank)||0);
@@ -136,6 +148,7 @@ function renderSocialSurface(){
 }
 function renderContentArc(){
   const el=$("#actBadge"); if(!el||!S.sess) return;
+  if(_phaseEHidden("content_arc")){ el.style.display="none"; return; }
   const arc=(S.status&&S.status.content_arc)||null;
   if(!arc||!arc.title){ el.style.display="none"; return; }
   const tease=arc.next_act_tease?` · ${arc.next_act_tease}`:"";
@@ -151,6 +164,7 @@ function midgameFlowAction(kind){
 }
 function renderMidgameSurface(){
   const el=$("#midgameStrip"); if(!el||!S.sess) return;
+  if(_phaseEHidden("midgame_surface")){ el.style.display="none"; return; }
   const mg=(S.status&&S.status.midgame_surface)||null;
   const chips=(mg&&Array.isArray(mg.chips))?mg.chips:[];
   const stripChips=chips.filter(c=>c&&!c.pinned);
@@ -180,6 +194,7 @@ async function joinAllianceFromStrip(join){
 }
 function renderSeasonAllianceSurface(){
   const el=$("#seasonStrip"); if(!el||!S.sess) return;
+  if(_phaseEHidden("alliance_season_surface")||_phaseEHidden("season")||_phaseEHidden("alliance")){ el.style.display="none"; return; }
   const ss=(S.status&&S.status.alliance_season_surface)||null;
   if(!ss||(!ss.headline&&!ss.alliance_join)){ el.style.display="none"; return; }
   const sid=ss.season_id;
@@ -217,6 +232,7 @@ async function openGovChip(chip){
 }
 function renderGovernanceSurface(){
   const el=$("#govStrip"); if(!el||!S.sess) return;
+  if(_phaseEHidden("governance_surface")){ el.style.display="none"; return; }
   const gv=(S.status&&S.status.governance_surface)||null;
   const chips=(gv&&Array.isArray(gv.chips))?gv.chips:[];
   if(!gv||!gv.visible||!chips.length){ el.style.display="none"; return; }
