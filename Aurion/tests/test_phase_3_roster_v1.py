@@ -1,0 +1,120 @@
+"""LOCK (Phase 3 ROSTER, 2026-07-30) — live units carry counter
+tags that fire in real battle, curated small roster stays curated,
+composition axis has real weight.
+
+Owner brief 2026-07-30 (root-first combat rebuild):
+    Kurátorovaný malý roster... každý s jasnou odlišnou rolí proti
+    archetypům. Reuse zagateované tiered jednotky — dej jim reálné
+    counter tagy. Žádná jednotka nesmí striktně dominovat.
+
+    "Things people miss when they're gone." — every unit must have
+    a role legible enough that removing it would leave a gap.
+
+Pre-Phase-3 (dead content, 2026-07-29 audit): militia = ["core",
+"untrained"], archer = ["core","ranged"], scout = ["core","recon"].
+Counter matrix rules (anti_infantry / anti_ranged / anti_cav) had
+NO firing paths on the live roster. Composition felt like troop
+count.
+
+Phase 3 tags this lock pins:
+  - militia:  ["core","infantry","melee"]
+  - archer:   ["core","ranged","anti_infantry"]
+  - scout:    ["core","recon"] (unchanged; recon role is distinct)
+
+Invariants:
+  1. Live units carry their identity tags (regression guard).
+  2. At least one counter rule fires between live-unit tag pairs
+     (matrix is content-alive, not decoration).
+  3. anti_infantry fires MEASURABLY vs infantry — archer's damage
+     against militia is a concrete delta vs its damage against
+     other archer (identical HP/atk, no counter).
+  4. Composition axis has ≥ 15pp spread across the Phase 2 enemy
+     roster (Phase 3 boosts the pre-Phase-3 ceiling of 21pp; guard
+     against a future edit removing tags and flattening it).
+  5. Report shape stable.
+"""
+
+from __future__ import annotations
+
+import pytest
+
+
+@pytest.fixture(scope="module")
+def report() -> dict:
+    from tools.phase3_roster_certification_v1 import certify
+    return certify()
+
+
+def test_live_units_carry_phase_3_tags_v1(report) -> None:
+    """Pin the identity tags. If a future edit strips them, the
+    counter matrix goes dark again."""
+    lu = report["live_units"]
+    assert "infantry" in lu["militia"]["tags"], (
+        f"PHASE 3 REGRESSION: militia lost 'infantry' tag "
+        f"({lu['militia']['tags']}). Without it, no anti_infantry counter "
+        f"rule can target militia — the whole roster identity axis dies."
+    )
+    assert "anti_infantry" in lu["archer"]["tags"], (
+        f"PHASE 3 REGRESSION: archer lost 'anti_infantry' tag "
+        f"({lu['archer']['tags']}). Archer becomes generic ranged with no "
+        f"role — the reason to bring one instead of more militia disappears."
+    )
+    assert "ranged" in lu["archer"]["tags"], (
+        f"PHASE 3 REGRESSION: archer lost 'ranged' tag ({lu['archer']['tags']}). "
+        f"Anti_ranged rules can no longer target archer."
+    )
+
+
+def test_at_least_one_counter_rule_fires_on_live_roster_v1(report) -> None:
+    """The counter matrix must have at least one rule where BOTH
+    attacker_tag and defender_tag appear on live units. Otherwise
+    it's decoration."""
+    firing = report["counter_rules_can_fire_on_live"]
+    assert len(firing) >= 1, (
+        f"PHASE 3 FAIL: 0 counter rules can fire on live units. "
+        f"The matrix has {report['counter_rules_total']} authored rules but "
+        f"none of them touch the current live-unit tags. Add tags to "
+        f"militia/archer/scout that at least one rule references, or the "
+        f"whole system is decoration."
+    )
+
+
+def test_anti_infantry_measurably_fires_v1(report) -> None:
+    """Direct proof: archer's damage against militia (has infantry
+    tag → anti_infantry proc) is measurably cheaper than archer's
+    damage against archer (no counter — same tag). If the delta
+    collapses to 0, the rule is authored but the tags don't flow
+    through _apply_counter_matrix in battle_v1."""
+    vs_militia = int(report["archer_vs_militia_loss_pct"])
+    vs_archer  = int(report["archer_vs_archer_loss_pct"])
+    delta = vs_archer - vs_militia
+    assert delta >= 10, (
+        f"PHASE 3 COUNTER FAIL: anti_infantry delta only {delta}pp "
+        f"(archer_vs_militia={vs_militia}%, archer_vs_archer={vs_archer}%). "
+        f"The rule is authored but doesn't measurably improve archer's "
+        f"kill/loss ratio vs infantry — counter matrix must be broken."
+    )
+
+
+def test_composition_axis_carries_weight_v1(report) -> None:
+    """Phase 3 raises the composition-axis ceiling. Pre-Phase-3 max
+    spread across all Phase 2 enemies was 21pp; post-Phase-3 it must
+    stay at least 15pp (a comfortable regression floor)."""
+    spread = int(report["phase2_max_spread_pct"])
+    assert spread >= 15, (
+        f"PHASE 3 SPREAD FAIL: max spread across Phase 2 enemies "
+        f"{spread}pp < 15pp floor. Removing counter tags degrades composition "
+        f"choice weight below what Phase 2 established."
+    )
+
+
+def test_report_shape_stable_v1(report) -> None:
+    assert report.get("schema") == "phase3_roster_certification_v1"
+    assert isinstance(report.get("live_units"), dict)
+    for u in ("militia", "archer", "scout"):
+        assert u in report["live_units"]
+        assert "tags" in report["live_units"][u]
+    for k in ("counter_rules_total", "counter_rules_can_fire_on_live",
+              "archer_vs_militia_loss_pct", "archer_vs_archer_loss_pct",
+              "anti_infantry_delta_pct", "phase2_max_spread_pct"):
+        assert k in report, f"Phase 3 report missing key {k!r}"

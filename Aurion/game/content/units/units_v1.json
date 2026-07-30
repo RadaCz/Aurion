@@ -13,7 +13,8 @@
       "role": "core",
       "tags": [
         "core",
-        "ranged"
+        "ranged",
+        "anti_infantry"
       ],
       "tier": 0,
       "unit_id": "archer"
@@ -264,7 +265,8 @@
       "role": "core",
       "tags": [
         "core",
-        "untrained"
+        "infantry",
+        "melee"
       ],
       "tier": 0,
       "unit_id": "militia"

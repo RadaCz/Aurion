@@ -1,6 +1,9 @@
 {
   "schema": "counters_v1",
-  "version": 1,
+  "version": 2,
+  "notes": {
+    "phase_3_2026_07_30": "Added melee -> ranged rule (+5%) so a live-roster melee (militia/spear) has a counter against the enemy ranged (archer) — otherwise anti_infantry fires one-sided against the tutorial's starter squad and dungeon pacing breaks (arm-rail lock). +5% is a gentle nudge, not a decisive swing; the primary RPS is still anti_* rules at +15%."
+  },
   "base_bp": 10000,
   "max_total_bonus_bp": 4000,
   "rules": [
@@ -18,6 +21,11 @@
       "attacker_tag": "anti_ranged",
       "defender_tag": "ranged",
       "bonus_bp": 1500
+    },
+    {
+      "attacker_tag": "melee",
+      "defender_tag": "ranged",
+      "bonus_bp": 500
     },
     {
       "attacker_tag": "anti_siege",
