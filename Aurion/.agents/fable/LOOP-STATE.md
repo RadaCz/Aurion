@@ -404,6 +404,75 @@ Open owner-gated:
   CLOSED as gate in Phase E (`a85ff28`). ui_hide.tiered_unit_blueprints
   + lock test on 23 dead blueprint mint paths.
 
+## 2026-07-30 — COMBAT-AS-A-GAME BATCH SHIPPED (Phases 1-7, brief 2026-07-30)
+
+Owner brief: root-first combat rebuild — "ploché jak deska" → make
+combat a real decision game. "Things people miss when they're gone."
+7 phases run autonomously with milestone reporting. Each phase =
+authority-map → build → deterministic self-cert → lock test on bands.
+
+**Phase 1 STAKES** (`6aa3459`) — building damage on lost NPC
+retaliation. Pre-Phase-1 ignored retaliation cost 0 troops + 36 res
+(0.75% of storage) + 0 buildings = literal zero stakes. Post-Phase-1
+sim: IGNORED = HEAVY_COST (building down + res), PREPARED = LIGHT_COST
+(1 troop bleed). 6 lock pins.
+
+**Phase 2 DECISION** (`4968b0e`) — sharpened tactic magnitudes from
+±5-15% to ±10-35% so integer battle math doesn't flatten choice, plus
+expanded default-visible tactic picker from 2 → 4 cards. Sim across 3
+enemies × 4 comps × 6 tactics = 72 cells. `dominant_strategy: False`,
+per-enemy spread 12-21pp. 6 lock pins.
+
+**Phase 3 ROSTER** (`35f2265`) — tagged live units so the counter
+matrix fires: militia [core,infantry,melee], archer [core,ranged,
+anti_infantry]. Added `melee -> ranged (+5%)` counter rule so the
+axis has a two-way answer. Sim: anti_infantry delta 25pp
+(archer_vs_militia 20% vs archer_vs_archer 45% loss), Phase 2 max
+spread jumped 21pp → 37pp. 5 lock pins.
+
+**Phase 4 HERO** (`3709fd8`) — wired battle_loadout forward through
+/api/game/quick/raid + /quick/attack_npc. Hero spells now fire in
+field raids (dungeon-only before). Sim: SIPHON_FOOD drains 1140 food
+when cast, gate holds without item, baseline stays silent. 6 lock
+pins.
+
+**Phase 5 VILLAGE** (`612b508`) — _WALL_DEF_PER_LEVEL 2 → 5. Wall was
+invisible (Phase 1 sim showed walled=unwalled). Sim: wall lv 5 vs
+wall lv 0 defender loss delta 25pp; monotone; wall never flips
+winner. 4 lock pins.
+
+**Phase 6 UI** (`cd65e78`) — auto-select hero spell from inventory
+(scroll_siphon → SIPHON_FOOD, staff_resolve → BANNER_RESOLVE_MAJOR).
+executeRaidWithTactic ships spell_id in the raid body. Server gate
+stays authoritative. Live-verified in browser: autoPickHeroSpell
+callable, empty inv → null, injected items → correct spell.
+5 lock pins.
+
+**Phase 7 SELF-CERT** (`2096edc`) — tools.phase7_combat_certification
+composes all 5 phase certs into one report. Current output:
+**OVERALL: PASS (6/6 invariants)** — stakes, decision, roster, hero,
+village, no-degeneration all measurable. Meta lock test.
+
+**Ring-fix follow-up** (`2e8372d`) — Phase 7 full dev-lane pass 1
+exposed 22 REGISTER-based test failures — Phase E draft 2 bonus
+anchors at rings 8-11 landed seed-1 watchtower at (5,5), colliding
+with the canonical spawn coord 22 dev tests use for REGISTER. Third
+ring shift: 8-11 → 13-16, past the test-common spawn zone. Deterministic
+seed sweep confirms no collision with common test coords.
+
+**Final serialized suite verification:**
+- Pass 1 (before ring fix): 23 red, 1369 pass.
+- Pass 2 (after ring fix): 1 pre-existing red (test_points_win_
+  scatters_survivors_v1 — fails on main without any of my Phase 1-7
+  changes), 1391 pass. 3 skips (no :8080 stack, no live n8n).
+
+Every combat decision axis is now live + measurable + regression-
+locked. Player can meaningfully choose composition + tactic + hero
+spell against enemy comp; wall level shapes defense survival;
+ignored threat costs a rebuild lag; nothing degenerates.
+
+---
+
 ## 2026-07-30 — PHASE E + DENSITY SHIPPED (`a85ff28` + `7c76361` pushed)
 
 Owner brief 2026-07-29: "E → density → F jako jeden batch, self-verify".
