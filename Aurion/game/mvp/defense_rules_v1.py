@@ -17,7 +17,16 @@ PATROL_THREAT_REDUCTION = 15
 # --- defense maths shared with the battle resolver ---
 # The battle adds this per wall level to the defender's total defence; the projection reports the
 # SAME delta so "actual defense delta" is truthful.
-_WALL_DEF_PER_LEVEL = 2
+#
+# Phase 5 VILLAGE (2026-07-30): bumped from 2 to 5. Phase 1 sim proved
+# that at +2/level the wall was invisible — tut_walled (wall lv 2)
+# showed identical losses to tut_prepared (wall lv 0). The wall must
+# be a real defensive investment: at +5/level, wall lv 3 = +15 def
+# (equivalent to 15 extra militia defenders), a meaningful trade
+# against building priorities. Existing wall tests are relative
+# comparisons (wall > no-wall), so they still hold at the higher
+# rate.
+_WALL_DEF_PER_LEVEL = 5
 _UNIT_DEF: Dict[str, int] = {"militia": 1, "archer": 1, "scout": 1}
 
 
