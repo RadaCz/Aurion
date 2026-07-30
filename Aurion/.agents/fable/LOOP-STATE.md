@@ -458,10 +458,30 @@ focus concern — narrow the player's surface to the solo core).
 - Dev lane pass 2: RUNNING. Golden loop test is inside the lane; a
   clean pass 2 finishes the ×2 requirement.
 - tools.tests_manifest regenerated (2 new test files registered).
-- Boundary check via live preview: DEFERRED to owner playtest per
-  brief ("předej ownerovi na playtest"). The gate work is DOM-only
-  hides + a deterministic map-gen extension; targeted tests
-  (kingdom_hub, nav_more, contract flows) all green (37 tests).
+- Boundary check via live preview (2026-07-30): fresh guest walked
+  found → build → train → raid (first_combat_done + raids_won=1) →
+  expedition RESOLVED (3 keys awarded) → dungeon room clears; live-
+  verified all 10 ui_hide keys are True and the 5 gated DOM strips
+  render nothing (socialStrip/seasonStrip/midgameStrip/govStrip/
+  actBadge all offsetParent=null). Console clean. Positive-control
+  bp/unit_spear_t1=1 minted, zero leaks from the 23 dead tiered bps.
+
+- **REGRESSION CAUGHT + FIXED (`d6a12c0`)** — first-draft ring range
+  4-7 placed the seed-1 `beastden_01` bonus at (3,-2) ring 5, closer
+  than the natural random-pool `ruins_02` at (6,0) ring 6. Tutorial
+  `map_guidance` picked the heavier beastden as "first dungeon" →
+  starter squad ate FAIL retries → keys ran out at t2_complete_
+  dungeon_run. Ring range shifted 4-7 → 8-11; deterministic
+  Python-side sweep across seeds 1/42/99999 (and lock-tested seeds
+  1/7/42/1337) confirms the closest T1 dungeon is now ALWAYS a
+  random-pool ruins baseline archetype.
+
+- Pre-existing tutorial-balance gap surfaced but OUT of Phase E scope:
+  tutorial gives 2 T1 keys, a T1 dungeon has 3 rooms, and FAILed runs
+  cost an extra key on retry — a fresh player CAN hit dungeon_key_
+  required at room 3 regardless of Phase E. Task chip spawned for the
+  owner to choose the fix lever (expedition drop / onboarding reward /
+  raid loot / dungeon room count) — not Phase E's decision.
 
 ## 2026-07-28 — SHIP-PATH BRIEF ADOPTED (owner directive; durable copy — /goal rejected it at the 4k char limit)
 
