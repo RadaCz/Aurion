@@ -244,6 +244,23 @@ def handle_quick_post(handler: Any, path: str, u: Any, body: dict) -> None:
             tac = str(body.get("attacker_tactic") or body.get("tactic_id") or "").strip()
             if tac:
                 payload["attacker_tactic"] = tac
+            # Phase 4 HERO (2026-07-30): forward battle_loadout so hero
+            # spells fire in field raids the same way they fire in dungeon
+            # raids (dungeon_raid.py already builds this dict). Without
+            # this forward, /api/game/quick/raid always ships an empty
+            # hero_spellbook to battle_v1 -> hero is passive-only in raids
+            # even when equipped with spell-granting gear/perks. Client
+            # can send:
+            #   body["battle_loadout"] = {"hero_spellbook": ["spell_id"], "tactic": "..."}
+            # or the legacy shortcut:
+            #   body["spell_id"] = "spell_id"
+            bl_in = body.get("battle_loadout")
+            if isinstance(bl_in, dict) and bl_in:
+                payload["battle_loadout"] = dict(bl_in)
+            else:
+                sid = str(body.get("spell_id") or "").strip()
+                if sid:
+                    payload["battle_loadout"] = {"hero_spellbook": [sid]}
             run_preflight = (lambda v=vmap.get(str(from_village_id)): preflight_raid(v))
     elif path == "/api/game/quick/attack_npc":
         # Same as /quick/raid but asserts the target is an NPC camp/village.
@@ -282,6 +299,21 @@ def handle_quick_post(handler: Any, path: str, u: Any, body: dict) -> None:
             return
         cmd_type = "ATTACK"
         payload = {"from_village_id": str(from_village_id), "to_village_id": str(to_village_id), "troops": {"militia": 1}}
+        # Phase 4 HERO (2026-07-30): mirror /quick/raid — forward tactic +
+        # battle_loadout so the NPC-attack quick path also lets the hero's
+        # active ability fire. Without this, /quick/attack_npc (the
+        # taskmaster's "raid this NPC" one-shot) always shipped an empty
+        # spellbook and the hero was passive-only against the tutorial NPC.
+        tac_npc = str(body.get("attacker_tactic") or body.get("tactic_id") or "").strip()
+        if tac_npc:
+            payload["attacker_tactic"] = tac_npc
+        bl_npc = body.get("battle_loadout")
+        if isinstance(bl_npc, dict) and bl_npc:
+            payload["battle_loadout"] = dict(bl_npc)
+        else:
+            sid_npc = str(body.get("spell_id") or "").strip()
+            if sid_npc:
+                payload["battle_loadout"] = {"hero_spellbook": [sid_npc]}
     elif path == "/api/game/quick/scan":
         # P5 (2026-07-20): SCAN_AREA had no player-reachable surface beyond the
         # one-shot spawn scan (radius 5) — a dungeon POI farther out could never
