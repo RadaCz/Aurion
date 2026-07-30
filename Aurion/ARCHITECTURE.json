@@ -280,7 +280,7 @@
       "id": "engine",
       "key_files": [
         {
-          "lines": 15052,
+          "lines": 15096,
           "path": "game/mvp/tick_runner.py",
           "role": "MONOLITH. init_workdir(523), run(14910), run_tick(12658)->_run_tick_locked, apply_command(2626) the giant if-ctype dispatcher, event resolution, production, audit write. MUST NOT GROW."
         },
@@ -297,7 +297,7 @@
           "role": "deterministic integer build costs / unit train costs+durations (unit_economy shared with UI preview)"
         },
         {
-          "bytes": "61024 bytes",
+          "bytes": "62040 bytes",
           "path": "game/mvp/battle_v1.py",
           "role": "resolve_battle_v1: 3-phase deterministic combat (Approach/Clash/Morale), tactics, spells, replay timeline, no RNG"
         },
@@ -306,7 +306,7 @@
           "role": "resolve_raid = PvP/NPC raid resolver"
         },
         {
-          "bytes": "89903 bytes",
+          "bytes": "92263 bytes",
           "path": "game/mvp/dungeon_raid.py",
           "role": "3-room PvE dungeons (breach/hold/gamble), reuses resolve_battle_v1; canonical HERO_GEAR source"
         },
@@ -396,12 +396,12 @@
           "role": "refresh(silent) poll/render loop, doFlowAction(a) deck dispatch, switchTab(name), tab click delegation, boot() call. interactiveOverlayOpen() = A5 guard (silent poll must not re-render over an open modal)"
         },
         {
-          "lines": 588,
+          "lines": 603,
           "path": "aurion_web/js/shell.js",
           "role": "boot(), apiGet/apiPost/apiPostConfirm, session restore + promptSessionExpired, rejection toasts"
         },
         {
-          "lines": 1315,
+          "lines": 1317,
           "path": "aurion_web/js/world.js",
           "role": "renderMap (cached-paint then enrich), paintMapFromData, tile testids, tile onclick->selectTile, centerMapOnTile->renderMap (heavy sync)"
         },
