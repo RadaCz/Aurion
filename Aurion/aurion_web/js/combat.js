@@ -626,12 +626,33 @@ async function openAttackModal(x,y,nMil){
     await executeRaidWithTactic(x,y,milSend,archSend,tac);
   });
 }
+// Phase 6 UI (2026-07-30) — spell auto-select. Backend wire for
+// hero spells landed in Phase 4 (quick_actions_route forwards
+// battle_loadout). Rather than adding a picker card that inflates
+// the pre-fight modal, this derives the strongest available spell
+// from the hero's inventory: SIPHON_FOOD if the hero holds
+// scroll_siphon, BANNER_RESOLVE_MAJOR if they hold staff_resolve,
+// nothing otherwise. Server-side gate check is authoritative — the
+// client can't fake ownership. A picker UI is a future slice; the
+// mechanic goes live for the first time here.
+function autoPickHeroSpell(){
+  const inv=(S.status&&S.status.inventory)||{};
+  const equipped=Array.isArray(inv.equipped)?inv.equipped:[];
+  const stash=Array.isArray(inv.stash)?inv.stash:(inv.stash&&typeof inv.stash==="object"?Object.values(inv.stash):[]);
+  const all=[...equipped,...stash];
+  const hasItem=(key)=>all.some(it=>it&&String(it.key||it.item_id||"")===String(key)&&Number(it.qty||1)>0);
+  if(hasItem("scroll_siphon")) return "SIPHON_FOOD";
+  if(hasItem("staff_resolve")) return "BANNER_RESOLVE_MAJOR";
+  return null;
+}
 async function executeRaidWithTactic(x,y,mil,arch,tacticId){
   if(busyGate()) return; S.busy=true;
   try{
     const body={x:Number(x),y:Number(y),attacker_tactic:String(tacticId||"AGGRESSIVE_PUSH")};
     if(mil&&mil>0) body.militia=mil;
     if(arch&&arch>0) body.archer=arch;
+    const _spell=autoPickHeroSpell();
+    if(_spell) body.spell_id=String(_spell);
     const r=await apiPostConfirm("/api/game/quick/raid",body);
     if(handleTravelPostResult(r, ()=>openAttackModal(x,y,mil), "⚔️ ("+x+","+y+") "+t("combat.tacticUsed",{tactic:tacticLabel(tacticId)}))){
       // P1-1b: the outbound march shows in status.travels only on the NEXT
