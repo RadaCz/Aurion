@@ -11,7 +11,7 @@ slot — reversible, no persisted-world drift.
 Pins:
   1. `tier1_bonus_anchors_for_seed` returns exactly 4 anchors and every
      key is a T1 archetype-carrying template.
-  2. Anchors sit at Manhattan rings 8-11 — past the tutorial random-
+  2. Anchors sit at Manhattan rings 13-16 — past the tutorial random-
      pool ruins cluster (rings ~6-8), before the T2 anchor ring — so
      the player meets archetype variety AFTER clearing the starter
      ruins, not on top of it. (First draft used rings 4-7 and stole
@@ -80,7 +80,7 @@ def test_every_bonus_key_has_distinct_archetype_v1() -> None:
 
 
 # ─────────────────────────────────────────────────────────────────
-# Invariant 2: rings 8-11 (near start, before T2 rings 8-20).
+# Invariant 2: rings 13-16 (near start, before T2 rings 8-20).
 # ─────────────────────────────────────────────────────────────────
 
 @pytest.mark.parametrize("seed", [1, 7, 42, 1337])
@@ -88,9 +88,9 @@ def test_bonus_anchors_within_near_start_rings_v1(seed: int) -> None:
     anchors = tier1_bonus_anchors_for_seed(seed)
     for ax, ay, key in anchors:
         ring = abs(int(ax)) + abs(int(ay))
-        assert 8 <= ring <= 11, (
+        assert 13 <= ring <= 16, (
             f"PHASE E DENSITY FAIL: seed={seed} bonus {key} at ({ax},{ay}) "
-            f"ring={ring} outside 8..11. Rings 8-11 sit past the tutorial "
+            f"ring={ring} outside 8..11. Rings 13-16 sit past the tutorial "
             f"random-pool ruins cluster (rings ~6-8) but well before the "
             f"far T2 anchor slots (rings up to ~20) — the player meets "
             f"archetype variety AFTER clearing the starter ruins, not on "

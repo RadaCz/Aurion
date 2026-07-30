@@ -114,20 +114,26 @@ def tier2_anchors_for_seed(seed: int) -> Tuple[Tuple[int, int, str], ...]:
     )
 
 
-# Phase-E density (2026-07-30, tuned same day): T1 satellite anchors.
+# Phase-E density (2026-07-30, tuned same day; re-tuned 2026-07-30):
+# T1 satellite anchors.
 #
-# Placed at rings 8-11 — past the tutorial's random-pool ruins cluster
-# (which lives at rings ~6-8 per seed) but well before the T2 anchor
-# ring (~8-20). Why not rings 4-7 like the first draft: the tutorial
-# questline points map_guidance at the CLOSEST dungeon, and a bonus
-# archetype (esp. beastden — heavier swarm) landing closer than the
-# random-pool ruins stole the tutorial's first-dungeon slot and gave
-# the starter squad a fight it wasn't calibrated for (proven live —
-# seed 1's beastden at (3,-2) ring 5 blocked t2_complete_dungeon_run
-# with dungeon_key_required after 2/3 rooms consumed the awarded T1
-# keys). Rings 8-11 sit in the gap between random-pool ruins and T2
-# anchors, so the player meets archetype variety naturally as they
-# push outward, not before they've cleared the tutorial's soft T1.
+# Placed at rings 13-16 — well past the tutorial's random-pool ruins
+# cluster (which lives at rings ~6-8) AND past the test-common village
+# spawn coords (many tests REGISTER villages at (5,5)/(5,0)/(9,0)/etc.
+# which are rings 5-11). At rings 13-16 the anchors don't step on
+# canonical test spawn tiles.
+#
+# Ring history:
+#   Draft 1 (rings 4-7): beastden landed at (3,-2) ring 5 for seed 1,
+#     stealing the tutorial's first-dungeon slot from ruins. Tutorial
+#     bled at t2_complete_dungeon_run.
+#   Draft 2 (rings 8-11): watchtower landed at (5,5) for seed 1,
+#     blocking REGISTER commands 22 dev-lane tests use (5,5) as the
+#     canonical spawn coord). REGISTER got tile_has_persisted_poi.
+#   Draft 3 (rings 13-16): past both hazards. Random-pool ruins stay
+#     the closest dungeon to origin (tutorial safe); test-common
+#     spawn zone stays free; T2 anchor ring (8-20) still overlaps
+#     but 2 T2 anchors in a big ring is easy to route around.
 #
 # The tag names are stable and per-key so the same seed always resolves
 # the same (x,y) for the same template, even if a future edit adds/
@@ -141,12 +147,14 @@ _T1_BONUS_KEYS: Tuple[Tuple[str, str], ...] = (
 
 
 def _pick_t1_bonus_anchor(seed: int, tag: str, reserved: set[Tuple[int, int]]) -> Tuple[int, int]:
-    """Deterministic T1 satellite anchor (rings 8-11).
+    """Deterministic T1 satellite anchor (rings 13-16).
 
-    Rings 8-11 sit in the gap between the tutorial-adjacent random-pool
-    ruins cluster (~rings 6-8) and the T2 anchor ring (~8-20) — the
-    player meets archetype variety once they've cleared the tutorial's
-    starter dungeon, not before.
+    Rings 13-16 sit past both the tutorial-adjacent random-pool ruins
+    cluster (~rings 6-8) AND the test-common spawn zone (rings 0-12
+    where dev-lane tests routinely REGISTER villages at (0,0), (5,5),
+    (5,0), (9,0), (10,10), (11,0), (12,0) etc.). Player meets archetype
+    variety once they've cleared the tutorial's starter dungeon and are
+    pushing outward, not on top of anything a fresh village would want.
 
     Rejects the origin, any reserved coord (start village, other
     anchors, prior bonuses), and any tile whose base_poi_at random pool
@@ -155,7 +163,7 @@ def _pick_t1_bonus_anchor(seed: int, tag: str, reserved: set[Tuple[int, int]]) -
     """
     for attempt in range(4000):
         hx = hashlib.sha256(f"{tag}|{int(seed)}|{attempt}".encode("utf-8")).hexdigest()
-        ring = 8 + (int(hx[0:4], 16) % 4)  # rings 8..11 inclusive
+        ring = 13 + (int(hx[0:4], 16) % 4)  # rings 13..16 inclusive
         pts = _manhattan_ring_points(ring)
         x, y = pts[int(hx[4:12], 16) % len(pts)]
         if (x, y) in reserved:
