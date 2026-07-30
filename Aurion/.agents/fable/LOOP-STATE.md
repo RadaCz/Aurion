@@ -278,20 +278,128 @@ Pushed all D1 slices to origin/main. Full serialized suite + golden ×2 clean.
 running fresh (`AURION.cmd play` or `preview_start name=aurion`); founding hang guard
 + C6 chip fixes + C7 timeout are in place so the boot experience is honest.
 
-**NEXT (owner playtest → D2/E/F):**
-- **D2 (owner-gated tuning)** — Phase D prep table already delivered in-session with
-  proposed knobs A-E; the dungeon-tier ladder cleanup (`cave_01` T3@22 sits closer to
-  T2), first-hour pacing sanity, feel numbers await owner decisions.
-- **E (ui_hide out-of-scope MMO breadth)** — alliance/season/mafia surfaces gated via
-  `vertical_slice.ui_hide` once solo core is proven fun.
-- **F (final verify + human gate)** — full serialised suite ×2, golden ×2, and a real
-  friend playtest before ship.
+**PHASE D REWARD→POWER CLOSE (2026-07-29) — self-balancing brief.** Owner
+directed D0 → D1/D1b → D2A/D2B → D3 → D4 → D-dungeons → D5 → STOP; magnitudes
+derived and simulated deterministically, no owner-set numbers.
 
-Open owner decisions (block D2/E/F):
-1. D1b spear invariant — loosen, rebase militia, or accept T1 spear inversion (D1d
-   answer likely simplifies this).
-2. D1d tiered-content fork — wire, gate, or leave dead. Impacts D1b + Phase E scope.
-3. D2 tuning direction after his playtest (dungeon ladder, pacing, feel).
+- **D0 (`9c972da`) — reverted D1a archer + rescoped ladder guard.** Attack
+  milli feeds combat directly; archer glass-cannon vs militia is coherent.
+  Ladder guard rewritten to REACHABLE units only (militia/archer/scout/
+  spear_t1); spear escalation unwound (spear_t2/t3 dead content per D1d).
+
+- **D1b (`0…` — read-only report + author graph).** Owner caught mistake #13
+  in D1: I proposed a `affix→affixes` migration on `content/gear_v1.json.
+  gear_templates` (the 27 paperdoll templates) but `_recompute_modifiers_
+  milli` reads `content/items/gear_v1.json.gear` (3 village trinkets) —
+  DIFFERENT FILE. Would have shipped zero-effect equip. Second READ-ONLY
+  pass mapped the full hero-gear authority graph: HERO_EQUIP_ITEM (heroes.
+  py, Path A) never called by UI; EQUIP_GEAR (tick_runner:10583, Path B,
+  what UI actually calls) writes `inventory.json.equipped_by_player` but
+  did NOT invoke recompute; damage bridge (`hero_gear_battle_bridge_v1`)
+  folded into `player_damage_multiplier` — a different dict key. Proposed
+  UNION SSOT: recompute reads BOTH storage paths, EQUIP_GEAR calls it,
+  bridge damage fold REMOVED same-slice (Q1 exactly-once).
+
+- **D2A (`f08f938`) — union recompute + unlock + boundary verify + bridge
+  no-op.** Extended `_recompute_modifiers_milli(hero, *, workdir=None)`
+  to union Path A + Path B storage. Wired EQUIP_GEAR/UNEQUIP_GEAR to
+  call recompute after write. Removed bridge + dungeon_raid.py:943 damage
+  compose (Q1 mandate). Wired `apply_played_world_profile` to write
+  `params.allow_gear_equip=True`. Placeholder combat_affixes on 2 pieces
+  (armor_epic delta 200, sword_uncommon delta 60) for boundary verify.
+  Boundary VERIFIED live on :8099: EQUIP_GEAR → `heroes.json.items[pid].
+  modifiers_milli.damage_mult_milli = 200` on disk AND
+  `status.hero.combat_modifiers.damage_mult_milli = 200` via the mirror.
+  Owner ack: `battle_v1:688 :985 :403` apply the mult to atk / losses / hp.
+
+- **D2B (`385f538`) — author combat_affixes on all 27 gear templates.**
+  Slot themes: weapon→damage, body→hp+loss, head→hp/damage mix. Set themes:
+  vanguard=damage, warden=hp+loss, sovereign=loot. Rarity monotone
+  (uncommon 40 → mythic 500, dual-axis at 60%). Realigned paperdoll `affix`
+  labels to match combat_affixes (Q2 consistency guard). 12 new pins;
+  updated 3 D2A pins that referenced armor_epic placeholder.
+
+- **D3 (`b50e659`) — extended perk accept-set + damage/tank magnitudes.**
+  1-line: perk loop accepts `hero_combat_modifier_milli` alongside
+  `village_modifier_milli`. Additive on 6 perks: RAIDER +50 damage,
+  VANGUARD +80 damage, GRIT_I +40 hp, GRIT_II +75 hp, IRONWALL -60 losses,
+  PROVISION +40 hp. Village production/defense effects preserved. UI reads
+  4 new `perks.effect.hero_*` i18n keys. **Bugfix**: my D2A EQUIP_GEAR
+  handlers re-imported `_recompute_modifiers_milli` locally, which Python
+  treats as function-scope assignment for the entire dispatcher → shadowed
+  the module-scope import and broke HERO_PERK_SPEND (line 3457) with
+  UnboundLocalError. Would have exploded on first perk purchase.
+
+- **D4 (`46c7741`) — set bonuses (2/3-piece, stacking, exactly-once).**
+  New `set_bonuses` section in gear_v1.json for the 3 shipped sets.
+  Recompute counts pieces per set and folds 2p at count≥2, 3p at count≥3
+  (bonuses STACK additively — a full 3-piece gets both tiers). Vanguard
+  2p+3p = +30/+80 damage; warden 2p+3p = +30/+80 hp + -30/-80 losses;
+  sovereign 2p+3p = +80/+200 loot. Regenerative recompute = exactly-once
+  guarantee. 11 pins.
+
+- **D-dungeons (`9d68850`) — archetype wire + mechanically distinct
+  squads.** Owner promoted Phase B stranded-dungeons gap from "later" to
+  this phase. `_ARCHETYPE_BY_KEY` (14 keys, 6 archetypes: ruins, tower,
+  cave, beastden, crypt, dragon). `_dungeon_poi` now writes archetype
+  into every POI. `create_dungeon_enemy_squad` branches per archetype so
+  the SHAPE (militia vs archer ratio) differs:
+    * ruins    = balanced (P10 baseline preserved)
+    * tower    = ranged emphasis
+    * cave/beastden = pure melee swarms (0 archers; beastden heavier)
+    * crypt    = mid-balanced
+    * dragon   = pure archer burst (0 militia; att 3.0 highest in game)
+  9 new rooms authored across the 3 new archetypes. LIVE 5 anchored keys
+  hit 4 distinct archetypes (ruins/beastden/crypt/dragon). 12 pins
+  including empty-militia/empty-archer identity locks and cross-tier /
+  cross-archetype monotone. `task_2216f7d2` chip dismissed.
+
+- **D5 (`…`) — deterministic auto-tune sim + bounds + certification
+  table.** `tools/d5_certification_v1.py` derives party_power via
+  `_party_power` formula, computes risk_ratio via dungeon anchors,
+  projects loss rate via the shipped loss-scale bands (600–2000) with
+  hero-modifier folds on losses/hp axes. Ran against ungeared /
+  intended-per-tier / over-build parties.
+
+  ### D5 certification (numbers from the sim, not owner-supplied)
+
+  | tier | build              | rec_pow | party_pow | risk_ratio | dmg+ | hp+  | loss+ | loss% | outcome |
+  |-----:|--------------------|--------:|----------:|-----------:|-----:|-----:|------:|------:|--------:|
+  | T1   | ungeared           |     7   |    5      |    1400    |   +0 |   +0 |    +0 |  63.0%| COSTLY  |
+  | T1   | intended-T1        |     7   |   12      |     583    |  +40 | +104 |   -24 |  23.8%| CLEAR   |
+  | T2   | ungeared           |    15   |    5      |    3000    |   +0 |   +0 |    +0 |  90.0%| FAIL    |
+  | T2   | intended-T2        |    15   |   23      |     652    | +240 |  +88 |   -48 |  25.5%| CLEAR   |
+  | T3   | ungeared           |    32   |    5      |    6400    |   +0 |   +0 |    +0 |  90.0%| FAIL    |
+  | T3   | intended-T3        |    32   |   32      |    1000    | +240 | +331 |  -156 |  28.4%| CLEAR   |
+  | T3   | intended-T2-in-T3  |    32   |   23      |    1391    | +240 |  +88 |   -48 |  54.6%| COSTLY  |
+  | T3   | over-build         |    32   |   50      |     640    | +630 | +875 |  -360 |   9.8%| CLEAR   |
+
+  All 5 owner invariants satisfied:
+    1. T1 ungeared COSTLY (learning tier), T2/T3 ungeared FAIL — build
+       is mandatory leverage past T1.
+    2. Intended CLEARs matching tier with meaningful attrition (24-28%
+       losses, above trivialisation floor of 15%).
+    3. Monotone: T2 build in T3 → 55% COSTLY (upgrade pressure holds).
+    4. Bounds respected under over-build: losses_delta -360 stays above
+       floor -700 (never zero losses); damage +630 under ceiling 2000
+       (never past 3x); hp +875 under ceiling 1500; loot +0 under ceiling
+       2000.
+    5. No degeneration: 15-militia L5 no-gear party still can't CLEAR T3.
+
+  12 lock pins in test_d5_certification_v1 — pins bands, not magic
+  numbers. `--json` emits machine-readable report for owner audits.
+
+**PHASE D CLOSED. STOP** per owner directive. Next up is E (gate MMO
+breadth under vertical_slice.ui_hide) then F (final serialised suite
+×2 + golden ×2 + human friend playtest), both post-owner-playtest.
+
+Open owner-gated:
+- Anchoring tower / cave archetypes on the map (roster ready but
+  unanchored — currently player never encounters those two archetypes).
+- Content anchors for the 9 unanchored dungeon keys (dragon-flavor
+  variants of Phase B, currently roster-only).
+- D1d tiered-unit content decision (wire vs gate vs leave dead) from
+  the earlier D1 escalation.
 
 ## 2026-07-28 — SHIP-PATH BRIEF ADOPTED (owner directive; durable copy — /goal rejected it at the 4k char limit)
 
