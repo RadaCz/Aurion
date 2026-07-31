@@ -277,9 +277,30 @@ function enemyEstimateHtml(x,y){
   const unitTxt=Object.keys(units).sort().filter(k=>Number(units[k])>0)
     .map(k=>`${Math.floor(units[k])} ${unitName(k)}`).join(" · ");
   const tierLbl=t("combat.enemyTier."+tier)!==("combat.enemyTier."+tier)?t("combat.enemyTier."+tier):tier;
+  // Phase 2 v2 (2026-07-30, owner strengthen): the enemy read must
+  // telegraph the COUNTER, not just counts. Server computes the
+  // dominant archetype (infantry/ranged/cavalry) + the counter_tag
+  // that hurts it most; the client renders it as an inline chip
+  // ("🐎 Cavalry — bring spearmen"). Keeps existing tier + unit
+  // count copy above; adds one line the player scans first.
+  const arch=est.enemy_archetype&&typeof est.enemy_archetype==="object"?est.enemy_archetype:null;
+  let archLine="";
+  if(arch&&arch.family&&arch.family!=="unknown"){
+    const famIcon={infantry:"🛡️",ranged:"🏹",cavalry:"🐎"}[arch.family]||"⚔️";
+    const famLabel=arch.family_label_key?t(arch.family_label_key):arch.family;
+    const counterLabel=arch.counter_hint_key?t(arch.counter_hint_key):"";
+    const share=Number(arch.family_share_pct||0);
+    const sharePart=(share>0)?` ${share}%`:"";
+    archLine=`<span class="enemy-archetype" data-testid="enemy-archetype" data-family="${escHtml(arch.family)}">`
+      + `<span class="ea-ic" aria-hidden="true">${famIcon}</span>`
+      + `<b>${escHtml(famLabel)}${escHtml(sharePart)}</b>`
+      + (counterLabel?` · <span class="ea-counter">${escHtml(counterLabel)}</span>`:"")
+      + `</span>`;
+  }
   return `<div class="enemy-estimate card" data-testid="enemy-estimate" data-known="true">
     <span class="enemy-estimate-ic" aria-hidden="true">👁️</span>
     <b>${t("combat.enemyEstimate",{tier:tierLbl})}</b>
+    ${archLine}
     ${unitTxt?`<span class="enemy-estimate-units" data-testid="enemy-units">${escHtml(unitTxt)}</span>`:""}
   </div>`;
 }

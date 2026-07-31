@@ -11,7 +11,78 @@ Fog-of-war invariants (enforced here, at the projection boundary):
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
 from typing import Any, Dict, List, Optional
+
+
+_UNIT_TAG_CACHE: Dict[str, List[str]] | None = None
+
+
+def _load_unit_tags_map() -> Dict[str, List[str]]:
+    """Load {unit_id: [tags]} once. Cached at module scope for reads."""
+    global _UNIT_TAG_CACHE
+    if _UNIT_TAG_CACHE is not None:
+        return _UNIT_TAG_CACHE
+    p = Path(__file__).resolve().parents[2] / "game" / "content" / "units" / "units_v1.json"
+    out: Dict[str, List[str]] = {}
+    try:
+        catalog = json.loads(p.read_text(encoding="utf-8"))
+        for uid, cfg in (catalog.get("units") or {}).items():
+            if isinstance(cfg, dict):
+                out[str(uid)] = [str(t) for t in (cfg.get("tags") or [])]
+    except (OSError, ValueError, TypeError):
+        pass
+    _UNIT_TAG_CACHE = out
+    return out
+
+
+def _enemy_archetype_from_troops(troops: Dict[str, Any],
+                                 tags_map: Dict[str, List[str]]) -> Dict[str, Any]:
+    """Sum unit counts by dominant tag family. Return the archetype the
+    player should recognize + the counter tag that hurts it most.
+
+    Deterministic: sort keys, break ties by tag priority order.
+    """
+    fam_counts: Dict[str, int] = {"infantry": 0, "ranged": 0, "cavalry": 0}
+    for uid, count in sorted((troops or {}).items()):
+        try:
+            n = int(count or 0)
+        except (TypeError, ValueError):
+            n = 0
+        if n <= 0:
+            continue
+        tags = tags_map.get(str(uid)) or []
+        for fam in fam_counts:
+            if fam in tags:
+                fam_counts[fam] += n
+                break
+    total = sum(fam_counts.values())
+    if total <= 0:
+        return {
+            "family": "unknown",
+            "family_label_key": "combat.enemy.archetype.unknown",
+            "counter_tag": None,
+            "counter_hint_key": "combat.enemy.counter.none",
+        }
+    # Dominant family = max, with priority infantry > ranged > cavalry for ties.
+    dominant = max(
+        ("infantry", "ranged", "cavalry"),
+        key=lambda f: (fam_counts[f], -("infantry ranged cavalry".index(f))),
+    )
+    counter_map = {
+        "infantry": ("anti_infantry", "combat.enemy.counter.anti_infantry"),
+        "ranged":   ("anti_ranged",   "combat.enemy.counter.anti_ranged"),
+        "cavalry":  ("anti_cav",      "combat.enemy.counter.anti_cav"),
+    }
+    ctag, chint = counter_map[dominant]
+    return {
+        "family": dominant,
+        "family_label_key": f"combat.enemy.archetype.{dominant}",
+        "family_share_pct": int(round(100 * fam_counts[dominant] / max(1, total))),
+        "counter_tag": ctag,
+        "counter_hint_key": chint,
+    }
 
 
 def _amount_band(n: int) -> str:
@@ -256,8 +327,21 @@ def build_scout_intel(*, tile: Dict[str, Any], scouted: bool, defender: Optional
     # would need the world params plumbed in. Until then this tracks the played-world value.
     _LOOT_ESTIMATE_FRACTION = 0.20
     loot = {k: int(int(resources.get(k) or 0) * _LOOT_ESTIMATE_FRACTION) for k in ("wood", "clay", "iron", "food") if k in resources}
+    # Phase 2 v2 (2026-07-30, owner strengthen): enemy read must
+    # telegraph the COUNTER, not just counts. Dominant-tag detection
+    # picks the enemy's archetype family (infantry/ranged/cavalry) and
+    # exposes it as `enemy_archetype` with a counter hint the client
+    # can render as "🐎 Cavalry — bring spearmen". The tag → archetype
+    # → counter mapping mirrors counters_v1.json rules so if a future
+    # counter rule is added the read reflects it.
+    archetype = _enemy_archetype_from_troops(dict(troops), _load_unit_tags_map())
     out.update({
-        "defense_estimate": {"tier": tier, "known_units": dict(troops), "confidence": "scouted"},
+        "defense_estimate": {
+            "tier": tier,
+            "known_units": dict(troops),
+            "confidence": "scouted",
+            "enemy_archetype": archetype,
+        },
         "risk": risk,
         "risk_band": risk,
         "recommended_troops": {"militia": rec},

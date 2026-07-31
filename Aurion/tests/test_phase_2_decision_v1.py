@@ -1,24 +1,33 @@
-"""LOCK (Phase 2 COMBAT = DECISION, 2026-07-30) — player's tactic +
-composition choice measurably steers the battle outcome.
+"""LOCK (Phase 2 COMBAT = DECISION v2, 2026-07-30) — wrong comp per
+enemy is FELT-BAND punished, not just pp-nudged. Owner strengthen:
+"číslo musí bolet, ne jen být menší" — the Phase 1 escalation lesson
+transplanted to combat.
 
-Owner brief 2026-07-30 (root-first combat rebuild):
-    "Souboj = ROZHODNUTÍ. Před každým bojem hráč vidí složení nepřítele
-    a volí composici armády + taktiku + akci hrdiny + gear. Špatná
-    volba = prohra/krvácí, správná = výhra s malými ztrátami."
+Owner brief 2026-07-30:
+    Rozhodnutí váží — proti danému nepříteli SPRÁVNÁ composice/taktika
+    vyhraje levně a ŠPATNÁ prohraje/krvácí. Wrong comp NENÍ jen o
+    chlup horší — musí bolet, viditelně, per enemy.
 
-    Self-cert: sim proves that proti danému nepříteli, správná
-    composice/taktika vyhraje levně a špatná prohraje/krvácí — no
-    auto-win regardless of choice.
+    "Wrong comp je o 25pp horší" nesmí znamenat abstraktní skóre —
+    musí znamenat win→loss, cheap→heavy, něco co hráč UCÍTÍ.
 
-This lock pins observed bands from
-`tools.phase2_decision_certification_v1.certify()`:
+v1 (Phase 2 first ship) checked (comp, tactic) pair variance only —
+missed that `archer_heavy` was best across ALL enemies (dominant
+composition just with rotating tactics on top). v2 (this) checks the
+composition axis specifically and pins on VERDICT BAND swings, not
+pp deltas.
 
-  1. No dominant strategy across all enemies (RPS holds).
-  2. Per-enemy spread ≥ 10 pp between best and worst cell.
-  3. At least 2 distinct "best cells" across the enemy roster.
-  4. Best cell's atk_loss_pct is measurably lower than worst.
-  5. Every enemy has a WIN cell (game is winnable if played right).
-  6. Report shape stable.
+Invariants:
+  1. No dominant (comp, tactic) cell across enemies (v1 pin preserved).
+  2. For each enemy: worst COMPOSITION's verdict band is MEANINGFULLY
+     worse than best COMPOSITION's verdict band — rank_delta >= 2 on
+     the 6-band scale (WIN_CHEAP=0, WIN_COSTLY=1, WIN_PYRRHIC=2,
+     LOSS_LIGHT=3, LOSS_HEAVY=4, LOSS_ROUT=5). Delta 2 = felt swing
+     (e.g. WIN_CHEAP -> WIN_PYRRHIC, or WIN_COSTLY -> LOSS_HEAVY).
+  3. For each enemy: at least one composition reaches WIN_CHEAP or
+     WIN_COSTLY (game is winnable if the player picks right).
+  4. Distinct best cells across enemies >= 2 (RPS shape).
+  5. Report shape stable.
 """
 
 from __future__ import annotations
@@ -33,11 +42,7 @@ def report() -> dict:
 
 
 def test_no_dominant_strategy_across_enemies_v1(report) -> None:
-    """RPS invariant: no single (composition, tactic) pair is the best
-    choice against EVERY enemy archetype. If a single cell wins all
-    three enemies, "decision" degenerates into "pick that cell,
-    always" — a wash.
-    """
+    """v1 pin preserved — no single (comp, tactic) cell wins every enemy."""
     assert report["dominant_strategy"] is False, (
         f"PHASE 2 DECISION FAIL: a single (comp,tactic) cell is best against every "
         f"enemy → the decision is a wash. distinct_best_cells="
@@ -46,9 +51,6 @@ def test_no_dominant_strategy_across_enemies_v1(report) -> None:
 
 
 def test_at_least_two_distinct_best_cells_v1(report) -> None:
-    """Across the enemy roster, at least two different (comp, tactic)
-    pairs must win their matchup. Otherwise the enemy read has no
-    effect on what the player should bring."""
     cells = list(report["distinct_best_cells"])
     assert len(cells) >= 2, (
         f"PHASE 2 DECISION FAIL: only {len(cells)} distinct best cell across the "
@@ -57,24 +59,28 @@ def test_at_least_two_distinct_best_cells_v1(report) -> None:
     )
 
 
-def test_per_enemy_spread_is_meaningful_v1(report) -> None:
-    """For every enemy, the best cell's atk_loss_pct is at least 10
-    percentage points lower than the worst cell's. Below that the
-    player can't feel the difference between choices."""
-    for enemy, summ in report["per_enemy"].items():
-        spread = int(summ["spread_pct"])
-        assert spread >= 10, (
-            f"PHASE 2 DECISION FAIL: enemy {enemy} spread={spread}pp between best "
-            f"({summ['best']}) and worst ({summ['worst']}). Below 10pp the choice "
-            f"is a shrug — need tactic/composition magnitude retune."
+def test_wrong_comp_per_enemy_is_felt_band_punished_v1(report) -> None:
+    """v2 core invariant: for each enemy, worst COMPOSITION must be at
+    least TWO verdict bands worse than best COMPOSITION. Owner:
+    'wrong comp je o 25pp horší' translated to felt outcome — must
+    cross win-cheap→win-pyrrhic OR win→loss, not just move a pp."""
+    for enemy, s in report["per_enemy"].items():
+        delta = int(s["comp_rank_delta"])
+        best = s["best_comp"]["composition"]
+        worst = s["worst_comp"]["composition"]
+        assert delta >= 2, (
+            f"PHASE 2 PUNISHMENT FAIL: enemy {enemy} — best comp {best} "
+            f"(rank {s['best_comp']['verdict_rank']}) vs worst comp {worst} "
+            f"(rank {s['worst_comp']['verdict_rank']}) rank_delta={delta}. "
+            f"Below 2 bands the wrong-comp is a shrug, not a real cost — the "
+            f"'wrong choice bolí' invariant fails. Player who brings the wrong "
+            f"army must actually LOSE or bleed heavily, not just score marginally."
         )
 
 
 def test_every_enemy_has_a_win_cell_v1(report) -> None:
-    """A game with an unwinnable enemy is degenerate. Every enemy in
-    the roster must have at least one (comp, tactic) cell that
-    ATTACKER wins — the player CAN find a right answer."""
-    per_enemy_winnable: dict[str, bool] = {}
+    """Every enemy must be winnable via some (comp, tactic) combo."""
+    per_enemy_winnable = {}
     for r in report["rows"]:
         if r["winner"] == "attacker":
             per_enemy_winnable[r["enemy"]] = True
@@ -85,24 +91,32 @@ def test_every_enemy_has_a_win_cell_v1(report) -> None:
         )
 
 
-def test_best_cost_strictly_below_worst_v1(report) -> None:
-    """For every enemy, best cell loss% is STRICTLY less than worst.
-    Equal = axis had no signal — decision is decoration."""
-    for enemy, summ in report["per_enemy"].items():
-        b = int(summ["best"]["atk_loss_pct"])
-        w = int(summ["worst"]["atk_loss_pct"])
-        assert b < w, (
-            f"PHASE 2 DECISION FAIL: enemy {enemy} best_loss={b} not < worst_loss={w}. "
-            f"Equal band = flat decision axis."
+def test_every_enemy_has_a_cheap_or_costly_win_cell_v1(report) -> None:
+    """The BEST choice per enemy must reach at least WIN_COSTLY (not
+    WIN_PYRRHIC). Otherwise 'right choice' still costs 60%+ troops =
+    always feels bad regardless of picking well."""
+    for enemy, s in report["per_enemy"].items():
+        best_verdict = s["best_cell"]["verdict"]
+        assert best_verdict in ("WIN_CHEAP", "WIN_COSTLY"), (
+            f"PHASE 2 REWARD FAIL: best cell for enemy={enemy} is {best_verdict} — "
+            f"even the RIGHT choice bleeds heavily. Right choice should reward "
+            f"the player with a cheap or costly win, not a pyrrhic one."
         )
 
 
 def test_report_shape_stable_v1(report) -> None:
-    """Guard against silent format drift."""
     assert report.get("schema") == "phase2_decision_certification_v1"
     assert isinstance(report.get("rows"), list) and len(report["rows"]) >= 12
     assert isinstance(report.get("per_enemy"), dict) and report["per_enemy"]
-    for enemy, summ in report["per_enemy"].items():
-        assert "best" in summ and "worst" in summ and "spread_pct" in summ
-        for slot in ("best", "worst"):
-            assert set(summ[slot].keys()) >= {"composition", "tactic", "atk_loss_pct", "verdict"}
+    assert isinstance(report.get("enemies"), dict) and \
+        set(report["enemies"].keys()) == {"INFANTRY_HORDE", "RANGED_KEEP", "CAVALRY_HORDE"}, (
+        "Phase 2 v2 expects 3 enemy archetypes: INFANTRY_HORDE, RANGED_KEEP, "
+        "CAVALRY_HORDE (added in v2)"
+    )
+    for enemy, s in report["per_enemy"].items():
+        for slot in ("best_cell", "worst_cell", "best_comp", "worst_comp"):
+            assert slot in s
+        assert "comp_rank_delta" in s
+        assert "spread_pct" in s
+    # content_note is present so the reader sees the tiered-stat balance follow-up.
+    assert "content_note" in report and "Follow-up phase" in report["content_note"]

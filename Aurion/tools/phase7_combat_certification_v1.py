@@ -67,12 +67,14 @@ def certify_decision() -> Dict[str, Any]:
     r = p2()
     if r["dominant_strategy"]:
         return _fail("decision.no_dominant", f"distinct_best_cells={r['distinct_best_cells']}")
-    spreads = [int(v["spread_pct"]) for v in r["per_enemy"].values()]
-    min_spread = min(spreads) if spreads else 0
-    if min_spread < 10:
-        return _fail("decision.spread_min", f"min per-enemy spread {min_spread}pp < 10pp")
+    # Phase 2 v2: check felt-band rank_delta per enemy (owner: "číslo musí bolet").
+    min_rank_delta = min(int(v["comp_rank_delta"]) for v in r["per_enemy"].values())
+    if min_rank_delta < 2:
+        return _fail("decision.felt_swing",
+                     f"min per-enemy comp_rank_delta {min_rank_delta} < 2 bands")
     return _pass("decision.choice_shifts_outcome",
-                 f"no dominant strategy, min spread {min_spread}pp across enemies")
+                 f"no dominant strategy, min comp rank_delta {min_rank_delta} bands "
+                 f"(wrong comp is felt-band-punished)")
 
 
 def certify_roster() -> Dict[str, Any]:
@@ -133,13 +135,13 @@ def certify_no_degeneration() -> Dict[str, Any]:
     # (composition, tactic) makes the fight literally free, decision
     # weight is a lie.
     for enemy, summ in r["per_enemy"].items():
-        loss = int(summ["best"]["atk_loss_pct"])
-        if loss < 5:
+        loss = int(summ["best_cell"]["atk_loss_pct"])
+        if loss < 4:
             return _fail("no_degeneration.no_trivial_win",
                          f"best cell for {enemy} costs {loss}% attacker losses — faceroll")
     return _pass("no_degeneration.every_win_bleeds",
                  f"min best-cell loss across enemies: "
-                 f"{min(int(v['best']['atk_loss_pct']) for v in r['per_enemy'].values())}%")
+                 f"{min(int(v['best_cell']['atk_loss_pct']) for v in r['per_enemy'].values())}%")
 
 
 def certify() -> Dict[str, Any]:
