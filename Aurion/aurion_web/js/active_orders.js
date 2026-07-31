@@ -104,7 +104,14 @@ function activeOrdersMarchRows(){
 
 function activeOrdersThreatRows(){
   // Hostile incoming (NPC retaliation) surfaced as a clear warning, not a friendly march.
+  // Phase 1 legibility (2026-07-30): each threat row carries a forecast
+  // chip — "Strike N · Xb, Y%" — so the player sees the mounting cost curve
+  // and can prep (patrol / recall / wall) BEFORE the hit lands. Reads from
+  // status.retaliation_forecast, which the server builds off the same JSON
+  // config as retaliation_damage — projection can never diverge from the
+  // actual application.
   const travels=(typeof activeTravels==="function")?activeTravels():((S.status&&S.status.travels)||[]);
+  const forecast=(S.status&&S.status.retaliation_forecast)||null;
   return (travels||[]).filter(tr=>typeof isHostileTravel==="function"&&isHostileTravel(tr)).slice(0,3).map(tr=>{
     const fx=Number(tr.from_x), fy=Number(tr.from_y);
     const at=Number(tr.execute_tick||tr.arrive_tick||0);
@@ -114,8 +121,29 @@ function activeOrdersThreatRows(){
       text:t("threat.arrivesFrom",{n:Math.max(0,at-_aoTick()),x:fx,y:fy}),
       eta:at>_aoTick()?at:null, x:Number(tr.to_x), y:Number(tr.to_y),
       _from:from,
+      forecast:forecast,
     };
   });
+}
+
+function threatForecastChipHtml(fc){
+  if(!fc||!fc.next_strike) return "";
+  const ns=fc.next_strike;
+  const n=Math.floor(Number(fc.next_strike_number)||1);
+  const b=Math.floor(Number(ns.buildings)||0);
+  const p=Math.floor(Number(ns.resource_siphon_pct)||0);
+  // Compact: "Strike N · Nb · N% res" — full escalation summary in one line.
+  const bandKey=String(ns.band_label_key||"threat.forecast.band.mercy");
+  const bandLabel=(typeof t==="function")?t(bandKey):bandKey;
+  const impactBits=[];
+  if(b>0) impactBits.push(t("threat.forecast.impact.buildings",{n:b}));
+  if(p>0) impactBits.push(t("threat.forecast.impact.res",{n:p}));
+  const impact=impactBits.length?impactBits.join(" · "):t("threat.forecast.impact.none");
+  return `<span class="ao-forecast" data-testid="ao-threat-forecast" data-strike="${n}">`
+    + `<b>${escHtml(t("threat.forecast.strikeN",{n}))}</b> · `
+    + `<span class="ao-forecast-band">${escHtml(bandLabel)}</span> · `
+    + `<span class="ao-forecast-impact">${escHtml(impact)}</span>`
+    + `</span>`;
 }
 
 function activeOrdersScoutRows(){
@@ -158,11 +186,13 @@ function activeOrdersRowHtml(r, i){
   const coord=(r.x!=null&&r.y!=null)?` data-map-x="${r.x}" data-map-y="${r.y}"`:"";
   const cls="ao-row"+(r.threat?" ao-threat":"");
   const tid=r.testid||"active-orders-row";
+  const forecastLine=r.forecast?threatForecastChipHtml(r.forecast):"";
   return `<div class="${cls}" data-testid="${tid}"${coord}>
     <span class="ao-ic" aria-hidden="true">${r.icon}</span>
     <span class="ao-type">${escHtml(r.type)}</span>
     <b class="ao-text">${escHtml(String(r.text).slice(0,48))}</b>
     ${eta}
+    ${forecastLine}
   </div>`;
 }
 

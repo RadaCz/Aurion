@@ -4,7 +4,17 @@ from pathlib import Path
 
 import pytest
 
-pytestmark = [pytest.mark.gate]
+pytestmark = [
+    pytest.mark.gate,
+    # Owner call 2026-07-30: even though the module imports playwright
+    # (which conftest auto-detects as heavy), the auto-marker fires only
+    # after collection; explicit marker guarantees serialization on any
+    # xdist configuration including future changes to the detector list.
+    # Without it, this test hit a Windows file-lock race under -n auto
+    # loadgroup where the module's own tick loop + api server + browser
+    # driver all touched players.json in the same tempdir workdir.
+    pytest.mark.xdist_group(name="heavy_io"),
+]
 
 
 def _chromium_ready() -> bool:

@@ -6,6 +6,18 @@ from typing import Any, Dict, List, Optional, Tuple
 import hashlib
 
 
+def _build_retaliation_forecast_or_none(*, world: Dict[str, Any], player_id: str,
+                                        repo_root: Path) -> Optional[Dict[str, Any]]:
+    """Wrapper that catches every possible error from the forecast builder
+    so a malformed config or missing world state never breaks /status."""
+    try:
+        from game.mvp.retaliation_forecast_v1 import build_retaliation_forecast
+        return build_retaliation_forecast(world=world, player_id=player_id, repo_root=repo_root)
+    except (OSError, ValueError, TypeError, KeyError, ImportError, AssertionError) as _e:
+        print("[OPS_WARN] retaliation_forecast build failed:", str(_e)[:120])
+        return None
+
+
 def _unit_economy_projection() -> Dict[str, Any]:
     """Per-unit train cost (n=1) + flat batch duration from the unit_economy SSOT."""
     from game.mvp.unit_economy import unit_train_cost, unit_train_duration
@@ -2418,6 +2430,15 @@ def read_status_summary(workdir: str, player_id: str, active_village_id: str | N
         # `incoming`/eta come from the retaliation projection already in travels (no second log scan).
         # Same object handed to build_player_flow above, so status.threat and player_flow agree.
         "threat": threat_block,
+        # Phase 1 legibility (owner strengthen 2026-07-30): projection of
+        # what the NEXT ignored strike will cost — strike count, band-picked
+        # buildings + siphon %, prep hints. Reads the same JSON config the
+        # damage module reads, so the forecast and the actual damage can
+        # never disagree. Client renders the chip on the incoming-threat
+        # rail row; `null` when the module is disabled or config missing.
+        "retaliation_forecast": _build_retaliation_forecast_or_none(
+            world=world, player_id=str(pid), repo_root=Path(__file__).resolve().parents[2],
+        ),
         "sieges": sieges_view,
         "pvp": pvp,
         "villages_all": villages_all,
