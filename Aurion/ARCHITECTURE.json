@@ -280,7 +280,7 @@
       "id": "engine",
       "key_files": [
         {
-          "lines": 15116,
+          "lines": 15119,
           "path": "game/mvp/tick_runner.py",
           "role": "MONOLITH. init_workdir(523), run(14910), run_tick(12658)->_run_tick_locked, apply_command(2626) the giant if-ctype dispatcher, event resolution, production, audit write. MUST NOT GROW."
         },
@@ -306,7 +306,7 @@
           "role": "resolve_raid = PvP/NPC raid resolver"
         },
         {
-          "bytes": "92263 bytes",
+          "bytes": "95732 bytes",
           "path": "game/mvp/dungeon_raid.py",
           "role": "3-room PvE dungeons (breach/hold/gamble), reuses resolve_battle_v1; canonical HERO_GEAR source"
         },

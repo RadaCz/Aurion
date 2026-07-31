@@ -3,7 +3,7 @@
   "units": {
     "archer": {
       "base_stats_milli": {
-        "attack": 3000,
+        "attack": 2000,
         "defense": 1000,
         "power": 11,
         "speed": 1000,
@@ -356,8 +356,8 @@
     },
     "skirmisher_t1": {
       "base_stats_milli": {
-        "attack": 2200,
-        "defense": 800,
+        "attack": 1900,
+        "defense": 1100,
         "power": 11,
         "speed": 1100,
         "upkeep_food": 2

@@ -136,16 +136,35 @@ def test_rooms_authored_for_every_archetype_v1() -> None:
 # Mechanical distinctness of enemy squads.                               #
 # --------------------------------------------------------------------- #
 
-def test_ruins_baseline_p10_calibration_preserved_v1() -> None:
-    """P10 shipped 6m/2a for T1 room 1 with ruins archetype. D-dungeons
-    branches enemy composition on archetype but MUST keep the ruins
-    baseline byte-identical — that's the balance point the intended
-    tutorial party was calibrated against."""
+def test_ruins_tier1_is_the_rps_tutorial_v1() -> None:
+    """Phase 2 v4 (2026-07-31, art. 7 v2) — the tier-1 ruins baseline
+    changed shape (was 6m/2a P10 calibration): the tutorial dungeon
+    now teaches RPS from step one. Room 1 mixes a small militia anchor
+    with cavalry defenders (via `create_dungeon_enemy_gear`) so the
+    player's spear (`anti_cav`) counter is the decisive factor between a
+    bare militia party (no counter → loses to raw cav stats) and a
+    spear-geared corridor (counter fires → clears). Bare-fails +
+    corridor-clears + arm-rail-clears are all pinned in
+    test_contract_art7_calibration_v1 against this shape.
+    """
+    from game.mvp.dungeon_raid import create_dungeon_enemy_gear
     sq = _create_squad(1, 1, "ruins")
-    assert sq == {"militia": 6, "archer": 2}, (
-        f"P10 REGRESSION: T1 ruins r1 was {sq}, must stay 6m/2a per the "
-        f"tutorial calibration."
+    gear = create_dungeon_enemy_gear(1, 1, "ruins")
+    assert sq == {"militia": 2}, (
+        f"art. 7 v2 REGRESSION: T1 ruins r1 militia anchor was {sq}, must "
+        f"stay 2 militia."
     )
+    assert gear == {"unitgear/light_cav_t1": 6}, (
+        f"art. 7 v2 REGRESSION: T1 ruins r1 cavalry (spear counter target) "
+        f"was {gear}, must stay 6 light_cav_t1."
+    )
+    # Tier 2+ ruins keeps the P10 mixed-comp baseline unchanged.
+    for tier in (2, 3):
+        sq2 = _create_squad(tier, 1, "ruins")
+        assert "militia" in sq2 and "archer" in sq2, (
+            f"tier {tier} ruins must keep the pre-Phase-2-v4 militia+archer "
+            f"mix; got {sq2}"
+        )
 
 
 def test_dragon_archetype_is_pure_ranged_burst_v1() -> None:

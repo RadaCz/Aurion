@@ -85,12 +85,20 @@ def certify_roster() -> Dict[str, Any]:
     firing = r["counter_rules_can_fire_on_live"]
     if not firing:
         return _fail("roster.counter_matrix_alive", "0 counter rules fire on live roster")
-    delta = int(r["anti_infantry_delta_pct"])
-    if delta < 10:
+    # Phase 2 v4 (matched-stat retune) invalidates archer_vs_militia as a
+    # counter-magnitude probe — with matched stats + mutual annihilation
+    # in the matched-count fight the raw loss% doesn't distinguish. Rely
+    # on Phase 2's counter-toggle disconfirming count (which now covers
+    # anti_infantry properly) as the roster contribution measure.
+    counter_driven = int(r.get("phase2_counter_driven_matchups") or 0)
+    total = int(r.get("phase2_total_matchups") or 0)
+    if total < 1 or counter_driven < total:
         return _fail("roster.tags_shift_outcome",
-                     f"anti_infantry delta only {delta}pp — counter is authored but doesn't move outcome")
+                     f"only {counter_driven}/{total} RPS matchups counter-driven — "
+                     f"one or more roster tags is decorative")
     return _pass("roster.counters_fire_and_shift",
-                 f"{len(firing)} rules fire on live roster, anti_infantry delta {delta}pp")
+                 f"{len(firing)} rules fire on live roster, "
+                 f"{counter_driven}/{total} Phase 2 RPS matchups counter-driven")
 
 
 def certify_hero() -> Dict[str, Any]:

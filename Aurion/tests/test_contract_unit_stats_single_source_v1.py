@@ -39,13 +39,17 @@ REPO = pathlib.Path(__file__).resolve().parents[1]
 UNITS = REPO / "game" / "content" / "units" / "units_v1.json"
 
 # Today's effective battle values — the behavior this slice must NOT change.
-# D0.1 (2026-07-29 revert of D1a, owner directive): attack milli feeds combat
-# directly (not power), so T0 archer as a glass-cannon vs militia is coherent
-# — my earlier D1a rebase 3000 → 1600 was wrong. Reverted to shipped 3000
-# milli = atk 3.
+# D0.1 (2026-07-29 revert of D1a): attack milli feeds combat directly (not
+# power), so T0 archer as a glass-cannon vs militia was atk 3 (3000 milli).
+# Phase 2 v4 (2026-07-31, owner brief): archer levelled to the matched
+# tier-1 budget of 3000 (2000/1000) — the counter-toggle disconfirming
+# probe proved archer's old raw-stat dominance broke the RPS system. This
+# guard still holds its original job (unit stats have ONE source of truth,
+# battle sees exactly what content authors) — it just tracks the new
+# authored numbers rather than the pre-role-first ones.
 EXPECTED = {
     "militia": {"hp": 10, "atk": 2, "def": 1},
-    "archer": {"hp": 8, "atk": 3, "def": 1},
+    "archer": {"hp": 8, "atk": 2, "def": 1},
     "scout": {"hp": 6, "atk": 1, "def": 1},
 }
 

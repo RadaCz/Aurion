@@ -1,22 +1,37 @@
-"""CONTRACT art. 7 — the calibrated first-hour dungeon, pinned end to end.
+"""CONTRACT art. 7 v2 — the calibrated first-hour RPS dungeon, pinned end to end.
 
-Calibration 2026-07-20 (P10 step 4), measured on the real milli engine and
-bounded from both sides before any number landed:
+Art. 7 v1 (P10 step 4, 2026-07-20) pinned an old raw-stat calibration:
+spear_t1 2200/2800 strictly beat a militia slot on both stats, and rooms
+were mixed militia/archer sized against that dominance. Phase 2 v3 role-
+first stats (2026-07-30) retired raw-stat dominance in favour of matched
+budgets + counter tags — spear became a 1200/1800 tank with the
+`anti_cav` tag, same combat budget as militia. The v1 rule was superseded.
 
-  spear_t1 2200/2800        strictly beats a militia slot (2000/1000)
-  tier-1 rooms (6,2)(7,2)(8,2)   rising; the old formula + template multipliers
-                                 double-applied pacing into unbeatable rooms
-  hero_xp_per_room_base 100      within-run growth: L1 takes r1, L2 takes r2,
-                                 L3 takes the boss — the transplanted hero model
-                                 is what carries the run, exactly as designed
+Art. 7 v2 (Phase 2 v4, 2026-07-31) is the comply-forward: preserve the
+ORIGINAL intent ("arming a squad must pay off / bare must fail") on the
+NEW mechanism (counter role, not raw stat). The tutorial dungeon teaches
+RPS from step one — its defenders are cavalry (via `create_dungeon_enemy_gear`
+promotion), which the spear-armed corridor counters and bare militia
+does not.
+
+Calibration measured on the real milli engine, both sides bounded:
+  spear_t1 1200/1800         role-first tank; anti_cav tag opens counter
+  tier-1 rooms (militia anchor + cavalry gear, 8 units/room)
+                             r1: 2 militia + 6 light_cav_t1
+                             r2: 3 militia + 5 light_cav_t1
+                             r3: 4 militia + 4 light_cav_t1
+                             cav shrinks; militia grows; counter tension
+                             is decisive early, fades toward the boss.
+  hero_xp_per_room_base 100  within-run growth: L1 takes r1, L2 r2, L3 r3
 
 Laws pinned here, real content + real formula + real engine, no patches:
-  1. 8 bare militia FAIL room 1 — gear decides (article 7's promise);
+  1. 8 bare militia FAIL room 1 — no counter, dies to raw cav (v2 promise);
   2. the honest capped corridor party (3 militia + 5 spear_t1, what the
-     tutorial expedition grants) clears ALL THREE rooms in one pass with the
-     hero model on;
+     tutorial expedition grants) clears ALL THREE rooms in one pass with
+     the hero model on — spear's `anti_cav` counter is decisive;
   3. the clear mints hero gear;
-  4. spear_t1 strictly beats militia per slot in content.
+  4. spear_t1 is a valid role-first sidegrade of militia at matched budget
+     (higher defence for its tank role, `anti_cav` tag opens the matrix).
 """
 
 from __future__ import annotations
@@ -95,23 +110,71 @@ def _rooms(tmp_path):
     return out
 
 
-def test_spear_strictly_beats_militia_per_slot_v1() -> None:
+def test_spear_is_a_valid_role_first_sidegrade_of_militia_v1() -> None:
+    """Art. 7 v2 (Phase 2 v4 role-first RPS, 2026-07-31): the original
+    "strictly beats per-slot" rule from art. 7 v1 was a relic of the flat
+    raw-stat era where every geared unit had to dominate a bare militia
+    on both axes. Phase 2 v3 role-first stats retired that: units now
+    share a matched combat budget (~3000 attack+defense combined) and
+    earn their edge through role tags and the counter matrix.
+
+    The invariant art. 7 was really protecting — "arming a squad must
+    pay off" — comply-forwards to: a geared unit is a valid sidegrade
+    of the bare unit (same budget, different allocation) AND carries a
+    tag that opens the counter matrix. Spear satisfies both: budget
+    parity with militia, higher defence for its tank role, and the
+    `anti_cav` tag that fires in the tier-1 tutorial dungeon (see
+    `create_dungeon_enemy_gear`).
+    """
     from game.mvp.squad_combat_v1 import load_units_data, unit_battle_stats_milli
 
-    st = unit_battle_stats_milli(load_units_data())
+    units = load_units_data()
+    st = unit_battle_stats_milli(units)
     mil, sp = st["militia"], st["spear_t1"]
-    assert sp["atk"] > mil["atk"] and sp["def"] > mil["def"], (
-        f"a geared slot must strictly beat a bare one: spear {sp} vs militia {mil}"
+    mil_budget = int(mil["atk"]) + int(mil["def"])
+    sp_budget = int(sp["atk"]) + int(sp["def"])
+    assert sp_budget >= mil_budget, (
+        f"role-first budget parity broken: spear {sp_budget} < militia "
+        f"{mil_budget} (matched-budget sidegrade must not fall below bare)"
+    )
+    assert sp["def"] > mil["def"], (
+        f"spear must carry its tank role via higher defence than militia: "
+        f"spear def={sp['def']} vs militia def={mil['def']}"
+    )
+    spear_tags = list((units.get("spear_t1") or {}).get("tags") or [])
+    assert "anti_cav" in spear_tags, (
+        f"spear must carry the anti_cav counter tag (that is its role): tags={spear_tags}"
     )
 
 
-def test_calibrated_rooms_are_the_single_authority_v1() -> None:
-    from game.mvp.dungeon_raid import create_dungeon_enemy_squad as f
+def test_calibrated_tier1_rps_room_is_the_single_authority_v1() -> None:
+    """Art. 7 v2 (Phase 2 v4, 2026-07-31): the tier-1 tutorial dungeon
+    teaches RPS from step one. Rooms mix a militia anchor (via `troops`)
+    with cavalry defenders (via `create_dungeon_enemy_gear`) so the
+    player's `anti_cav` counter is the decisive factor between a bare
+    party (no counter → loses to raw cav stats) and a spear-geared
+    corridor (counter fires → clears). Cavalry shrinks from r1 to r3
+    (6 → 5 → 4) as the militia anchor grows (2 → 3 → 4); total room
+    size stays at 8 units.
+    """
+    from game.mvp.dungeon_raid import (
+        create_dungeon_enemy_squad as squad,
+        create_dungeon_enemy_gear as gear,
+    )
 
-    got = [tuple(f(1, r).values()) for r in (1, 2, 3)]
-    assert got == [(6, 2), (7, 2), (8, 2)], (
-        f"tier-1 rooms drifted from the calibrated finals: {got} — recalibrate "
+    got_squad = [dict(squad(1, r)) for r in (1, 2, 3)]
+    got_gear = [dict(gear(1, r)) for r in (1, 2, 3)]
+    assert got_squad == [{"militia": 2}, {"militia": 3}, {"militia": 4}], (
+        f"tier-1 tutorial militia anchor drifted: {got_squad} — recalibrate "
         f"against the engine, do not hand-edit"
+    )
+    assert got_gear == [
+        {"unitgear/light_cav_t1": 6},
+        {"unitgear/light_cav_t1": 5},
+        {"unitgear/light_cav_t1": 4},
+    ], (
+        f"tier-1 tutorial cavalry (spear counter target) drifted: {got_gear} "
+        f"— recalibrate against the engine, do not hand-edit"
     )
 
 

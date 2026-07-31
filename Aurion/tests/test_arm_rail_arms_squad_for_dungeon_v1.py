@@ -125,7 +125,11 @@ def test_rail_built_geared_squad_clears_the_first_dungeon(tmp_path: Path):
     # starter kit is granted at REGISTER; confirm it is present (the whole point of the fix)
     owned0 = int(((rj("items.json").get("players") or {}).get("p1") or {}).get("fungible", {}).get("unitgear/spear_t1") or 0)
     assert owned0 >= _ARM_SQUAD_SPEAR_TARGET, f"REGISTER must grant the starter spear kit; owned={owned0}"
-    vv["troops"] = {"militia": 3, "archer": 0}
+    # DUNGEON_RAID sends only 3 militia (the tutorial corridor identity —
+    # {militia:3, spear_t1:5} = 8 fight units, exactly the L1 squad_cap). The
+    # village stocks a reserve so per-room losses don't self-reject subsequent
+    # calls with `not_enough_troops` (test_contract_art7 stocks the same way).
+    vv["troops"] = {"militia": 30, "archer": 0}
     vv.setdefault("buildings", {})["barracks"] = 1
     vv["buildings"]["workshop"] = 1
     wj("villages.json", vdoc)
@@ -160,15 +164,22 @@ def test_rail_built_geared_squad_clears_the_first_dungeon(tmp_path: Path):
 
     status = None
     for room in range(6):
+        # Room 1 costs the corridor a militia (spear soaks the counter,
+        # infantry eats the bleed); subsequent rooms send whatever militia
+        # is still alive so the raid isn't self-rejected with not_enough_troops.
+        alive = int((rj("villages.json")["villages"][vid].get("troops") or {}).get("militia") or 0)
+        send = min(3, max(0, alive))
+        if send <= 0:
+            break
         write_command(str(wd), "p1", "DUNGEON_RAID",
-                      {"x": dx, "y": dy, "troops": {"militia": 3}, "choice": "hold",
-                       "tactic": "AGGRESSIVE_PUSH"}, f"d{room}")
-        tick(2)
+                      {"x": dx, "y": dy, "troops": {"militia": send},
+                       "choice": "hold"}, f"d{room}")
+        tick()
         run = read_dungeon_run(str(wd), "p1", dx, dy)
         status = (run or {}).get("status")
         if status in ("CLEARED", "FAILED"):
             break
     assert status == "CLEARED", (
-        f"a rail-built geared squad (3 militia + {_ARM_SQUAD_SPEAR_TARGET} spear, fresh L1 commander) must "
-        f"clear the first t1 dungeon in-run; got {status}"
+        f"a rail-built geared squad (3 militia + {_ARM_SQUAD_SPEAR_TARGET} spear, "
+        f"fresh L1 commander) must clear the first t1 dungeon in-run; got {status}"
     )

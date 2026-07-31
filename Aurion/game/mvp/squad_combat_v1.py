@@ -29,7 +29,7 @@ from typing import Any, Dict, List, Optional
 # these values; test_contract_unit_stats_single_source_v1 pins both directions.
 BASE_UNIT_STATS: Dict[str, Dict[str, int]] = {
     "militia": {"hp": 10, "atk": 2, "def": 1},
-    "archer": {"hp": 8, "atk": 3, "def": 1},   # D0.1 revert 2026-07-29: attack milli feeds combat directly, archer glass-cannon vs militia is coherent (owner)
+    "archer": {"hp": 8, "atk": 2, "def": 1},   # Phase 2 v4 (2026-07-31, owner): archer levelled to matched tier-1 budget of 3000 (2000/1000); the counter-toggle probe proved the earlier 3000/1000 broke the RPS system via raw-stat dominance.
     "scout": {"hp": 6, "atk": 1, "def": 1},
 }
 

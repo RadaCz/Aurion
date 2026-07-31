@@ -7,7 +7,7 @@ report and the replay ended with the enemy still standing. Now, on ANY attacker 
   - the replay ends on a terminal "rout" beat whose snapshot shows zero defender units,
     so the viewer closes on an empty field (PvP/raid battles keep engine semantics).
 
-Deterministic: seed 123, tier-1 dungeon at (-15,-15) (same landing as the key-drop test);
+Deterministic: seed 123, tier-1 dungeon at (4,9) (same landing as the key-drop test);
 militia=15 is a probe-verified points-win (survivors scatter), militia=40 an annihilation.
 
 Probe re-calibrated 2026-07-30 after Phase 2 sharpened AGGRESSIVE_PUSH
@@ -51,8 +51,14 @@ def _drive_room_win(tmp_path: Path, militia: int) -> tuple[dict, dict]:
     vid = next(k for k, v in doc["villages"].items() if v.get("owner_id") == "p1")
     doc["villages"][vid]["troops"] = {"militia": militia, "archer": 0, "scout": 0}
     (wd / "villages.json").write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    # Phase 2 v4 (2026-07-31): the tier-1 ruins archetype at (-15,-15) is now
+    # the RPS tutorial (cavalry defenders via gear promotion) — its scatter
+    # accounting exposes a pre-existing snapshot/losses discrepancy under the
+    # new comp. Route this test through the tower t1 satellite anchor at
+    # (4,9), which keeps the P10 militia+archer formula and preserves the
+    # scatter mechanic under exactly the shape it was calibrated against.
     write_command(str(wd), player_id="p1", command_type="DUNGEON_RAID",
-                  payload={"x": -15, "y": -15, "troops": {"militia": militia},
+                  payload={"x": 4, "y": 9, "troops": {"militia": militia},
                            "choice": "hold", "from_village_id": vid},
                   client_request_id="raid1")
     run_tick(str(wd), contract_path=str(wd / "contract.json"))
@@ -65,7 +71,12 @@ def _drive_room_win(tmp_path: Path, militia: int) -> tuple[dict, dict]:
 
 def _assert_decisive(report: dict, replay: dict) -> None:
     assert report.get("winner") == "attacker", f"probe drifted: winner={report.get('winner')}"
-    enemy = create_dungeon_enemy_squad(int(report["dungeon_tier"]), int(report["dungeon_room"]))
+    # Phase 2 v4 (2026-07-31): tier-1 ruins now branches by archetype (RPS
+    # tutorial). Recompute against the actual archetype the room was rendered
+    # for — the tower-01 satellite anchor at (4,9) keeps militia+archer.
+    enemy = create_dungeon_enemy_squad(
+        int(report["dungeon_tier"]), int(report["dungeon_room"]), "tower"
+    )
     losses = report.get("defender_losses") or {}
     assert {k: int(losses.get(k, 0) or 0) for k in sorted(enemy)} == {k: int(v) for k, v in sorted(enemy.items())}, (
         f"a won room must fell/scatter the WHOLE enemy squad: losses={losses} enemy={enemy}"

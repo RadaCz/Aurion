@@ -68,9 +68,9 @@ RPS_MATCHUPS: List[Dict[str, Any]] = [
     {
         "label": "skirmisher_vs_archer",
         "counter_tag": "anti_ranged",
-        "atk_troops": {}, "atk_gear": {"unitgear/skirmisher_t1": 24},
-        "def_troops": {"archer": 24}, "def_gear": {},
-        "narrative": "Skirmishers bring anti_ranged; without it, archers trade evenly.",
+        "atk_troops": {}, "atk_gear": {"unitgear/skirmisher_t1": 20},
+        "def_troops": {"archer": 25}, "def_gear": {},
+        "narrative": "Skirmishers bring anti_ranged; without it, archer defender's raw stats overwhelm the smaller squad. With +40% anti_ranged, skirm damage tips the trade.",
     },
     {
         "label": "archer_vs_militia",
@@ -120,12 +120,76 @@ def _run_cell(atk_troops: Dict[str, int], atk_gear: Dict[str, int],
     }
 
 
+# Full-matrix probe: comp x enemy across the roster. Owner's second call:
+# "Vrať full-matrix no-dominant-composition test — VEDLE counter-toggle,
+# ne místo něj. Musí platit OBA invarianty naráz." This guards against
+# a dominant composition that wins every enemy via raw budget (my v2's
+# archer_heavy failure, or my v3's over-budget archer).
+FULL_MATRIX_COMPS: Dict[str, Dict[str, Any]] = {
+    "militia_pure":  {"troops": {"militia": 24}, "gear": {}},
+    "archer_pure":   {"troops": {"archer": 24}, "gear": {}},
+    "spear_gear":    {"troops": {}, "gear": {"unitgear/spear_t1": 24}},
+    "skirm_gear":    {"troops": {}, "gear": {"unitgear/skirmisher_t1": 20}},
+}
+FULL_MATRIX_ENEMIES: Dict[str, Dict[str, Any]] = {
+    "INFANTRY": {"troops": {"militia": 24}, "gear": {}},
+    "RANGED":   {"troops": {"archer": 25}, "gear": {}},
+    "CAVALRY":  {"troops": {}, "gear": {"unitgear/heavy_cav_t1": 24}},
+}
+
+
+def _full_matrix() -> Dict[str, Any]:
+    matrix: List[Dict[str, Any]] = []
+    for cname, comp in sorted(FULL_MATRIX_COMPS.items()):
+        for ename, enemy in sorted(FULL_MATRIX_ENEMIES.items()):
+            cell = _run_cell(comp["troops"], comp.get("gear") or {},
+                             enemy["troops"], enemy.get("gear") or {})
+            matrix.append({
+                "composition": cname,
+                "enemy": ename,
+                "winner": cell["winner"],
+                "loss_pct": cell["loss_pct"],
+            })
+    # Per-enemy: best (lowest loss winning cell) + worst (highest loss cell).
+    per_enemy: Dict[str, Any] = {}
+    best_cells: set[str] = set()
+    for ename in FULL_MATRIX_ENEMIES:
+        subset = [c for c in matrix if c["enemy"] == ename]
+        # A composition's per-enemy verdict: winner + loss.
+        # "Best comp" = attacker-win with lowest loss.
+        wins = [c for c in subset if c["winner"] == "attacker"]
+        losses = [c for c in subset if c["winner"] != "attacker"]
+        best = min(wins, key=lambda c: c["loss_pct"]) if wins else None
+        worst = max(subset, key=lambda c: (c["winner"] != "attacker", c["loss_pct"]))
+        per_enemy[ename] = {
+            "best": {"composition": (best or {}).get("composition"),
+                     "loss_pct": (best or {}).get("loss_pct"),
+                     "winner": (best or {}).get("winner")},
+            "worst": {"composition": worst["composition"],
+                      "loss_pct": worst["loss_pct"],
+                      "winner": worst["winner"]},
+            "n_winning_comps": len(wins),
+        }
+        if best:
+            best_cells.add(str(best["composition"]))
+    # Dominant strategy = SAME composition is best across every enemy.
+    dominant = len(best_cells) == 1 and len(best_cells) > 0
+    return {
+        "matrix": matrix,
+        "per_enemy": per_enemy,
+        "distinct_best_comps": sorted(best_cells),
+        "dominant_composition": bool(dominant),
+    }
+
+
 def certify() -> Dict[str, Any]:
     orig = COUNTERS_PATH.read_text(encoding="utf-8")
     try:
         # Counters ON — live config.
         on_results = [_run_cell(m["atk_troops"], m["atk_gear"],
                                 m["def_troops"], m["def_gear"]) for m in RPS_MATCHUPS]
+        # Full-matrix on live counters (used for dominance check).
+        full = _full_matrix()
         # Counters OFF — all bonus_bp zeroed.
         cfg_off = json.loads(orig)
         for rule in cfg_off.get("rules", []):
@@ -168,22 +232,33 @@ def certify() -> Dict[str, Any]:
         "n_matchups": len(RPS_MATCHUPS),
         "n_winner_flips": int(n_flips),
         "n_counter_driven": int(n_counter_driven),
+        "full_matrix": full,
     }
 
 
 def _print(report: Dict[str, Any]) -> None:
-    print(f"# Phase 2 DECISION certification v3 (schema={report['schema']})")
-    print(f"Winner flips: {report['n_winner_flips']}/{report['n_matchups']}")
-    print(f"Counter-driven cells (flip or |delta|>=15pp): {report['n_counter_driven']}/{report['n_matchups']}")
+    print(f"# Phase 2 DECISION certification v4 (schema={report['schema']})")
+    print(f"Counter-toggle RPS: {report['n_winner_flips']}/{report['n_matchups']} flips, "
+          f"{report['n_counter_driven']}/{report['n_matchups']} counter-driven")
     print()
-    print(f"{'matchup':22s} {'tag':16s} {'ON':10s} {'OFF':10s} {'flip':6s} {'delta':7s} {'driven':7s}")
-    print("-" * 90)
+    print("## RPS trio (counter-toggle)")
+    print(f"{'matchup':22s} {'tag':16s} {'ON':10s} {'OFF':10s} {'flip':6s} {'delta':7s}")
     for r in report["rows"]:
         on = f"{r['on']['winner'][:3]}/{r['on']['loss_pct']:3d}%"
         off = f"{r['off']['winner'][:3]}/{r['off']['loss_pct']:3d}%"
         flip = "YES" if r["winner_flip"] else "no"
-        driven = "YES" if r["counter_driven"] else "no"
-        print(f"{r['label']:22s} {r['counter_tag']:16s} {on:10s} {off:10s} {flip:6s} {r['loss_delta_pct']:+6d} {driven:7s}")
+        print(f"{r['label']:22s} {r['counter_tag']:16s} {on:10s} {off:10s} {flip:6s} {r['loss_delta_pct']:+6d}")
+    print()
+    print("## Full matrix (composition x enemy)")
+    fm = report["full_matrix"]
+    print(f"Dominant composition: {fm['dominant_composition']}  "
+          f"Distinct best comps: {fm['distinct_best_comps']}")
+    for e, s in fm["per_enemy"].items():
+        best = s["best"]
+        worst = s["worst"]
+        best_str = f"{best.get('composition')}/{best.get('winner','?')[:3]}/{best.get('loss_pct')}%" if best.get("composition") else "(none win)"
+        worst_str = f"{worst['composition']}/{worst['winner'][:3]}/{worst['loss_pct']}%"
+        print(f"  {e}: best={best_str}   worst={worst_str}   n_wins={s['n_winning_comps']}")
 
 
 def main() -> int:

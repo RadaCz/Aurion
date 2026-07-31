@@ -6715,6 +6715,9 @@ def apply_command(world, players, villages, cmd: Dict[str, Any], cmd_index: int,
             from game.mvp.items import add_items
             add_items(workdir=str(workdir), player_id=str(pid), items={
                 "bp/unit_spear_t1": 1,
+                # Starter grant sized to _ARM_SQUAD_SPEAR_TARGET (=5): fills
+                # the L1 squad_cap (8) alongside the 3 base militia. Any more
+                # would sit as inventory the rail's cap-fit target can't use.
                 "unitgear/spear_t1": 5,
             })
         except (OSError, ValueError, TypeError, KeyError, json.JSONDecodeError, UnicodeDecodeError, AssertionError, ImportError) as e:

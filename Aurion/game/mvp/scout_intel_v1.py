@@ -31,8 +31,10 @@ def _load_unit_tags_map() -> Dict[str, List[str]]:
         for uid, cfg in (catalog.get("units") or {}).items():
             if isinstance(cfg, dict):
                 out[str(uid)] = [str(t) for t in (cfg.get("tags") or [])]
-    except (OSError, ValueError, TypeError):
-        pass
+    except (OSError, ValueError, TypeError) as _load_err:
+        # Fail-closed to empty tag map — scout_intel then reports no counter
+        # hint rather than crashing the fill-and-cache path.
+        _ = _load_err
     _UNIT_TAG_CACHE = out
     return out
 

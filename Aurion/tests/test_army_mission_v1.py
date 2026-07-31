@@ -38,7 +38,9 @@ def test_ready_mission_joins_target_and_squad_truth():
     assert mission["target"]["loot_estimate"] == {"wood": 20}
     assert mission["squad"]["selected"] == {"militia": 6, "archer": 1}
     assert mission["squad"]["gear_delta"] == {"attack": 2, "defense": 2}
-    assert mission["squad"]["attack"] == 17
+    # Phase 2 v4 (2026-07-31): archer atk 3000 -> 2000 (owner's matched-budget
+    # fix). Recompute: 6 militia (2) + 1 archer (2) + gear (+2) = 16 attack.
+    assert mission["squad"]["attack"] == 16
     assert mission["squad"]["defense"] == 9
 
 

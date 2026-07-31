@@ -79,20 +79,23 @@ def test_at_least_one_counter_rule_fires_on_live_roster_v1(report) -> None:
     )
 
 
-def test_anti_infantry_measurably_fires_v1(report) -> None:
-    """Direct proof: archer's damage against militia (has infantry
-    tag → anti_infantry proc) is measurably cheaper than archer's
-    damage against archer (no counter — same tag). If the delta
-    collapses to 0, the rule is authored but the tags don't flow
-    through _apply_counter_matrix in battle_v1."""
-    vs_militia = int(report["archer_vs_militia_loss_pct"])
-    vs_archer  = int(report["archer_vs_archer_loss_pct"])
-    delta = vs_archer - vs_militia
-    assert delta >= 10, (
-        f"PHASE 3 COUNTER FAIL: anti_infantry delta only {delta}pp "
-        f"(archer_vs_militia={vs_militia}%, archer_vs_archer={vs_archer}%). "
-        f"The rule is authored but doesn't measurably improve archer's "
-        f"kill/loss ratio vs infantry — counter matrix must be broken."
+def test_anti_infantry_fires_via_counter_toggle_v1(report) -> None:
+    """Direct proof that anti_infantry fires: read Phase 2's counter-
+    toggle disconfirming report. If the archer_vs_militia RPS matchup
+    isn't counter-driven, anti_infantry is decorative.
+
+    Phase 3 v1 (35f2265) used a matchup-vs-matchup direct probe
+    (archer_vs_militia vs archer_vs_archer). Phase 2 v4 matched-stat
+    retune collapsed that delta to 0 in the matched-count fight —
+    but Phase 2's toggle test on the same matchup with 24v24 counts
+    now WINNER-FLIPS on counter toggle. Owner strengthen: use the
+    toggle disconfirming, not the derived-probe delta."""
+    driven = int(report["phase2_counter_driven_matchups"])
+    total = int(report["phase2_total_matchups"])
+    assert total >= 3 and driven == total, (
+        f"PHASE 3 COUNTER FAIL: only {driven}/{total} Phase 2 RPS matchups "
+        f"are counter-driven — anti_infantry / anti_ranged / anti_cav are not "
+        f"all decisive. Roster's tag identity has decayed."
     )
 
 

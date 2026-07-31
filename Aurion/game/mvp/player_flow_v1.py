@@ -79,6 +79,15 @@ _GUIDED_FIRST_RAID_RECOMMENDED_CAP = 6
 # gear is CRAFTED from the onboarding blueprint (bp/unit_spear_t1), but the rail never guided craft+equip,
 # so the guided player arrived bare and wiped. The arm-villager step now forges + equips up to this many
 # spear_t1 before the dungeon. OWNER: tutorial-feel constant — flag for playtest.
+# Held at 5 to fit the L1 hero squad_cap (DEFAULT_SQUAD_CAP=8 in
+# dungeon_hero_model_v1.py). Fight stack = base militia + equipped spear
+# (squad_combat_v1.normalize_stack adds, does not consume militia), so
+# {militia:3, gear:5} normalises to {militia:3, spear_t1:5} = 8 fight units,
+# exactly at the L1 cap. Bumping this without bumping the cap is a self-
+# rejecting rail — squad_too_large before the first swing. Phase 2 v4's
+# spear stat retune (2200/2800 -> 1200/1800) shrinks the party's power, not
+# its headcount; the T1 clear test measures whether 8 total attackers still
+# suffice with role-first stats.
 _ARM_SQUAD_SPEAR_TARGET = 5
 
 

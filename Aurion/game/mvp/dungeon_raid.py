@@ -490,7 +490,46 @@ def create_dungeon_enemy_squad(tier: int, room: int, archetype: str = "ruins", r
         # A party without hp/loss buffer eats brutal damage per volley.
         return {"militia": 0, "archer": int(4 + t * 2 + room_num)}
     # Default = "ruins" baseline (P10 calibration).
+    # Tier 1 tutorial (Phase 2 v4, 2026-07-31): the room's tiered cavalry
+    # arrives via `create_dungeon_enemy_gear`; base troops carry the militia
+    # anchor. Sized so 8 bare militia FAIL (no counter) and a spear-geared
+    # corridor (3 militia + 5 spear_t1) CLEARS via `anti_cav` counter fire.
+    if t == 1:
+        return {"militia": int(1 + room_num)}
     return {"militia": int(3 + t * 2 + room_num), "archer": int(1 + t)}
+
+
+def create_dungeon_enemy_gear(tier: int, room: int, archetype: str = "ruins") -> Dict[str, int]:
+    """Enemy militia_gear for a dungeon room — non-legacy (tiered) NPC units.
+
+    battle_v1's `normalize_stack` only accepts legacy unit keys (militia,
+    archer, scout) in a village's `troops` dict; tiered units (spear_t1,
+    light_cav_t1, ...) reach the fight through `militia_gear` promotion.
+    NPCs use the same channel so their rooms can carry role identity —
+    e.g. tier 1 ruins mixes militia (in troops) + light_cav_t1 (via
+    unitgear) so the player's spear_t1 `anti_cav` counter is the deciding
+    factor between a bare militia party and a spear-geared corridor.
+
+    Phase 2 v4 (2026-07-31, owner brief): tutorial teaches RPS from step
+    one. Room 1 defenders are counter-material for spear (cavalry); bare
+    militia has no counter and loses via raw stats, a spear-geared
+    corridor party's anti_cav counter tips the trade.
+
+    Returns {} for archetypes/tiers with no tiered NPC units — battle
+    then runs on legacy troops alone (unchanged pre-Phase-2-v4 behavior).
+    """
+    room_num = max(1, int(room))
+    t = int(tier)
+    arch = str(archetype or "ruins").lower()
+    if arch == "ruins" and t == 1:
+        # RPS tutorial (Phase 2 v4, 2026-07-31): cavalry defenders shrink
+        # room-by-room (r1=6, r2=5, r3=4) so the `anti_cav` counter is
+        # decisive in room 1 and progressively less so as the militia
+        # anchor grows. Probed live: 8 bare militia FAIL room 1 (no
+        # counter → dies to raw cav stats), a spear-geared corridor
+        # (3 militia + 5 spear_t1) CLEARS all three rooms in one pass.
+        return {"unitgear/light_cav_t1": max(0, int(7 - room_num))}
+    return {}
 
 
 def apply_choice_modifiers(choice: str, battle_payload: Dict[str, Any]) -> Dict[str, Any]:
@@ -1008,10 +1047,12 @@ def apply_dungeon_raid(
     battle_payload["modifiers"] = modifiers
 
     # Create temporary defender village data
+    enemy_gear = create_dungeon_enemy_gear(tier, current_room, archetype)
     temp_villages = {**villages}
     temp_villages[defender_village_id] = {
         "owner_id": f"npc_dungeon_t{tier}_r{current_room}",
         "troops": enemy_squad,
+        "militia_gear": enemy_gear,
         "resources": {"wood": 0, "clay": 0, "iron": 0, "food": 0},
         "npc_tier": tier,
         "npc_kind": "fortress"  # Dungeons are fortress-type
@@ -1157,21 +1198,42 @@ def apply_dungeon_raid(
     # Deterministic: pure function of enemy_squad + the already-resolved battle docs.
     if str(battle_result.get("winner") or "") == "attacker":
         _def_losses = battle_result.get("defender_losses") or {}
+        # Phase 2 v4 (2026-07-31): the rout beat must cover BOTH the base
+        # troops (militia/archer/scout in `enemy_squad`) AND the units
+        # promoted from `enemy_gear` — otherwise a scatter with gear-only
+        # residue leaves live cav on the field. Sum expected defender count
+        # per unit id from both sources; battle reports its losses under
+        # the promoted unit id (e.g. `light_cav_t1`), so the diff works
+        # against the flattened dict.
+        _expected: Dict[str, int] = {k: int(v or 0) for k, v in enemy_squad.items()}
+        try:
+            from game.mvp.squad_combat_v1 import (
+                normalize_stack as _sq_norm,
+                load_units_data as _sq_units,
+            )
+            _units_by_id = _sq_units(repo_root)
+            _promoted = _sq_norm({}, enemy_gear or {}, _units_by_id)
+            for k, v in _promoted.items():
+                _expected[k] = int(_expected.get(k, 0) or 0) + int(v or 0)
+        except (ImportError, OSError, ValueError, TypeError, KeyError, AttributeError) as _promote_err:
+            # Fall back to enemy_squad-only expectation; the scatter guard will
+            # miss gear-promoted residues but battle math itself is unaffected.
+            _ = _promote_err
         _def_left = {
-            k: max(0, int(enemy_squad.get(k, 0) or 0) - int(_def_losses.get(k, 0) or 0))
-            for k in sorted(enemy_squad.keys())
+            k: max(0, int(_expected.get(k, 0) or 0) - int(_def_losses.get(k, 0) or 0))
+            for k in sorted(_expected.keys())
         }
         if any(v > 0 for v in _def_left.values()):
             battle_result["defender_scattered"] = True
             battle_result["defender_losses"] = {
-                k: int(enemy_squad.get(k, 0) or 0) for k in sorted(enemy_squad.keys())
+                k: int(_expected.get(k, 0) or 0) for k in sorted(_expected.keys())
             }
             # Replay: terminal rout beat so the viewer ends on an empty field
             # (survivors break and flee), instead of the enemy standing there.
             _phases = battle_replay.get("phases")
             if isinstance(_phases, list) and _phases:
                 _snap = dict((_phases[-1] or {}).get("snapshot_after") or {})
-                _snap["defender_units"] = {k: 0 for k in sorted(enemy_squad.keys())}
+                _snap["defender_units"] = {k: 0 for k in sorted(_expected.keys())}
                 _snap["defender_morale"] = 0
                 if isinstance(_snap.get("defender_units_detail"), dict):
                     _snap["defender_units_detail"] = {

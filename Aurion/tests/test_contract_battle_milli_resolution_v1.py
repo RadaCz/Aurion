@@ -37,10 +37,13 @@ def test_milli_stats_keep_authored_resolution_v1() -> None:
     from game.mvp.squad_combat_v1 import load_units_data, unit_battle_stats_milli
 
     stats = unit_battle_stats_milli(load_units_data())
-    # spear_t1 carries the 2026-07-20 CALIBRATED value (2200 — strictly beats a
-    # militia slot); the point of this pin is that the AUTHORED milli reaches
-    # battle unrounded, whatever the authored number is.
-    assert stats["spear_t1"]["atk"] == 2200, "authored milli must survive, not round"
+    # spear_t1 carries the Phase 2 v4 role-first CALIBRATED value (1200/1800 =
+    # 3000 budget, matched with all tier-1 role units; anti_cav tag opens the
+    # counter matrix). The point of this pin is that the AUTHORED milli reaches
+    # battle unrounded, whatever the authored number is — art. 7 v2 replaces
+    # the earlier "spear strictly beats militia on both stats" rule.
+    assert stats["spear_t1"]["atk"] == 1200, "authored milli must survive, not round"
+    assert stats["spear_t1"]["def"] == 1800, "spear tank defence must survive unrounded"
     assert stats["militia"]["atk"] == 2000 and stats["militia"]["def"] == 1000
     assert stats["militia"]["hp"] == 10000 and stats["archer"]["hp"] == 8000
     # KNOWN INCOHERENCE, deliberate: t1 was calibrated alone (first-hour scope);

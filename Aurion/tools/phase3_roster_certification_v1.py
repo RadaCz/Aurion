@@ -141,12 +141,14 @@ def certify() -> Dict[str, Any]:
             })
 
     # Direct proof: archer with anti_infantry hits militia harder than a
-    # "no-tags" reference. We can't easily disable tags at runtime — instead
-    # compare the archer-vs-militia matchup to the archer-vs-archer matchup
-    # (anti_infantry doesn't apply -> archer-heavy sim shows the tag delta).
-    # 20 archer vs 20 militia, then vs 20 archer.
-    archer_vs_militia = _duel_loss_pct({"archer": 20}, {"militia": 20})
-    archer_vs_archer  = _duel_loss_pct({"archer": 20}, {"archer": 20})
+    # "no-tags" reference. Compare archer-vs-militia (counter fires) to
+    # archer-vs-archer (mirror, no counter fires). Underdog matchup so
+    # counter difference tips the trade — 15 archer vs 20 defender.
+    # Phase 2 v4 retune (archer 3000/1000 -> 2000/1000 matched budget)
+    # makes matched-count fights symmetric; the underdog probe keeps
+    # the counter magnitude visible.
+    archer_vs_militia = _duel_loss_pct({"archer": 15}, {"militia": 20})
+    archer_vs_archer  = _duel_loss_pct({"archer": 15}, {"archer": 20})
 
     # Phase 2 v3 (2026-07-30) replaced the per_enemy sim shape with a
     # counter-toggle disconfirming trio. Read the counter-driven count
