@@ -148,11 +148,15 @@ def certify() -> Dict[str, Any]:
     archer_vs_militia = _duel_loss_pct({"archer": 20}, {"militia": 20})
     archer_vs_archer  = _duel_loss_pct({"archer": 20}, {"archer": 20})
 
-    # Composition spread across three canonical enemies (same as Phase 2 sim,
-    # but reads the delta the counter matrix contributes).
+    # Phase 2 v3 (2026-07-30) replaced the per_enemy sim shape with a
+    # counter-toggle disconfirming trio. Read the counter-driven count
+    # as the composition-axis-signal proxy — every counter-driven RPS
+    # matchup means the roster's tag system produces measurable outcome
+    # shifts, which is the same thing Phase 3 wants to prove.
     from tools.phase2_decision_certification_v1 import certify as p2_certify
     p2 = p2_certify()
-    max_spread = max(int(v["spread_pct"]) for v in p2["per_enemy"].values())
+    n_counter_driven = int(p2.get("n_counter_driven") or 0)
+    n_matchups = int(p2.get("n_matchups") or 0)
 
     return {
         "schema": "phase3_roster_certification_v1",
@@ -162,7 +166,8 @@ def certify() -> Dict[str, Any]:
         "archer_vs_militia_loss_pct": archer_vs_militia,
         "archer_vs_archer_loss_pct": archer_vs_archer,
         "anti_infantry_delta_pct": archer_vs_archer - archer_vs_militia,
-        "phase2_max_spread_pct": max_spread,
+        "phase2_counter_driven_matchups": n_counter_driven,
+        "phase2_total_matchups": n_matchups,
     }
 
 
@@ -186,7 +191,8 @@ def _print(report: Dict[str, Any]) -> None:
     print(f"  anti_infantry delta   = +{report['anti_infantry_delta_pct']}pp cheaper "
           f"when the counter fires")
     print()
-    print(f"## Phase 2 sim max spread (with Phase 3 tags): {report['phase2_max_spread_pct']}pp")
+    print(f"## Phase 2 counter-driven matchups: {report['phase2_counter_driven_matchups']}/"
+          f"{report['phase2_total_matchups']}")
 
 
 def main() -> int:

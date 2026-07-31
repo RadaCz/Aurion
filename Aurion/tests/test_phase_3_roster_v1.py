@@ -97,14 +97,17 @@ def test_anti_infantry_measurably_fires_v1(report) -> None:
 
 
 def test_composition_axis_carries_weight_v1(report) -> None:
-    """Phase 3 raises the composition-axis ceiling. Pre-Phase-3 max
-    spread across all Phase 2 enemies was 21pp; post-Phase-3 it must
-    stay at least 15pp (a comfortable regression floor)."""
-    spread = int(report["phase2_max_spread_pct"])
-    assert spread >= 15, (
-        f"PHASE 3 SPREAD FAIL: max spread across Phase 2 enemies "
-        f"{spread}pp < 15pp floor. Removing counter tags degrades composition "
-        f"choice weight below what Phase 2 established."
+    """Phase 2 v3 (counter-toggle) replaced the per-enemy spread metric
+    with counter-driven matchup count. Roster contribution invariant:
+    every RPS matchup Phase 2 probes must be counter-driven when the
+    live roster's tags are in play. If any drops to 0, the roster's
+    tags have decayed into decoration."""
+    driven = int(report["phase2_counter_driven_matchups"])
+    total = int(report["phase2_total_matchups"])
+    assert total >= 3 and driven == total, (
+        f"PHASE 3 SPREAD FAIL: {driven}/{total} RPS matchups counter-driven. "
+        f"Roster tags must produce measurable outcome shifts across all RPS "
+        f"pairs — otherwise the roster has lost its combat identity."
     )
 
 
@@ -116,5 +119,6 @@ def test_report_shape_stable_v1(report) -> None:
         assert "tags" in report["live_units"][u]
     for k in ("counter_rules_total", "counter_rules_can_fire_on_live",
               "archer_vs_militia_loss_pct", "archer_vs_archer_loss_pct",
-              "anti_infantry_delta_pct", "phase2_max_spread_pct"):
+              "anti_infantry_delta_pct",
+              "phase2_counter_driven_matchups", "phase2_total_matchups"):
         assert k in report, f"Phase 3 report missing key {k!r}"

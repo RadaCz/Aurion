@@ -141,8 +141,8 @@
     },
     "heavy_cav_t1": {
       "base_stats_milli": {
-        "attack": 1150,
-        "defense": 1100,
+        "attack": 1800,
+        "defense": 1200,
         "power": 18,
         "speed": 1150,
         "upkeep_food": 4
@@ -198,8 +198,8 @@
     },
     "light_cav_t1": {
       "base_stats_milli": {
-        "attack": 1100,
-        "defense": 900,
+        "attack": 2000,
+        "defense": 1000,
         "power": 16,
         "speed": 1300,
         "upkeep_food": 3
@@ -356,8 +356,8 @@
     },
     "skirmisher_t1": {
       "base_stats_milli": {
-        "attack": 900,
-        "defense": 900,
+        "attack": 2200,
+        "defense": 800,
         "power": 11,
         "speed": 1100,
         "upkeep_food": 2
@@ -413,8 +413,8 @@
     },
     "spear_t1": {
       "base_stats_milli": {
-        "attack": 2200,
-        "defense": 2800,
+        "attack": 1200,
+        "defense": 1800,
         "power": 12,
         "speed": 900,
         "upkeep_food": 2

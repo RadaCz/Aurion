@@ -1,26 +1,27 @@
 {
   "schema": "counters_v1",
-  "version": 2,
+  "version": 3,
   "notes": {
-    "phase_3_2026_07_30": "Added melee -> ranged rule (+5%) so a live-roster melee (militia/spear) has a counter against the enemy ranged (archer) — otherwise anti_infantry fires one-sided against the tutorial's starter squad and dungeon pacing breaks (arm-rail lock). +5% is a gentle nudge, not a decisive swing; the primary RPS is still anti_* rules at +15%."
+    "phase_2_v2_strengthen_2026_07_30": "Owner call: 'counter +15% je moc málo — odvoď simem, jak velký counter je potřeba, aby správný counter vyhrál KVŮLI tagu a špatný prohrál KVŮLI tagu'. Counter-toggle probe proved +15% was raw-stat noise (11/12 cells identical ON vs OFF). Bumped core RPS trio (anti_cav / anti_infantry / anti_ranged) from 1500bp to 4000bp so tags flip the matchup on matched-power units. Cap raised 4000 -> 6000 so a single fired counter can dominate. Non-core niche rules (raider, armored, melee-vs-ranged) stay at nudge levels.",
+    "phase_3_2026_07_30": "Added melee -> ranged rule (+5%) as an inter-role gentle nudge. Kept small so it doesn't compete with the core RPS."
   },
   "base_bp": 10000,
-  "max_total_bonus_bp": 4000,
+  "max_total_bonus_bp": 6000,
   "rules": [
     {
       "attacker_tag": "anti_cav",
       "defender_tag": "cavalry",
-      "bonus_bp": 1500
+      "bonus_bp": 4000
     },
     {
       "attacker_tag": "anti_infantry",
       "defender_tag": "infantry",
-      "bonus_bp": 1500
+      "bonus_bp": 4000
     },
     {
       "attacker_tag": "anti_ranged",
       "defender_tag": "ranged",
-      "bonus_bp": 1500
+      "bonus_bp": 4000
     },
     {
       "attacker_tag": "melee",

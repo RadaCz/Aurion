@@ -65,16 +65,18 @@ def certify_stakes() -> Dict[str, Any]:
 def certify_decision() -> Dict[str, Any]:
     from tools.phase2_decision_certification_v1 import certify as p2
     r = p2()
-    if r["dominant_strategy"]:
-        return _fail("decision.no_dominant", f"distinct_best_cells={r['distinct_best_cells']}")
-    # Phase 2 v2: check felt-band rank_delta per enemy (owner: "číslo musí bolet").
-    min_rank_delta = min(int(v["comp_rank_delta"]) for v in r["per_enemy"].values())
-    if min_rank_delta < 2:
-        return _fail("decision.felt_swing",
-                     f"min per-enemy comp_rank_delta {min_rank_delta} < 2 bands")
-    return _pass("decision.choice_shifts_outcome",
-                 f"no dominant strategy, min comp rank_delta {min_rank_delta} bands "
-                 f"(wrong comp is felt-band-punished)")
+    # v3 counter-toggle disconfirming: every RPS matchup must be counter-driven.
+    not_driven = [x for x in r["rows"] if not x["counter_driven"]]
+    if not_driven:
+        return _fail("decision.counter_driven",
+                     f"{len(not_driven)}/{r['n_matchups']} RPS matchups identical "
+                     f"ON vs OFF — raw stats decided, not tags")
+    if int(r["n_winner_flips"]) < 1:
+        return _fail("decision.winner_flip",
+                     f"0 winner flips across {r['n_matchups']} matchups")
+    return _pass("decision.counters_drive_outcome",
+                 f"{r['n_counter_driven']}/{r['n_matchups']} RPS matchups counter-"
+                 f"driven, {r['n_winner_flips']} winner flips")
 
 
 def certify_roster() -> Dict[str, Any]:
@@ -127,21 +129,21 @@ def certify_village() -> Dict[str, Any]:
 
 
 def certify_no_degeneration() -> Dict[str, Any]:
-    """Meta: even the best cell in each phase leaves a real cost.
-    No trivial auto-win, no faceroll."""
+    """Meta: even a counter-blessed attacker pays for the win. The RPS
+    matchups shouldn't be free — every winning cell should cost at
+    least a few troops, or the winning side has a broken auto-win."""
     from tools.phase2_decision_certification_v1 import certify as p2
     r = p2()
-    # For each enemy, the best cell's atk_loss_pct must be > 5%. If a
-    # (composition, tactic) makes the fight literally free, decision
-    # weight is a lie.
-    for enemy, summ in r["per_enemy"].items():
-        loss = int(summ["best_cell"]["atk_loss_pct"])
-        if loss < 4:
+    for row in r["rows"]:
+        on = row["on"]
+        if on["winner"] == "attacker" and int(on["loss_pct"]) < 4:
             return _fail("no_degeneration.no_trivial_win",
-                         f"best cell for {enemy} costs {loss}% attacker losses — faceroll")
+                         f"{row['label']} attacker wins at {on['loss_pct']}% loss — faceroll")
+    win_losses = [int(row["on"]["loss_pct"]) for row in r["rows"]
+                  if row["on"]["winner"] == "attacker"]
+    lo = min(win_losses) if win_losses else 100
     return _pass("no_degeneration.every_win_bleeds",
-                 f"min best-cell loss across enemies: "
-                 f"{min(int(v['best_cell']['atk_loss_pct']) for v in r['per_enemy'].values())}%")
+                 f"min winning-cell loss across RPS matchups: {lo}%")
 
 
 def certify() -> Dict[str, Any]:

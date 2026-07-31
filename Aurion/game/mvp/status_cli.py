@@ -2437,7 +2437,7 @@ def read_status_summary(workdir: str, player_id: str, active_village_id: str | N
         # never disagree. Client renders the chip on the incoming-threat
         # rail row; `null` when the module is disabled or config missing.
         "retaliation_forecast": _build_retaliation_forecast_or_none(
-            world=world, player_id=str(pid), repo_root=Path(__file__).resolve().parents[2],
+            world=world, player_id=str(player_id), repo_root=Path(__file__).resolve().parents[2],
         ),
         "sieges": sieges_view,
         "pvp": pvp,

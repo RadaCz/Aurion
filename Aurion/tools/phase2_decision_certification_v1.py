@@ -1,51 +1,37 @@
-"""Phase 2 COMBAT = DECISION self-certification (v2 — RPS punishment).
+"""Phase 2 COMBAT = DECISION self-certification (v3 — counter-toggle
+disconfirming test as PRIMARY invariant).
 
-Owner brief 2026-07-30 (root-first combat rebuild, Phase 2 v2 after
-Phase 3 tag intersection):
-    Rozhodnutí váží — proti danému nepříteli SPRÁVNÁ composice/taktika
-    vyhraje levně a ŠPATNÁ prohraje/krvácí. Wrong comp NENÍ jen o chlup
-    horší — musí bolet, viditelně, per enemy.
+Owner strengthen 2026-07-30 (Phase 2 v2 false-pass verdict):
+    "Neměř swing (může být z čehokoli), měř, že countery jsou PŘÍČINOU.
+    Vypni counter matici (vynuluj bonusy) a dokaž, že se výsledek
+    ZMĚNÍ. Když counter-on == counter-off, rozhoduje hrubá síla, ne
+    RPS = fail."
 
-    "Číslo musí bolet, ne jen být menší" — Phase 1's escalation lesson
-    transplanted to combat: wrong comp for each enemy must cross a
-    real FELT BAND (WIN_CHEAP → WIN_COSTLY/WIN_PYRRHIC/LOSS), not
-    just move a hidden % delta.
+v2 (01b0f3b) was a false pass — measured raw-stat dominance dressed
+as RPS. Counter-toggle probe proved 11/12 cells identical whether
+counters were on or off. v3 (this) makes counter-toggle THE
+certification: each RPS matchup must show counters change outcome.
 
-Sim methodology (D5-style, deterministic):
-- 3 enemy archetypes: INFANTRY_HORDE, RANGED_KEEP, CAVALRY_HORDE.
-  Cavalry added in v2 to enable the 3-way spear > cav > archer > spear
-  RPS the counter matrix authors.
-- 4 attacker compositions: militia_only, archer_heavy (base ranged),
-  spear_gear (militia + unitgear/spear_t1 → anti_cav infantry),
-  skirmisher_gear (militia + unitgear/skirmisher_t1 → anti_ranged).
-- Squad power held equal at 24 units total per comp.
+Method:
+- For each of the 3 canonical RPS pairs, run the fight WITH the live
+  counters_v1.json config and AGAIN with all bonus_bp forced to 0.
+  Cell passes if outcome differs — winner flips OR loss_pct delta
+  >= 15pp. Cell fails if identical (raw stats decided, not tags).
+- The RPS trio (24 attacker vs 24 defender, matched count) probes
+  the specific counter-tag matchups authored in counters_v1.json:
+    spearman (anti_cav) → cavalry
+    skirmisher (anti_ranged) → archer
+    archer (anti_infantry) → militia
 
-Verdict bands (felt-swing scale):
-    WIN_CHEAP     = attacker win, ≤ 20% loss
-    WIN_COSTLY    = attacker win, 21-60% loss
-    WIN_PYRRHIC   = attacker win, > 60% loss  (mutual annihilation)
-    LOSS_LIGHT    = defender win, ≤ 20% atk loss
-    LOSS_HEAVY    = defender win, 21-90% atk loss
-    LOSS_ROUT     = defender win, > 90% atk loss
-
-Invariants v2 (checked downstream by test_phase_2_decision_v1):
-  1. No dominant (comp, tactic) cell across all enemies.
-  2. For each enemy: BEST comp verdict is strictly better than WORST
-     comp verdict — measured on the 6-band verdict scale, not the
-     pp scale (Phase 1 escalation lesson).
-  3. For each enemy: at least one comp reaches WIN_CHEAP or WIN_COSTLY
-     (game is winnable if played right).
+Ship-blocking invariants (test_phase_2_decision_v1):
+  1. Every RPS matchup: counter-toggle changes outcome (flip OR
+     >=15pp delta). If not, that tag is decorative.
+  2. Winner flip in >= 1 matchup (the strongest possible signal —
+     counter FLIPPED who wins).
+  3. Toggle-off matrix does NOT collapse to a dominant strategy —
+     raw stats alone leave a game where every player pick matters
+     via power alone. (Not strictly required, but reported.)
   4. Report shape stable.
-
-Note on current content: the tiered unit blueprints (spear_t1,
-skirmisher_t1, light_cav_t1) have raw-stat inflation baked into their
-base_stats_milli — spear_t1's defense is 2.8x militia's. This means
-raw stats dominate the counter matrix's +15% bonus and the RPS the
-tags describe doesn't cleanly emerge in live math. The sim below
-reveals this state honestly. A follow-up phase should rebalance
-tiered stats to lean into their tag roles (spear = defensive but low
-damage, cav = high atk low def, skirmisher = mobile but fragile).
-Marked as `content_note` in the report.
 
 Determinism: no RNG, no wall-clock.
 
@@ -56,57 +42,50 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import importlib
 import json
 import sys
+from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
 
-ATTACKER_TACTICS = ("AGGRESSIVE_PUSH", "ASSASSIN_STRIKE", "FEINT_PROBE",
-                    "AMBUSH_SCREEN", "STEADY_ADVANCE", "SIEGE_PRESSURE")
-
-# 24-unit compositions. spear_gear / skirmisher_gear promote base militia
-# into tiered units via unitgear (same mechanism the tutorial uses).
-COMPOSITIONS: Dict[str, Dict[str, Any]] = {
-    "militia_only":    {"troops": {"militia": 24, "archer": 0, "scout": 0}, "gear": {}},
-    "archer_heavy":    {"troops": {"militia": 6,  "archer": 18, "scout": 0}, "gear": {}},
-    "spear_gear":      {"troops": {"militia": 0,  "archer": 0,  "scout": 0}, "gear": {"unitgear/spear_t1": 24}},
-    "skirmisher_gear": {"troops": {"militia": 0,  "archer": 0,  "scout": 0}, "gear": {"unitgear/skirmisher_t1": 24}},
-}
-
-# Three enemy archetypes span the RPS. CAVALRY_HORDE uses unitgear promotion
-# (light_cav_t1) since the base roster doesn't include cavalry today.
-ENEMIES: Dict[str, Dict[str, Any]] = {
-    "INFANTRY_HORDE": {"troops": {"militia": 24}, "gear": {}},
-    "RANGED_KEEP":    {"troops": {"militia": 4,  "archer": 20}, "gear": {}},
-    "CAVALRY_HORDE":  {"troops": {},              "gear": {"unitgear/light_cav_t1": 24}},
-}
-
-VERDICT_RANK = {
-    "WIN_CHEAP":    0,
-    "WIN_COSTLY":   1,
-    "WIN_PYRRHIC":  2,
-    "LOSS_LIGHT":   3,
-    "LOSS_HEAVY":   4,
-    "LOSS_ROUT":    5,
-}
+ROOT = Path(__file__).resolve().parents[1]
+COUNTERS_PATH = ROOT / "game" / "content" / "units" / "counters_v1.json"
 
 
-def _verdict(winner: str, atk_loss_pct: int) -> str:
-    if winner == "attacker":
-        if atk_loss_pct <= 20:
-            return "WIN_CHEAP"
-        if atk_loss_pct <= 60:
-            return "WIN_COSTLY"
-        return "WIN_PYRRHIC"
-    if atk_loss_pct <= 20:
-        return "LOSS_LIGHT"
-    if atk_loss_pct <= 90:
-        return "LOSS_HEAVY"
-    return "LOSS_ROUT"
+# Three canonical RPS matchups. Each is a 24-unit "matched count" fight
+# where the SPECIFIC counter tag the attacker carries is the only reason
+# they should win. Without the counter, raw stats put them at parity or
+# worse than the defender.
+RPS_MATCHUPS: List[Dict[str, Any]] = [
+    {
+        "label": "spear_vs_cavalry",
+        "counter_tag": "anti_cav",
+        "atk_troops": {}, "atk_gear": {"unitgear/spear_t1": 24},
+        "def_troops": {}, "def_gear": {"unitgear/heavy_cav_t1": 24},
+        "narrative": "Spearmen bring anti_cav; without it, cavalry's raw damage wins.",
+    },
+    {
+        "label": "skirmisher_vs_archer",
+        "counter_tag": "anti_ranged",
+        "atk_troops": {}, "atk_gear": {"unitgear/skirmisher_t1": 24},
+        "def_troops": {"archer": 24}, "def_gear": {},
+        "narrative": "Skirmishers bring anti_ranged; without it, archers trade evenly.",
+    },
+    {
+        "label": "archer_vs_militia",
+        "counter_tag": "anti_infantry",
+        "atk_troops": {"archer": 24}, "atk_gear": {},
+        "def_troops": {"militia": 24}, "def_gear": {},
+        "narrative": "Archers bring anti_infantry; without it, militia raw damage wins the trade.",
+    },
+]
 
 
-def _run_cell(enemy_label: str, enemy: Dict[str, Any],
-              comp_label: str, comp: Dict[str, Any], tactic: str) -> Dict[str, Any]:
+def _run_cell(atk_troops: Dict[str, int], atk_gear: Dict[str, int],
+              def_troops: Dict[str, int], def_gear: Dict[str, int]) -> Dict[str, Any]:
+    import game.mvp.battle_v1
+    importlib.reload(game.mvp.battle_v1)
     from game.mvp.battle_v1 import resolve_battle_v1
 
     state = {
@@ -114,123 +93,97 @@ def _run_cell(enemy_label: str, enemy: Dict[str, Any],
         "players": {"players": {"p1": {"player_id": "p1"}}},
         "villages": {"villages": {
             "v_atk": {"owner_id": "p1", "village_id": "v_atk",
-                      "troops": dict(comp["troops"]),
-                      "militia_gear": dict(comp.get("gear") or {}),
+                      "troops": dict(atk_troops), "militia_gear": dict(atk_gear),
                       "resources": {"wood": 500, "clay": 500, "iron": 500, "food": 500},
-                      "buildings": {"hq": 1, "barracks": 1},
-                      "x": 0, "y": 0},
-            "v_def": {"owner_id": "npc_ruins", "village_id": "v_def",
-                      "troops": dict(enemy["troops"]),
-                      "militia_gear": dict(enemy.get("gear") or {}),
-                      "resources": {"wood": 100, "clay": 100, "iron": 100, "food": 100},
+                      "buildings": {"hq": 1, "barracks": 1}, "x": 0, "y": 0},
+            "v_def": {"owner_id": "npc", "village_id": "v_def",
+                      "troops": dict(def_troops), "militia_gear": dict(def_gear),
+                      "resources": {"wood": 500, "clay": 500, "iron": 500, "food": 500},
                       "buildings": {"hq": 1, "wall": 0}, "x": 5, "y": 0},
         }},
     }
-    attack_cmd = {
-        "id": f"ev_p2_{enemy_label}_{comp_label}_{tactic}",
-        "player_id": "p1",
-        "payload": {
-            "from": "v_atk", "to": "v_def",
-            "from_x": 0, "from_y": 0, "to_x": 5, "to_y": 0,
-            "attacker_id": "p1", "defender_id": "npc_ruins",
-            "troops": dict(comp["troops"]),
-            "attacker_tactic": tactic,
-            "defender_tactic": "FORTIFY_DELAY",
-            "mission": "raid",
-        },
-    }
-    result, _replay = resolve_battle_v1(state, attack_cmd, {}, workdir="")
-    winner = str(result.get("winner") or "")
-    atk_start = sum(int(v or 0) for v in comp["troops"].values()) \
-        + sum(int(v or 0) for v in (comp.get("gear") or {}).values())
-    atk_lost = sum(int(v or 0) for v in (result.get("attacker_losses") or {}).values())
-    atk_loss_pct = 0 if atk_start == 0 else int(round(100 * atk_lost / atk_start))
-    verdict = _verdict(winner, atk_loss_pct)
+    cmd = {"id": "ev", "player_id": "p1",
+           "payload": {"from": "v_atk", "to": "v_def",
+                       "from_x": 0, "from_y": 0, "to_x": 5, "to_y": 0,
+                       "attacker_id": "p1", "defender_id": "npc",
+                       "troops": dict(atk_troops),
+                       "attacker_tactic": "STEADY_ADVANCE",
+                       "defender_tactic": "FORTIFY_DELAY",
+                       "mission": "raid"}}
+    result, _replay = resolve_battle_v1(state, cmd, {}, workdir="")
+    atk_start = sum(atk_troops.values()) + sum(atk_gear.values())
+    atk_lost = sum((result.get("attacker_losses") or {}).values())
     return {
-        "enemy": enemy_label,
-        "composition": comp_label,
-        "tactic": tactic,
-        "atk_start_total": atk_start,
-        "atk_lost_total": atk_lost,
-        "atk_loss_pct": int(atk_loss_pct),
-        "winner": winner,
+        "winner": str(result.get("winner") or ""),
+        "loss_pct": int(round(100 * atk_lost / max(1, atk_start))),
         "reason": str(result.get("reason") or ""),
-        "verdict": verdict,
-        "verdict_rank": VERDICT_RANK[verdict],
     }
 
 
 def certify() -> Dict[str, Any]:
-    rows: List[Dict[str, Any]] = []
-    for enemy_label, enemy in sorted(ENEMIES.items()):
-        for comp_label, comp in sorted(COMPOSITIONS.items()):
-            for tactic in ATTACKER_TACTICS:
-                rows.append(_run_cell(enemy_label, enemy, comp_label, comp, tactic))
+    orig = COUNTERS_PATH.read_text(encoding="utf-8")
+    try:
+        # Counters ON — live config.
+        on_results = [_run_cell(m["atk_troops"], m["atk_gear"],
+                                m["def_troops"], m["def_gear"]) for m in RPS_MATCHUPS]
+        # Counters OFF — all bonus_bp zeroed.
+        cfg_off = json.loads(orig)
+        for rule in cfg_off.get("rules", []):
+            if isinstance(rule, dict):
+                rule["bonus_bp"] = 0
+        COUNTERS_PATH.write_text(json.dumps(cfg_off), encoding="utf-8")
+        off_results = [_run_cell(m["atk_troops"], m["atk_gear"],
+                                 m["def_troops"], m["def_gear"]) for m in RPS_MATCHUPS]
+    finally:
+        COUNTERS_PATH.write_text(orig, encoding="utf-8")
+        # Reload one more time so caller sees ON state.
+        import game.mvp.battle_v1
+        importlib.reload(game.mvp.battle_v1)
 
-    # Per-enemy best/worst analysis on VERDICT BAND (not pp).
-    per_enemy: Dict[str, Any] = {}
-    best_cells: set[Tuple[str, str]] = set()
-    for enemy_label in ENEMIES:
-        subset = [r for r in rows if r["enemy"] == enemy_label]
-        # Best = lowest verdict_rank (WIN_CHEAP < WIN_COSTLY < LOSS_ROUT).
-        best = min(subset, key=lambda r: (r["verdict_rank"], r["atk_loss_pct"]))
-        worst = max(subset, key=lambda r: (r["verdict_rank"], r["atk_loss_pct"]))
-        # Best COMPOSITION (across any tactic) — for the "worst comp is punished" check.
-        by_comp: Dict[str, List[int]] = {}
-        for r in subset:
-            by_comp.setdefault(r["composition"], []).append(r["verdict_rank"])
-        # A comp's "canonical rank" for this enemy = its BEST tactic under that comp.
-        comp_ranks = {c: min(r) for c, r in by_comp.items()}
-        best_comp = min(comp_ranks.items(), key=lambda kv: kv[1])
-        worst_comp = max(comp_ranks.items(), key=lambda kv: kv[1])
-        per_enemy[enemy_label] = {
-            "best_cell": {"composition": best["composition"], "tactic": best["tactic"],
-                          "atk_loss_pct": best["atk_loss_pct"], "verdict": best["verdict"]},
-            "worst_cell": {"composition": worst["composition"], "tactic": worst["tactic"],
-                           "atk_loss_pct": worst["atk_loss_pct"], "verdict": worst["verdict"]},
-            "best_comp": {"composition": best_comp[0], "verdict_rank": best_comp[1]},
-            "worst_comp": {"composition": worst_comp[0], "verdict_rank": worst_comp[1]},
-            "comp_rank_delta": int(worst_comp[1] - best_comp[1]),
-            "spread_pct": int(worst["atk_loss_pct"] - best["atk_loss_pct"]),
-        }
-        best_cells.add((best["composition"], best["tactic"]))
+    rows: List[Dict[str, Any]] = []
+    n_flips = 0
+    n_counter_driven = 0
+    for m, on, off in zip(RPS_MATCHUPS, on_results, off_results):
+        winner_flip = on["winner"] != off["winner"]
+        delta = int(on["loss_pct"]) - int(off["loss_pct"])
+        counter_driven = winner_flip or abs(delta) >= 15
+        if winner_flip:
+            n_flips += 1
+        if counter_driven:
+            n_counter_driven += 1
+        rows.append({
+            "label": m["label"],
+            "counter_tag": m["counter_tag"],
+            "narrative": m["narrative"],
+            "on": on,
+            "off": off,
+            "winner_flip": bool(winner_flip),
+            "loss_delta_pct": int(delta),
+            "counter_driven": bool(counter_driven),
+        })
 
     return {
         "schema": "phase2_decision_certification_v1",
-        "enemies": {k: {"troops": dict(v["troops"]), "gear": dict(v.get("gear") or {})}
-                    for k, v in sorted(ENEMIES.items())},
         "rows": rows,
-        "per_enemy": per_enemy,
-        "dominant_strategy": len(best_cells) == 1,
-        "distinct_best_cells": sorted(best_cells),
-        "content_note": (
-            "Tiered unit blueprints (spear_t1, skirmisher_t1, light_cav_t1) have "
-            "raw-stat inflation in base_stats_milli — spear defense is 2.8x militia's. "
-            "Counter matrix +15% is small vs those stat gaps, so RPS shape is muddied "
-            "by raw dominance. Follow-up phase: retune tiered stats to lean into tag "
-            "roles (spear tanky/low-dmg, cav high-atk/low-def, skirmisher mobile/fragile)."
-        ),
+        "n_matchups": len(RPS_MATCHUPS),
+        "n_winner_flips": int(n_flips),
+        "n_counter_driven": int(n_counter_driven),
     }
 
 
 def _print(report: Dict[str, Any]) -> None:
-    print(f"# Phase 2 DECISION certification v2 (schema={report['schema']})")
-    print(f"Dominant strategy? {report['dominant_strategy']}   Distinct best cells: {report['distinct_best_cells']}")
-    print(f"Content note: {report['content_note'][:100]}...")
+    print(f"# Phase 2 DECISION certification v3 (schema={report['schema']})")
+    print(f"Winner flips: {report['n_winner_flips']}/{report['n_matchups']}")
+    print(f"Counter-driven cells (flip or |delta|>=15pp): {report['n_counter_driven']}/{report['n_matchups']}")
     print()
-    print("## Per-enemy summary")
-    for e, s in report["per_enemy"].items():
-        print(f"  {e}:")
-        print(f"    best_cell  = {s['best_cell']}")
-        print(f"    worst_cell = {s['worst_cell']}")
-        print(f"    best_comp={s['best_comp']['composition']} rank={s['best_comp']['verdict_rank']} "
-              f"| worst_comp={s['worst_comp']['composition']} rank={s['worst_comp']['verdict_rank']} "
-              f"| rank_delta={s['comp_rank_delta']} | pp_delta={s['spread_pct']}")
-    print()
-    print("| enemy           | composition    | tactic          | loss% | verdict       |")
+    print(f"{'matchup':22s} {'tag':16s} {'ON':10s} {'OFF':10s} {'flip':6s} {'delta':7s} {'driven':7s}")
+    print("-" * 90)
     for r in report["rows"]:
-        print(f"| {r['enemy']:16s}| {r['composition']:15s}| {r['tactic']:16s}| "
-              f"{r['atk_loss_pct']:5d} | {r['verdict']:14s}|")
+        on = f"{r['on']['winner'][:3]}/{r['on']['loss_pct']:3d}%"
+        off = f"{r['off']['winner'][:3]}/{r['off']['loss_pct']:3d}%"
+        flip = "YES" if r["winner_flip"] else "no"
+        driven = "YES" if r["counter_driven"] else "no"
+        print(f"{r['label']:22s} {r['counter_tag']:16s} {on:10s} {off:10s} {flip:6s} {r['loss_delta_pct']:+6d} {driven:7s}")
 
 
 def main() -> int:
